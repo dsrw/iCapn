@@ -8,8 +8,8 @@
 ## - `{"key": "std10"}` (or another shipped board's key, `board_by_key`);
 ## - `{"key": "none"}`: no device: the rig's own controls aren't drawn;
 ## - a connected board described in full (`device_json`): its name, its switches'
-##   rows, LEDs a switch, jacks, encoder, and how much of a label its screen
-##   shows (0: no screen).
+##   rows, LEDs a switch, jacks, encoder, how much of a label its screen
+##   shows (0: no screen), and whether it has a battery.
 
 import std/json
 import ../../../src/icaptain/boards
@@ -30,6 +30,7 @@ type Device* = object
   jacks*: int          ## expression jacks
   encoder*: bool
   label_chars*: int    ## how much of a switch's label its screen shows (0: no screen)
+  battery*: bool       ## it has a battery (its charge, on power or not: the Pedal's parts)
 
 const SHIPPED* = [("std10", "STD10"), ("diy", "DIY"), ("s3_devkitc", "ESP32-S3 DevKitC"),
                   ("s3_supermini", "ESP32-S3 SuperMini")]
@@ -41,7 +42,7 @@ proc screen*(dv: Device): bool = dv.present and dv.label_chars > 0
 proc device_of*(b: Board, key = ""): Device =
   Device(key: key, name: b.name, rows: b.switch_rows, switches: b.switches.len,
          leds: max(1, b.leds.per_switch), jacks: b.expression.len, encoder: b.encoder.present,
-         label_chars: (if b.display.present: b.display.label_chars else: 0))
+         label_chars: (if b.display.present: b.display.label_chars else: 0), battery: b.battery_adc >= 0)
 
 proc no_device*(): Device = Device(key: NO_DEVICE, name: "No device")
 
@@ -92,17 +93,28 @@ proc device_of_json*(j: JsonNode): Device =
   result.label_chars =
     if d != nil and d.kind == JObject: (if d{"present"}.get_bool: d{"label_chars"}.get_int(4) else: 0)
     else: j{"label_chars"}.get_int(0)
+  let bat = j{"battery_adc"}                 # (READ 3's pin; the rig's own: `battery`)
+  result.battery = if bat != nil: bat.get_int(-1) >= 0 else: j{"battery"}.get_bool(false)
 
 proc device_json*(dv: Device): JsonNode =
   ## How the rig keeps it: a shipped board's key, or the whole description.
   if dv.key != "": return %*{"key": dv.key}
   result = %*{"name": dv.name, "switches": dv.switches, "rows": dv.rows, "leds": dv.leds,
-              "expression": dv.jacks, "encoder": dv.encoder, "label_chars": dv.label_chars}
+              "expression": dv.jacks, "encoder": dv.encoder, "label_chars": dv.label_chars,
+              "battery": dv.battery}
 
 proc same_shape*(a, b: Device): bool =
   ## Drawn alike: the same switches, rows, jacks, encoder and screen.
   a.present == b.present and a.switches == b.switches and a.rows == b.rows and a.jacks == b.jacks and
     a.encoder == b.encoder and (a.label_chars > 0) == (b.label_chars > 0)
+
+proc lacking_parts*(dv: Device): seq[string] =
+  ## The Pedal's built-in parts this device hasn't, which pickers don't offer (the
+  ## firmware reads them anyway: a battery's charge 100, on power yes, as on a board
+  ## without one): with no battery, its charge, on power and has a battery; with no
+  ## device, the brightness too (nothing to light).
+  if not dv.battery: result.add ["battery", "power", "has_battery"]
+  if not dv.present: result.add "brightness"
 
 proc device*(d: JsonNode): Device =
   ## The device the rig is drawn for.

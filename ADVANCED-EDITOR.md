@@ -612,13 +612,23 @@ pedal, a board of one's own, or none. The rig says which in its `editor` block
 drops `editor`): absent, the STD10 (every rig from before, the examples); a
 shipped board by its key (`{"key": "s3_supermini"}`, `boards.nim`'s `board_by_key`);
 one described in full (its name, its switches' rows, LEDs a switch, jacks,
-encoder, how much of a label its screen shows: 0, none); or `{"key": "none"}`.
+encoder, how much of a label its screen shows: 0, none, and whether it has a
+battery); or `{"key": "none"}`.
 The drawing follows it: the switches by its rows (a gap where a row is short),
 a dot for one LED a switch, its jacks and encoder if it has them, its screen or
 "has no screen", its name over it ("Pedal" for the STD10). The simulator runs as
-that board (the host engine's `board`; one described in full, or none, as the
-STD10 until the host engine takes a description), and the label checks, the
-knob layouts and the Screen settings go by it (`check.drawn`).
+that board (the host engine's `board`: a shipped one's key, one described in full
+its description, `board_io.board_from_description`; none, the STD10), and the label
+checks, the knob layouts and the Screen settings go by it (`check.drawn`).
+
+What the device hasn't (2026-12-29): the rig's controls past its switches or jacks,
+or the encoder on one without, are problems that don't block (`check.device_problems`:
+"The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there"; with no
+device, every one of the pedal's own); nothing is trimmed, since the rig may be for
+another device too. The Pedal's built-in parts follow it in pickers and its panel
+(`device.lacking_parts`, `model.lacking`): with no battery, its charge, On power and Has
+a battery aren't offered; with no device, the brightness neither (the firmware reads
+them anyway: 100, yes, no).
 
 Connecting a pedal (its READ target 3, `board_to_json`): a rig that names none
 (or nothing) is drawn for it and keeps it (`adopt_device`: not an edit, nothing
@@ -643,9 +653,9 @@ editor's address (or `?example=<id>`, `snapshot-groups`, say) opens that example
 first launch only: the editor's tests start from the band rig so.
 (`node sim/editor_gear_change_selftest.mjs`.)
 
-Still to come (the proposal, 2026-12-27): the host engine simulating a board described
-in full (today the STD10's code runs under its drawing); a second iCap'n as a controller
-of the first (its switches pads), never a second leader.
+A second iCap'n (the owner, 2026-12-29) is a controller like the MiniLab, never a second
+leader: a rig or mode loaded on it makes its switches send and take known CCs, mapped as
+the lab is (gear data and that rig; nothing new here or in the firmware).
 
 ## The pedal
 
@@ -803,7 +813,8 @@ connected to leave each from the side facing the other, at the nearest point of 
   there; a click takes it there, on the pedal too: SysEx DO `<gear>.page=<page>`,
   and the pedal saying its `<gear>.page` memory moves them; a select-click or
   ✎ opens the page's settings: its name, the pads and knobs on it, Earlier /
-  Later, Delete; drag them to reorder). The tabs and the page's settings are
+  Later, Delete; drag them to reorder; When the MiniLab 3 goes to it, its steps, as the
+  pedal's page's: the page's `do`). The tabs and the page's settings are
   the pedal's own (`page_tabs`, `page_panel`, given whose pages), and in a short
   window they shrink with its drawing as the pedal's do. Its gear panel has
   nothing of pages, as the pedal's own hasn't. Steps change its page as the

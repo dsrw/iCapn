@@ -266,6 +266,12 @@ a control's steps change each one's page.
   condition's "on page"); any control's steps, the pedal's or a controller's,
   change any controller's page. It starts on the first, and is kept as the
   rest of the rig's state is.
+- **A page's own steps** (`"do"` on one of its `pages`, the editor's "When the
+  MiniLab 3 goes to it"): run whenever the controller goes there, by a step, a
+  group or its tab in the editor, not when it starts on it, as the pedal's
+  pages' are. They're its Page list's option's When chosen steps
+  (`v1.lower_chosen`, the program's `chosen` on `<gear>.page`): no program
+  format of their own.
 - **A pad, knob, fader or encoder** is the same on every page, as a control
   with no `page`, or its own on each, a control a page (`"page"`: one of its
   controller's pages), as a footswitch is on the pedal's. A page without one:

@@ -23,7 +23,7 @@
 ## `icap_mirror_boot` instead runs core1 alone, on a recorded stream fed to it
 ## (`icap_mirror_feed`), pass by pass, with no core0 at all.
 
-import ../../src/icaptain/[boards, factory, io_core, ui_core, xcore, ui_mirror]
+import ../../src/icaptain/[boards, board_io, factory, io_core, ui_core, xcore, ui_mirror]
 import ../../src/icaptain/models/[board, config]
 import ../../src/icaptain/ui/[render, lvgl]
 import ../../src/icaptain/hal/host/state
@@ -58,7 +58,7 @@ var initialized = false
 proc icap_init*() {.api.} =
   if not initialized:
     initialized = true
-    when defined(wasm): NimMain()
+    when defined(wasm) or defined(icap_native): NimMain()   # (no main of its own: apple/build_engine.sh)
 
 proc now_ms(): uint32 = uint32(host_io.now_us div 1000)
 
@@ -83,8 +83,10 @@ proc pass() =
     fault = $e.name & ": " & e.msg
 
 proc board_named(name: string): Board =
-  ## (boards.nim's keys: "std10", "diy", "s3_devkitc", "s3_supermini", or a full name)
-  board_by_key(name)
+  ## (boards.nim's keys: "std10", "diy", "s3_devkitc", "s3_supermini", a full name, or
+  ## a board described as JSON: the editor's for one of the owner's own, `board_from_description`)
+  if name.len > 0 and name[0] == '{': board_from_description(name, board_by_key("std10"))
+  else: board_by_key(name)
 
 # --- setup --------------------------------------------------------------------------
 
@@ -119,8 +121,8 @@ proc icap_store_len*(kind: int32): int32 {.api.} =
 proc icap_boot*(n: int32): int32 {.api.} =
   ## Boot on the board named by the scratch buffer's first `n` bytes ("" or
   ## "std10": the STD10, "diy": the headless DIY demo, "s3_devkitc" and
-  ## "s3_supermini": the ESP32-S3 boards (ESP32-S3.md), else a board's full
-  ## name). Returns the switch count.
+  ## "s3_supermini": the ESP32-S3 boards (ESP32-S3.md), a board described as
+  ## JSON (`board_named`), else a board's full name). Returns the switch count.
   icap_init()
   var name = new_string(int(n))
   for i in 0 ..< int(n): name[i] = char(buf[i])

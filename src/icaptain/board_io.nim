@@ -49,6 +49,42 @@ proc load_board_override*(text: string, base: Board): Board =
   if bat != nil and bat.kind == JInt: result.battery_adc = bat.ival
   result.usb_vbus_en = pin_from_j(o.get("usb_vbus_en"), result.usb_vbus_en)
 
+proc board_from_description*(text: string, base: Board): Board =
+  ## A board as the editor describes one to simulate (its `device_json`: a name; the
+  ## switches, jacks and LEDs a switch as counts or pin lists; rows; the encoder; how
+  ## much of a label its screen shows, 0 none; a battery), over `base` for the rest
+  ## (DIN, the radio). The host engine's: no pins matter there, so counts get
+  ## numbered ones.
+  result = base
+  let parsed = parse_json(text)
+  if parsed.is_err: return
+  let o = parsed.value
+  proc pins(v: JVal, most: int): seq[Pin] =
+    let n = if v == nil: 0 elif v.kind == JArray: v.items.len elif v.kind == JInt: v.ival else: 0
+    for i in 0 ..< clamp(n, 0, most): result.add Pin(i)
+  result.name = o.get_str("name", "Board")
+  result.switches = pins(o.get("switches"), 16)
+  result.rows = @[]
+  let rows = o.get("rows")
+  if rows != nil and rows.kind == JArray:
+    for r in rows.items:
+      if r.kind != JArray: continue
+      var row: seq[int]
+      for x in r.items:
+        if x.kind == JInt and x.ival >= 0 and x.ival < result.switches.len: row.add x.ival
+      if row.len > 0: result.rows.add row
+  result.expression = pins(o.get("expression"), 4)
+  let leds = o.get("leds")
+  result.leds.per_switch = max(1, if leds != nil and leds.kind == JInt: leds.ival
+                                  elif leds != nil and leds.kind == JObject: leds.get_int("per_switch", 1) else: 1)
+  let enc = o.get("encoder")
+  result.encoder.present = enc != nil and ((enc.kind == JBool and enc.bval) or
+                                           (enc.kind == JObject and enc.get_bool("present", false)))
+  let chars = o.get_int("label_chars", 0)
+  result.display.present = chars > 0
+  if chars > 0: result.display.label_chars = chars
+  result.battery_adc = if o.get_bool("battery", false): base.battery_adc.max(0) else: NO_PIN
+
 # --- board serialization + hardware-probe report (SPEC §12b) ---------------
 
 proc board_to_json*(b: Board): string =

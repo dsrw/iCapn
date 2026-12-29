@@ -67,5 +67,23 @@ for (const want of BOARDS) {
   check('...kept across a restart', s2?.brightness === 33, JSON.stringify(s2));
 }
 
+// A board of one's own, described as the editor describes it (device.nim's device_json): booted as that
+// board (board_io's board_from_description), not as the STD10.
+{
+  console.log('-- described');
+  const desc = { name: 'My pedal', switches: 7, rows: [[0, 1, 2], [3, 4, 5, 6]], leds: 1, expression: 1, encoder: true,
+                 label_chars: 0, battery: false };
+  const core = boot(JSON.stringify(desc));
+  check('a described board boots as itself: its name, 7 switches, 1 jack, no screen', core.board.name === 'My pedal' &&
+        core.board.switches === 7 && core.board.pedals === 1 && !core.board.display.present, JSON.stringify(core.board));
+  const b = await settle(core, core.link.readBoard());
+  check('...and reports it: its rows, the encoder, no battery', JSON.stringify(b.rows) === JSON.stringify(desc.rows) &&
+        b.encoder.present === true && b.battery_adc < 0, JSON.stringify(b));
+  run(core, 200);
+  check('...its switches lit by the first-run rig', core.leds.length === 7, JSON.stringify(core.leds));
+  const screen = boot(JSON.stringify({ ...desc, label_chars: 4, battery: true }));
+  check('...with label_chars, a screen; with a battery, its pin', screen.board.display.present, JSON.stringify(screen.board));
+}
+
 console.log(failed ? `${failed} FAILED` : 'all ok');
 exitWhenIdle(failed ? 1 : 0);

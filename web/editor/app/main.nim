@@ -525,9 +525,16 @@ proc rig_device(d: JsonNode): Device =
   ## connected pedal: added to the rig on connect, kept with its next change (`commit`).
   if pedal != nil and pedal_device_known and not d.own_device: pedal_device else: d.device
 
+var probs_drawn: Device                ## the device the problems were found for (`device_problems`)
+
+proc find_problems() =
+  probs = problems(doc, label_chars()) & device_problems(doc, drawn)
+  probs_drawn = drawn
+  lacking = lacking_parts(drawn)
+
 proc changed() =
   drawn = rig_device(doc)
-  probs = problems(doc, label_chars())
+  find_problems()
   up = pedal_upload(doc)
   storage_set(cstring(RIG_KEY & doc.rig_id), cstring(doc.pretty))
   valid_sel()
@@ -901,9 +908,9 @@ proc stop_sim() =
 
 proc sim_board_of(dv: Device): string =
   ## The board the simulator runs as for a rig drawn for this device: a shipped
-  ## one's own; one described in full, or none, the STD10 (until the host engine
-  ## takes a description).
-  if dv.key notin ["", NO_DEVICE]: dv.key else: ""
+  ## one's own key; one described in full, its description (the host engine builds
+  ## the board from it: `board_from_description`); none, the STD10.
+  if dv.key == "": $device_json(dv) elif dv.key != NO_DEVICE: dv.key else: ""
 
 proc restart_sim() =
   ## Boot with what an upload stores: a fresh pedal with the document on it,
@@ -6595,12 +6602,17 @@ proc pedal_parts(): VNode =
         th()
       if doc.paged:
         builtin_row("Page", "One of its pages: Pick, Next and Previous option change it (Next and Previous go round)", false)
-      builtin_row("Brightness", "0–100%, its lights and screen, for now: its own setting changing, or a restart, ends it", false)
+      if PEDAL_BRIGHTNESS notin lacking:
+        builtin_row("Brightness", "0–100%, its lights and screen, for now: its own setting changing, or a restart, ends it", false)
       builtin_row("Tuner", "Its tuner, on its screen while on: the app's tuner, or gear, sends it the pitch", false)
-      builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
-      builtin_row("On power", "Yes on power (USB), no on its battery", true)
-      builtin_row("Has a battery", "Yes when it has one", true)
+      if PEDAL_BATTERY notin lacking:
+        builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
+        builtin_row("On power", "Yes on power (USB), no on its battery", true)
+        builtin_row("Has a battery", "Yes when it has one", true)
     if not doc.paged: hint("With two pages or more it has a page too.")
+    if PEDAL_BATTERY in lacking:
+      hint((if drawn.present: "The " & drawn.short_name & " has no battery" else: "With no device there's no battery") &
+           ": its charge, On power and Has a battery aren't offered (read anyway, they say 100, yes and no).")
     let stated = doc.states_with
     if stated.len > 0:
       h4: text "Switches with states"
@@ -7089,17 +7101,17 @@ proc page_panel(owner, id: string): VNode =
            else: "It's the only page. Add another with + under the " & who & " to give its pads and knobs a second " &
                  "set of jobs. Its pages are its own: the pedal's, and other controllers', are separate.")
     else:
-      if pedal:
-        hint("The expression pedals and the encoder are the same on every page.")
-        h4: text "When the pedal goes to it"
-        let root = "page:" & id
-        if has_part_steps(root): steps_editor(doc_steps_of(root), root)
-        else:
-          hint("Steps that run whenever the pedal goes to this page: by a switch's step, the encoder or a group (not when it starts on it).")
-          tdiv: part_steps_add(root, "+ Add a step")
+      if pedal: hint("The expression pedals and the encoder are the same on every page.")
       else:
         hint("A pad or knob is the same on every page until its panel says otherwise. A step choosing the " & who &
              "'s Page (Go to, Next, Previous) changes it, from any control; several such steps change several controllers' pages at once.")
+      h4: text "When the " & who & " goes to it"
+      let root = "page:" & page_key(owner, id)
+      if has_part_steps(root): steps_editor(doc_steps_of(root), root)
+      else:
+        hint("Steps that run whenever the " & who & " goes to this page: by " &
+             (if pedal: "a switch's step, the encoder or a group" else: "a step, a group or its tabs here") & " (not when it starts on it).")
+        tdiv: part_steps_add(root, "+ Add a step")
       h4: text "Order"
       order_buttons(k, n, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to, owner)))
       hint("“Next page” and “Previous page” go in this order, and wrap around. Drag the tabs to move them too.")
@@ -7359,6 +7371,7 @@ proc right(): VNode =
 
 proc render(): VNode =
   drawn = rig_device(doc)
+  if drawn != probs_drawn: find_problems()     # (another device: connected, or picked)
   steppers.set_len 0
   drag_lists.set_len 0
   valid_sel()

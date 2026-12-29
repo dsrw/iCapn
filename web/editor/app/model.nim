@@ -368,10 +368,14 @@ proc part_ok*(p: JsonNode, use: PartUse): bool =
   of PU_SET: not p.is_read_only
   of PU_OWN: not p.is_builtin
 
+var lacking*: seq[string]
+  ## The Pedal's built-in parts the open rig's device hasn't (`lacking_parts`): pickers
+  ## leave them out (the editor sets it as the device changes).
+
 proc use_parts*(g: JsonNode, kind: string, use: PartUse): seq[JsonNode] =
-  ## Its parts of a kind a picker offers.
+  ## Its parts of a kind a picker offers (none of the Pedal's the device hasn't).
   for p in g.parts(kind):
-    if p.part_ok(use): result.add p
+    if p.part_ok(use) and not (p.is_builtin and g.is_memory and p.part_id in lacking): result.add p
 
 proc can_use*(g: JsonNode, w: Want, use: PartUse): bool =
   ## Gear a picker offers: one with a part of the kind (a group or nothing: any).
@@ -1835,7 +1839,8 @@ proc part_lists*(d: JsonNode): seq[(string, JsonNode)] =
   ## Steps that giving a part a value runs (key, steps): an option's When
   ## chosen ("do:<gear>/<list>/<option>"), a toggle's When it turns on or
   ## off ("do_on:" / "do_off:<gear>/<toggle>"), a pad's When its color
-  ## changes ("pad:<gear>/<pad>"), a page's ("page:<id>").
+  ## changes ("pad:<gear>/<pad>"), a page's ("page:<id>"; a controller's
+  ## "page:<gear>/<id>": when it goes there, CONTROLLERS.md "Pages").
   for gid in d.gear_ids:
     let g = d.gear(gid)
     for l in g.parts(LISTS):
@@ -1847,6 +1852,9 @@ proc part_lists*(d: JsonNode): seq[(string, JsonNode)] =
         if t{k} != nil: result.add (k & ":" & gid & "/" & t.part_id, t[k])
     for p in g.parts(PADS):
       if p{"do"} != nil: result.add ("pad:" & gid & "/" & p.part_id, p["do"])
+    if gid != PEDAL_ID:
+      for p in g{"pages"}.get_elems:
+        if p{"do"} != nil: result.add ("page:" & gid & "/" & p{"id"}.get_str, p["do"])
   for p in d{"pages"}.get_elems:
     if p{"do"} != nil: result.add ("page:" & p{"id"}.get_str, p["do"])
 
@@ -1857,8 +1865,9 @@ proc part_steps_at(d: JsonNode, root: string): (JsonNode, string) =
   let path = root[colon + 1 .. ^1].split('/')
   case kind
   of "page":
-    for p in d{"pages"}.get_elems:
-      if p{"id"}.get_str == path[0]: return (p, "do")
+    let (home, id) = if path.len == 2: (d.gear(path[0]), path[1]) else: (d, path[0])
+    for p in home{"pages"}.get_elems:
+      if p{"id"}.get_str == id: return (p, "do")
   of "do":
     if path.len == 3:
       let o = d.gear(path[0]).list_part(path[1]).option(path[2])
@@ -1911,6 +1920,8 @@ proc part_steps_words*(d: JsonNode, root: string): (string, string) =
   let path = root[colon + 1 .. ^1].split('/')
   if kind == "page":
     let (p, _) = d.part_steps_at(root)
+    if path.len == 2:                     # a controller's page
+      return ("gear " & path[0], "When the " & d.gear(path[0]).name_of(path[0]) & " goes to " & p.name_of(path[1]))
     return ("page " & path[0], "When the pedal goes to " & p.name_of(path[0]))
   let g = d.gear(path[0])
   let what = "gear " & path[0]

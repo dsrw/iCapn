@@ -2679,6 +2679,15 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     d.ensure_control(pad, p2)["on"] = %*{"press": [{"op": "toggle", "gear": "muff", "part": "boost"}]}
     check d.control(pad, p1)["page"].get_str == p1 and d.control(pad, p2)["page"].get_str == p2
     check not d.problems.any_it(it.blocks)
+    let root = "page:" & id & "/" & p2                  # its page's own steps (when it goes there), as the pedal's
+    check root.is_part_steps
+    d.doc_steps(root).add %*{"op": "toggle", "gear": "muff", "part": "boost"}
+    check d.gear(id)["pages"][1]["do"].len == 1 and d.part_lists.any_it(it[0] == root)
+    check d.part_steps_words(root)[1] == "When the MiniLab 3 goes to " & d.pages(id)[1].name_of(p2)
+    check pedal_upload(d).error == ""
+    d.doc_steps(root).elems.set_len 0
+    d.tidy_part_steps(root)
+    check d.gear(id)["pages"][1]{"do"} == nil
     check pedal_upload(d).error == ""
     # a mirror of one that's its own on each page: the one on the page shown, or whatever page it's on
     let k2 = d.dial_slot(id, "k2")
@@ -2903,6 +2912,33 @@ suite "the device a rig is drawn for":
     d.set_device(device_of_json(%*{"key": "diy"}))
     let now = pedal_upload(d)
     check now.config == was.config and now.program == was.program and rig_key(d) == key
+
+  test "what the device hasn't: its controls past its count (not blocking), the Pedal's battery parts not offered":
+    let d = %*{"gear": {"fx": {"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 5}]}},
+               "controls": [{"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "on"}]}},
+                            {"kind": "switch", "index": 8, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "on"}]}},
+                            {"kind": "expression", "index": 1, "on": {"change": [{"gear": "fx", "part": "on"}]}},
+                            {"kind": "encoder", "on": {"press": [{"op": "toggle", "gear": "fx", "part": "on"}]}}]}
+    check device_problems(d, d.device).len == 0                 # (the STD10: all of them)
+    let sm = device_of_json(%*{"key": "s3_supermini"})          # 6 switches, no jacks, no encoder, no battery
+    let ps = device_problems(d, sm)
+    check ps.map_it(it.what) == @["switch 8", "exp 1", "encoder"] and ps.all_it(not it.blocks)
+    check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there."
+    check device_problems(d, no_device()).len == 4 and
+          device_problems(d, no_device())[0].text.starts_with("With no device, the rig has no footswitches")
+    check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery"] and
+          "brightness" in lacking_parts(no_device())
+    let pg = d.gear(PEDAL_ID)
+    check pg.use_parts(KNOBS, PU_READ).any_it(it.part_id == "battery")
+    lacking = lacking_parts(sm)
+    check not pg.use_parts(KNOBS, PU_READ).any_it(it.part_id == "battery") and
+          not pg.use_parts(TOGGLES, PU_READ).any_it(it.part_id in ["power", "has_battery"]) and
+          pg.use_parts(KNOBS, PU_READ).any_it(it.part_id == "brightness")
+    lacking = @[]
+    var own = parse_json(board_to_json(S3_DEVKITC))             # described in full: READ 3's battery pin
+    own["name"] = %"Mine"
+    own["battery_adc"] = %26
+    check device_of_json(own).battery and device_of_json(device_json(device_of_json(own))).battery
 
 suite "Add gear: the gear list searched":
   proc first(q: string): string =

@@ -64,7 +64,7 @@ const
     # groups (§3), pages (§5a), the rig's events and timers (§6a)
     ("group", @[k"name", k"show", k"sets"]),
     ("page", @[k"id", k"name", k("do", SH_STEPS)]),
-    ("gear page", @[k"id", k"name"]),
+    ("gear page", @[k"id", k"name", k("do", SH_STEPS)]),   # (`do`: when the controller goes to it)
     ("on_midi", @[k"event", k"channel", k("cases", SH_LIST, "on_midi case")]),
     ("on_midi case", @[k"match", k("do", SH_STEPS)]),
     ("timer", @[k"id", k"name", k"ms", k("do", SH_STEPS)]),

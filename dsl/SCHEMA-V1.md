@@ -217,6 +217,10 @@ name and needs none.
   and faders on 1: `{"channel": 1, "pad_channel": 10}`). Pressing a pad, a pad
   you play, and the pedal's own Pad record all go by it. Refused on gear
   without pads and on the Pedal.
+- **`pages`** (a controller: CONTROLLERS.md, "Pages"): its own pages,
+  `[{"id", "name", "do"?}]`, two or more (none: one page); its built-in
+  `page` list is them. `do`: steps run when it goes to that page (a step, a
+  group, the editor's tab; not when it starts on it), as the Pedal's pages'.
 - **`pads`** (PADS.md): `{"id": "a1", "name": "A1", "note": 36, "do": [...]}`.
   Pressed (`press`), Note On `note` velocity 127 on the gear's pads' channel
   (`pad_channel`, else its channel); let go, Note Off. The computer colors it with a Note On on that note (any

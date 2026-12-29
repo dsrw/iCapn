@@ -3935,3 +3935,17 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     m = d.copy                                                          # the pedal's page, not the MiniLab's
     m["controls"][0]["page"] = %"solo"
     expect LowerError: discard split(m, nil)
+    # its page's own steps: when it goes there (by a step, a group or its tab), not when it starts on it
+    var w = d.copy
+    w["gear"]["lab"]["pages"][1]["do"] = %*[{"op": "toggle", "gear": "daw", "part": "play"}]
+    w["controls"].add %*{"kind": "switch", "index": 5, "on": {"press": [{"op": "next", "gear": "lab", "part": "page"}]}}
+    var wl = ready(w)
+    discard wl.took
+    check wl.took.len == 0                                              # (starting on A: nothing)
+    check wl.rt.apply_group("lab.page=b")
+    check wl.took == @["MIDI_CC ch3 31 127"] and wl.controller_page(0) == 1
+    check wl.rt.apply_group("lab.page=a")
+    check wl.took.len == 0
+    wl.switch_edge(4, true, 2000)                                       # switch 5: Next, to B
+    wl.switch_edge(4, false, 2050)
+    check wl.took == @["MIDI_CC ch3 31 0"] and wl.controller_page(0) == 1
