@@ -102,22 +102,26 @@
   window.icapFitShort = (on) => {
     const left = document.getElementById('left');
     for (const el of document.querySelectorAll('#left .fit')) {
-      const z = on && el.closest('.band.on') ? Number(el.dataset.z || 1) : 1;
-      let want = 1;
-      if (on && el.closest('.band.on') && left) {
-        const r = el.getBoundingClientRect(), natural = r.height / z;
-        const room = left.getBoundingClientRect().bottom - (r.top + left.scrollTop) - 8;
-        want = Math.max(0.5, Math.min(1, room / Math.max(1, natural)));
+      // Scaled, it's laid out wider (`width`), which can make it shorter (a controller's
+      // knobs and pads reflow): measured again till it settles, not on the next redraw.
+      for (let pass = 0; pass < 4; pass++) {
+        const z = on && el.closest('.band.on') ? Number(el.dataset.z || 1) : 1;
+        let want = 1;
+        if (on && el.closest('.band.on') && left) {
+          const r = el.getBoundingClientRect(), natural = r.height / z;
+          const room = left.getBoundingClientRect().bottom - (r.top + left.scrollTop) - 8;
+          want = Math.max(0.5, Math.min(1, room / Math.max(1, natural)));
+        }
+        // (a little bigger left be, against churn; smaller always: else it runs past the window)
+        if (want >= z && want - z < 0.01 && (want !== 1 || !el.dataset.z)) break;
+        if (want === 1) { delete el.dataset.z; el.style.transform = el.style.transformOrigin = el.style.marginBottom = el.style.width = ''; break; }
+        el.dataset.z = String(want);
+        const natural = el.getBoundingClientRect().height / z;
+        el.style.transformOrigin = 'top left';
+        el.style.transform = `scale(${want})`;
+        el.style.width = `${100 / want}%`;
+        el.style.marginBottom = `${-(1 - want) * natural}px`;
       }
-      // (a little bigger left be, against churn; smaller always: else it runs past the window)
-      if (want >= z && want - z < 0.01 && (want !== 1 || !el.dataset.z)) continue;
-      if (want === 1) { delete el.dataset.z; el.style.transform = el.style.transformOrigin = el.style.marginBottom = el.style.width = ''; continue; }
-      el.dataset.z = String(want);
-      const natural = el.getBoundingClientRect().height / z;
-      el.style.transformOrigin = 'top left';
-      el.style.transform = `scale(${want})`;
-      el.style.width = `${100 / want}%`;
-      el.style.marginBottom = `${-(1 - want) * natural}px`;
     }
   };
 
