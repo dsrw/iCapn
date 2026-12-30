@@ -6,7 +6,8 @@ set -euo pipefail
 out="$1"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 for f in web/editor/app/index.html web/editor/app/panel.html web/editor/app/app.js web/editor/app/app.css \
-         web/editor/app/pedal.js web/editor/app/drag.js web/editor/app/native.js sim/web/sim.bundle.js; do
+         web/editor/app/pedal.js web/editor/app/drag.js web/editor/app/native.js sim/web/sim.bundle.js \
+         web/icon.svg web/icon-180.png; do
   if [ ! -f "$repo/$f" ]; then echo "error: $f is missing: run web/editor/build.sh first" >&2; exit 1; fi
   mkdir -p "$out/$(dirname "$f")"
   cp "$repo/$f" "$out/$f"

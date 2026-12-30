@@ -39,7 +39,7 @@ targets:
         DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: NO
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon   # (Assets.xcassets: web/icon.svg drawn at 1024)
     dependencies:
       - target: iCapnTuner       # (embedded: its PlugIns)
       - target: iCapnPlugin

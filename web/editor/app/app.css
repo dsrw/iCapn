@@ -170,10 +170,11 @@ a:hover{text-decoration:underline}
 .scr{justify-self:center;align-self:center;width:100%;max-width:150px;padding:6px;border:1px dashed transparent;border-radius:9px;cursor:pointer;position:relative}
 .scr canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57}
 .scr .lcdnote{aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#8b9098;padding:4px}
-.scr:hover:not(.sel) canvas{box-shadow:0 0 0 3px #16181b,0 0 0 4px var(--accent-fill)}
-/* Anything a click takes (a control, gear, a group, a page) gets a thin outline under the mouse, as the
-   screen does; selected, the thick one (.sel). Picking, the targets have their own (.target:hover) */
-.app:not(.picking) #left :is(.sw,.encctl,.exp,.dialc,.padc,.chip,.pill,.ptab):not(.sel):not(.target):hover{border-color:var(--accent-fill)}
+.app:not(.play) .scr:hover:not(.sel) canvas{box-shadow:0 0 0 3px #16181b,0 0 0 4px var(--accent-fill)}
+/* In Select, anything a click selects (a control, gear, a group, a page) gets a thin outline under the
+   mouse, as the screen does; selected, the thick one (.sel). Picking, the targets have their own
+   (.target:hover); in Play, none (a click there plays) */
+.app:not(.play):not(.picking) #left :is(.sw,.encctl,.exp,.dialc,.padc,.chip,.pill,.ptab):not(.sel):not(.target):hover{border-color:var(--accent-fill)}
 .scr.sel{border-style:solid}   /* selected (its panel, Screen): the one outline every selected thing has (.sel), solid */
 .ctlrow .scr{width:clamp(48px,16cqw,96px)}
 .sws.hw .encctl{flex-direction:column;gap:3px;max-width:100%;justify-self:center;text-align:center;padding:4px 2px;min-width:0}
