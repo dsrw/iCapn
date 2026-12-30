@@ -202,6 +202,23 @@ async function scenario(engine, base) {
     await ev(`__t.hit(document.querySelector('#left .scr'), 'sel')`);
     check('...⌘-click (Ctrl): the pedal, its screen at the panel\'s top', await until(`document.querySelector('.right .title')?.textContent === 'The pedal' &&
           !!document.querySelector('.sim.bigscreen canvas#screenbig')`, 2000), await ev(`__t.sel()`));
+    // The turn buttons under it: a click one turn; held, it repeats after a moment, until let go.
+    await ev(`window.__turns = 0; const et = __esim.encoderTurn.bind(__esim);
+      __esim.encoderTurn = (d, n) => { __turns++; return et(d, n); }; 1`);
+    const turnBtn = `document.querySelector('.sim.bigscreen .enc [data-turn="1"]')`;
+    const ptr = (type, el) => ev(`(${el}).dispatchEvent(new PointerEvent('${type}', { bubbles: true, button: 0, pointerType: 'touch' })); 1`);
+    await ptr('pointerdown', turnBtn); await ptr('pointerup', turnBtn);
+    await sleep(700);
+    check('a turn button, pressed: one turn', (await ev(`__turns`)) === 1, String(await ev(`__turns`)));
+    await ptr('pointerdown', turnBtn);
+    await sleep(250);
+    const early = await ev(`__turns`);
+    await sleep(900);
+    await ptr('pointerup', turnBtn);
+    const heldTurns = await ev(`__turns`);
+    await sleep(500);
+    check('...held: a moment, then it repeats until let go', early === 2 && heldTurns >= 7 && (await ev(`__turns`)) === heldTurns,
+          JSON.stringify({ early, heldTurns, after: await ev(`__turns`) }));
     await ev(`__t.setting('edit')`);
     await until(`!__t.play() && getComputedStyle(document.querySelector('#left .sw')).cursor !== 'pointer'`, 2000);
 

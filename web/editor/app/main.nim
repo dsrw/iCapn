@@ -2022,6 +2022,17 @@ proc step_tick() =
   inc step_hold.n
   step_hold.timer = set_timeout(step_tick, if step_hold.n > 12: 30 else: 90)
 
+var turn_timer = -1                ## a turn button held: its repeat's timer (-1: none)
+
+proc turn_stop() =
+  if turn_timer >= 0: clear_timeout(turn_timer)
+  turn_timer = -1
+
+proc turn_held(dir, n: int) =
+  ## A turn button held: a click now, then again and again (faster after a few), until it's let go.
+  turn(dir)
+  turn_timer = set_timeout(proc () = turn_held(dir, n + 1), (if n == 0: 400 elif n < 8: 110 else: 60))
+
 proc step_start(ev: Event) =
   ## − / + pressed: one step now; held, it repeats after 400 ms and speeds up.
   let b = ev.step_button_of
@@ -8067,7 +8078,10 @@ proc start() =
       enc_down("pedal", ev.client_y)
     if ev.closest_data("[data-hold]", "hold") != "": sim_hold()
     let dir = ev.closest_data("[data-turn]", "turn")
-    if dir != "": turn(parse_int($dir)))
+    if dir != "":                            # (held: it repeats, after a moment, as − and + do)
+      ev.prevent_default()
+      turn_stop()
+      turn_held(parse_int($dir), 0))
   # Over the pedal (a narrow window), the panel closes at a click on the pedal's side that
   # selects nothing (in Play, a press; in Select, something that can't be): not the top
   # bar, a menu or a field.
@@ -8182,9 +8196,9 @@ proc start() =
       drag_swallow = false
       ev.swallow)
   listen("pointerdown", step_start)
-  listen("pointerup", proc (ev: Event) = step_end())
-  listen("pointercancel", proc (ev: Event) = step_end())
-  listen("blur", proc (ev: Event) = step_end())
+  listen("pointerup", proc (ev: Event) = (step_end(); turn_stop()))
+  listen("pointercancel", proc (ev: Event) = (step_end(); turn_stop()))
+  listen("blur", proc (ev: Event) = (step_end(); turn_stop()))
   listen("mousedown", proc (ev: Event) =
     if open_menu != "" and not ev.inside(".menuwrap"):
       open_menu = ""
