@@ -17,7 +17,6 @@ import ../core
 
 import ../models/[config, controls, palette, midi]
 import ./learn
-from ../demo_rigs_data import DEMO_NAMES
 
 export learn
 
@@ -132,11 +131,11 @@ type
 
   RigRequest* = enum
     ## What the menus ask core0 to do with saved rigs (`ui_core` sends it).
-    RQ_NONE, RQ_SAVE, RQ_LOAD, RQ_DELETE
+    RQ_NONE, RQ_SAVE, RQ_LOAD, RQ_DELETE, RQ_NEW
 
   SavedEntry* = object
     ## A saved rig as Load rig lists it (core0's, through the status).
-    serial*: int                 ## its serial (`rig_store`), or DEMO_SERIAL + k: demo rig k
+    serial*: int                 ## its serial (`rig_store`)
     name*: string
 
   KnobEditView* = object
@@ -209,20 +208,20 @@ type
     knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
     end_knob_edit*: bool       ## a hold on home while they are: back out of it (`ui_core` tells core0)
     learn*: LearnState         ## MIDI learn's walkthrough (SC_LEARN)
-    keeps_rigs*: bool          ## the pedal keeps saved rigs (else no Save rig, and Load rig has the demos)
+    keeps_rigs*: bool          ## the pedal keeps saved rigs (else no Save rig nor Load rig)
     saved*: seq[SavedEntry]    ## the saved rigs, by name (core0's; the first SAVED_MAX)
     saved_more*: int           ## ...and how many more it keeps, not listed
     saved_as*: int             ## the serial of the saved rig with this rig's name (-1: none)
     saved_room*: bool          ## there's room for another
     saved_pick*: SavedEntry    ## the one picked in Load rig (SC_SAVED_RIG)
     rig_note_seen*: uint8      ## core0's last saved-rig outcome, said
-    rig_request*: RigRequest   ## a Save, Load or Delete for core0 (`ui_core` sends it, after the config)
+    rig_request*: RigRequest   ## a Save, Load, Delete or New rig for core0 (`ui_core` sends it, after the config)
     rig_request_serial*: int   ## ...the saved rig's serial
     page*: int                 ## the page the pedal's on (core0's): Controls edits its switches
     page_pick*: int            ## the page Pages opened (SC_PAGE)
     group_pick*: int           ## the group Groups opened (SC_GROUP: 1..MAX_SWITCH_GROUPS)
     go_page_request*: int      ## a page for core0 to go to (`ui_core` sends it, after the config; -1: none)
-    fresh_request*: bool       ## Factory reset, New rig: core0 starts the rig afresh, what it kept of
+    fresh_request*: bool       ## Factory reset: core0 starts the rig afresh, what it kept of
                                ## its state dropped (`ui_core` sends it, after the config)
     tuner_request*: bool       ## Setup's Tuner: core0 opens it (`ui_core` sends it); its screen comes
                                ## with core0's status, as from a switch
@@ -293,18 +292,9 @@ proc chan_str(c: MidiChannel): string = $int(c)
 const PAGE_NAME_CHARS* = 12
   ## The longest page name the keyboard makes.
 
-const DEMO_SERIAL* = 1 shl 30
-  ## Load rig's serial for the firmware's demo rig k (`demo_rigs_data`): DEMO_SERIAL + k
-  ## (CMD_LOAD_RIG's `arg`; a saved rig's serial is never so big).
-
 proc more_rows*(self: Ui): int =
   ## Load rig's note of the saved rigs it doesn't list (0 or 2 rows).
   if self.saved_more > 0: 2 else: 0
-
-proc demo_row_base*(self: Ui): int =
-  ## Load rig's row of the first demo rig: after the saved rigs (or the note that there
-  ## are none yet).
-  (if self.saved.len == 0 and self.keeps_rigs: 2 else: self.saved.len) + self.more_rows
 
 proc saved_label*(name: string): string =
   ## A saved rig's name as the menus show it.
@@ -609,18 +599,16 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_RIG_NEW, "New rig")
     if self.keeps_rigs:                     # (rig_store.nim: a pedal that keeps rigs)
       result.add action_item(AC_RIG_SAVE, "Save rig")
-    result.add nav_item(AC_RIG_LOAD, "Load rig")   # (the demo rigs, on any pedal)
+      result.add nav_item(AC_RIG_LOAD, "Load rig")
   of SC_SAVED_RIGS:
-    # Row k is saved rig k (`saved`); none: how to keep one. Then the demo rigs
-    # (`demo_row_base` on).
-    if self.saved.len == 0 and self.keeps_rigs:
+    # Row k is saved rig k (`saved`); none: how to keep one.
+    if self.saved.len == 0:
       result.add note_item("No saved rigs yet:")
       result.add note_item("Save rig keeps this one")
     for r in self.saved: result.add nav_item(AC_SAVED_OPEN, saved_label(r.name))
     if self.saved_more > 0:                 # (past what core1 is sent: the editor lists them)
       result.add note_item("And " & $self.saved_more & " more:")
       result.add note_item("the editor lists them")
-    for name in DEMO_NAMES: result.add nav_item(AC_SAVED_OPEN, "Demo: " & name)
   of SC_PAGES:
     # Row k is page k (the one the pedal's on says so); then Add page.
     if not cfg.paged_rig:
@@ -651,7 +639,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add note_item("Footswitches", members_str(cfg.group_members(n)))
   of SC_SAVED_RIG:
     result.add action_item(AC_SAVED_LOAD, "Load")
-    if self.saved_pick.serial < DEMO_SERIAL: result.add action_item(AC_SAVED_DELETE, "Delete")
+    result.add action_item(AC_SAVED_DELETE, "Delete")
   of SC_DISPLAY:
     let s = cfg.system
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)

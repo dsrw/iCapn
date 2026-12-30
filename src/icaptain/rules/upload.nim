@@ -2,7 +2,7 @@
 ## from the default config: the rules program and the config blob
 ## (UNIFIED-CONFIG.md, SYSEX.md), or why it can't be one. Every upload is made
 ## here, the same way: the editor's (to a pedal and to the simulator), `rulesc
-## upload`, the demo rigs the firmware carries (tools/demo_rigs.nim) and the tests.
+## upload` and the tests.
 ## The document goes as `playable` has it (unfinished steps left out), and the
 ## program is verified, as the pedal would. Host side only.
 

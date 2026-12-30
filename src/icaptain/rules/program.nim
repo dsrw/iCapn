@@ -660,7 +660,7 @@ const
     ## the editor takes comes near it now: its program and its source (in the
     ## config) fill their 16 KB first. The most found is about 2.3 KB (141
     ## timers, whose source fills the config); the most memories (116, each
-    ## with the one a group's `store` keeps) about 1 KB; the demo rigs 52-204
+    ## with the one a group's `store` keeps) about 1 KB; the examples 52-204
     ## bytes. So it bounds only a v0.2 tree sent by `rulesc` (about 2000
     ## memories, or 500 timers), which, replaced live, has the old program's
     ## working memory, what's kept of it (`Runtime.keep`: 16 bytes a memory, so

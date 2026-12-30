@@ -19,9 +19,6 @@ from ../src/icaptain/rules/standard import compile_standard, with_standard
 from ../src/icaptain/models/midi import MidiKind
 from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
-from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
-from ../tools/demo_rigs import DEMOS, demo_doc, bundle
-from ../src/icaptain/inflate import Inflater, add_in, add_out, inflate, InflateStatus, IS_DONE
 from ../tools/gear_library import OUT_FILE, library_source, records, check_record, load_openmidi, load_sidecars, assemble,
   parse_device, parse_meanings, find, convert, without_sources, CcKind, CcFrom, ParsedCc, ParsedDevice, OpenMidi, CC_RANGE, CC_TOGGLE,
   CC_MOMENTARY, CC_TRIGGER, CC_CHOICE, FROM_PROSE, FROM_ENTRIES, FROM_ENTRY, FROM_RANGE
@@ -175,24 +172,6 @@ suite "the gear library (db/openmidi, db/gear)":
     d2.apply_template(id2, "line6_hxone")                                # "PC 000-127 load presets 000-127"
     let pre = d2.gear(id2).list_part("preset")
     check pre["send"].get_str == "pc" and pre.options.len == 8 and pre.options[0]["name"].get_str == "PC 0"
-
-suite "the firmware's demo rigs":
-  test "each is what the editor would send now (else: nim c -r tools/demo_rigs.nim)":
-    check DEMOS.len == DEMO_RIGS.len and DEMO_NAMES.len == DEMO_RIGS.len
-    for k, name in DEMOS:
-      let up = upload(demo_doc(name))
-      check up.error == ""
-      check DEMO_RIGS[k].name == DEMO_NAMES[k] and DEMO_RIGS[k].name == demo_doc(name)["name"].get_str
-      # Deflated by zlib, inflated by the pedal's own decoder: the bundle it is now.
-      let want = bundle(up.config, up.program)
-      let stored = DEMO_RIGS[k].stored
-      var got = new_string(DEMO_RIGS[k].raw)
-      var z: Inflater
-      z.add_in(stored.cstring, stored.len)
-      z.add_out(got.cstring, got.len)
-      check z.inflate() == IS_DONE and z.total == got.len
-      check got == want                          # stale: run tools/demo_rigs.nim
-      check demo_doc(name){"editor"} == nil      # a rig of its own when loaded
 
 suite "examples":
   test "every example uploads, and has no problems":

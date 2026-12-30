@@ -603,7 +603,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
   do_assert offset mod PAGE_LEN == 0 and in_rig_areas(offset, uint32(page.len), self.flash_bytes)
   region_program(offset, page)
 
-# --- the rules program, made in place (a saved or demo rig's, inflated) ------------
+# --- the rules program, made in place (a saved rig's, inflated) ------------
 
 proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
   ## Where a program of up to RULES_REGION - 12 bytes is made, to be kept

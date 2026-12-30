@@ -34,6 +34,10 @@ Save as a file writes it), on every device signed in to the same iCloud account
 - **Names.** A rig renamed renames its file; another of the same name is `<name> 2.json`; what a
   file name can't hold (`/`, `:`) is `-`. A rig put in the folder by hand without an id gets one
   from its file name. Which rig was open and the list's order are the app's or the plugin's own.
+- **A pedal's rigs.** Connected to a pedal that keeps rigs, the toolbar's rig menu lists its rigs
+  with these, one row a rig by its id, the exceptions marked under their names (*Only here*,
+  *Only on the pedal*), and Remove from pedal for the open one (`PEDAL-CONNECT.md`, "Your rigs:
+  one list"). The files are the rigs here: one only on the pedal becomes a file when it's opened.
 - **Edited on two devices while one was offline:** iCloud keeps both; the newer edit stays the
   rig, and the other becomes a rig of its own beside it, `<name> (from <device>)`, so nothing is
   lost and either can be deleted.

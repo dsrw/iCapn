@@ -693,7 +693,7 @@ an empty rig on no device ("My rig", `{"key": "none"}`), and where the drawing g
 **Start a rig** card while the rig has nothing (no device, gear, controls or groups):
 **Connect** (a pedal connected draws the rig for itself, as above), **Add an iCap'n** (Add
 gear, its iCap'n first) and **Open an example** (Clovis Comet, in the empty rig's place).
-The examples and the firmware's demo rigs keep their device (the STD10). `?example` on the
+The examples keep their device (the STD10). `?example` on the
 editor's address (or `?example=<id>`, `snapshot-groups`, say) opens that example instead, on a
 first launch only: the editor's tests start from the band rig so.
 (`node sim/editor_gear_change_selftest.mjs`.)
@@ -979,8 +979,13 @@ What it costs, today:
   the memory they share instead, so it never comes up as an error.
 - The editor keeps several rigs (the name menu lists them; each has an id of
   its own, `editor.id`, made when it's created). Examples and files open as
-  new rigs, so nothing replaces the one you're on; deleting one offers Undo.
-  Each rig has its own undo history, starting empty when it's opened.
+  new rigs, so nothing replaces the one you're on; an example opens under the
+  name it's listed with (the document's own; what it shows beside it, in
+  small type). Deleting one offers Undo. Each rig has its own undo history,
+  starting empty when it's opened. Connected to a pedal that keeps rigs, the
+  list is both places' rigs, one row a rig, marked only where it's in one
+  (`PEDAL-CONNECT.md`, "Your rigs: one list"): there are no rigs built into
+  the pedal, the examples are the rigs to start from.
 - Connecting to a pedal syncs the rig through a dialog when the two differ
   (`PEDAL-CONNECT.md`).
 

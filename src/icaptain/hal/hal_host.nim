@@ -196,7 +196,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
   let o = int(offset - HOST_RIGS_AT)
   for k in 0 ..< page.len: host_io.rigs[o + k] = host_io.rigs[o + k] and page[k]
 
-# --- the rules program, made in place (a saved or demo rig's, inflated) ------------
+# --- the rules program, made in place (a saved rig's, inflated) ------------
 
 var host_stage: seq[uint8]
 

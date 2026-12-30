@@ -2,11 +2,11 @@
 ## brings back, and what Setup > Rig > New rig starts from (its rig part: the
 ## pedal's own settings stay). Plain, and all the pedal's own: each switch turns
 ## a CC on and off, in its own color; nothing runs in a program. (Rigs to start
-## from are the demo rigs, `demo_rigs_data`, in Load rig.)
+## from are the editor's examples.)
 ##
 ## `clovis_comet` is the owner's live rig as it was first built in (SPEC §3c),
 ## kept as the tests' rig: a boot message, a palette of its own, a two-color
-## switch. (The demo rig of that name is the document the editor made since.)
+## switch. (The editor's example of that name is the document made since.)
 ##
 ## Note (resolved ambiguity): the Clovis rig uses a distinct **feedback channel
 ## (ch16)** while sending on ch1 (SPEC §3c). v1's frozen control model (§4a)

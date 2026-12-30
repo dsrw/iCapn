@@ -1,7 +1,6 @@
 ## Raw deflate (RFC 1951) encoding, small: what the pedal's own Save rig keeps
 ## (`rig_store`), read back by `inflate`. (The editor's rigs come deflated by
-## the browser, `CompressionStream('deflate-raw')`, and the demo rigs by zlib,
-## `tools/demo_rigs.nim`: either inflates the same.)
+## the browser, `CompressionStream('deflate-raw')`: either inflates the same.)
 ##
 ## Written for this project from RFC 1951 (MIT, as the rest of it). LZ77 over
 ## a hash of three bytes with a short chain (`WINDOW` back), then one block in

@@ -3,7 +3,6 @@
 
 import std/[unittest, strutils, sequtils]
 import ../src/icaptain/core
-from ../src/icaptain/demo_rigs_data import DEMO_NAMES
 import ../src/icaptain/json_min
 import ../src/icaptain/[config_json, board_io]
 import ../src/icaptain/engine
@@ -577,7 +576,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.system.boot_message.len == 1
     check cfg.system.boot_message[0] == cc(16, 119, 127)
 
-  test "New rig asks, then the factory rig takes this one's place":
+  test "New rig asks, then core0 makes the factory rig take this one's place":
     cfg.system.name = "Mine"
     ui.push(SC_RIG)
     ui.sel = ui.item_row(cfg, AC_RIG_NEW)
@@ -586,7 +585,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.confirm_sel = 0          # (No is chosen first)
     ui.click(cfg)                      # Yes
     check ui.screen == SC_MAIN
-    check cfg.system.name == clovis_comet().system.name
+    check ui.rig_request == RQ_NEW and cfg.system.name == "Mine"   # (core0's: its config comes back)
+    ui.rig_request = RQ_NONE
 
   test "palette grid: + tile appends a color":
     ui.push(SC_PALETTE)
@@ -1362,7 +1362,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System", "Tuner"]
     ui.on(SC_RIG)
     check ui.labels(cfg) == @["Controls", "Pages", "Groups", "MIDI Teach", "Palette", "Footswitches", "Status", "MIDI log",
-                              "Off brightness", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)
+                              "Off brightness", "Encoder", "Boot message", "New rig"]   # (no saved rigs here)
     ui.keeps_rigs = true                               # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
     check screen_title(ui, cfg) == FACTORY_RIG_NAME   # the rig's name is its title
@@ -1376,21 +1376,16 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_SYSTEM)
     check ui.labels(cfg) == @["About iCap'n", "Charge battery", "Factory reset", "Hardware probe"]
     ui.on(SC_SAVED_RIGS)
-    var demos: seq[string]
-    for n in DEMO_NAMES: demos.add "Demo: " & n
-    check demos.len >= 3 and "Demo: Band rig" in demos
-    check ui.labels(cfg) == @["No saved rigs yet:", "Save rig keeps this one"] & demos
+    check ui.labels(cfg) == @["No saved rigs yet:", "Save rig keeps this one"]   # (the editor's examples: no demos)
     check screen_title(ui, cfg) == "Load rig"
     ui.saved = @[SavedEntry(serial: 3, name: "Band"), SavedEntry(serial: 1, name: "")]
-    check ui.labels(cfg) == @["Band", "No name"] & demos
+    check ui.labels(cfg) == @["Band", "No name"]
+    ui.sel = 1
+    ui.click(cfg)
+    check ui.screen == SC_SAVED_RIG and ui.saved_pick == SavedEntry(serial: 1, name: "")
     ui.saved_pick = ui.saved[0]
     ui.on(SC_SAVED_RIG)
     check ui.labels(cfg) == @["Load", "Delete"] and screen_title(ui, cfg) == "Band"
-    ui.on(SC_SAVED_RIGS)
-    ui.sel = 3                                         # the second demo: Load only (it can't go)
-    ui.click(cfg)
-    check ui.screen == SC_SAVED_RIG and ui.saved_pick == SavedEntry(serial: DEMO_SERIAL + 1, name: DEMO_NAMES[1])
-    check ui.labels(cfg) == @["Load"]
     ui.saved = @[]
 
   test "the rig's part of system.json is what the fingerprint counts":
@@ -1448,7 +1443,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_SETUP and ui.sel == setup_row(AC_NAV_RIG)
     ui.click(cfg)
     check ui.screen == SC_RIG and ui.sel == 0          # on Controls
-    ui.rotate(cfg, -2)                                 # up from the top: the last row (Load rig), then New rig
+    ui.rotate(cfg, -1)                                 # up from the top: the last row (no saved rigs here: New rig)
     check ui.items(cfg)[ui.sel].act == AC_RIG_NEW
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
@@ -1475,7 +1470,8 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_RIG and cfg == was
     ui.click(cfg); ui.confirm_sel = 0; ui.click(cfg)   # Yes
     check ui.screen == SC_MAIN and ui.stack.len == 1
-    check same_rig(cfg, factory_rig()) and cfg.system.brightness == 25   # the pedal's own kept
+    check ui.rig_request == RQ_NEW and cfg == was      # core0 makes it (test_rig_store: the pedal's own kept)
+    ui.rig_request = RQ_NONE
 
   test "Save rig: a new one at once; one of its name, or no room, asks first":
     ui.keeps_rigs = true

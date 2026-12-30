@@ -31,12 +31,12 @@ const
   FOLDED_KEY = "icapn-folded:"      ## & rig id: its drawings folded to their headings, "pedal,id"
   SHORT_TAB_KEY = "icapn-short-tab"  ## a short window's section of the left, kept
   THRU_KEY = "icapn-thru"           ## {port name: passed to and from the pedal or not}, where not the default
-  EXAMPLE_DOCS = [
-    ("band-rig", "Band rig: three pages", static_read("../../../dsl/examples/band-rig.json")),
-    ("clovis-comet", "Clovis Comet", static_read("../../../dsl/examples/clovis-comet.json")),
-    ("demo-pedal", "Helix demo", static_read("../../../dsl/examples/demo-pedal.json")),
-    ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
-    ("loop-modes", "Loop modes: if and else if", static_read("../../../dsl/examples/loop-modes.json"))]
+  EXAMPLE_DOCS = [  ## (id, name: the document's own, which it opens as; what it shows; the document)
+    ("band-rig", "Band rig", "three pages", static_read("../../../dsl/examples/band-rig.json")),
+    ("clovis-comet", "Clovis Comet", "", static_read("../../../dsl/examples/clovis-comet.json")),
+    ("demo-pedal", "Helix demo", "", static_read("../../../dsl/examples/demo-pedal.json")),
+    ("snapshot-groups", "Snapshot groups", "songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
+    ("loop-modes", "Loop modes", "if and else if", static_read("../../../dsl/examples/loop-modes.json"))]
   PEDAL_OFF_KEY = "icapn-pedal-off" ## "1": Disconnect was pressed, so loading doesn't connect
   LAB_POPUP_MS = 2000               ## a MiniLab's popup shows about this long, then its text (CONTROLLERS.md)
 
@@ -262,15 +262,18 @@ proc download_firmware(failed: proc (words: cstring)) {.
   ## The carried firmware as a uf2, to flash by hand (fetched, then saved).
 proc update_pedal(p: JsSim, progress: proc (done, total: int), finished: proc (ok: bool, words: cstring)) {.
   importjs: "((p, pr, d) => p.update({onProgress: (a, b) => pr(a, b)}).then((r) => d(!!r.ok, r.error || ''), (e) => d(false, String((e && e.message) || e))))(#, #, #)".}
-proc keeps_rigs(p: JsSim): bool {.importjs: "((p) => !!(p.info && p.info.savedRigs))(#)".}
-  ## It keeps rigs of its own (Setup > Rig > Save rig; SYSEX.md, "Saved rigs").
+proc keeps_rigs(p: JsSim): bool {.
+  importjs: "((p) => !!(p.info && p.info.savedRigs) && !(window.icapPlugin && p.info.firmware && p.info.firmware.build === '00000000'))(#)".}
+  ## It keeps rigs of its own (Setup > Rig > Save rig; SYSEX.md, "Saved rigs"). (The plugin's
+  ## own engine keeps none of yours, apple/PLUGIN.md: its rigs are the app's files.)
 proc saved_rigs_of(p: JsSim, done: proc (json: cstring)) {.
   importjs: "((p, d) => p.link.savedRigs().then((r) => d(JSON.stringify(r)), () => d('')))(#, #)".}
 proc read_saved_rig(p: JsSim, serial: int, done: proc (config, program: seq[int], ok: bool)) {.
   importjs: "((p, s, d) => p.link.readSavedRig(s).then((r) => d(Array.from(r.config), Array.from(r.program), true), () => d([], [], false)))(#, #, #)".}
-proc save_rig_on(p: JsSim, program, config: seq[int], done: proc (code: int)) {.
-  importjs: "((p, pr, c, d) => p.link.saveRig({config: Uint8Array.from(c), program: Uint8Array.from(pr)}).then(() => d(0), (e) => d((e && e.code) || -1)))(#, #, #, #)".}
-  ## Kept on the pedal under its name (0: done; 12: no room; else it failed).
+proc save_rig_on(p: JsSim, program, config: seq[int], replace: int, done: proc (code: int)) {.
+  importjs: "((p, pr, c, r, d) => p.link.saveRig({config: Uint8Array.from(c), program: Uint8Array.from(pr)}, {replace: r}).then(() => d(0), (e) => d((e && e.code) || -1)))(#, #, #, #, #)".}
+  ## Kept on the pedal under its name, over its saved rigs of that name or id and `replace`
+  ## (0: none) (0: done; 12: no room; else it failed).
 proc delete_saved_rig(p: JsSim, serial: int, done: proc (ok: bool)) {.
   importjs: "((p, s, d) => p.link.deleteSavedRig(s).then(() => d(true), () => d(false)))(#, #, #)".}
 proc midi_allowed(done: proc (ok: bool)) {.
@@ -400,6 +403,13 @@ var
   learn_timer = 0
   deleted_rig = ""                ## the rig just deleted while connected: the pedal's, it goes without asking
   pedal_saved: JsonNode           ## the connected pedal's saved rigs (RIGS: {count, free, total, rigs}), as last read; nil: not yet
+  pedal_full: seq[string]         ## rigs opened while connected the pedal had no room to keep (this connection)
+  keep_id = ""                    ## the rig opened while connected, to keep on the pedal once it plays it (`keep_on_pedal`)
+  keep_replace = 0                ## ...over this saved rig of the pedal's (0: none, or its own copy, which the pedal keeps)
+  sync_copy = 0                   ## the dialog's pedal rig is its saved rig of this serial (0: the one it plays)
+  listed_for = ""                 ## the rig open when the pedal's list was last asked for
+  pedal_saving = 0                ## saves on the pedal on their way (an upload waits for them: one transfer at a time)
+  pedal_uploads = 0               ## uploads to the pedal on their way, whichever `Live` sent them (a save, or another's upload, waits)
 
 proc say(text: string, act: proc () = nil, label = "Undo") =
   notice = text
@@ -659,6 +669,8 @@ proc show(d: JsonNode) =
   rig_order.keep_it_if(it != d.rig_id)
   rig_order.insert(d.rig_id, 0)
   save_rigs()
+  keep_id = if pedal != nil: d.rig_id else: ""   # opened while connected: kept on the pedal too
+  keep_replace = 0
   stop_sim()                    # another rig: a fresh pedal, not this one's state
   pedal_ready = false           # (a real pedal: decided again, below)
   changed()
@@ -680,17 +692,20 @@ proc first_rig(): JsonNode =
   result = new_doc("My rig")
   result.set_device(no_device())
 
+proc all_names(): seq[string]
+
 proc add_rig(d: JsonNode, name = "") =
   ## A new rig, opened. (Its id is new even when the file it came from had one.)
   var x = d
-  if version_error(x) != "": x = parse_json(EXAMPLE_DOCS[0][2])
+  if version_error(x) != "": x = parse_json(EXAMPLE_DOCS[0][3])
   x = x.copy
   x.set_rig_id($fresh_id())
-  x["name"] = %unused_name(if name != "": name else: x.rig_name, rig_names())
+  x["name"] = %unused_name(if name != "": name else: x.rig_name, all_names())
   show(x)
 
-proc delete_rig() =
-  ## This rig goes (Undo brings it back); the last opened before it opens.
+proc delete_rig(also: proc () = nil) =
+  ## This rig goes (Undo brings it back, and `also`: the pedal's copy); the last opened
+  ## before it opens.
   let gone = doc.copy
   if pedal != nil and pedal_state == "connected": deleted_rig = gone.rig_id   # (the pedal's: no question)
   storage_drop(cstring(RIG_KEY & doc.rig_id))
@@ -701,7 +716,9 @@ proc delete_rig() =
     if next == nil: rig_order.delete 0
   if next == nil: add_rig(first_rig())          # (none left: a start, as a new user's)
   else: show(next)
-  say("Deleted " & gone.rig_name & ".", proc () = show(gone))
+  say("Deleted “" & gone.rig_name & "”.", proc () =
+    if also != nil: also()
+    show(gone))
 
 proc storage_changed(key: string) =
   ## Another tab changed the stored rigs: follow it (the rig open here, too).
@@ -733,7 +750,7 @@ proc start_rigs() =
   var d: JsonNode = nil
   if rig_order.len == 0:
     let ex = $url_example()
-    for (id, _, text) in EXAMPLE_DOCS:
+    for (id, _, _, text) in EXAMPLE_DOCS:
       if d == nil and (id == ex or ex == "*"): d = parse_json(text)
     if d == nil: d = first_rig()              # (a new user: an empty rig, and Start a rig)
     d.set_rig_id($fresh_id())
@@ -813,6 +830,9 @@ const PEDAL_RIG_OLD = "The pedal's rig was saved in an older format, so it can't
                     "Sending this rig replaces it."
 
 proc pedal_rig(p: JsSim): PedalRig
+proc keep_on_pedal()
+proc load_pedal_saved()
+proc send_to_pedal()
 proc open_text(t: string)
 proc live_take(l: Live)
 proc page_in_step()
@@ -981,6 +1001,7 @@ proc live_send(l: Live) =
   if l.moved or (not l.is_sim and l.to.pedal_rig.fingerprint notin ["", l.seen]):
     l.live_take()
     return
+  if not l.is_sim and (pedal_saving > 0 or pedal_uploads > 0): return   # (one transfer at a time: after it, `save_on` / below)
   if l.retry != 0:
     clear_timeout(l.retry)
     l.retry = 0
@@ -989,8 +1010,12 @@ proc live_send(l: Live) =
   for b in pu.program: bytes.add int(b)
   let to = l.to
   let id = doc.rig_id
+  if not l.is_sim: inc pedal_uploads
   to.upload(bytes, byte_list(pu.config), proc (status: int) =
     l.uploading = false
+    if not l.is_sim:
+      dec pedal_uploads
+      if pedal_live != l and pedal_uploads == 0: send_to_pedal()   # (another's, held back by this one)
     if to != l.to or not l.live_ok: return
     case status
     of 1:
@@ -1003,6 +1028,8 @@ proc live_send(l: Live) =
         doc.record_sync fp
         storage_set(cstring(RIG_KEY & doc.rig_id), cstring(doc.pretty))
       page_in_step()
+      if not l.is_sim:                       # (another rig on it: the one it played may be saved since)
+        if id != listed_for: load_pedal_saved() else: keep_on_pedal()
     of 2:
       if l.retry == 0 and not l.is_sim and fp != l.sent:   # (not for saying they're in step)
         say("The pedal's menus are in use: this change goes to it once they're done.")
@@ -1045,6 +1072,7 @@ proc took_other(l: Live, pd: JsonNode, blob: string, prog: seq[uint8], fp: strin
   l.held = Upload(config: in_step(blob), program: prog, fingerprint: blob_fingerprint(blob))
   l.mark = not l.is_sim
   pedal_ready = true
+  if not l.is_sim: load_pedal_saved()          # (it kept the one it played: its list again)
   say("The pedal loaded “" & doc.rig_name & "”: it's open here" &
       (if kept != "": " (your version of it is “" & kept & "”)." else: "."))
 
@@ -1125,8 +1153,10 @@ proc test_commit(text: cstring) {.exportc: "icapCommit".} =
   redraw()
 
 proc send_to_pedal() =
-  ## Live sync with the real pedal (once they're synced): `live_send`.
+  ## Live sync with the real pedal (once they're synced): `live_send`; and the rig opened
+  ## kept there, once it plays it (`keep_on_pedal`).
   if pedal_live != nil: pedal_live.live_send()
+  keep_on_pedal()
 
 proc update_sim() =
   ## The document's new version, sent to the running pedal as an upload: it
@@ -2801,133 +2831,290 @@ proc enc_button(rel: seq[(string, string)]): VNode =
 # with its own handlers is built by a proc of its own.)
 
 proc example_item(k: int): VNode =
-  button_to(EXAMPLE_DOCS[k][1], proc () =
-    add_rig(parse_json(EXAMPLE_DOCS[k][2])), "item",
-    "A copy of the example, as a rig of your own")
-
-proc rig_item(id: string): VNode =
-  let d = stored_rig(id)
-  let here = id == doc.rig_id
-  let name = if here: doc.rig_name elif d != nil: d.rig_name else: "(unreadable)"
-  build_html(button(class = if here: "item on" else: "item", `aria-current` = (if here: "true" else: "false"))):
-    text (if here: "✓ " else: "") & name
+  build_html(button(class = "item", title = "A copy of the example, as a rig of your own")):
+    text EXAMPLE_DOCS[k][1]
+    if EXAMPLE_DOCS[k][2] != "": small(class = "tag"): text EXAMPLE_DOCS[k][2]
     proc onclick(ev: Event, n: VNode) =
       open_menu = ""
-      open_rig(id)
+      add_rig(parse_json(EXAMPLE_DOCS[k][3]), EXAMPLE_DOCS[k][1])
 
-# --- the pedal's saved rigs (Setup > Rig > Save rig on it; SYSEX.md, "Saved rigs") --------------
+# --- your rigs: here and on the pedal (PEDAL-CONNECT.md, "Your rigs"; SYSEX.md, "Saved rigs") ------
+# One list: the rigs here (this browser's storage, or the app's files) and, with a pedal
+# connected, the rigs it keeps, one row a rig by its id. Only the open rig is copied: opened
+# while connected, it's played and kept on the pedal too (`keep_on_pedal`); the pedal keeps
+# its copy up to date itself when another takes its place (FIRMWARE-CHANGES 110).
 
 proc pedal_keeps(): bool = pedal != nil and pedal_state == "connected" and pedal.keeps_rigs
 
-proc load_pedal_saved() =
-  ## What the pedal keeps, read again (the menu shows it).
-  if not pedal_keeps(): return
-  let p = pedal
-  p.saved_rigs_of(proc (j: cstring) =
-    if p != pedal: return
-    pedal_saved = try: parse_json($j) except: new_j_object()
-    redraw())
+proc pedal_listed(): bool = pedal_keeps() and pedal_saved != nil
+  ## The pedal's rigs are known (read since it connected): the list is both places'. Not
+  ## connected, it's this one's alone: nothing's guessed.
 
-proc open_saved(serial: int, name: string) =
-  ## One the pedal keeps, opened here: as one of yours if it is one (that
-  ## version), else as a rig of its own.
-  let p = pedal
-  open_menu = ""
-  p.read_saved_rig(serial, proc (config, program: seq[int], ok: bool) =
-    if p != pedal: return
-    let blob = blob_of(config)
-    let r = if ok: doc_from_pedal(blob) else: FromPedal(error: "unread")
-    if r.doc == nil:
-      say(if OLD_FORMAT in r.error: PEDAL_RIG_OLD else: "“" & name & "” couldn't be read off the pedal.")
-    else:
-      let fp = fp_hex(blob_fingerprint(blob))
-      let id = r.doc.rig_id
-      let mine = if id != "": stored_rig(id) else: nil
-      if mine != nil and fp_hex(upload(mine).fingerprint) == fp: open_rig(id)
-      else:
-        let t = taken_rig(r.doc, nil, fp, $fresh_id())
-        if mine != nil or id == "": t.set_rig_id($fresh_id())   # (another version: a rig of its own)
-        t["name"] = %unused_name(t.rig_name, rig_names())
-        show(t)
-    redraw())
+proc pedal_rigs(): seq[JsonNode] =
+  ## What the pedal keeps, one of each id (the newest: one a power cut left is older).
+  if not pedal_listed(): return
+  let all = pedal_saved{"rigs"}.get_elems
+  for r in all:
+    let id = r{"id"}.get_str
+    if id == "" or not all.any_it(it{"id"}.get_str == id and it{"serial"}.get_int > r{"serial"}.get_int):
+      result.add r
 
-proc save_on_pedal() =
-  ## This rig, kept on the pedal under its name (one of that name there: replaced).
-  let p = pedal
-  let pu = upload(doc)
-  open_menu = ""
-  if pu.error != "":
-    say("The pedal can't keep this rig yet: " & pu.error)
+proc pedal_copy(id: string): JsonNode =
+  ## The pedal's saved rig of this id (nil: none, or not known).
+  if id == "": return nil
+  for r in pedal_rigs():
+    if r{"id"}.get_str == id: return r
+
+proc all_names(): seq[string] =
+  ## The names taken, here and on the pedal (a new rig's is another: the pedal keeps one
+  ## rig of each name).
+  result = rig_names()
+  for r in pedal_rigs(): result.add r{"name"}.get_str
+
+type RigRow = object
+  ## A row of Your rigs: a rig here, on the pedal, or both (by id).
+  id: string            ## here: its id ("": only on the pedal)
+  pedal: JsonNode       ## on the pedal: its saved rig (RIGS); nil: not
+  name: string
+
+proc rig_rows(): seq[RigRow] =
+  ## Yours here (last opened first), then those only on the pedal (by name, as it lists them).
+  for id in rig_order:
+    let d = if id == doc.rig_id: doc else: stored_rig(id)
+    result.add RigRow(id: id, pedal: pedal_copy(id), name: if d != nil: d.rig_name else: "(unreadable)")
+  for r in pedal_rigs():
+    let id = r{"id"}.get_str
+    if id == "" or id notin rig_order:
+      let n = r{"name"}.get_str
+      result.add RigRow(pedal: r, name: if n != "": n else: "No name")
+
+proc row_tag(r: RigRow): string =
+  ## Only what's in one place is marked; with no pedal's list, nothing is.
+  if not pedal_listed(): ""
+  elif r.id == "": "Only on the pedal"
+  elif r.pedal != nil: ""
+  elif r.id in pedal_full: "Only here (the pedal is full)"
+  else: "Only here"
+
+proc save_on(p: JsSim, program, config: seq[int], replace: int, done: proc (code: int)) =
+  ## `save_rig_on`, one transfer at a time: after an upload on its way, and the next waits
+  ## for it (`live_send`).
+  if pedal_uploads > 0:
+    discard set_timeout(proc () = p.save_on(program, config, replace, done), 150)
     return
+  inc pedal_saving
+  p.save_rig_on(program, config, replace, proc (code: int) =
+    dec pedal_saving
+    done(code)
+    if pedal_saving == 0 and p == pedal: send_to_pedal())
+
+proc keep_on_pedal() =
+  ## The open rig, once the pedal plays it, kept there too: a rig open while connected is
+  ## in both places. Saved as the pedal has it if the pedal has no copy of it (one it has,
+  ## the pedal keeps up to date itself), or over `keep_replace`. Another rig on the pedal
+  ## with its name would go (it keeps one of each name), so this one's renamed first.
+  if keep_id == "" or keep_id != doc.rig_id:
+    keep_id = ""
+    return
+  if not pedal_listed() or not pedal_live.live_ok or pedal_live.uploading: return
+  let pu = pedal_live.live_upload
+  if pu.error != "" or fp_hex(pu.fingerprint) != pedal_live.sent: return    # (not on it yet: after the upload)
+  let copy = pedal_copy(doc.rig_id)
+  if copy != nil and keep_replace == 0:
+    keep_id = ""
+    return
+  let name = doc.rig_name
+  for r in pedal_rigs():
+    if r{"name"}.get_str == name and r{"id"}.get_str != doc.rig_id and r{"serial"}.get_int != keep_replace:
+      let n = unused_name(name, all_names())
+      edit(proc (d: JsonNode) = d["name"] = %n)
+      say("Renamed “" & n & "”: the pedal keeps another rig called “" & name & "”.")
+      return                                  # (kept once that's on it)
+  let replace = if keep_replace != 0: keep_replace elif copy != nil: copy{"serial"}.get_int else: 0
+  keep_id = ""
+  keep_replace = 0
+  let id = doc.rig_id
+  let p = pedal
   var prog: seq[int]
   for b in pu.program: prog.add int(b)
-  let id = doc.rig_id
-  let name = doc.rig_name
-  p.save_rig_on(prog, byte_list(pu.config), proc (code: int) =
+  p.save_on(prog, byte_list(pu.config), replace, proc (code: int) =
     if p != pedal: return
     case code
-    of 0:
-      if doc.rig_id == id:                   # the pedal has this version: in step when it loads it
-        doc.record_sync fp_hex(pu.fingerprint)
-        storage_set(cstring(RIG_KEY & doc.rig_id), cstring(doc.pretty))
-      say("“" & name & "” is saved on the pedal.")
-    of 12: say("The pedal has no room for another rig: delete one it keeps first (Your rigs, On the pedal).")
-    else: say("“" & name & "” couldn't be saved on the pedal.")
+    of 0: pedal_full.keep_it_if(it != id)
+    of 12:
+      if id notin pedal_full: pedal_full.add id
+      say("The pedal is full, so “" & name & "” is only here. Remove a rig from the pedal (Your rigs) to keep it there too.")
+    else: say("“" & name & "” couldn't be kept on the pedal.")
     load_pedal_saved()
     redraw())
 
-proc delete_saved(serial: int, name: string) =
-  ## Gone from the pedal (Undo saves it there again).
+proc load_pedal_saved() =
+  ## What the pedal keeps, read again (the list shows it).
+  if not pedal_keeps(): return
   let p = pedal
+  listed_for = doc.rig_id
+  p.saved_rigs_of(proc (j: cstring) =
+    if p != pedal: return
+    pedal_saved = try: parse_json($j) except: new_j_object()
+    keep_on_pedal()
+    redraw())
+
+proc play_on_pedal(held: Upload, replace = 0) =
+  ## The rig just opened, to the pedal: as `held` (what the pedal keeps for it: sent as it
+  ## is), else as it is here; then kept there (`keep_on_pedal`, over `replace`).
+  let pr = pedal.pedal_rig
+  pedal_live = Live(to: pedal, sent: pr.fingerprint, seen: pr.fingerprint)
+  if held.config != "":
+    pedal_live.key = rig_key(doc)
+    pedal_live.held = held
+    pedal_live.base = held.config
+  pedal_ready = true
+  keep_id = doc.rig_id
+  keep_replace = replace
+  send_to_pedal()
+  keep_on_pedal()
+
+proc open_pedal_rig(r: JsonNode) =
+  ## One only on the pedal, opened: read off it, it's one of yours now, under its own id
+  ## (so the same rig in both places), and the pedal plays it.
+  let p = pedal
+  let serial = r{"serial"}.get_int
+  let name = r{"name"}.get_str
+  p.read_saved_rig(serial, proc (config, program: seq[int], ok: bool) =
+    if p != pedal: return
+    let blob = blob_of(config)
+    let fr = if ok: doc_from_pedal(blob) else: FromPedal(error: "unread")
+    if fr.doc == nil:
+      say(if OLD_FORMAT in fr.error: PEDAL_RIG_OLD else: "“" & name & "” couldn't be read off the pedal.")
+      redraw()
+      return
+    let id = fr.doc.rig_id
+    if id != "" and stored_rig(id) != nil:      # (yours after all: the list was older)
+      open_rig(id)
+      redraw()
+      return
+    let fp = fp_hex(blob_fingerprint(blob))
+    let t = taken_rig(fr.doc, nil, fp, $fresh_id())
+    if t.rig_name in rig_names(): t["name"] = %unused_name(t.rig_name, rig_names())
+    var prog: seq[uint8]
+    for b in program: prog.add uint8(b and 0xFF)
+    let as_kept = id != "" and t.rig_name == fr.doc.rig_name   # (else it goes as it is here, over that one)
+    if as_kept: t.note_held(fp)
+    syncing = true
+    show(t)
+    syncing = false
+    play_on_pedal(if as_kept: Upload(config: blob, program: prog, fingerprint: blob_fingerprint(blob)) else: Upload(),
+                  if as_kept: 0 else: serial)
+    redraw())
+
+proc open_row(r: RigRow) =
+  open_menu = ""
+  if r.id != "": open_rig(r.id)
+  elif r.pedal != nil and pedal_listed(): open_pedal_rig(r.pedal)
+
+proc delete_here(id: string, also: proc () = nil) =
+  ## Another of yours goes from here (Undo brings it back, and `also`: the pedal's copy).
+  let d = stored_rig(id)
+  let at = rig_order.find(id)
+  storage_drop(cstring(RIG_KEY & id))
+  if at >= 0: rig_order.delete at
+  save_rigs()
+  say("Deleted “" & (if d != nil: d.rig_name else: "that rig") & "”.", proc () =
+    if d != nil:
+      storage_set(cstring(RIG_KEY & id), cstring(d.pretty))
+      rig_order.keep_it_if(it != id)
+      rig_order.insert(id, clamp(at, 0, rig_order.len))
+      save_rigs()
+    if also != nil: also())
+
+proc off_pedal(r: JsonNode, done: proc (back: proc (), gone: bool)) =
+  ## One the pedal keeps, deleted there: read first, so `back` saves it there again.
+  let p = pedal
+  let serial = r{"serial"}.get_int
   p.read_saved_rig(serial, proc (config, program: seq[int], ok: bool) =
     if p != pedal: return
     p.delete_saved_rig(serial, proc (gone: bool) =
       if p != pedal: return
-      if not gone: say("“" & name & "” couldn't be deleted from the pedal.")
-      elif ok:
-        say("Deleted “" & name & "” from the pedal.", proc () =
-          if p == pedal: p.save_rig_on(program, config, proc (code: int) = load_pedal_saved()))
-      else: say("Deleted “" & name & "” from the pedal.")
+      done(proc () =
+        if ok and p == pedal: p.save_on(program, config, 0, proc (code: int) = load_pedal_saved()), gone)
+      if gone and doc.rig_id in pedal_full:       # (room made: the open rig the pedal couldn't keep, kept now)
+        pedal_full.keep_it_if(it != doc.rig_id)
+        keep_id = doc.rig_id
+        keep_replace = 0
       load_pedal_saved()
       redraw()))
 
-proc saved_item(r: JsonNode): VNode =
-  let serial = r{"serial"}.get_int
-  let name = r{"name"}.get_str
-  let shown = if name != "": name else: "No name"
-  build_html(tdiv(class = "itemrow")):
-    button(class = "item", title = "Open it here"):
-      text shown
-      proc onclick(ev: Event, n: VNode) = open_saved(serial, shown)
-    button(class = "item x", title = "Delete it from the pedal", `aria-label` = "Delete " & shown & " from the pedal"):
-      text "×"
-      proc onclick(ev: Event, n: VNode) = delete_saved(serial, shown)
+proc delete_row(r: RigRow) =
+  ## A row's Delete: the rig goes from both places (Undo brings it back to both). There's
+  ## no deleting it here alone while connected: Remove from pedal is the other way round.
+  open_menu = ""
+  let name = r.name
+  if r.id == "":                                # only on the pedal
+    if r.pedal != nil and pedal_listed():
+      off_pedal(r.pedal, proc (back: proc (), gone: bool) =
+        if gone: say("Deleted “" & name & "” from the pedal.", back)
+        else: say("“" & name & "” couldn't be deleted from the pedal."))
+    return
+  let here = r.id
+  if r.pedal == nil or not pedal_listed():
+    if here == doc.rig_id: delete_rig() else: delete_here(here)
+    return
+  # In both: off the pedal first (so the pedal, switching from it, keeps no copy), then here.
+  off_pedal(r.pedal, proc (back: proc (), gone: bool) =
+    if not gone:
+      say("“" & name & "” couldn't be deleted from the pedal, so it's kept in both places.")
+    elif here == doc.rig_id: delete_rig()       # (Undo opens it again: kept on the pedal as it is here)
+    else: delete_here(here, back))
 
-proc pedal_saved_part(): VNode =
-  ## The name menu's "On the pedal": what it keeps, and keeping this one there.
-  build_html(tdiv(class = "menupart")):
-    h6: text "On the pedal"
-    for r in pedal_saved{"rigs"}.get_elems: saved_item(r)
-    if pedal_saved == nil:
-      p(class = "menunote"): text "Reading…"
-    elif pedal_saved{"rigs"}.get_elems.len == 0:
-      p(class = "menunote"): text "It keeps none yet."
-    button_to("Save this rig on the pedal", save_on_pedal, "item",
-              "Kept on the pedal (Load rig, in its menus), under this rig's name")
+proc remove_from_pedal(r: RigRow) =
+  ## Room made on the pedal: the rig stays here, only here now.
+  if r.pedal == nil or not pedal_listed(): return
+  let name = r.name
+  off_pedal(r.pedal, proc (back: proc (), gone: bool) =
+    if gone: say("Removed “" & name & "” from the pedal: it's only here now.", back)
+    else: say("“" & name & "” couldn't be removed from the pedal."))
+
+proc rig_row(r: RigRow): VNode =
+  let here = r.id != "" and r.id == doc.rig_id
+  let tag = row_tag(r)
+  let both = r.id != "" and r.pedal != nil and pedal_listed()
+  build_html(tdiv(class = "itemrow")):
+    button(class = (if here: "item on" else: "item"), `aria-current` = (if here: "true" else: "false"),
+           title = (if r.id == "": "Open it here (it's kept here too then)" else: "")):
+      text (if here: "✓ " else: "") & r.name
+      if tag != "": small(class = "tag"): text tag
+      proc onclick(ev: Event, n: VNode) = open_row(r)
+    if both:
+      button(class = "item off", title = "Delete it from the pedal only: it stays here"):
+        text "Remove from pedal"
+        proc onclick(ev: Event, n: VNode) = remove_from_pedal(r)
+    button(class = "item x", `aria-label` = "Delete " & r.name,
+           title = (if both: "Delete it, here and on the pedal" elif r.id == "": "Delete it from the pedal" else: "Delete it")):
+      text "×"
+      proc onclick(ev: Event, n: VNode) = delete_row(r)
+
+proc open_row_of(): RigRow =
+  ## The open rig's row.
+  RigRow(id: doc.rig_id, pedal: pedal_copy(doc.rig_id), name: doc.rig_name)
 
 proc name_menu(): VNode =
+  let rows = rig_rows()
   build_html(tdiv(class = "menu")):
     label(class = "field"):
       text "Name"
       text_in(doc.rig_name, "Name", proc (v: string) =
         edit(proc (d: JsonNode) = d["name"] = %(if v == "": "My rig" else: v)))
     h6: text "Your rigs"
-    for id in rig_order: rig_item(id)
+    for r in rows: rig_row(r)
+    if pedal_keeps() and pedal_saved == nil:
+      p(class = "menunote"): text "Reading the pedal's rigs…"
+    elif rows.any_it(it.id in pedal_full and it.pedal == nil and pedal_listed()):
+      p(class = "menunote"): text "The pedal is full: Remove from pedal makes room there."
     hr()
     button_to("+ New rig", proc () = add_rig(new_doc(), "My rig"), "item")
     button_to("Duplicate", proc () = add_rig(doc, doc.rig_name & " copy"), "item")
-    button_to("Delete this rig", proc () = delete_rig(), "item danger")
-    if pedal_keeps(): pedal_saved_part()
+    button_to("Delete this rig", proc () = delete_row(open_row_of()), "item danger",
+              if pedal_listed() and pedal_copy(doc.rig_id) != nil: "Here and on the pedal" else: "")
     h6: text "Examples"
     for k in 0 ..< EXAMPLE_DOCS.len: example_item(k)
     h6: text "File"
@@ -3424,8 +3611,8 @@ proc open_start_example() =
   if empty_rig() and past.len == 0:
     storage_drop(cstring(RIG_KEY & doc.rig_id))
     rig_order.keep_it_if(it != doc.rig_id)
-  for (id, _, text) in EXAMPLE_DOCS:
-    if id == START_EXAMPLE: add_rig(parse_json(text))
+  for (id, name, _, text) in EXAMPLE_DOCS:
+    if id == START_EXAMPLE: add_rig(parse_json(text), name)
 
 proc start_card(): VNode =
   ## Where the drawing goes, while the rig has nothing: what it runs on, or an example.
@@ -3759,14 +3946,37 @@ proc load_pedal_settings() =
 
 
 
+proc copy_choice(pl: SyncPlan, serial: int) =
+  ## The dialog's choice for a rig the pedal keeps another version of (opened here while
+  ## connected; it plays another): the version kept goes to the pedal, and is the one it keeps.
+  let pd = sync_pedal_doc
+  let live = pedal.pedal_rig.fingerprint
+  if pl.keep_editor: store_rig(kept_rig(doc, all_names() & @[pd.rig_name], $fresh_id()))   # renamed, a new id
+  if pl.take:                                     # the pedal's: here (an undo step), and played as it keeps it
+    let t = taken_rig(pd, doc, sync_pedal_fp, doc.rig_id)
+    t.note_held(fp_hex(blob_fingerprint(sync_pedal_blob)))
+    syncing = true
+    commit(t)
+    syncing = false
+    play_on_pedal(Upload(config: sync_pedal_blob, program: sync_pedal_prog, fingerprint: blob_fingerprint(sync_pedal_blob)))
+  else:                                           # this one: played, and kept over the pedal's
+    pedal_live = Live(to: pedal, sent: live, seen: live)
+    play_on_pedal(Upload(), serial)
+  redraw()
+
 proc run_choice(action: SyncAction) =
   ## The dialog's choice, step by step (connect.nim's `plan`).
   let pl = plan(action)
   let pd = sync_pedal_doc
+  let copy = sync_copy
+  sync_copy = 0
   sync_open = false
   if (pl.take or pl.open or pl.save) and pd == nil:
     if sync_pedal_old: say(PEDAL_RIG_OLD)
     else: say("The pedal's rig couldn't be read. Connect again to try once more.")
+    return
+  if copy != 0:
+    copy_choice(pl, copy)
     return
   var names = rig_names()
   if pd != nil: names.add pd.rig_name
@@ -3812,9 +4022,49 @@ proc pedal_sync(connecting = false) =
   let pr = pedal.pedal_rig
   let dropped = pr.id != "" and pr.id == deleted_rig
   deleted_rig = ""
-  if pr.id != doc.rig_id and (dropped or pedal_rig_kept(pr, stored_rig(pr.id))):
-    # The pedal's rig is in this editor's rigs as it has it: nothing's lost,
-    # so the rig open here goes to it (connecting, opening or making another).
+  let copy = if pr.id != doc.rig_id: pedal_copy(doc.rig_id) else: nil
+  if pr.id != doc.rig_id and (dropped or pedal_rig_kept(pr, stored_rig(pr.id)) or
+                              not connecting and pedal_copy(pr.id) != nil) and copy != nil:
+    # Nothing's lost on the pedal (the rig it plays is yours as it has it, or it keeps
+    # a copy of it, which it brings up to date as this one takes its place), and it keeps
+    # a version of this one: the same, it goes; another, which is kept is asked.
+    let pu = upload(doc)
+    let held = doc.held_fp
+    let kind = doc.sync_case(if held != "": held else: fp_hex(pu.fingerprint),
+                             PedalRig(id: copy{"id"}.get_str, version: copy{"version"}.get_str,
+                                      fingerprint: copy{"fingerprint"}.get_str, edited: copy{"edited"}.get_bool))
+    let p = pedal
+    let serial = copy{"serial"}.get_int
+    if kind == SC_SAME and (held == "" or held == fp_hex(pu.fingerprint)):
+      play_on_pedal(Upload())
+      redraw()
+      return
+    p.read_saved_rig(serial, proc (config, program: seq[int], ok: bool) =
+      if p != pedal: return
+      let blob = blob_of(config)
+      var prog: seq[uint8]
+      for b in program: prog.add uint8(b and 0xFF)
+      if kind == SC_SAME:                         # taken from it, unchanged since: what it keeps is what goes
+        if ok: play_on_pedal(Upload(config: blob, program: prog, fingerprint: blob_fingerprint(blob)))
+        else: play_on_pedal(Upload())
+        redraw()
+        return
+      let r = if ok: doc_from_pedal(blob) else: FromPedal(error: "unread")
+      sync_pedal_doc = r.doc
+      sync_pedal_old = OLD_FORMAT in r.error
+      sync_pedal_blob = blob
+      sync_pedal_fp = if ok: fp_hex(blob_fingerprint(blob)) else: copy{"fingerprint"}.get_str
+      sync_pedal_prog = prog
+      sync_copy = serial
+      sync_dlg = sync_dialog(kind, doc, r.doc, rig_names())
+      sync_open = true
+      redraw())
+    return
+  if pr.id != doc.rig_id and (dropped or pedal_rig_kept(pr, stored_rig(pr.id)) or
+                              not connecting and pedal_copy(pr.id) != nil):
+    # The pedal's rig is in this editor's rigs as it has it (or the pedal keeps a copy of
+    # it, which it brings up to date first): nothing's lost, so the rig open here goes to
+    # it (connecting, opening or making another).
     pedal_live = Live(to: pedal, sent: pr.fingerprint, seen: pr.fingerprint)
     pedal_ready = true
     send_to_pedal()
@@ -3855,6 +4105,7 @@ proc pedal_sync(connecting = false) =
       return
     pedal_ready = true
     say("Connected. The pedal has this rig.")
+    keep_on_pedal()
   of SC_FACTORY:
     pedal_ready = true
     send_to_pedal()
@@ -3977,8 +4228,20 @@ proc pedal_changed(state: cstring, p: JsSim) =
     pedal_device_known = pb.len > 0
     if pedal_device_known: pedal_device = device_of_json(pb)
     load_pedal_settings()
-    pedal_sync(connecting = true)
-    adopt_device()
+    pedal_full = @[]
+    keep_id = doc.rig_id                         # (the rig open as it connects: kept there too)
+    keep_replace = 0
+    if p.keeps_rigs:                             # what it keeps, read first: the list is both places'
+      p.saved_rigs_of(proc (j: cstring) =
+        if p != pedal or pedal_state != "connected": return
+        pedal_saved = try: parse_json($j) except: new_j_object()
+        listed_for = doc.rig_id
+        pedal_sync(connecting = true)
+        adopt_device()
+        redraw())
+    else:
+      pedal_sync(connecting = true)
+      adopt_device()
     sync_thru()
   of "firmware":
     # It runs other firmware than this editor carries: nothing's synced or
@@ -4041,6 +4304,9 @@ proc disconnect() =
   pedal_rows = @[]
   pedal_settings = nil
   pedal_saved = nil
+  pedal_full = @[]
+  keep_id = ""
+  sync_copy = 0
   if p != nil: p.halt()
   sim = nil
   restart_sim()
@@ -7600,9 +7866,9 @@ proc native_post(state: cstring) {.importjs: "icapNativePost(#)".}
 
 proc native_state(): string =
   var rigs = new_j_array()
-  for id in rig_order:
-    let d = stored_rig(id)
-    rigs.add %*{"id": id, "name": (if id == doc.rig_id: doc.rig_name elif d != nil: d.rig_name else: "(unreadable)")}
+  for r in rig_rows():                    # (Your rigs: here and, connected, on the pedal)
+    rigs.add %*{"id": r.id, "name": r.name, "tag": row_tag(r), "onPedal": r.pedal != nil and pedal_listed(),
+                "serial": (if r.pedal != nil: r.pedal{"serial"}.get_int else: 0)}
   var examples = new_j_array()
   for e in EXAMPLE_DOCS: examples.add %e[1]
   var problems = new_j_array()
@@ -7646,13 +7912,17 @@ proc icap_app_do(action, arg: cstring) {.exportc.} =
   of "add_gear": add_gear_clicked()
   of "panel": panel_open = a == "1"
   of "rig": (if a != doc.rig_id: open_rig(a))
+  of "pedal_rig":                         # one only on the pedal, by its serial
+    for r in rig_rows():
+      if r.id == "" and r.pedal != nil and $r.pedal{"serial"}.get_int == a: open_row(r)
   of "new_rig": add_rig(new_doc(), "My rig")
   of "duplicate": add_rig(doc, doc.rig_name & " copy")
-  of "delete_rig": delete_rig()
+  of "delete_rig": delete_row(open_row_of())           # (connected: here and on the pedal)
+  of "remove_from_pedal": remove_from_pedal(open_row_of())
   of "rename": edit(proc (d: JsonNode) = d["name"] = %(if a.strip == "": "My rig" else: a.strip))
   of "example":
     let k = try: parse_int(a) except ValueError: -1
-    if k in 0 ..< EXAMPLE_DOCS.len: add_rig(parse_json(EXAMPLE_DOCS[k][2]))
+    if k in 0 ..< EXAMPLE_DOCS.len: add_rig(parse_json(EXAMPLE_DOCS[k][3]), EXAMPLE_DOCS[k][1])
   of "open_text": open_text(a)
   of "open_file": choose_file(proc (t: cstring) = (open_text($t); redraw()))
   of "export":

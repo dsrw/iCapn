@@ -4,7 +4,7 @@
 ## 73). Never part of the rig: not in its config, its program, its document or
 ## a saved rig's bundle, so a rig shared, saved or read back is exactly the rig.
 ## It's this pedal's, kept alongside each rig, by the rig's fingerprint
-## (`rig.rig_fingerprint`: the live rig's, a saved rig's, a demo rig's).
+## (`rig.rig_fingerprint`: the live rig's, a saved rig's).
 ##
 ## The flash's kept-state region (`dfu/layout.nim`: LIVE_LEN at LIVE_OFFSET,
 ## through the HAL: the flash on a pedal, RAM on the host engine, a NOR model in

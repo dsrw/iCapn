@@ -3,7 +3,7 @@
 ## the reading of a v1 document (dsl/SCHEMA-V1.md) that takes: its gear and
 ## their parts, steps and conditions and what each still lacks, lights. Pure
 ## JSON: `rules/upload` makes every upload from it (the editor's, `rulesc
-## upload`, the demo rigs, the tests), and the editor's model
+## upload`, the tests), and the editor's model
 ## (web/editor/app/model.nim) is built on it.
 
 import std/[json, strutils, tables, sequtils]

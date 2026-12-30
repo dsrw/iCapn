@@ -117,30 +117,6 @@ async function scenario(engine) {
   check('RIGS: none, its store (194 sectors of 4 KB on 2 MB) all free', list.count === 0 && list.total === 194 * 4096 &&
         list.free === list.total && list.rigs.length === 0, JSON.stringify(list));
 
-  // The firmware's demo rigs, after the saved ones in Load rig (none yet: two notes, then
-  // the demos): Band rig loaded, its program too (its switch 1 sends).
-  await wait(3000);
-  await toRig(p);
-  await turn(p, -1);                                 // up from Controls: Load rig
-  await click(p);                                    // the list: on the first demo (past the notes)
-  await turn(p, 1);                                  // Demo: Band rig
-  await click(p);                                    // Load (only: a demo can't go)
-  await click(p);                                    // Load this rig? ...
-  await turn(p, -1);                                // (No is chosen first)
-  await click(p);                                    // Yes
-  await wait(800);
-  const demoCfg = new TextDecoder('latin1').decode((await p.readRig()).config);
-  const demoInfo = await p.link.readInfo();
-  check('Load rig > Demo: Band rig: it plays it (a rig of its own: no id)', demoCfg.includes('Band rig') && demoInfo.rig.id === '',
-        JSON.stringify(demoInfo.rig));
-  core.takeMidi();
-  core.switchDown(0); core.runFor({ untilNs: core.clock.nanos + 100e6, maxWallMs: 10_000 }); core.switchUp(0);
-  core.runFor({ untilNs: core.clock.nanos + 200e6, maxWallMs: 10_000 });
-  const sent = core.takeMidi();
-  check('...its program too: switch 1 (Drive) sends', sent.length >= 3, JSON.stringify(sent));
-  list = await p.link.savedRigs();
-  check('...and none of its store used', list.free === list.total, JSON.stringify(list));
-
   // A rig from the editor, then Save rig in the pedal's menus.
   const band = doc('Band', 'rig-band', 'snapshot-groups');
   const upBand = C.upload(band);
@@ -210,6 +186,73 @@ async function scenario(engine) {
         list.free === freeTwo + (list.total - freeOne), JSON.stringify(list));
   check('...nothing there: NAK 8', await p.link.readSavedRig(kept.serial).then(() => false, (e) => e.code === 8) &&
         await p.link.deleteSavedRig(kept.serial).then(() => false, (e) => e.code === 8));
+
+  // The rig it plays keeps its saved copy up to date when another takes its place
+  // (FIRMWARE-CHANGES 110): from its own menus (Load rig, New rig) and from an editor.
+  const other = doc('Other', 'rig-other', 'loop-modes');
+  const upOther = C.upload(other);
+  await p.link.saveRig({ config: Uint8Array.from(upOther.config), program: Uint8Array.from(upOther.program) });
+  const copy = async (id) => (await p.link.savedRigs()).rigs.filter((x) => x.id === id);
+  async function editOnPedal() {                     // Rig > Footswitches, toggled in its menus
+    events.length = 0;
+    await wait(3000);
+    await toRig(p);
+    await turn(p, 5);
+    await click(p);
+    await until(() => events.some((e) => e.rig), 3000);
+    await p.link.hold(); await wait(300); await p.link.hold(); await wait(300);   // (back home)
+    await wait(1000);                                // (settled: what it plays now)
+    return { ...(await p.link.readInfo()).rig };     // (a copy: the link's is updated in place)
+  }
+  async function loadInMenus(name) {
+    const names = (await p.link.savedRigs()).rigs.map((x) => x.name).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    await wait(3000);
+    await toRig(p);
+    await turn(p, -1);                               // Load rig
+    await click(p);
+    await turn(p, names.indexOf(name));
+    await click(p);                                  // the rig: Load, Delete
+    await click(p);                                  // Load: "Load this rig?"
+    await turn(p, -1);                               // (No is chosen first)
+    events.length = 0;
+    await click(p);                                  // Yes
+    await until(() => events.some((e) => e.rig), 3000);
+    return { ...(await p.link.readInfo()).rig };
+  }
+  const soloEdited = await editOnPedal();
+  check('an edit in its menus: the rig it plays is edited, its copy not yet', soloEdited.id === 'rig-solo' && soloEdited.edited &&
+        (await copy('rig-solo'))[0].fingerprint === upSolo.fingerprint, JSON.stringify(soloEdited));
+  let now2 = await loadInMenus('Other');
+  let solo2 = await copy('rig-solo');
+  check('Load rig in its menus: the rig it played saved first, as edited (one copy)', now2.id === 'rig-other' && solo2.length === 1 &&
+        solo2[0].fingerprint === soloEdited.fingerprint && solo2[0].edited, JSON.stringify({ now2, solo2, soloEdited }));
+  const otherEdited = await editOnPedal();
+  const before = (await p.link.savedRigs()).rigs.length;
+  await wait(3000);
+  await toRig(p);
+  await turn(p, -3);                                 // New rig (Load rig, Save rig, then it)
+  await click(p);                                    // "Start a new rig?"
+  await turn(p, -1);
+  events.length = 0;
+  await click(p);                                    // Yes
+  await until(() => events.some((e) => e.rig), 3000);
+  const fresh = { ...(await p.link.readInfo()).rig };
+  const other2 = await copy('rig-other');
+  check('New rig in its menus: the rig it played saved first', other2.length === 1 && other2[0].fingerprint === otherEdited.fingerprint &&
+        (await p.link.savedRigs()).rigs.length === before, JSON.stringify(other2));
+  check('...the new one a rig of its own: a new id, never synced', /^[0-9a-f]{16}$/.test(fresh.id) && fresh.version === '00000000' &&
+        !fresh.edited, JSON.stringify(fresh));
+  now2 = await loadInMenus('Other');
+  check('...it had no copy: none made (Load rig from it saves nothing)', now2.id === 'rig-other' &&
+        (await p.link.savedRigs()).rigs.length === before && !(await p.link.savedRigs()).rigs.some((x) => x.id === fresh.id));
+  const otherAgain = await editOnPedal();
+  await wait(3000);
+  const up2 = await p.upload({ program: Uint8Array.from(upSolo.program), config: upSolo.config });
+  const other3 = await copy('rig-other');
+  check('an editor\'s rig of another id: the one it played saved first', up2.ok && p.info.rig.id === 'rig-solo' && other3.length === 1 &&
+        other3[0].fingerprint === otherAgain.fingerprint && other3[0].edited, JSON.stringify({ up2: up2.ok, other3, otherAgain }));
+  await p.link.deleteSavedRig(other3[0].serial);
+  list = await p.link.savedRigs();
 
   if (engine === 'nemu') {
     // Restarted (its flash as it is): still there.

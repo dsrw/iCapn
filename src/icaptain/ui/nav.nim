@@ -11,7 +11,6 @@ import ../models/[config, controls, palette, midi]
 import ../factory
 from ../pad import PAD_CHANNEL
 import ./model
-from ../demo_rigs_data import DEMO_NAMES
 
 const KBD_FULL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_. "
 const KBD_HEX = "0123456789ABCDEF"
@@ -59,6 +58,13 @@ proc ask_confirm(self: var Ui, msg, detail: string, on_yes: ItemAct,
   self.confirm_sel = if yes_first: 0 else: 1   # (No first: a double click, or a push too many, never confirms)
   self.stack.add NavEntry(screen: SC_CONFIRM, sel: 0)
 
+proc kept_note(self: Ui): string =
+  ## What becomes of the rig played when another takes its place: saved, its
+  ## copy is brought up to date first (core0's `keep_open_rig`).
+  if self.saved_as >= 0: "its saved copy is updated first. "
+  elif self.keeps_rigs: "Save rig first to keep it. "
+  else: ""
+
 proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
   case op
   of AC_DO_CHARGE_ON:
@@ -71,9 +77,9 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     self.fresh_request = true      # (afresh, even if it was the factory rig already)
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_DO_NEW_RIG:
-    # New rig, said yes to: it's on, and home shows it.
-    new_rig(cfg)
-    self.fresh_request = true
+    # New rig, said yes to: core0 makes it (the rig it played keeps its saved
+    # copy up to date first), its config comes back, and home shows it.
+    self.rig_request = RQ_NEW
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_DO_SAVE_RIG, AC_DO_LOAD_RIG:
     # Core0 saves it (the config goes first) or loads it, and home says how it went.
@@ -384,8 +390,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       AC_DO_CHARGE_ON)
   of AC_RIG_NEW:
     self.ask_confirm("Start a new rig?",
-      "The factory rig (" & FACTORY_RIG_NAME & ") takes this one's place: " &
-      (if self.keeps_rigs: "Save rig first to keep it. " else: "") &
+      "The factory rig (" & FACTORY_RIG_NAME & ") takes this one's place: " & self.kept_note &
       "This pedal's own settings stay.", AC_DO_NEW_RIG)
   of AC_RIG_SAVE:
     if self.saved_as >= 0:
@@ -402,10 +407,12 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       self.run_confirm_op(cfg, AC_DO_SAVE_RIG)          # a new one: nothing to ask
   of AC_RIG_LOAD:
     self.stack.add NavEntry(screen: SC_SAVED_RIGS, sel: 0)
-    self.skip_leading_notes(cfg)            # (none saved yet: the notes, then the demos)
+    self.skip_leading_notes(cfg)
   of AC_SAVED_LOAD:
     self.ask_confirm("Load this rig?",
-      "\"" & quoted_label(self.saved_pick.name) & "\" takes this rig's place: Save rig first to keep it. " &
+      "\"" & quoted_label(self.saved_pick.name) &
+      (if self.saved_pick.serial == self.saved_as: "\" goes back to how it was saved. "
+       else: "\" takes this rig's place: " & self.kept_note) &
       "This pedal's own settings stay.", AC_DO_LOAD_RIG)
   of AC_SAVED_DELETE:
     self.ask_confirm("Delete this rig?",
@@ -541,12 +548,8 @@ proc click*(self: var Ui, cfg: var Config) =
     let (ok, scope) = learn_scope(cfg, self.sel)
     if ok: self.open_learn(cfg, scope)
   of SC_SAVED_RIGS:
-    let demo = self.sel - self.demo_row_base
     if self.sel < self.saved.len:
       self.saved_pick = self.saved[self.sel]
-      self.stack.add NavEntry(screen: SC_SAVED_RIG, sel: 0)
-    elif demo >= 0 and demo < DEMO_NAMES.len:
-      self.saved_pick = SavedEntry(serial: DEMO_SERIAL + demo, name: DEMO_NAMES[demo])
       self.stack.add NavEntry(screen: SC_SAVED_RIG, sel: 0)
   of SC_LEARN: discard                  # (ui_core sends: it needs the time)
   else:

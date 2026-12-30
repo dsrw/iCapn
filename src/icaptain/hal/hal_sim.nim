@@ -311,7 +311,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
       "program needs a 0->1 (no erase) at " & $o
     sim_rigs[o] = sim_rigs[o] and page[k]
 
-# --- the rules program, made in place (a saved or demo rig's, inflated) ------------
+# --- the rules program, made in place (a saved rig's, inflated) ------------
 
 var sim_stage: seq[uint8]
 
