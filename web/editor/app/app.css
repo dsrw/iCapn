@@ -464,7 +464,7 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .dialog.learn .walk .btn{flex:1}
 .dialog.learn p.small{font-size:12px}
 /* gear's parts: two or more of a kind, each in a box with its name */
-.parts,.flat{display:contents}
+.parts{display:contents}
 .part{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .parthead{display:flex;align-items:center;gap:8px}
 .parthead .in{flex:1}

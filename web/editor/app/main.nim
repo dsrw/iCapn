@@ -4640,7 +4640,7 @@ proc elif_block(at: StepList, k, n: int, here: StepList, x: JsonNode, owner: str
       text "Else if"
       cond_editor(key, x{"cond"}, "Else if " & $(n + 1), proc (f: proc (d, x: JsonNode): JsonNode) =
         edit_steps(here, proc (d, xs: JsonNode) = xs[0]["cond"] = f(d, xs[0]{"cond"})), switch_own)
-      button(class = "x", title = "Take this Else if out"):
+      button(class = "x", title = "Remove this Else if"):
         text "✕"
         proc onclick(ev: Event, v: VNode) =
           picking = nil
@@ -4801,7 +4801,7 @@ proc msg_row(ms: JsonNode, n: int, aria: string, upd: MsgsEdit): VNode =
       num_in(value, aria & ": value", proc (v: int) = put(kind, number, v))
     span(class = "grow")
     if many:
-      button(class = "x", title = "Take this message out"):
+      button(class = "x", title = "Remove this message"):
         text "✕"
         proc onclick(ev: Event, v: VNode) = upd(proc (ms: JsonNode) = ms.elems.delete n)
 
@@ -5381,7 +5381,7 @@ proc event_block(s: Slot, tag: string, c: JsonNode, ev: string): VNode =
           if ms < 100 or ms > 60000: (say("A time in seconds, like 0.5 or 2."); redraw())
           else: edit_ctl(s, proc (d, c: JsonNode) =
             if ms == d.hold_ms: c["on"]["held"][k].drop "ms" else: c["on"]["held"][k]["ms"] = %ms), "in secs")
-      button(class = "x", title = "Take these steps out"):
+      button(class = "x", title = "Remove these steps"):
         text "✕"
         proc onclick(ev2: Event, n: VNode) =
           edit_ctl(s, proc (d, c: JsonNode) =
@@ -5431,7 +5431,7 @@ proc state_row(s: Slot, k: int, momentary, colors: bool): VNode =
         text(if momentary: (if k == 0: "let go (it starts here)" else: "while held")
              elif doc.starts_at(c) == x{"id"}.get_str: "it starts here" else: "")
       if not momentary and c["states"].len > 1:
-        button(class = "x", title = "Take this state out"):
+        button(class = "x", title = "Remove this state"):
           text "✕"
           proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.remove_state(d.control(s, page_of(s)), k))
     if colors and key in open_rows:
@@ -5526,7 +5526,7 @@ proc knob_row(s: Slot, key, who: string, n: int): VNode =
       proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["on"]["change"].elems[n] = moves_knob(gid, v)),
       no_memory = dial, use = use)
     span(class = "grow")
-    button(class = "x", title = "Remove"):
+    button(class = "x", title = "Remove this knob"):
       text "✕"
       proc onclick(ev: Event, v: VNode) =
         picking = nil
@@ -5961,8 +5961,9 @@ proc template_button(id: string, k: int): VNode =
     small: text words
     proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.apply_template(id, tpl))
 
-proc remove_button(f: proc ()): VNode =
-  build_html(button(class = "x", title = "Remove")):
+proc remove_button(what: string, f: proc ()): VNode =
+  ## A part's ✕: "Remove this knob" (Undo brings it back; no toast, as for every part).
+  build_html(button(class = "x", title = "Remove this " & what)):
     text "✕"
     proc onclick(ev: Event, v: VNode) = f()
 
@@ -5976,7 +5977,7 @@ proc part_head(id, pid, words: string, named: bool): VNode =
         upd_part(id, pid, proc (p: JsonNode) =
           if v == "": p.drop "name" else: p["name"] = %v), "in", g.name_of(id))
     else: span(class = "grow")
-    remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+    remove_button(words.to_lower_ascii, proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
 
 proc toggle_steps(id, pid: string): VNode =
   ## A toggle's own steps, after its messages: When it turns on, When it
@@ -5990,43 +5991,6 @@ proc toggle_steps(id, pid: string): VNode =
       tdiv(class = "adds"):
         if not has_part_steps(on_root): part_steps_add(on_root, "+ When it turns on")
         if not has_part_steps(off_root): part_steps_add(off_root, "+ When it turns off")
-
-proc toggle_block(id, pid: string, many: bool): VNode =
-  ## One of gear's toggles: its CC (or messages of its own), how it starts.
-  let g = doc.gear(id)
-  let t = g.toggle_part(pid)
-  let has_cc = t{"cc"} != nil
-  build_html(tdiv(class = if many: "part" else: "flat")):
-    if many: part_head(id, pid, "Toggle", true)
-    tdiv(class = "field"):
-      input(`type` = "checkbox", checked = has_cc, `aria-label` = "Sends a CC"):
-        proc onchange(ev: Event, v: VNode) =
-          let on = ev.checked_of
-          upd_part(id, pid, proc (t: JsonNode) =
-            if on: t["cc"] = %doc.free_cc(doc.gear(id){"channel"}.get_int(1))
-            else:
-              for k in ["cc", "on", "off"]: t.drop k)
-      if has_cc:
-        span(class = "mono"): text "CC"
-        num_in(t["cc"].get_int, "CC", proc (v: int) = upd_part(id, pid, proc (t: JsonNode) = t["cc"] = %v))
-      else: text "Sends a CC"
-    if has_cc:
-      tdiv(class = "field sub"):
-        text "On"
-        num_in(t{"on"}.get_int(127), "On value", proc (v: int) = upd_part(id, pid, proc (t: JsonNode) = t["on"] = %v))
-        text "Off"
-        num_in(t{"off"}.get_int(0), "Off value", proc (v: int) = upd_part(id, pid, proc (t: JsonNode) = t["off"] = %v))
-    if not has_cc and t{"do_on"} == nil and t{"do_off"} == nil:
-      hint("It sends nothing: the pedal just remembers whether it's on, for lights and groups. " &
-           "Messages of its own are Send MIDI steps in When it turns on or off.")
-    toggle_steps(id, pid)
-    label(class = "field"):
-      input(`type` = "checkbox", checked = t{"start"}.get_bool(false)):
-        proc onchange(ev: Event, v: VNode) =
-          let on = ev.checked_of
-          upd_part(id, pid, proc (t: JsonNode) =
-            if on: t["start"] = %true else: t.drop "start")
-      text "On when the pedal starts"
 
 proc remove_option_clicked(id, lid: string, k: int) =
   ## A list's option goes, with Undo.
@@ -6053,7 +6017,7 @@ proc option_row(id, lid: string, n: int): VNode =
       edit(proc (d: JsonNode) = d.set_one_at_a_time(id, lid, n, v)))
     td(class = "c"):
       if not has_part_steps(root): part_steps_add(root, "+ When chosen")
-    td: remove_button(proc () = remove_option_clicked(id, lid, n))
+    td: remove_button("option", proc () = remove_option_clicked(id, lid, n))
    if has_part_steps(root):
     tr(class = "more"):
       td(colspan = "5"): part_steps_block(root, "When " & o.name_of(o{"id"}.get_str) & " is chosen")
@@ -6076,33 +6040,6 @@ proc set_option_send(d: JsonNode, gid, lid, how: string) =
     for k, o in l.options:
       o.drop "send"
       if o{"value"} == nil: o["value"] = %k
-
-proc list_block(id, lid: string, many: bool): VNode =
-  ## One of gear's lists: how it picks, its options.
-  let l = doc.gear(id).list_part(lid)
-  let send = l.option_send
-  build_html(tdiv(class = if many: "part" else: "flat")):
-    if many: part_head(id, lid, "List", true)
-    label(class = "field"):
-      text "Picks with"
-      choice(if send == "": "own" else: send,
-             @[("pc", "Program change"), ("cc", "CC"), ("own", "A CC each")],
-             "Picks with", proc (v: string) = edit(proc (d: JsonNode) = d.set_option_send(id, lid, v)))
-      if send == "cc":
-        num_in(l["send"]{"cc"}.get_int, "Option CC", proc (v: int) =
-          upd_part(id, lid, proc (l: JsonNode) = l["send"]["cc"] = %v))
-    table(class = "t"):
-      tr:
-        th: text "Option"
-        th: text(case send
-                 of "pc": "Program"
-                 of "cc": "Value"
-                 else: "CC")
-        th(title = "One at a time: choosing it turns this on and the others' off (its When chosen steps)"): text "Turns on"
-        th()
-        th()
-      for n in 0 ..< l.options.len: option_row(id, lid, n)
-    tdiv: button_to("+ Option", proc () = upd_part(id, lid, proc (l: JsonNode) = l.add_option))
 
 proc int_box(v: JsonNode, aria, blank: string, lo, hi: int, commit_to: proc (v: JsonNode)): VNode =
   ## A number typed in, or blank (nil).
@@ -6135,28 +6072,34 @@ proc knob_row(id, kid: string): VNode =
     td(class = "s"): int_box(k{"start"}, "Starts at", (if number: $k.knob_lo else: "—"), k.knob_lo, k.knob_hi, proc (v: JsonNode) =
       upd_part(id, kid, proc (k: JsonNode) =
         if v == nil: k.drop "start" else: k["start"] = v))
-    td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, kid)))
+    td: remove_button("knob", proc () = edit(proc (d: JsonNode) = d.delete_part(id, kid)))
 
-# --- two or more of a kind: a row each, the rest behind ⋯ ---------------------------------------
+# --- a kind's parts: a row each, the rest behind ⋯ (a lone one's open till it's closed) ---------
 
-proc row_open(id, pid, kind: string): bool =
-  (id & "/" & pid) in open_rows or (id & "/" & kind) in open_all
+proc shut_key(id, pid: string): string = id & "/" & pid & "/shut"
+
+proc row_open(id, pid, kind: string, lone = false): bool =
+  if lone: shut_key(id, pid) notin open_rows
+  else: (id & "/" & pid) in open_rows or (id & "/" & kind) in open_all
+
+proc flip_row(id, pid: string, lone: bool) =
+  open_rows.flip(if lone: shut_key(id, pid) else: id & "/" & pid)
 
 proc toggle_extras(t: JsonNode): bool =
   ## A toggle uses what's behind its ⋯: its row stays open.
   t{"start"}.get_bool(false) or t{"do_on"} != nil or t{"do_off"} != nil
 
-proc more_button(id, pid: string, held_open: bool): VNode =
-  let shown = held_open or (id & "/" & pid) in open_rows
+proc more_button(id, pid: string, held_open: bool, lone = false): VNode =
+  let shown = held_open or (if lone: shut_key(id, pid) notin open_rows else: (id & "/" & pid) in open_rows)
   build_html(button(class = "btn small more" & (if shown: " on" else: ""),
                    title = (if held_open: "It uses these, so they stay open" else: "More"),
                    disabled = held_open)):
     text "⋯"
-    proc onclick(ev: Event, v: VNode) = open_rows.flip(id & "/" & pid)
+    proc onclick(ev: Event, v: VNode) = flip_row(id, pid, lone)
 
-proc toggle_row(id, pid: string): VNode =
-  ## One toggle of several: name, CC (blank: none), on and off values; the rest
-  ## (its own messages, how it starts) behind ⋯.
+proc toggle_row(id, pid: string, lone: bool): VNode =
+  ## One toggle: name, CC (blank: none), on and off values; the rest (its own
+  ## messages, how it starts) behind ⋯, open to begin with when it's the gear's only one.
   let g = doc.gear(id)
   let t = g.toggle_part(pid)
   let has_cc = t{"cc"} != nil
@@ -6176,9 +6119,9 @@ proc toggle_row(id, pid: string): VNode =
       td(class = "n"):
         if has_cc: int_box(t{"off"}, "Off value (blank: 0)", "0", 0, 127, proc (v: JsonNode) =
           upd_part(id, pid, proc (t: JsonNode) = (if v == nil: t.drop "off" else: t["off"] = v)))
-      td(class = "c"): more_button(id, pid, used)
-      td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
-    if used or row_open(id, pid, TOGGLES):
+      td(class = "c"): more_button(id, pid, used, lone)
+      td: remove_button("toggle", proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+    if used or row_open(id, pid, TOGGLES, lone):
       tr(class = "more"):
         td(colspan = "6"):
           tdiv(class = "extras"):
@@ -6204,14 +6147,16 @@ proc toggle_rows(id: string): VNode =
         th(title = "The value it sends to turn off"): text "Off"
         th()
         th()
-    for t in doc.gear(id).toggles: toggle_row(id, t.part_id)
+    let ts = doc.gear(id).toggles
+    for t in ts: toggle_row(id, t.part_id, ts.len == 1)
 
-proc list_row(id, lid: string): VNode =
-  ## One list of several: name, how it picks; its options behind their count.
+proc list_row(id, lid: string, lone: bool): VNode =
+  ## One list: name, how it picks; its options behind their count, open to begin
+  ## with when it's the gear's only one.
   let g = doc.gear(id)
   let l = g.list_part(lid)
   let send = l.option_send
-  let open = row_open(id, lid, LISTS)
+  let open = row_open(id, lid, LISTS, lone)
   build_html(tbody(class = "kindrow")):
     tr:
       td: text_in(l.name_of(""), "List name", proc (v: string) =
@@ -6226,8 +6171,8 @@ proc list_row(id, lid: string): VNode =
       td(class = "c"):
         button(class = "btn small more" & (if open: " on" else: ""), title = "Its options"):
           text $l.options.len & (if l.options.len == 1: " option " else: " options ") & (if open: "▾" else: "▸")
-          proc onclick(ev: Event, v: VNode) = open_rows.flip(id & "/" & lid)
-      td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, lid)))
+          proc onclick(ev: Event, v: VNode) = flip_row(id, lid, lone)
+      td: remove_button("list", proc () = edit(proc (d: JsonNode) = d.delete_part(id, lid)))
     if open:
       tr(class = "more"):
         td(colspan = "4"):
@@ -6253,8 +6198,8 @@ proc list_rows(id: string): VNode =
         th: text "Picks with"
         th()
         th()
-    for l in doc.gear(id).lists:
-      if not l.is_builtin: list_row(id, l.part_id)
+    let ls = doc.gear(id).lists.filter_it(not it.is_builtin)
+    for l in ls: list_row(id, l.part_id, ls.len == 1)
 
 proc action_row(id: string, n: int): VNode =
   let x = doc.gear(id).actions[n]
@@ -6277,7 +6222,7 @@ proc action_row(id: string, n: int): VNode =
         if kind != "pc":
           input(`type` = "checkbox", checked = held):
             proc onchange(ev: Event, v: VNode) = message(kind, num, value, ev.checked_of)
-    td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, aid)))
+    td: remove_button("action", proc () = edit(proc (d: JsonNode) = d.delete_part(id, aid)))
 
 proc pad_row(id: string, p: JsonNode): VNode =
   ## A pad: its name and its note (pressed: Note On, let go: Note Off, on the
@@ -6294,7 +6239,7 @@ proc pad_row(id: string, p: JsonNode): VNode =
       upd_part(id, pid, proc (x: JsonNode) = x["note"] = %v))
     td(class = "c"): pad_dot(id, p)
     td(class = "c"): more_button(id, pid, has)
-    td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+    td: remove_button("pad", proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
    if has or (id & "/" & pid) in open_rows:
     tr(class = "more"):
       td(colspan = "5"):
@@ -6386,7 +6331,7 @@ proc dial_row(id: string, p: JsonNode): VNode =
       if same.kind != "": go_link("dial", id & "/" & pid, "Mirrors " & slot_name(same))
       elif kg == "": go_link("dial", id & "/" & pid, "Pick…")
       else: go_link("dial", id & "/" & pid, doc.ref_text(kg, kp) & (if more > 0: " +" & $more else: ""))
-    td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+    td: remove_button((if enc: "encoder" elif doc.gear(id).part_kind(pid) == FADERS: "fader" else: "knob"), proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
 
 proc controller_block(id: string): VNode =
   ## A controller's own settings (CONTROLLERS.md): whose messages it takes,
@@ -6439,7 +6384,7 @@ proc mem_toggle_row(id, pid: string): VNode =
       proc (v: string) = upd_part(id, pid, proc (t: JsonNode) =
         if v == "yes": t["start"] = %true else: t.drop "start"))
     td(class = "c"): more_button(id, pid, t{"do_on"} != nil or t{"do_off"} != nil)
-    td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+    td: remove_button("yes or no", proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
    if t{"do_on"} != nil or t{"do_off"} != nil or (id & "/" & pid) in open_rows:
     tr(class = "more"):
       td(colspan = "4"): toggle_steps(id, pid)
@@ -6459,7 +6404,7 @@ proc mem_option(id, lid: string, k: int): VNode =
         text "+ When chosen"
         proc onclick(ev: Event, n: VNode) = edit(proc (d: JsonNode) = d.doc_steps(root).add new_step("toggle"))
     if l.options.len > 1:
-      button(class = "x", title = "Take it out"):
+      button(class = "x", title = "Remove this option"):
         text "✕"
         proc onclick(ev: Event, n: VNode) = remove_option_clicked(id, lid, k)
 
@@ -6503,7 +6448,7 @@ proc mem_number_row(id, kid: string): VNode =
     td(class = "s"): int_box(part_start(g, k), "Starts at", $k.knob_lo, k.knob_lo, k.knob_hi, proc (v: JsonNode) =
       upd_part(id, kid, proc (k: JsonNode) =
         if v == nil or v.get_int == k.knob_lo: k.drop "start" else: k["start"] = v))
-    td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, kid)))
+    td: remove_button("number", proc () = edit(proc (d: JsonNode) = d.delete_part(id, kid)))
 
 proc rig_uses_hint(id: string): VNode =
   let uses = doc.doc_uses("gear", id)
@@ -6631,9 +6576,8 @@ proc gear_panel(id: string): VNode =
   if id == PEDAL_ID: return rig_panel()
   let g = doc.gear(id)
   proc upd(f: proc (g: JsonNode)) = upd_gear(id, f)
-  proc sec_head(title, pid: string, all_kind = ""): VNode =
-    ## A kind's heading; with one part of it, the ✕ that takes it out; with
-    ## several in rows, Open all.
+  proc sec_head(title: string, all_kind = ""): VNode =
+    ## A kind's heading; with several in rows, Open all.
     build_html(h4(class = "sech")):
       text title
       if all_kind != "":
@@ -6641,10 +6585,6 @@ proc gear_panel(id: string): VNode =
         button(class = "btn small link"):
           text(if key in open_all: "Close all" else: "Open all")
           proc onclick(ev: Event, v: VNode) = open_all.flip(key)
-      if pid != "":
-        button(class = "x", title = "It can't do this"):
-          text "✕"
-          proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.delete_part(id, pid))
   var channels: seq[(string, string)]
   for n in 1 .. 16: channels.add ($n, $n)
   let ts = g.toggles
@@ -6681,20 +6621,14 @@ proc gear_panel(id: string): VNode =
                 elif g{"follows"} != nil: g.drop "follows")
           text "Follows the gear"
         hint("When the gear changes itself (its own switch, a preset), the pedal's lights and groups follow. Without it, the pedal remembers only what it sent.")
-      if ts.len == 1:
-        sec_head("On and off", ts[0].part_id)
-        toggle_block(id, ts[0].part_id, false)
-      elif ts.len > 1:
-        sec_head("On and off", "", TOGGLES)
+      if ts.len > 0:                       # (one or several: a row each, a lone one open)
+        sec_head("On and off", (if ts.len > 1: TOGGLES else: ""))
         toggle_rows(id)
-      if ls.len == 1:
-        sec_head("Options", ls[0].part_id)
-        list_block(id, ls[0].part_id, false)
-      elif ls.len > 1:
-        sec_head("Options", "", LISTS)
+      if ls.len > 0:
+        sec_head("Options", (if ls.len > 1: LISTS else: ""))
         list_rows(id)
       if g.knobs.len > 0:
-        sec_head("Knobs", "")
+        sec_head("Knobs")
         table(class = "t"):
           tr:
             th: text "Knob"
@@ -6705,7 +6639,7 @@ proc gear_panel(id: string): VNode =
             th()
           for k in g.knobs: knob_row(id, k.part_id)
       if g.actions.len > 0:
-        sec_head("Actions", "")
+        sec_head("Actions")
         table(class = "t"):
           tr:
             th: text "Action"
@@ -6716,7 +6650,7 @@ proc gear_panel(id: string): VNode =
             th()
           for n in 0 ..< g.actions.len: action_row(id, n)
       if g.pads.len > 0:
-        sec_head("Pads", "")
+        sec_head("Pads")
         hint("Pads you play: click one under the pedal (Select) to give it steps and a light, as a footswitch " &
              "has; pressing it on the controller does them, and the pedal lights it in Akai's colors. " &
              "Or a footswitch presses a pad, lit in the color the computer gives it (a DAW that colors Akai pads).")
@@ -7161,7 +7095,7 @@ proc hears_block(k: int, h: JsonNode): VNode =
       if not any_ch:
         num_in(h["channel"].get_int, "Channel", proc (n: int) =
           upd(proc (h: JsonNode) = h["channel"] = %n), 1, 16)
-      button(class = "x", title = "Take it out"):
+      button(class = "x", title = "Remove this When it hears"):
         text "✕"
         proc onclick(ev: Event, n: VNode) =
           edit(proc (d: JsonNode) =
@@ -7182,7 +7116,7 @@ proc timer_block(id: string): VNode =
         let ms = parse_secs(v)
         if ms < 10: (say("A time in seconds, like 0.2 or 300."); redraw())
         else: upd(proc (t: JsonNode) = t["ms"] = %ms), "in secs")
-      button(class = "x", title = "Delete this timer"):
+      button(class = "x", title = "Remove this timer"):
         text "✕"
         proc onclick(ev: Event, n: VNode) =
           let name = t.name_of(id)

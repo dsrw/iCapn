@@ -381,9 +381,8 @@ ordinary steps, which can then be seen and edited like any others.
 and off"), lists ("Options"), knobs and actions; a part has a name of its
 own once there are two of its kind. The chip shows an LED per toggle, a
 display per list (named with two or more), the knobs; the Pedal's numbers as
-values. The panel has a section per kind, each part in a box with its name
-and ✕ when there are two or more; one toggle or one list looks as it always
-did. Knobs have a range (From, To; 0..127 on gear), which the encoder and an
+values. The panel has a section per kind, each part a row with its name and ✕
+(below). Knobs have a range (From, To; 0..127 on gear), which the encoder and an
 expression pedal use unless they set one of their own inside it. A group
 sets each part, or leaves it ("Leave").
 
@@ -495,11 +494,13 @@ The Pads section's **Pads' channel** is the channel the pads send on, the
 gear's own unless set (`pad_channel`: a MiniLab 3's pads are on 10, its knobs
 and faders on 1); set to the gear's channel, it's left out.
 
-**Built (2026-12-15, later): rows and opened chips.** With two or more
-toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a
-list: name, how it picks, its options' count, which opens them); ⋯ opens the
-rest ("On when the pedal starts", its own steps), and stays open on a
-toggle that uses any of it. "Open all" opens a kind's rows. Knobs were
+**Built (2026-12-15, later): rows and opened chips.** Toggles and lists are
+a row each (a toggle: name, CC, On, Off, ⋯, ✕; a list: name, how it picks,
+its options' count, which opens them); ⋯ opens the rest ("On when the pedal
+starts", its own steps), and stays open on a toggle that uses any of it.
+"Open all" opens a kind's rows, with two or more. One alone is the same row,
+opened to begin with (2026-12-30: one toggle or list had a form of its own
+before, which the row's opened details do: its CC blank for none). Knobs were
 already a row each. A chip that can't show every part (+3, +19) has ▸: opened,
 it takes the gear's row, every part in columns (each toggle's light and name,
 each list's choice, each knob's name and value), live; ▾ closes it.
