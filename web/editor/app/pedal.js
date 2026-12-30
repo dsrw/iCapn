@@ -53,12 +53,12 @@
   }
 
   const MESSAGES = {
-    'no-webmidi': "This browser can't talk to MIDI devices. Use Chrome or Edge to connect a pedal (Safari has no Web MIDI; Firefox asks for a site add-on first).",
-    'insecure': 'Connecting needs a secure page: open the editor over https (or on localhost).',
-    'no-sysex': "The browser didn't allow MIDI access. Allow MIDI devices for this site (the icon in the address bar), then connect again.",
+    'no-webmidi': "This browser can't talk to MIDI devices: connect with Chrome or Edge.",
+    'insecure': 'Connecting needs the editor over https.',
+    'no-sysex': "MIDI access wasn't allowed. Allow it for this site (in the address bar), then connect again.",
     'not-found': "No pedal found. Plug it in over USB, then connect again.",
-    'no-answer': "A pedal is plugged in but didn't answer. Its firmware may be too old to connect: update it, or unplug it and plug it back in.",
-    'no-firmware': "The editor couldn't load what it needs to connect (the firmware it works with). Check the internet connection, then connect again.",
+    'no-answer': "The pedal didn't answer. Unplug it and plug it back in; if that doesn't help, its firmware may be too old.",
+    'no-firmware': "Couldn't load what connecting needs. Check the internet connection, then connect again.",
   };
   const fail = (reason, extra) => new PedalConnectError(reason, MESSAGES[reason] + (extra ? ` (${extra})` : ''));
 
@@ -889,16 +889,13 @@
     }
   }
 
-  const LAYOUT_CHANGED = "This firmware keeps the pedal's memory another way (room for saved rigs), so it can't be " +
-    "sent over USB: update the pedal by hand, once. Its rig and settings stay.";
-  const STOPPED = 'The update stopped: the pedal was disconnected. It still runs the firmware it had; connect it and update again.';
-  const STOPPED_QUIET = 'The update stopped: the pedal stopped answering. Was it unplugged? ' +
-    'It still runs the firmware it had; connect it and update again.';
-  const BOOT_OLD = "This firmware needs more room on the pedal than its bootloader can make, so it can't be sent over USB: " +
-    'update the pedal by hand, once (its rig, settings and saved rigs stay). After that, updates go over USB again.';
-  const NO_ROOM = 'This firmware needs more room on the pedal: delete a few saved rigs (Load rig), then update again. ' +
-    'Nothing was changed.';
-  const STOPPED_RESTARTING = 'The pedal was disconnected while it restarted with the new firmware: connect it again to see how it went.';
+  const LAYOUT_CHANGED = "This update can't go over USB: update the pedal by hand, once. Its rig and settings stay.";
+  const STOPPED = 'The update stopped: the pedal was disconnected. Connect it and update again.';
+  const STOPPED_QUIET = 'The update stopped: the pedal stopped answering. Connect it and update again.';
+  const BOOT_OLD = "This update can't go over USB: update the pedal by hand, once (its rig, settings and saved rigs " +
+    'stay). After that, updates go over USB again.';
+  const NO_ROOM = 'This firmware needs more room: delete a few saved rigs, then update again. Nothing was changed.';
+  const STOPPED_RESTARTING = 'The pedal was disconnected while it restarted: connect it again to see how it went.';
 
   // NAK codes (SYSEX.md) as they apply to a firmware.
   const UPDATE_REFUSED = {

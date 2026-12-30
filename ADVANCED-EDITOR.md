@@ -431,7 +431,7 @@ sets each part, or leaves it ("Leave").
 the proposal of 2026-12-27). **+ Gear** (or **G**) opens the gear list's search,
 its box focused, nothing made until something's chosen (Esc clears the search,
 then closes, leaving the rig as it was). Before typing: **Controllers** ("the
-pedal reads them, and lights them back": a MiniLab 3, Akai pads, each saying what
+pedal reads and lights them": a MiniLab 3, Akai pads, each saying what
 comes back: "Lights its pads · Names on its screen"), **Recent** (what this browser
 added lately), **Popular**, and **Set it up yourself** (the starters). Typing
 searches the whole list (620 devices): every word must match the device's model,

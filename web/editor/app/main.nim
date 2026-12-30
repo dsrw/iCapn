@@ -606,8 +606,8 @@ proc adopt_device() =
   ## naming nothing stays so on an STD10.)
   if pedal != nil and pedal_device_known and doc.own_device and not doc.device.same_shape(pedal_device):
     let dv = pedal_device
-    say("This rig is drawn for the " & doc.device.short_name & "; the pedal connected is the " & dv.short_name &
-        ": what it lacks does nothing there.", proc () = edit(proc (d: JsonNode) = d.set_device(dv)),
+    say("This rig is drawn for the " & doc.device.short_name & ", not the " & dv.short_name &
+        ": what the " & dv.short_name & " lacks does nothing.", proc () = edit(proc (d: JsonNode) = d.set_device(dv)),
         "Draw it for the " & dv.short_name)
     return
   if pedal == nil or not pedal_device_known or doc.own_device or syncing or
@@ -761,8 +761,8 @@ proc storage_changed(key: string) =
     if d == nil: return
     if d != doc or $d != $doc:                 # (a reorder is a change too)
       show(d)
-      say(if native_app() or in_plugin(): "This rig was changed elsewhere (another window or device); it's shown as it is now."
-          else: "This rig was changed in another tab; it's shown as it is now.")
+      say(if native_app() or in_plugin(): "This rig changed in another window or device: here it is now."
+          else: "This rig changed in another tab: here it is now.")
   redraw()
 
 proc start_rigs() =
@@ -1060,7 +1060,7 @@ proc live_send(l: Live) =
         if id != listed_for: load_pedal_saved() else: keep_on_pedal()
     of 2:
       if l.retry == 0 and not l.is_sim and fp != l.sent:   # (not for saying they're in step)
-        say("The pedal's menus are in use: this change goes to it once they're done.")
+        say("The pedal's menus are open: this change goes once they close.")
       l.retry = set_timeout(proc () =
         l.retry = 0
         l.live_send(), RETRY_MS)
@@ -1068,7 +1068,7 @@ proc live_send(l: Live) =
       if l.is_sim:
         restart_sim()
         return
-      if pedal_state == "connected": oops("The change didn't reach the pedal. Check the cable: it goes again with the next change.")
+      if pedal_state == "connected": oops("The change didn't reach the pedal: check the cable. It goes again with the next change.")
     if l.again:
       l.again = false
       l.live_send()
@@ -1953,7 +1953,7 @@ proc click_item(t, id: string) =
     if t == "gear": edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
     elif t == "rig": edit(proc (d: JsonNode) = d.toggle_member(group_edit, PEDAL_ID))
     elif pid != "": edit(proc (d: JsonNode) = d.toggle_member_part(group_edit, PEDAL_ID, pid))
-    else: say("Click gear, a switch with states or the pedal to add it to the group or take it out; Done when finished.")
+    else: say("Click gear, a switch with states or the pedal to add or remove it; then Done.")
     return
   select(t, id)
 
@@ -2530,7 +2530,7 @@ proc device_menu(): VNode =
   elif pedal != nil and pedal_device_known and pedal_device.key == "":
     opts.add ("own", pedal_device.short_name & " (connected)")
   opts.add (NO_DEVICE, APP)
-  build_html(tdiv(class = "devmenu", title = "The pedal this rig is for: its footswitches, expression pedals, encoder and screen")):
+  build_html(tdiv(class = "devmenu", title = "The pedal this rig is drawn for")):
     choice(cur, opts, "Device", proc (v: string) =
       if v == cur: return
       let dv = if v == NO_DEVICE: no_device()
@@ -2550,7 +2550,7 @@ proc screen_cell(): VNode =
             else: " target"
   build_html(tdiv(class = "scr" & cls,
                   title = (if bound != "": "The pedal's tuner, on its screen: click to pick it"
-                           else: "The pedal's screen: click for it larger, with its buttons and settings"))):
+                           else: "The pedal's screen: click for it larger"))):
     # (Its canvases' attributes never change: Karax sets a changed node's attributes afresh,
     # and a canvas's width set again clears it.)
     if bound == PEDAL_TUNER:
@@ -2732,7 +2732,7 @@ proc page_tab(owner: string, k: int): VNode =
     if pedal and not doc.goes_elsewhere(id):
       span(class = "warn", title = "No switch on this page goes to another page"): text "!"
     if paged:
-      span(class = "pedit", title = "This page's settings: its name, its order", `data-pedit` = key):
+      span(class = "pedit", title = "This page's settings", `data-pedit` = key):
         text "✎"
         proc onclick(ev: Event, n: VNode) =
           stop_click(ev)
@@ -2754,9 +2754,8 @@ proc page_tabs(owner: string): VNode =
   result = build_html(tdiv(class = if pedal: "pages" else: "pages ctlpages")):
     span(class = "plabel"): text "Pages"
     for k in 0 ..< doc.pages(owner).len: page_tab(owner, k)
-    button(class = "ptab add", title = (if pedal: "Another page: a different set of jobs for the footswitches and the encoder, switched with a “Go to page” step"
-                                         else: "Another page: a different set of jobs for the " & doc.gear(owner).name_of(owner) &
-                                               "'s pads, knobs and encoder, switched with a step choosing its Page")):
+    button(class = "ptab add", title = (if pedal: "Add a page: another set of jobs for the footswitches"
+                                         else: "Add a page: another set of jobs for the " & doc.gear(owner).name_of(owner))):
       text "+"
       proc onclick(ev: Event, n: VNode) =
         var id = ""
@@ -2856,8 +2855,7 @@ proc enc_button(rel: seq[(string, string)]): VNode =
   if use == "midi" and e{"knob"} != nil:
     what = doc.ref_text(e["knob"]{"gear"}.get_str, e["knob"]{"part"}.get_str)
   result = build_html(button(class = "encctl " & item_class("enc", "0", rel), `data-t` = "enc", `data-id` = "0",
-                            title = "The encoder: scroll over it to turn it; in Play, drag it up or down to turn it, " &
-                                    "click it to press it, hold it for the pedal's setup")):
+                            title = "The encoder: scroll to turn it; in Play, drag to turn, click to press, hold for setup")):
     italic(class = enc_knob_class("pedal"))
     span(class = "enct"):
       bold: text "ENC"
@@ -2991,7 +2989,7 @@ proc keep_on_pedal() =
     of 0: pedal_full.keep_it_if(it != id)
     of 12:
       if id notin pedal_full: pedal_full.add id
-      oops("The pedal is full, so “" & name & "” is only here. Remove a rig from the pedal (Your rigs) to keep it there too.")
+      oops("The pedal is full, so “" & name & "” is only here. Remove a rig from the pedal to make room.")
     else: oops("“" & name & "” couldn't be kept on the pedal.")
     load_pedal_saved()
     redraw())
@@ -3133,12 +3131,12 @@ proc rig_row(r: RigRow): VNode =
   let both = r.id != "" and r.pedal != nil and pedal_listed()
   build_html(tdiv(class = "itemrow")):
     button(class = (if here: "item on" else: "item"), `aria-current` = (if here: "true" else: "false"),
-           title = (if r.id == "": "Open it here (it's kept here too then)" else: "")):
+           title = (if r.id == "": "Open it here (and keep it here)" else: "")):
       text (if here: "✓ " else: "") & r.name
       if tag != "": small(class = "tag"): text tag
       proc onclick(ev: Event, n: VNode) = open_row(r)
     if both:
-      button(class = "item off", title = "Delete it from the pedal only: it stays here"):
+      button(class = "item off", title = "From the pedal only: it stays here"):
         text "Remove from pedal"
         proc onclick(ev: Event, n: VNode) = remove_from_pedal(r)
     button(class = "item x", `aria-label` = "Delete " & r.name,
@@ -3194,7 +3192,7 @@ proc deleted(what: string, f: proc (d: JsonNode)) =
   ## empty, and the toast says so when that made problems.
   let before = probs.len
   edit(f)
-  say(what & (if probs.len > before: " What used it has that to pick again: see ⚠." else: ""), undo)
+  say(what & (if probs.len > before: " What used it needs a new pick (⚠)." else: ""), undo)
 
 proc problem_sel(p: Problem): (Sel, string) =
   ## Where a problem is: what to select, and the page.
@@ -3338,12 +3336,12 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
                                                    squash_words(q) == "pedal")):
     if pedal == nil: devices.add (-1, "dev:connect")
     for (k, _) in SHIPPED: devices.add (-1, "dev:" & k)
-  if devices.len > 0: result.add ("iCap'n", "Where the rig runs: its footswitches, expression pedals and screen drawn", devices)
+  if devices.len > 0: result.add ("iCap'n", "Where the rig runs", devices)
   if q == "":
     if picking == nil:
       var cs: seq[PickRow]
       for k in controllers(): cs.add (k, "")
-      result.add ("Controllers", "The pedal reads them, and lights them back", cs)
+      result.add ("Controllers", "The pedal reads and lights them", cs)
     var rs, ps: seq[PickRow]
     for id in ($storage_get(RECENT_GEAR_KEY)).split(','):
       let k = known_device(id)
@@ -3352,7 +3350,7 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
     for k in popular():
       if k != now and fits_step(k) and (k, "") notin rs: ps.add (k, "")
     result.add ("Popular", "Or search: " & $known_devices.len & " in the gear list", ps)
-    if not swap: result.add ("Set it up yourself", "Not in the list: a starting point to change as you like", starters)
+    if not swap: result.add ("Set it up yourself", "Not in the list? Start from one of these", starters)
   else:
     var hs: seq[PickRow]
     var hidden = 0
@@ -3394,7 +3392,7 @@ proc picker_row(r: PickRow, at: int): VNode =
     var title, words = ""
     for (k, t, w) in TEMPLATES:
       if k == r.tpl: (title, words) = (t, w)
-    if r.tpl == "dev:connect": (title, words) = ("Connect one…", "Your iCap'n, as it is: its own drawing")
+    if r.tpl == "dev:connect": (title, words) = ("Connect one…", "Your iCap'n, drawn as it is")
     elif r.tpl.starts_with("dev:"):
       let dv = device_of_json(%*{"key": r.tpl[4 .. ^1]})
       title = "iCap'n · " & dv.short_name
@@ -3463,7 +3461,7 @@ proc gear_picker(): VNode =
             proc onclick(ev: Event, n: VNode) = adding_all = true
       tdiv(class = "pfoot"):
         p(class = "hint small"):
-          text "The gear list: OpenMIDI's devices (Apache-2.0), with ours (“Detailed”) over them."
+          text "From OpenMIDI (Apache-2.0); “Detailed”: mapped by us."
         tdiv(class = "choices row"):                 # (as the other dialogs: Esc too)
           button(class = "btn", title = "Esc"):
             text "Cancel"
@@ -3547,7 +3545,7 @@ proc update_item(u: Updating, it: UpdateItem): VNode =
         else: u.picked.keep_it_if(it != id)
     span:
       bold: text it.name
-      if it.what != "": small: text " · " & it.what & " (the list's, if ticked)"
+      if it.what != "": small: text " · " & it.what
 
 proc update_view(): VNode =
   let u = updating
@@ -3562,8 +3560,7 @@ proc update_view(): VNode =
   build_html(tdiv(class = "scrim")):
     tdiv(class = "dialog change", role = "dialog", `aria-modal` = "true"):
       h3: text "Update " & g.name_of(u.gid) & " to the gear list's map?"
-      p: text "Where the gear list's " & known_devices[k].title & " and this one differ. " &
-              "What's ticked comes from the list; the rest stays as it is here (your names, CCs and parts)."
+      p: text "What's ticked comes from the list's " & known_devices[k].title & "; the rest stays as it is here."
       tdiv(class = "uitems"):
         if adds.len > 0:
           h6: text "In the list, not here"
@@ -3597,7 +3594,7 @@ proc from_list_box(id: string): VNode =
     let said = g{"device"}.get_str
     return build_html(tdiv(class = "fromlist")):
       if said != "":
-        p(class = "hint"): text "From the gear list (“" & said & "”), which no longer has it: it works as it is."
+        p(class = "hint"): text "From the gear list (“" & said & "”), which no longer has it. It still works."
       else:
         p(class = "hint"):
           text "Set up by hand. "
@@ -3621,11 +3618,11 @@ proc from_list_box(id: string): VNode =
     if setup != "":
       p(class = "notes"): text setup
     tdiv(class = "row"):
-      button(class = "btn small", title = "Another device of the gear list in its place: its uses carried over where they match"):
+      button(class = "btn small", title = "Another device from the gear list in its place"):
         text "Change…"
         proc onclick(ev: Event, v: VNode) = adding = Adding(replace: id, focus: true)
       if n.len > 0:
-        button(class = "btn small", title = "The gear list's map of it has parts this lacks, or has otherwise"):
+        button(class = "btn small", title = "The gear list's map differs from this"):
           text "Update to the list's map… (" &
                (if adds > 0: $adds & " new" else: "") & (if adds > 0 and n.len > adds: ", " else: "") &
                (if n.len > adds: $(n.len - adds) & " differ" else: "") & ")"
@@ -3706,12 +3703,12 @@ proc pedal_rest(): seq[VNode] =
       text going
     rest.add v
   if pedal == nil and fw_pedal == nil and up.error == "":     # (the simulator: a real one restarts itself)
-    let v = build_html(button(class = "btn small", title = "Restart the pedal: a fresh one with this rig, on its first page")):
+    let v = build_html(button(class = "btn small", title = "Restart the pedal with this rig")):
       text "↻ Restart"
       proc onclick(ev: Event, n: VNode) = restart_sim()
     rest.add v
   let v = build_html(button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
-         title = "The rig's settings (screen, lights, palette) and, connected, the pedal's own (brightness, wireless, MIDI)")):
+         title = "The rig's settings, and a connected pedal's")):
     text "⚙ Settings"
     proc onclick(ev: Event, n: VNode) =
       if picking == nil and group_edit == "": select("settings", "0")
@@ -3837,11 +3834,11 @@ proc screen_view(): VNode =
       tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
     else:
       canvas(id = "screenbig", class = "lcd", width = "240", height = "240",
-             title = "The pedal's screen: scroll or drag to turn, click to press, hold for setup (or to go back)")
+             title = "Scroll or drag to turn, click to press, hold for setup (or back)")
     enc_buttons()
     if not drawn.screen:
       p(class = "hint"):
-        text "The " & drawn.short_name & " has no screen: this is what one would show, its menus and the MIDI log."
+        text "The " & drawn.short_name & " has no screen: this is what one would show."
 
 proc body_clicked(ev: Event) =
   ## The pedal's body clicked (or the screen's box), not a switch, a jack or the encoder: Cap'n's
@@ -3910,8 +3907,8 @@ proc left(): VNode =
         if n_probs > 0:
           tdiv(class = "menuwrap"):
             button(class = "btn probs" & (if cant_run(): " bad" else: ""),
-                   title = (if cant_run(): CANT_RUN & ": the pedal runs the last version that could. What stops it is in red."
-                            else: "What keeps parts of this from reaching the pedal")):
+                   title = (if cant_run(): CANT_RUN & ": the pedal runs the last version that could"
+                            else: "What won't reach the pedal")):
               text "⚠ " & $n_probs
               proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "problems": "" else: "problems")
             if open_menu == "problems": problems_menu()
@@ -4258,9 +4255,7 @@ proc set_thru_choice(name: string, on: bool) =
 proc thru_section(): VNode =
   build_html(tdiv):
     h4: text "Controllers on this computer"
-    hint("A controller plugged in here rather than into the pedal: its MIDI goes to the pedal and the pedal's " &
-         "comes back to it, as if it were plugged into the pedal, while the editor's connected. One named as a " &
-         "controller in the rig is passed at first.")
+    hint("Ticked, it works as if plugged into the pedal, while the editor's connected.")
     var any = false
     for (n, i, o) in thru_ports:
       if not (i and o): continue
@@ -4406,7 +4401,7 @@ proc fw_words(f: JsonNode): string =
 
 const FLASH_BY_HAND = "Unplug the pedal, then hold its BOOTSEL button while you plug it back in. " &
                     "A drive called RPI-RP2 appears: copy the firmware file onto it. The pedal restarts " &
-                    "with it and connects again by itself."
+                    "and connects again by itself."
 
 proc fw_bar(): VNode =
   build_html(tdiv(class = "bar")).styled("width:" & $int(fw_progress * 100) & "%")
@@ -4421,12 +4416,12 @@ proc firmware_view(): VNode =
     tdiv(class = "dialog", role = "dialog", `aria-modal` = "true"):
       if fw_progress >= 0:
         h3: text "Updating the pedal"
-        p: text "Keep it plugged in. It restarts with the new firmware at the end; until then it runs the one it has."
+        p: text "Keep it plugged in. It restarts when it's done."
         tdiv(class = "progress"): fw_bar()
       elif kind == "old":
         h3: text "The pedal didn't answer"
-        p: text "Something's plugged in that doesn't speak to this editor: probably a pedal with older firmware, " &
-                "which can't be updated from here. This editor needs " & fw_words(f{"editor"}) & "."
+        p: text "It probably has older firmware, which can't be updated from here. This editor needs " &
+                fw_words(f{"editor"}) & "."
         p: text FLASH_BY_HAND
         tdiv(class = "choices"):
           button(class = "choice first"):
@@ -4439,8 +4434,8 @@ proc firmware_view(): VNode =
           proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; redraw())
       else:
         h3: text "The pedal needs a firmware update"
-        p: text "This pedal runs firmware " & fw_words(f{"pedal"}) & "; this editor works with " &
-                fw_words(f{"editor"}) & ". Nothing is sent to it until it runs that."
+        p: text "The pedal runs " & fw_words(f{"pedal"}) & "; this editor needs " &
+                fw_words(f{"editor"}) & ". Nothing is sent to it till then."
         if fw_error != "": p(class = "error"): text fw_error
         tdiv(class = "choices"):
           if can:
@@ -4470,18 +4465,15 @@ proc firmware_view(): VNode =
             proc onclick(ev: Event, v: VNode) = download_firmware(proc (words: cstring) =
               oops("Couldn't download the firmware: " & $words); redraw())
         if f{"pedal"}{"layoutChanged"}.get_bool(false):
-          p: text "This update keeps the pedal's memory another way (room for saved rigs), so it can't be sent " &
-                  "over USB: update it by hand, once. Its rig and settings stay."
+          p: text "This update can't go over USB: update it by hand, once. Its rig and settings stay."
         elif f{"pedal"}{"bootOld"}.get_bool(false):
-          p: text "This firmware needs more room on the pedal than its bootloader can make, so it can't be sent " &
-                  "over USB: update it by hand, once. Its rig, settings and saved rigs stay; after that, updates " &
-                  "go over USB again."
+          p: text "This update can't go over USB: update it by hand, once (its rig, settings and saved rigs " &
+                  "stay). After that, updates go over USB again."
         elif f{"pedal"}{"updater"}.get_bool(false):
-          p: text "The pedal is part way through an update. Update it to finish; left alone, it goes back to the " &
-                  "firmware it had in a minute or two."
+          p: text "The pedal is part way through an update: update it to finish. Left alone, it goes back to " &
+                  "its old firmware."
         elif f{"pedal"}{"resize"}.get_bool(false) and can:
-          p: text "This firmware takes more room on the pedal (saved rigs in its way are moved first, and stay). " &
-                  "From slot B it restarts twice on the way: the updater first."
+          p: text "This firmware takes more room: saved rigs in its way are moved, and stay. It may restart twice."
         if not can: p: text FLASH_BY_HAND
         button(class = "btn link"):
           text "Disconnect"
@@ -4552,10 +4544,9 @@ proc learn_view(): VNode =
     tdiv(class = "dialog learn", role = "dialog", `aria-modal` = "true"):
       h3: text "MIDI Teach: " & name
       if rows.len == 0:
-        p: text "It sends nothing a gear can learn yet: give it an on and off, options sent by CC, a knob or an action."
+        p: text "Nothing to learn yet: give it an on and off, options sent by CC, a knob or an action."
       else:
-        p: text "Start MIDI learn on the gear for one of its controls, then send that control's message. " &
-                "The gear takes it as its own."
+        p: text "Start MIDI learn on the gear for a control, then send its message."
         tdiv(class = "rows"):
           table(class = "t"):
             for k, r in rows:
@@ -4578,7 +4569,7 @@ proc learn_view(): VNode =
           tdiv(class = "walk"):
             button_to("Step through on the pedal", proc () = learn_go(0), "btn primary")
         p(class = "small"): text(
-          (if pedal != nil and sim == pedal: "The pedal sends them" else: "No pedal is connected: the simulated pedal sends them") &
+          (if pedal != nil and sim == pedal: "The pedal sends them" else: "No pedal connected: the simulator sends them") &
           ", on " & name & "'s channel.")
       button(class = "btn link"):
         text "Close"
@@ -4589,13 +4580,13 @@ proc pedal_controls(): VNode =
   if pedal == nil and fw_pedal == nil:
     let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
     return build_html(button(class = "btn connect", disabled = why != "" or pedal_state == "connecting",
-                            title = if why != "": why else: "Connect a pedal over USB: it plays and edits like the simulator")):
+                            title = if why != "": why else: "Connect a pedal over USB")):
       text(if pedal_state == "connecting": "Connecting…" else: "Connect")
       proc onclick(ev: Event, v: VNode) = connect_now(true)
   if pedal_state == "connected":
     # (one button: its dot, lit and breathing, says it's connected; it lets the pedal go)
     return build_html(span(class = "pedalconn connected")):
-      button(class = "btn small", title = "Connected to the pedal: it plays and edits as you go. Click to let it go (the simulator takes over)",
+      button(class = "btn small", title = "Connected: changes go to the pedal as you make them. Click to disconnect",
              `aria-label` = "Connected. Disconnect"):
         span(class = "dot")
         text "Disconnect"
@@ -5185,7 +5176,7 @@ proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
       var id = ""
       edit(proc (d: JsonNode) = id = d.add_timer())
       pick(id)
-      say("Made a timer: its steps and time are in Cap'n's panel (click the pedal around its switches).")
+      say("Made a timer: set it up in Cap'n's panel.")
     else: pick(v))
 
 proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
@@ -5304,7 +5295,7 @@ proc send_more(a: JsonNode, key: string): VNode =
     if open_menu == menu:
       tdiv(class = "menu narrow"):
         button(class = "item", disabled = not ok,
-               title = (if ok: "Its messages become an action of a gear's, which this step (and others sending the same) Triggers"
+               title = (if ok: "Its messages become a gear's action, which this step Triggers"
                         else: "It needs a channel, and messages of plain numbers")):
           text "Make it an action…"
           proc onclick(ev: Event, v: VNode) =
@@ -5345,7 +5336,7 @@ proc making_view(): VNode =
     tdiv(class = "dialog change making", role = "dialog", `aria-modal` = "true", `aria-label` = "Make it an action"):
       h3: text "Make it an action"
       p: text "What it sends (" & s.step["midi"].get_elems.map_it(it.msg_words).join(", ") & ", on channel " & $ch &
-              ") becomes an action of a gear's, and the step Triggers it: the same messages, named, kept with the gear."
+              ") becomes a named action of a gear's, and the step Triggers it."
       label(class = "field"):
         text "Name"
         input(class = "in", value = m.name, placeholder = shown, `aria-label` = "The action's name"):
@@ -5354,8 +5345,7 @@ proc making_view(): VNode =
         text "On"
         choice(m.gid, opts, "The gear it belongs to", proc (v: string) = m.gid = v)
       if gs.len == 0:
-        p(class = "hint"): text "No gear is on channel " & $ch & ": the gear picked keeps its own channel, the action " &
-                                "sends on " & $ch & "; or new gear on it."
+        p(class = "hint"): text "No gear is on channel " & $ch & ": the action still sends on " & $ch & "."
       elif m.gid notin ["", NEW_GEAR] and doc.gear(m.gid){"channel"}.get_int(1) != ch:
         p(class = "hint"): text "That gear is on channel " & $doc.gear(m.gid){"channel"}.get_int(1) &
                                 ": the action sends on " & $ch & ", as the step did."
@@ -5371,7 +5361,7 @@ proc making_view(): VNode =
                     if x notin m.picked: m.picked.add x
                   else: m.picked.keep_it_if(it != x)
               span: text send_place(xs[x])
-      p(class = "hint"): text "Anything to send when the switch is let go is the action's own to add, afterwards (its Held)."
+      p(class = "hint"): text "To send on let go, set the action's Held afterwards."
       tdiv(class = "choices row"):
         button(class = "btn"):
           text "Cancel"
@@ -5390,7 +5380,7 @@ proc making_view(): VNode =
               aid = d.make_action(k, gid, name, picked))
             if aid != "":
               let n = 1 + picked.len
-              say(doc.gear(gid).name_of(gid) & " has the action " & doc.gear(gid).find_part(aid).name_of(aid) & " now: " &
+              say(doc.gear(gid).name_of(gid) & " has the action " & doc.gear(gid).find_part(aid).name_of(aid) & ": " &
                   (if n == 1: "the step Triggers it." else: $n & " steps Trigger it."), undo)
     proc onclick(ev: Event, n: VNode) =
       if ev.on_self: making = nil
@@ -5794,13 +5784,13 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
             else:
               movable(build_html(span(class = "klsw", title = "Footswitch " & $(sw + 1))), sw)
     if lay.down < 0:
-      hint("Hold it for the hold time (" & secs_text(doc.hold_ms) & "), then turn the encoder; press it for the next knob. This board has no two switches free at the end of a row for arrows.")
+      hint("Hold it (" & secs_text(doc.hold_ms) & "), then turn the encoder; press the encoder for the next knob.")
     else:
-      hint("Hold it for the hold time (" & secs_text(doc.hold_ms) & "): ↺ ↻ turn the value down and up (hold one to go faster)" &
-           (if lay.knobs.len > 0: ", the switches with knob names pick the knob" elif names.len > 1: "; press the encoder for the next knob (no room for a switch each)" else: "") &
-           ". Tap it again to finish; a minute without a press finishes too. The encoder works as well.")
+      hint("Hold it (" & secs_text(doc.hold_ms) & "): ↺ ↻ turn the value" &
+           (if lay.knobs.len > 0: ", the named switches pick the knob" elif names.len > 1: "; press the encoder for the next knob" else: "") &
+           ". Tap it again to finish.")
       tdiv(class = "hint"):
-        text "Drag one onto another to swap them, or click one and then the other."
+        text "Drag one onto another, or click two, to swap them."
         if custom:
           text " "
           a:
@@ -5832,7 +5822,7 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
     -1
   build_html(tdiv):
     if options.len == 0:
-      hint(if gear == 0: "Holding it edits knobs of the gear its steps act on, and they act on no gear yet."
+      hint(if gear == 0: "It edits the knobs of the gear its steps act on: none yet."
            elif gear == 1: "The gear it acts on has no knobs."
            else: "None of the gear it acts on has knobs.")
     else:
@@ -5845,8 +5835,7 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
                         (if i >= 0: now[i]{"color"}.get_int(0) else: 0),
                         (if i >= 0: rgbs[i] else: 0))
       if named:
-        hint("The boxes: what each knob's switch shows, up to " & $label_chars() &
-             " characters; empty, the knob's name less the words they all share.")
+        hint("Each knob's switch label, up to " & $label_chars() & " characters (empty: from its name).")
       if now.len > 0: knob_layout_view(s, c)
 
 proc mirror_key(me: Slot): string = "same:" & me.kind & ":" & $me.index & ":" & me.pad
@@ -5927,11 +5916,11 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
         edit_ctl(s, proc (d, c: JsonNode) = ok = d.set_holding(c, v))
         if not ok:
           say(if v == "knobs": "None of the gear it acts on has knobs to edit."
-              else: "Keeping it only while held needs a first step that turns gear (or the Pedal's yes or no) on and off."))
+              else: "Keeping it only while held needs a first step that turns something on and off."))
     let secs = secs_text(doc.hold_ms)
     case h
     of "knobs":
-      hint("Held for the hold time (" & secs & "), it edits these knobs: the encoder turns them, the switches pick one.")
+      hint("Held (" & secs & "), it edits these knobs.")
       edit_knobs_form(s, c)
     of "steps":
       for ev in c.event_keys:
@@ -5942,10 +5931,9 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
         edit_ctl(s, proc (d, c: JsonNode) = d.add_held(c)), "btn small")
     of "while_held":
       hint("A tap " & (if c.has_states: "goes to its next state" else: "turns it on or off") &
-           "; held at least the hold time (" & secs & "), it goes back when let go. Written as ordinary steps: " &
-           "When let go, if it was held, " & (if c.has_states: "the state before." else: "turn it on or off again."))
+           "; held (" & secs & "), it goes back when let go.")
     else:
-      hint("A hold is just a press. The hold time (" & secs & ") is the rig's, in Settings.")
+      hint("A hold is just a press.")
     if knobs and c{"edit_knobs"}.get_elems.len > 0 and c.hold_used != "":   # (from a file: both)
       hint("It also has knobs to edit, which holding it can't do as well.")
       tdiv: button_to("Untick its knobs", proc () =
@@ -5972,8 +5960,7 @@ proc event_block(s: Slot, tag: string, c: JsonNode, ev: string): VNode =
               if c["on"]["held"].len == 0: c["on"].drop "held"
             else: c["on"].drop ev)
     if ev == "doubletap":
-      hint("Double-tapping does these instead of its press steps. So that it can tell, its press waits " &
-           secs_text(DOUBLETAP_MS) & " before doing anything.")
+      hint("Instead of its press steps, which then wait " & secs_text(DOUBLETAP_MS) & " to tell.")
     if ev.starts_with("held:") and c{"on"}{"held"}{parse_int(ev[5 .. ^1])}{"ms"} == nil:
       hint("The rig's hold time (Settings).")
     steps_editor(StepList(s: s, evn: ev), tag)
@@ -6061,7 +6048,7 @@ proc states_options(s: Slot, c: JsonNode, momentary: bool, let_go = "let go"): V
         text "Starts at"
         choice(doc.starts_at(c), names, "Starts at", proc (v: string) =
           edit_ctl(s, proc (d, c: JsonNode) = d.set_starts_at(c, v)))
-      hint("Where it is when the pedal starts: shown in its color, its steps not run.")
+      hint("Its state at power-on (its steps don't run).")
 
 proc states_editor(s: Slot, momentary, colors: bool): VNode =
   ## A control's states, each with its color, name and steps; + state.
@@ -6076,11 +6063,11 @@ proc states_editor(s: Slot, momentary, colors: bool): VNode =
           let sid = states_list_id(c)
           for k in 0 ..< c["states"].len: open_rows.add("state:" & sid & "/" & $k & "/g")
           redraw(), "btn small link")
-    hint((if momentary: "Pressing it chooses the second state; letting go, the first. "
-          else: "Each press goes to the next state, round to the first; choosing one runs its steps. ") &
-         "Others read and set it as the Pedal's " & states_list_name(doc, c) & "." &
+    hint((if momentary: "Pressed, the second state; let go, the first. "
+          else: "Each press goes to the next state and runs its steps. ") &
+         "Other steps use it as the Pedal's " & states_list_name(doc, c) & "." &
          (if c["states"].get_elems.any_it(it{"group"} != nil):
-            " Apply group, Clear group and Store in group steps can take “the group " & states_list_name(doc, c) & " names”."
+            " Group steps can take “the group " & states_list_name(doc, c) & " names”."
           else: ""))
 
 proc swap_choices(i: int, pg: string): seq[(string, string)] =
@@ -6224,22 +6211,21 @@ proc mirror_block(me: Slot, what: string): VNode =
         text "Which page's"
         choice(at, opts, "Which page's", proc (v: string) =
           edit(proc (d: JsonNode) = d.set_same_page(me, page_of(me), v)))
-      hint(if at != "": "That page's, whatever page shows." else: "The one on the page that's showing, as the page changes.")
     hint(if t.kind == "encoder" and t.pad == "":
-           "It's the pedal's encoder: turned, pressed and held, in the menus too."
+           "Turned, pressed and held, in the menus too."
          elif pressed:
-           (if me.kind == "expression": "Rocked to the toe, it presses " & name & "; back to the heel, lets go"
-            else: "Pressing it presses " & name & " (held, double-tapped: as that one is)") &
+           (if me.kind == "expression": "Toe down presses " & name & "; heel back lets go"
+            else: "Pressing it presses " & name) &
            (case me.kind
-            of "pad": ", in the menus and knob editing too; its light is that one's."
-            of "switch": "; its light is that one's. In the menus and knob editing it keeps the pedal's own roles."
+            of "pad": ", in the menus too; lit as it is."
+            of "switch": "; lit as it is. In the menus it keeps its own role."
             else: ".")
          else:
            (case me.kind
-            of "fader": "Moving it moves " & name & " once it gets to where that is (a fader can't jump)"
-            of "expression": "Rocking it sets where " & name & " is, heel to toe"
-            else: "A turn moves " & name & " by as much, from where it is (it never jumps)") &
-           "; moved itself, that one goes there: the last one moved wins.")
+            of "fader": "It moves " & name & " once it reaches where that is"
+            of "expression": "Heel to toe, it sets " & name
+            else: "A turn moves " & name & " by as much") &
+           "; the last one moved wins.")
 
 proc followers_block(s: Slot): VNode =
   ## The controls that mirror this one.
@@ -6270,9 +6256,9 @@ proc switch_panel(i: int): VNode =
         edit_ctl(s, proc (d, c: JsonNode) =
           if v == "": c.drop "label" else: c["label"] = %v.to_upper_ascii), "in short", $i, label_chars())
     if c{"label"} != nil and c["label"].kind != JString:
-      hint("It has a label of its own that changes as it goes. Typing one replaces it.")
+      hint("Its label changes as it goes; typing one replaces it.")
     else:
-      hint("What the pedal's screen shows under it, up to " & $label_chars() & " characters. Without one, its number.")
+      hint("Shown under it on the pedal's screen, up to " & $label_chars() & " characters.")
     if doc.paged:
       label(class = "field"):
         input(`type` = "checkbox", checked = shared):
@@ -6280,12 +6266,12 @@ proc switch_panel(i: int): VNode =
             let on = ev.checked_of
             edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
         text "Same on every page"
-      if shared: hint("Each page’s own footswitch " & $i & " is kept, and comes back if you turn this off.")
+      if shared: hint("Turning this off brings back each page's own.")
     let mirrored = c.same_as != nil
     if mirrored:
       tdiv(class = "modes"):
-        mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", "mirror")
-        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", "mirror")
+        mode_button(s, "toggle", "Acts on gear", "Each press does its steps", "mirror")
+        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state", "mirror")
         mirror_button(s, "the footswitch", true)
       mirror_block(s, "the footswitch")
     else:
@@ -6297,14 +6283,14 @@ proc switch_panel(i: int): VNode =
             edit_ctl(s, proc (d, c: JsonNode) = d.set_exclusive_group(c, v)))
         if now != "":
           let gr = doc.group(now)
-          hint("Turned on, it turns off what else " & gr.name_of(now) & " has (the others send what they send for off)" &
-               (if gr.pedal_number > 0: "; on the pedal, its Group " & $gr.pedal_number & "." else: "."))
+          hint("Turned on, it turns off the rest of " & gr.name_of(now) &
+               (if gr.pedal_number > 0: " (on the pedal: Group " & $gr.pedal_number & ")." else: "."))
       let mode = mode_of(c, false)
       let stated = mode in ["states", "momentary"]
       let shown_mode = if mode == "momentary": "states" else: mode
       tdiv(class = "modes"):
-        mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
-        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", shown_mode)
+        mode_button(s, "toggle", "Acts on gear", "Each press does its steps", shown_mode)
+        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state", shown_mode)
         mirror_button(s, "the footswitch", false)
       if stated:
         states_options(s, c, mode == "momentary")
@@ -6332,7 +6318,7 @@ proc switch_panel(i: int): VNode =
       var lmode = if c != nil: doc.light_mode(c) else: "none"
       if lmode == "first" and if_key in if_lights: lmode = "cond"     # (chosen: its If stays up)
       if stated:
-        hint("Each state's color is its light: click a state's dot to change it.")
+        hint("Its light: each state's color (click a dot to change it).")
       elif c != nil and c{"light"} == nil and c.steps_any:
         hint("No light: it stays dark. Picking a color gives it one.")
       elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
@@ -6376,7 +6362,7 @@ proc switch_panel(i: int): VNode =
             select("switch", $to, push_history = true)
             say("Footswitch " & $i & "'s job is on footswitch " & $to & " now.", undo)
           else:
-            say("One of them is the same on every page and the other isn't: make them both one or the other first."))
+            say("Only one of them is the same on every page: make them match first."))
       tdiv(class = "danger-zone"):
         button_to("Clear this switch", proc () =
           deleted("Cleared footswitch " & $i & (if shared: " on every page" else: "") & ".",
@@ -6394,8 +6380,8 @@ proc pages_block(s: Slot, c: JsonNode, what: string): VNode =
           let on = ev.checked_of
           edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
       text "Same on every page"
-    if not own: hint("Turn this off to give each page its own " & what & ", each starting as this one.")
-    elif c == nil: hint("Nothing on this page: it does nothing here.")
+    if not own: hint("Turn it off to give each page its own " & what & ".")
+    elif c == nil: hint("Nothing on this page.")
 
 proc page_word(s: Slot): string =
   ## " · Page 2" for a controller's control that's its own on each page ("": the same on every page).
@@ -6421,14 +6407,13 @@ proc pad_panel(key: string): VNode =
       text_in(c{"label"}.get_str, "Label", proc (v: string) =
         edit_ctl(s, proc (d, c: JsonNode) =
           if v == "": c.drop "label" else: c["label"] = %v), "in short", pad_name(key))
-    hint("Its name here (a pad has no screen). Pressing it on " & g.name_of(gid) & " (note " &
-         $g.find_part(pid).pad_note & " on channel " & $g.pad_channel & ") does its steps; the pedal " &
-         (if g.dialect == "minilab3": "lights it in RGB (CONTROLLERS.md), over USB." else: "lights it in Akai's colors, wherever it sends MIDI."))
+    hint("Its name here (a pad has no screen). Note " & $g.find_part(pid).pad_note & " on channel " &
+         $g.pad_channel & ".")
     followers_block(s)
     if c.same_as != nil:
       tdiv(class = "modes"):
-        mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", "mirror")
-        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", "mirror")
+        mode_button(s, "toggle", "Acts on gear", "Each press does its steps", "mirror")
+        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state", "mirror")
         mirror_button(s, "the pad", true)
       mirror_block(s, "the pad")
     else:
@@ -6436,8 +6421,8 @@ proc pad_panel(key: string): VNode =
       let stated = mode in ["states", "momentary"]
       let shown_mode = if mode == "momentary": "states" else: mode
       tdiv(class = "modes"):
-        mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
-        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", shown_mode)
+        mode_button(s, "toggle", "Acts on gear", "Each press does its steps", shown_mode)
+        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state", shown_mode)
         mirror_button(s, "the pad", false)
       if stated:
         states_options(s, c, mode == "momentary")
@@ -6464,7 +6449,7 @@ proc pad_panel(key: string): VNode =
       var lmode = if c != nil: doc.light_mode(c) else: "none"
       if lmode == "first" and tag in if_lights: lmode = "cond"
       if stated:
-        hint("Each state's color is its light: click a state's dot to change it.")
+        hint("Its light: each state's color (click a dot to change it).")
       elif c != nil and c{"light"} == nil and c.steps_any:
         hint("No light: it stays dark. Picking a color gives it one.")
       elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
@@ -6486,13 +6471,9 @@ proc pad_panel(key: string): VNode =
         tdiv: button_to("No light", proc () =
           edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
       if g.dialect == "minilab3":
-        hint("Sent as the MiniLab 3's color message (SysEx, over USB): the color itself, on at full brightness, " &
-             "off at the rig's off brightness; blinking shows solid. It goes with the rig's state, whenever it " &
-             "changes, and again when the MiniLab answers after it didn't.")
+        hint("Sent to the MiniLab over USB (SysEx); blinking shows solid.")
       else:
-        hint("Sent as Akai's color message: the nearest of its colors; on at full brightness, off at its dimmest, " &
-             "blinking as it blinks. It goes with the rig's state, whenever it changes, and again when the pad's " &
-             "controller turns up.")
+        hint("Sent as the nearest of Akai's colors.")
     if c != nil:
       tdiv(class = "danger-zone"):
         button_to("Clear this pad", proc () =
@@ -6708,8 +6689,7 @@ proc toggle_row(id, pid: string, lone: bool): VNode =
         td(colspan = "6"):
           tdiv(class = "extras"):
             if not has_cc and t{"do_on"} == nil and t{"do_off"} == nil:
-              hint("It sends nothing: the pedal just remembers whether it's on, for lights and groups. " &
-                   "Messages of its own are Send MIDI steps in When it turns on or off.")
+              hint("It sends nothing: the pedal only remembers whether it's on. To send MIDI, add steps for when it turns on or off.")
             toggle_steps(id, pid)
             label(class = "field"):
               input(`type` = "checkbox", checked = t{"start"}.get_bool(false)):
@@ -6766,7 +6746,7 @@ proc list_row(id, lid: string, lone: bool): VNode =
                          of "pc": "Program"
                          of "cc": "Value"
                          else: "CC")
-                th(title = "One at a time: choosing it turns this on and the others' off (its When chosen steps)"): text "Turns on"
+                th(title = "Choosing it turns this on and the others off"): text "Turns on"
                 th()
                 th()
               for n in 0 ..< l.options.len: option_row(id, lid, n)
@@ -6854,7 +6834,7 @@ proc dial_panel(key: string): VNode =
     tdiv(class = "field"):
       text "From the " & g.name_of(gid) & ": CC " & $p{"cc"}.get_int & " on channel " & $g{"channel"}.get_int(1) &
            (if enc and p{"push_cc"} != nil: " (pressed: CC " & $p["push_cc"].get_int & ")" else: "")
-    hint("Set in the gear's " & (if enc: "Encoders" elif fader: "Faders" else: "Knobs") & ", as the controller sends it.")
+    hint("Set in the gear's " & (if enc: "Encoders" elif fader: "Faders" else: "Knobs") & ".")
     tdiv(class = "modes"):
       button(class = if same.kind == "" and not picking_mirror(s): "on" else: ""):
         bold: text "Turns gear knobs"
@@ -6871,27 +6851,16 @@ proc dial_panel(key: string): VNode =
       if c != nil and kn != nil:
         range_fields(s, c, kn, "From", "to")
       if kg == "":
-        hint("It turns nothing yet: add a knob. Turning it then turns that knob as the pedal's knob editing " &
-             "does (its CC to the gear), and the two keep in step.")
+        hint("It turns nothing yet: add a knob.")
       elif fader:
-        hint("Moving it turns " & doc.ref_text(kg, kp) & " once it gets to where that knob is (a fader can't jump: " &
-             "till then nothing changes, and the MiniLab's screen says which way to move it); the others follow.")
+        hint("It takes over " & doc.ref_text(kg, kp) & " once it reaches where that knob is; the others follow.")
       elif enc:
-        hint("Turning it turns " & doc.ref_text(kg, kp) & " from where it is (it sends a turn: 64 and up is up); " &
-             "the others follow. Its press does nothing of its own.")
+        hint("It turns " & doc.ref_text(kg, kp) & " from where it is; the others follow. Its press does nothing.")
       else:
-        hint("Turning it turns " & doc.ref_text(kg, kp) & " from where it is (" &
-             (case g.encoding
-              of "relative": "its knobs send a turn: 65 and up is up, 63 and down is down"
-              of "twos_complement": "its knobs send a turn as two's complement"
-              else: "its knobs send where they are: the pedal takes the change") &
-             ": the gear's Knobs turn); the others follow it. Each goes over its own range " &
-             "(or the range here, inside it); changed elsewhere, the first one moves where it starts from.")
+        hint("It turns " & doc.ref_text(kg, kp) & " from where it is; the others follow, each over its own range.")
     if g.dialect == "minilab3":
-      hint("Whenever the " & (if same.kind != "": "knob the expression pedal turns first" else: "first knob") &
-           " changes (here, on the pedal, a step), the pedal shows its name and value on the " &
-           "MiniLab's screen, if the host passes SysEx; turned on the MiniLab, the pedal's screen shows it for 2 s " &
-           "(the Status setting: on change or always).")
+      hint("The MiniLab's screen shows the " & (if same.kind != "": "knob the expression pedal turns first" else: "first knob") &
+           " as it changes (if the host passes SysEx).")
 
 proc dial_row(id: string, p: JsonNode): VNode =
   ## A controller's knob, fader or encoder: its name, its CC (an encoder's push's), what it turns.
@@ -6927,10 +6896,8 @@ proc controller_block(id: string): VNode =
         upd_gear(id, proc (g: JsonNode) =
           if v == "akai": g.drop "controller" else: g["controller"] = %v))
     if g.dialect == "minilab3":
-      hint("In its DAW mode (Shift + pad 3). Turning one of its knobs or faders shows the gear knob's name and " &
-           "value on its screen; a change from anywhere else shows there for 2 s, then the rig's name and page. " &
-           "Its pads are colored in RGB. All over USB (SysEx: a host that passes none, as Cubasis may, leaves those " &
-           "out; the knobs and pads still work). Checked on a MiniLab 3: CONTROLLERS.md.")
+      hint("Put it in DAW mode (Shift + pad 3). Its screen and pad colors need SysEx over USB (Cubasis may not " &
+           "pass it); the knobs and pads work without.")
     if g.dials.len > 0:
       label(class = "field"):
         text "Knobs turn"
@@ -6938,7 +6905,7 @@ proc controller_block(id: string): VNode =
                              ("twos_complement", "Two's complement")], "Knobs turn", proc (v: string) =
           upd_gear(id, proc (g: JsonNode) =
             if v == "absolute": g.drop "encoding" else: g["encoding"] = %v))
-      hint("As the controller sends a turn: set it as it's set up. Absolute knobs stop at their ends.")
+      hint("As the controller is set up. Absolute knobs stop at their ends.")
     for (kind, title) in [(DIALS, "Knobs"), (FADERS, "Faders"), (ENCODERS, "Encoders")]:
       if g.parts(kind).len > 0:
         h4: text title
@@ -7097,12 +7064,11 @@ proc pedal_parts(): VNode =
         th: text "What it is"
         th()
       if doc.paged:
-        builtin_row("Page", "One of its pages: Pick, Next and Previous option change it (Next and Previous go round)", false)
+        builtin_row("Page", "The page it's on", false)
       if PEDAL_BRIGHTNESS notin lacking:
-        builtin_row("Brightness", "0–100%, its lights and screen, for now: its own setting changing, or a restart, ends it", false)
+        builtin_row("Brightness", "Its lights and screen, 0–100%, till a restart", false)
       if PEDAL_TUNER notin lacking:
-        builtin_row("Tuner", "Its tuner, on its screen while on: the app's tuner, or gear, sends it the pitch. " &
-                    "What opening and closing it do: Screen", false)
+        builtin_row("Tuner", "On while its tuner shows (its steps: Screen)", false)
       if PEDAL_BATTERY notin lacking:
         builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
         builtin_row("On power", "Yes on power (USB), no on its battery", true)
@@ -7110,9 +7076,9 @@ proc pedal_parts(): VNode =
     if not doc.paged: hint("With two pages or more it has a page too.")
     if PEDAL_BATTERY in lacking:
       hint((if drawn.present: "The " & drawn.short_name & " has no battery" else: "This device's battery isn't read") &
-           ": its charge, On power and Has a battery aren't offered (read anyway, they say 100, yes and no).")
+           ", so its battery parts aren't offered.")
     if PEDAL_TUNER in lacking:
-      hint("The " & drawn.short_name & " has no screen to show the tuner on: it isn't offered.")
+      hint("The " & drawn.short_name & " has no screen, so no tuner.")
     let stated = doc.states_with
     if stated.len > 0:
       h4: text "Footswitches with states"
@@ -7122,9 +7088,9 @@ proc pedal_parts(): VNode =
           th: text "States"
           th()
         for c in stated: states_row(c)
-      hint("Each is a list the switch steps through: steps, If, lights and groups read and set it as they do any list. Its states are edited on the switch.")
+      hint("The lists the switches step through. Edit their states on the switch.")
     h4: text "Memories"
-    hint("What the rig's steps keep for themselves: steps set them, If checks them, a light or a group can follow them. The pedal sends nothing for them." &
+    hint("Values the rig keeps for its steps, lights and groups; nothing is sent for them." &
          (if quiet(): " Now: at the top." else: ""))
     if own(TOGGLES).len > 0:
       h4: text "Yes or no"
@@ -7182,7 +7148,7 @@ proc gear_panel(id: string): VNode =
     if not g.does_nothing or g{"device"} != nil: from_list_box(id)
     if g.does_nothing:
       h4: text "What is it?"
-      hint("Picks a starting point. You can change everything afterwards.")
+      hint("A starting point: you can change everything later.")
       tdiv(class = "tpls"):
         button(class = "find"):
           bold: text "Find it in the gear list…"
@@ -7206,7 +7172,7 @@ proc gear_panel(id: string): VNode =
                 if on: g["follows"] = %true
                 elif g{"follows"} != nil: g.drop "follows")
           text "Follows the gear"
-        hint("When the gear changes itself (its own switch, a preset), the pedal's lights and groups follow. Without it, the pedal remembers only what it sent.")
+        hint("The pedal's lights follow changes made on the gear itself (its switches, a preset).")
       if ts.len > 0:                       # (one or several: a row each, a lone one open)
         sec_head("On and off", (if ts.len > 1: TOGGLES else: ""))
         toggle_rows(id)
@@ -7237,9 +7203,7 @@ proc gear_panel(id: string): VNode =
           for n in 0 ..< g.actions.len: action_row(id, n)
       if g.pads.len > 0:
         sec_head("Pads")
-        hint("Pads you play: click one under the pedal (Select) to give it steps and a light, as a footswitch " &
-             "has; pressing it on the controller does them, and the pedal lights it in Akai's colors. " &
-             "Or a footswitch presses a pad, lit in the color the computer gives it (a DAW that colors Akai pads).")
+        hint("Click a pad under the pedal to give it steps and a light, as a footswitch has.")
         if doc.plays_pads(id):
           tdiv(class = "field"):
             text "Lights again every"
@@ -7247,15 +7211,13 @@ proc gear_panel(id: string): VNode =
               upd_gear(id, proc (g: JsonNode) =
                 if v == PAD_REFRESH_DEFAULT: g.drop "refresh" else: g["refresh"] = %v), 0, MAX_PAD_REFRESH)
             text " s"
-          hint("While the controller isn't answering, the pedal sends its pads' lights again this often, in case it came after they went. " &
-               $PAD_REFRESH_DEFAULT & " s unless set; 0: never (only with the rig's state and when they change).")
+          hint("While the controller isn't answering. 0: never.")
         tdiv(class = "field"):
           text "Pads' channel"
           num_in(g.pad_channel, "Pads' channel", proc (v: int) =
             upd_gear(id, proc (g: JsonNode) =
               if v == g{"channel"}.get_int(1): g.drop "pad_channel" else: g["pad_channel"] = %v), 1, 16)
-        hint("The channel its pads send on: the gear's (" & $g{"channel"}.get_int(1) & ") unless set " &
-             "(a MiniLab 3's pads are on 10, its knobs and faders on 1).")
+        hint("The gear's (" & $g{"channel"}.get_int(1) & ") unless set. A MiniLab 3's pads are on 10.")
         table(class = "t"):
           tr:
             th: text "Pad"
@@ -7276,12 +7238,12 @@ proc gear_panel(id: string): VNode =
         button_to("+ Action", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, W_ACTION)))
         button_to("+ Pad", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, W_PAD)))
         button_to("+ Controller knob", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, W_DIAL)),
-                  title = "A knob on a controller beside the pedal (a MiniLab 3's) that moves a gear knob")
+                  title = "A controller's knob that turns gear knobs")
         button_to("+ Fader", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, W_FADER)),
-                  title = "A fader on a controller beside the pedal that moves a gear knob")
+                  title = "A controller's fader that turns gear knobs")
       if not g.does_nothing:
         h4: text "MIDI Teach"
-        hint("Gear that learns MIDI can take these messages as its own, so nothing needs setting up on it.")
+        hint("For gear that learns MIDI: it takes these messages as its own.")
         button_to("MIDI Teach…", proc () =
           learn_gear = id
           learn_step = -1
@@ -7293,7 +7255,7 @@ proc gear_panel(id: string): VNode =
       h4: text "Order"
       order_buttons(doc.own_gear_ids.find(id), doc.own_gear_ids.len, proc (to: int) =
         edit(proc (d: JsonNode) = d.move_gear(id, to)))
-      hint("Where it sits on the left, nothing more (or drag it there).")
+      hint("Its place on the left (or drag it).")
     tdiv(class = "danger-zone"):
       button_to("Delete " & g.name_of(id), proc () =
         let name = g.name_of(id)
@@ -7394,10 +7356,9 @@ proc group_panel(id: string): VNode =
     text_in(gr.name_of(id), "Name", proc (v: string) =
       if v != "": edit(proc (d: JsonNode) = d.group(id)["name"] = %v), "in name")
     h4: text "What it does"
-    hint("Applying " & gr.name_of(id) & " sets each of these. Gear that isn't listed is left alone, and so is anything set to Leave or a knob with no value.")
+    hint("Applying " & gr.name_of(id) & " sets these; anything else is left alone.")
     if doc.stored_in(id):
-      hint("A Store in group step makes what its parts are when it runs what " & gr.name_of(id) &
-           " sets, kept on the pedal. What's here is where it starts, and where it starts again when you change it.")
+      hint("A Store in group step changes these on the pedal; what's here is where they start.")
     if gr{"sets"}.len == 0: hint("It doesn't set anything yet.")
     else:
       tdiv(class = "members"):
@@ -7415,23 +7376,23 @@ proc group_panel(id: string): VNode =
           edit(proc (d: JsonNode) = d.set_exclusive(id, x))
       text "One at a time"
     if gr.is_exclusive:
-      hint("One of its toggles turning on turns the others off (they send what they send for off), however it's turned on. " &
-           (if gr.pedal_number > 0: "On the pedal it's Group " & $gr.pedal_number & ", by this name (Setup > Rig > Groups renames it): a switch's Group there puts it in or takes it out."
-            else: "The pedal has 8 Groups, all taken, so the switches in it run in the rig's program."))
+      hint("Turning one on turns the others off." &
+           (if gr.pedal_number > 0: " On the pedal: Group " & $gr.pedal_number & "."
+            else: " The pedal's 8 Groups are all taken: this one runs in the rig's program."))
     label(class = "field"):
       input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):
         proc onchange(ev: Event, v: VNode) =
           let x = ev.checked_of
           edit(proc (d: JsonNode) = d.group(id)["show"] = %x)
       text "Show on the pedal when the rig is in it"
-    hint("For groups that are places, like a song’s verse and chorus: the pedal’s status names the one you’re in.")
+    hint("For places, like a song’s verse and chorus: the pedal’s status names it.")
     h4: text "Used by"
     used_list("group", id)
     if doc.group_ids.len > 1:
       h4: text "Order"
       order_buttons(doc.group_ids.find(id), doc.group_ids.len, proc (to: int) =
         edit(proc (d: JsonNode) = d.move_group(id, to)))
-      hint("Where it sits on the left, nothing more (or drag it there).")
+      hint("Its place on the left (or drag it).")
     tdiv(class = "danger-zone"):
       button_to("Delete " & gr.name_of(id), proc () =
         let name = gr.name_of(id)
@@ -7524,16 +7485,16 @@ proc enc_panel(): VNode =
             let on = ev.checked_of
             edit(proc (d: JsonNode) = d.set_shared(ENC_SLOT, pg, on))
         text "Same on every page"
-      if c.pedal_wide: hint("Scrolling the log, the brightness and changing the page are the pedal's own: the same on every page.")
-      elif not own: hint("Turn this off to give each page its own encoder, each starting as this one.")
-      elif c == nil: hint("Nothing on this page: it does nothing here.")
+      if c.pedal_wide: hint("Scrolling, brightness and changing the page are the same on every page.")
+      elif not own: hint("Turn it off to give each page its own encoder.")
+      elif c == nil: hint("Nothing on this page.")
     h4: text "Turning it"
     tdiv(class = "modes"):
       for (u, t, words) in uses: enc_use_button(u, t, words, use == u and not mirrored and not picking_mirror(ENC_SLOT))
       mirror_button(ENC_SLOT, "the encoder", mirrored)
     if mirrored:
       mirror_block(ENC_SLOT, "the encoder")
-      hint("Its press does nothing while it mirrors; holding it still opens the pedal's settings.")
+      hint("Its press does nothing while it mirrors; holding it opens the pedal's settings.")
       followers_block(ENC_SLOT)
     else:
       if use == "midi":
@@ -7565,7 +7526,7 @@ proc enc_panel(): VNode =
             text "Starts at"
             num_in(if start != nil: start.get_int else: (lo + hi + 1) div 2, "Starts at", proc (v: int) =
               upd_part(gid, kid, proc (k: JsonNode) = k["start"] = %v), lo, hi)
-          hint("Where the knob is when the pedal starts (the " & (if g.is_memory: "number's" else: "knob's") & " own starting value).")
+          hint("Where it starts at power-on (the " & (if g.is_memory: "number's" else: "knob's") & " own).")
       h4: text "Pressing it"
       let pm = mode_of(c, false)
       let shown_pm = if pm == "momentary": "states" else: pm
@@ -7576,7 +7537,7 @@ proc enc_panel(): VNode =
         states_options(ENC_SLOT, c, pm == "momentary")
         states_editor(ENC_SLOT, pm == "momentary", false)
       else: steps_editor(ctl_steps(ENC_SLOT), "enc")
-      hint("Holding it always opens the pedal's settings, so pressing it is for short presses.")
+      hint("Holding it opens the pedal's settings.")
       followers_block(ENC_SLOT)
 
 proc page_slots(owner: string): seq[Slot] =
@@ -7616,7 +7577,7 @@ proc page_panel(owner, id: string): VNode =
     text_in(pg.name_of(""), "Name", proc (v: string) =
       if v != "": edit(proc (d: JsonNode) = d.ensure_pages(owner)[k]["name"] = %v), "in name", "Page " & $(k + 1))
     if pedal and not doc.goes_elsewhere(id):
-      p(class = "warn-box"): text "No switch on this page goes to another page: once the pedal is here, it stays here. Give a switch a “Go to page” or “Next page” step, or make one the same on every page."
+      p(class = "warn-box"): text "No switch on this page goes to another page: the pedal would stay here. Give one a “Go to page” or “Next page” step."
     h4: text(if pedal: "Footswitches and encoder" else: "Pads and knobs")
     ul(class = "used"):
       var any = false
@@ -7627,26 +7588,22 @@ proc page_panel(owner, id: string): VNode =
           page_item(owner, id, s, c)
       if not any: li(class = "hint"): text "None set up yet."
     if not paged:
-      hint(if pedal: "It's the only page. Add another with + under the pedal to give the footswitches and the encoder a second set of jobs."
-           else: "It's the only page. Add another with + under the " & who & " to give its pads, knobs and encoder a second " &
-                 "set of jobs. Its pages are its own: the pedal's, and other controllers', are separate.")
+      hint(if pedal: "The only page: + under the pedal adds another set of jobs for the footswitches."
+           else: "The only page: + under the " & who & " adds another set of jobs for its pads and knobs.")
     else:
-      if pedal: hint("The footswitches and the encoder are each page's own (a new page's do nothing till they're set up); " &
-                     "the expression pedals are the same on every page. A control's “Same on every page” changes that.")
+      if pedal: hint("Each page has its own footswitches and encoder; expression pedals are the same on every page.")
       else:
-        hint("Its pads, knobs and encoder are each page's own (a new page's do nothing till they're set up); its faders " &
-             "are the same on every page. A control's “Same on every page” changes that. A step on the " & who &
-             "'s Page (Pick an option, Next option, Previous option) changes it, from any control; several such steps change several controllers' pages at once.")
+        hint("Each page has its own pads, knobs and encoder; faders are the same on every page. A step on the " & who &
+             "'s Page changes it.")
       h4: text "When the " & who & " goes to it"
       let root = "page:" & page_key(owner, id)
       if has_part_steps(root): steps_editor(doc_steps_of(root), root)
       else:
-        hint("Steps that run whenever the " & who & " goes to this page: by " &
-             (if pedal: "a switch's step, the encoder or a group" else: "a step, a group or its tabs here") & " (not when it starts on it).")
+        hint("Whenever the " & who & " goes to this page (not when it starts on it).")
         tdiv: part_steps_add(root, "+ Add a step")
       h4: text "Order"
       order_buttons(k, n, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to, owner)))
-      hint("“Next page” and “Previous page” go in this order, and wrap around. Drag the tabs to move them too.")
+      hint("The order “Next page” goes in (or drag the tabs).")
       tdiv(class = "danger-zone"):
         button_to("Delete this page", proc () =
           let name = pg.name_of(id)
@@ -7738,36 +7695,31 @@ proc rig_panel(): VNode =
     tdiv(class = "kind"): text drawn.name
     tdiv(class = "title"): text CAPN
     if drawn.present:
-      hint("The " & drawn.short_name & " this rig is drawn for: click one of its footswitches" &
-           (if drawn.jacks > 0: ", expression pedals" else: "") & (if drawn.encoder: " or its encoder" else: "") &
-           " to set it up. The Device menu (Cap'n's heading) draws the rig for another.")
+      hint("Click a footswitch" & (if drawn.jacks > 0: ", an expression pedal" else: "") &
+           (if drawn.encoder: " or the encoder" else: "") & " to set it up. The Device menu draws the rig for another pedal.")
     else:
-      hint("The rig runs here, on this device (the iCap'n app or plugin, or this editor): the screen is its own, and " &
-           "a controller's pads and knobs, or MIDI it hears, play it (it has no footswitches). In the iCap'n plugin its " &
-           "MIDI goes out through the host. The Device menu (Cap'n's heading) draws it for a pedal; one connected, " &
-           "it's drawn for that.")
+      hint("The rig runs here, played by a controller's pads and knobs or MIDI it hears (no footswitches). " &
+           "The Device menu draws it for a pedal.")
     tdiv(class = "adds"):
       button_to("Screen →", proc () = select("screen", "0", push_history = true), "btn")
-    hint("Here: what the rig does on its own, not when a particular switch is pressed; and what the pedal keeps: " &
-         "steps set its page, brightness and memories, and If, lights and groups read them as they read any gear's. " &
-         "A picker takes them on the drawing: the pedal around its switches (or its screen's box), or a switch with states.")
+    hint("What the rig does on its own, and what the pedal keeps: its page, brightness and memories.")
     if quiet(): pedal_now()
     h3: text "Rig steps"
     h4: text "When the pedal starts"
-    hint("Steps run once at power-on: waking gear, a looper's resync. Not when the rig changes while it's running.")
+    hint("Once at power-on (not when the rig changes): waking gear, a looper's resync.")
     steps_editor(doc_steps_of("start"), "start")
     h4: text "When anything is touched"
-    hint("Any switch pressed, the encoder turned or pressed, an expression pedal moved: after that switch's own steps. For a screensaver: stop it, start its timer again.")
+    hint("After any switch, the encoder or an expression pedal does its own steps. For a screensaver: stop it and restart its timer.")
     steps_editor(doc_steps_of("touched"), "touched")
     h4: text "When the power changes"
-    hint("Plugged in or unplugged: the pedal on power (USB) or on its battery. Its steps can check which with If… (\"The pedal is on power\"). For a screensaver that sleeps on the battery: wake it, start its timer again.")
+    hint("Plugged in or unplugged: If… “The pedal is on power” tells which.")
     steps_editor(doc_steps_of("power_changed"), "power_changed")
     h4: text "When it hears…"
-    hint("MIDI coming in, from gear or a computer: a note, a CC or a program change. Its steps can use the number, value and channel heard.")
+    hint("A note, CC or program change coming in; its steps can use what's heard.")
     for k, h in doc{"on_midi"}.get_elems: hears_block(k, h)
     tdiv: button_to("+ When it hears…", proc () = edit(proc (d: JsonNode) = discard d.add_hears()), "btn")
     h4: text "Timers"
-    hint("A Start a timer step starts one; when its time is up it does its steps. Starting it again starts it over, so a timer that starts itself repeats. Stop a timer stops it.")
+    hint("A Start a timer step starts one; when it's up, it does its steps. One that starts itself repeats.")
     for t in doc.timers: timer_block(t{"id"}.get_str)
     tdiv: button_to("+ Timer", proc () = edit(proc (d: JsonNode) = discard d.add_timer()), "btn")
     h3: text "Its parts"
@@ -7783,9 +7735,8 @@ proc tuner_steps_section(): VNode =
   build_html(tdiv(class = "tunersteps")):
     h4: text "Tuner"
     if PEDAL_TUNER in lacking:
-      hint("The " & drawn.short_name & " has no screen to show the tuner on: these steps are kept for a pedal that has one.")
-    hint("These run each time the tuner opens or closes, whatever does it: a switch, a step, a click on the encoder, " &
-         "the pedal's menus. To mute while tuning: mute when it opens, unmute when it closes.")
+      hint("The " & drawn.short_name & " has no screen: these are kept for a pedal with one.")
+    hint("Whenever the tuner opens or closes. To mute while tuning: mute when it opens, unmute when it closes.")
     part_steps_block("do_on:" & PEDAL_ID & "/" & PEDAL_TUNER, "When it opens")
     part_steps_block("do_off:" & PEDAL_ID & "/" & PEDAL_TUNER, "When it closes")
 
@@ -7808,10 +7759,10 @@ proc screen_panel(): VNode =
     screen_view()
     if mine.len > 0:
       h4: text "On this pedal"
-      hint("The pedal’s own: it stays with it whatever rig it has (on the pedal: Display).")
+      hint("The pedal’s own, whatever rig it has.")
       for r in mine: pedal_setting(r)
     h4: text "This rig's"
-    hint("These go with this rig (on the pedal: Rig)." &
+    hint("These go with this rig." &
          (if not has_screen(): " With no screen of its own, Status shows when something changes, and no footswitches."
           elif not drawn.present: " This device has no footswitches: their labels don't show."
           else: ""))
@@ -7828,7 +7779,7 @@ proc screen_panel(): VNode =
         text "Status"
         choice(status, @[("always", "Always"), ("changes", "When something changes"), ("off", "Off")], "Status", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["status"] = %v))
-      hint("At rest: the page, and the group the rig is in (if it shows on the pedal). Editing a knob and changing page always show; a knob moving shows briefly.")
+      hint("At rest: the page, and the group the rig is in.")
     label(class = "field"):
       text "MIDI log"
       choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
@@ -7842,12 +7793,11 @@ proc settings_panel(): VNode =
     let own = pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil
     if own:
       h4: text "On this pedal"
-      hint("The pedal’s own: they stay with it whatever rig it has (on the pedal: MIDI, Display, System; " &
-           "the battery meter's in Screen).")
+      hint("The pedal’s own, whatever rig it has (the battery meter's in Screen).")
       for r in pedal_rows:
         if r.key notin SCREEN_SETTINGS: pedal_setting(r)
     if pedal_state == "connected": thru_section()
-    hint((if own: "The rest goes" else: "These go") & " with this rig (on the pedal: Rig).")
+    hint((if own: "The rest goes" else: "These go") & " with this rig.")
     h4: text "Hold time"
     label(class = "field"):
       text "A switch is held after"
@@ -7855,7 +7805,7 @@ proc settings_panel(): VNode =
         let ms = parse_secs(v)
         if ms < 300 or ms > 10000: (say("A time in seconds, between 0.3 and 10."); redraw())
         else: edit(proc (d: JsonNode) = d.set_hold_ms(ms)), "in secs")
-    hint("For everything holding a switch does (its own steps, editing its knobs, keeping it only while held) and \"it's been held at least\".")
+    hint("For everything holding a switch does.")
     h4: text "Lights"
     label(class = "field"):
       text "Off brightness"
@@ -7883,9 +7833,9 @@ proc detail_panel(): VNode =
   if sel.t == "":
     return build_html(tdiv(class = "intro")):
       if click_use == CLICK_EDIT:
-        p(class = "small"): text "Click something to change it: a switch, a group, gear or the pedal."
+        p(class = "small"): text "Click something to change it."
       else:
-        p(class = "small"): text "To change something, turn on Select (the arrow) and click it: a switch, a group, gear or the pedal."
+        p(class = "small"): text "To change something, turn on Select (the arrow) and click it."
         midi_log_view()
   case sel.t
   of "switch": switch_panel(parse_int(sel.id))
@@ -7910,18 +7860,18 @@ proc pick_button(): VNode =
   let on = click_use == CLICK_EDIT
   build_html(tdiv(class = "seg", role = "group", `aria-label` = "What a click does")):
     button(class = "btn icon pick" & (if on: " on" else: ""), `aria-label` = "Select", `aria-pressed` = (if on: "true" else: "false"), disabled = choosing(),
-           title = "Select (V): a click on a switch, a group or gear selects it to edit; " & select_words() & "-click plays it"):
+           title = "Select (V): click to edit; " & select_words() & "-click plays"):
       verbatim(PICK_ICON)
       proc onclick(ev: Event, v: VNode) = click_use = CLICK_EDIT
     button(class = "btn icon play" & (if on: "" else: " on"), `aria-label` = "Play", `aria-pressed` = (if on: "false" else: "true"), disabled = choosing(),
-           title = "Play (H, or Esc): a click presses a switch, applies a group or turns gear on or off; " & select_words() & "-click selects it"):
+           title = "Play (H, Esc): click to press, apply or turn on and off; " & select_words() & "-click selects"):
       verbatim(HAND_ICON)
       proc onclick(ev: Event, v: VNode) = (if on: to_play())
 
 proc panel_button(): VNode =
   ## A narrow window's panel (over the pedal) shown or hidden; a wide one has no such button (app.css).
   build_html(button(class = "btn icon panelbtn" & (if panel_open: " on" else: ""),
-                   title = (if panel_open: "Hide the panel" else: "Show the panel: what's selected (nothing: the MIDI log)"),
+                   title = (if panel_open: "Hide the panel" else: "Show the panel"),
                    `aria-label` = "Panel", `aria-pressed` = (if panel_open: "true" else: "false"), disabled = choosing())):
     verbatim(PANEL_ICON)
     proc onclick(ev: Event, v: VNode) = panel_open = not panel_open
@@ -8027,7 +7977,7 @@ proc open_text(t: string) =
     let d = parse_json(t)
     let bad = version_error(d)
     if bad == "": add_rig(d)
-    elif OLD_FORMAT in bad: oops("That rig was saved in another version of the format, which this editor can't open.")
+    elif OLD_FORMAT in bad: oops("That rig is in a format this editor can't open.")
     else: oops("That file isn't an iCap'n document.")
   except: oops("That file isn't JSON.")
 

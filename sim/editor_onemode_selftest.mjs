@@ -759,8 +759,8 @@ async function words(base) {
     await ev(`__t.tab('Effects', 'sel')`);
     await frame();
     const pg = await panel();
-    check('a page\'s panel: "Steps that run whenever the pedal goes to this page"',
-          /Steps that run whenever the pedal goes to this page/.test(pg) && !/Steps going to this page does/.test(pg), await ev(`__t.sel()`));
+    check('a page\'s panel: "Whenever the pedal goes to this page"',
+          /Whenever the pedal goes to this page/.test(pg) && !/Steps going to this page does/.test(pg), await ev(`__t.sel()`));
 
     // the words rig
     await ev(`icap_app_do('open_text', ${JSON.stringify(JSON.stringify(WORDS_RIG))}); 1`);
@@ -782,7 +782,7 @@ async function words(base) {
     await ev(`${x('Muff')}.click(); 1`);
     await frame();
     check('taking out an option: Undo offered, and what picked it is said',
-          /Took out Muff\. What used it has that to pick again/.test(await ev(`__t.text('.notice')`)) &&
+          /Took out Muff\. What used it needs a new pick/.test(await ev(`__t.text('.notice')`)) &&
           (await ev(`__t.text('.notice button')`)) === 'Undo', await ev(`__t.text('.notice')`));
     await ev(`__t.click('.notice button', 'Undo')`);
     check('...Undo: it\'s back', await until(`__t.doc().gear.thu.lists[0].options.length === 2`, 3000));
@@ -790,7 +790,7 @@ async function words(base) {
     await ev(`__t.sw(2)`);
     await frame();
     check('Keeps it only while held: Holding it says what it does',
-          /A tap turns it on or off; held at least the hold time \(1 s\), it goes back when let go/.test(await panel()) &&
+          /A tap turns it on or off; held \(1 s\), it goes back when let go/.test(await panel()) &&
           (await ev(`[...document.querySelectorAll('select')].find((s) => s.getAttribute('aria-label') === 'Holding it' || s.title === 'Holding it')?.value ?? 'none'`)) === 'while_held',
           (await panel()).slice(0, 600));
     // an Else if: its condition as big as an If's, its ✕ on the same line

@@ -134,18 +134,18 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[choice(SA_UPLOAD, "OK", "Send " & e & " to the pedal")]
   of SC_EDITOR_NEWER:
     result.title = "This editor's rig is newer"
-    result.text = e & " has changed here since it was last sent to the pedal. The pedal has the older version."
+    result.text = e & " changed here since it was last sent. The pedal has the older version."
     result.choices = @[
       choice(SA_UPLOAD, "Keep the newer", "Send this editor's version to the pedal"),
       choice(SA_TAKE, "Keep the older", "Go back to the pedal's version here"),
-      choice(SA_TAKE_KEEP, "Keep both", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here; keep this editor's as " & c)]
   of SC_PEDAL_NEWER:
     result.title = "The pedal's rig is newer"
-    result.text = p & " was changed on the pedal since this editor last sent it."
+    result.text = p & " changed on the pedal since this editor last sent it."
     result.choices = @[
       choice(SA_TAKE, "Keep the newer", "Take the pedal's version here"),
       choice(SA_UPLOAD, "Keep the older", "Send this editor's version back to the pedal"),
-      choice(SA_TAKE_KEEP, "Keep both", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here; keep this editor's as " & c)]
   of SC_BOTH_CHANGED:
     result.title = "Both have changed"
     result.loud = true
@@ -153,7 +153,7 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[
       choice(SA_TAKE, "Keep the pedal's", "Take the pedal's version here; this editor's changes are lost"),
       choice(SA_UPLOAD, "Keep this one", "Send this editor's version to the pedal; the pedal's changes are lost"),
-      choice(SA_TAKE_KEEP, "Keep both", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here; keep this editor's as " & c)]
   of SC_DIFFERENT:
     # Another rig, which this editor doesn't have (or not as the pedal has it:
     # one it has goes without asking, `pedal_rig_kept`). `copy_name`: the name
@@ -334,9 +334,8 @@ type PedalSettingRow* = object
 proc row(key, label: string, lo = 0, hi = 0, check = false): PedalSettingRow =
   PedalSettingRow(key: key, label: label, check: check, lo: lo, hi: hi)
 
-const USB_ROLE_NOTE* = "From the pedal's next power-on. On, the pedal drives a USB MIDI " &
-  "device (a modeler) and this editor can't reach it; hold footswitch 1 while " &
-  "powering it on to turn it off (holding footswitch 6 turns it on)."
+const USB_ROLE_NOTE* = "From the next power-on. On, the pedal hosts a USB MIDI device (a modeler) " &
+  "and no editor can reach it: hold footswitch 1 while powering on to turn it off."
 
 proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
   ## The settings this pedal has, from its board descriptor (READ target 3):

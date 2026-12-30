@@ -581,7 +581,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         // Errors first (the page sends them so), marked as the page marks them: the rig can't run.
         let cantRun = state.problems.contains { $0.blocks == true }
         return UIMenu(title: cantRun ? "This rig can't run: the pedal runs the last version that could"
-                                     : "What keeps parts of this from reaching the pedal",
+                                     : "What won't reach the pedal",
                       children: state.problems.enumerated().map { k, p in
             UIAction(title: p.label, subtitle: p.text, attributes: p.blocks == true ? .destructive : []) { [weak self] _ in
                 self?.perform("problem", String(k))
@@ -643,8 +643,8 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     private func confirmDelete() {
         let onPedal = state.rigs.first { $0.id == state.rigId }?.onPedal ?? false
         let alert = UIAlertController(title: "Delete \u{201C}\(state.rig)\u{201D}?",
-                                      message: onPedal ? "It goes from this device and the pedal; Undo brings it back to both while the editor's open."
-                                                       : "It goes from this device; Undo brings it back while the editor's open.",
+                                      message: onPedal ? "From this device and the pedal. Undo brings it back while the app's open."
+                                                       : "Undo brings it back while the app's open.",
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in self?.perform("delete_rig") })

@@ -99,8 +99,8 @@ works only with a pedal running that build:
   updates; it has no screen to mirror either.
 - Another build: the pedal is held but not used (`pedal.js` state
   `'firmware'`): nothing is read, synced, subscribed or driven, and the
-  simulator carries on. A dialog says "This pedal runs firmware 0.1.0 (build
-  …); this editor works with 0.1.0 (build …)", offers **Update the pedal**
+  simulator carries on. A dialog says "The pedal runs 0.1.0 (build
+  …); this editor needs 0.1.0 (build …)", offers **Update the pedal**
   when the pedal can take a firmware over SysEx (INFO's firmware flags,
   `SYSEX-DFU.md`), and always **Download the firmware** (the carried uf2) with
   the usual steps: hold BOOTSEL while plugging it in, copy the file onto the
@@ -146,9 +146,8 @@ works only with a pedal running that build:
   slots are on (its firmware flags, bit 4: `SYSEX.md`). A pedal on the first
   layout (960 KB slots, before saved rigs, FIRMWARE-CHANGES 59) isn't offered
   **Update the pedal** (`firmware.pedal.layoutChanged`, and `update()`
-  refuses it whatever it's given): the dialog says the update keeps the
-  pedal's memory another way, so it's by hand, once, its rig and settings
-  kept, and offers the download (`SYSEX-DFU.md`, "Flashing by hand, once").
+  refuses it whatever it's given): the dialog says the update can't go
+  over USB, so it's by hand, once, its rig and settings kept, and offers the download (`SYSEX-DFU.md`, "Flashing by hand, once").
 
 ## Rig and pedal
 
