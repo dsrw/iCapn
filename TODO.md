@@ -13,13 +13,16 @@ turns off steps, as a gear toggle has, so the mute follows the tuner however it 
 closes: the editor's Pedal panel, the format (`dsl/SCHEMA-V1.md` §4, the built-in parts)
 and the program (its change running the steps). Not yet: logged on the owner's word.
 
-## Before v1: smaller slots
+## Smaller slots
 
-The app is 554 KB of its 640 KB slots (FIRMWARE-CHANGES 102). Before v1 ships, shrink the
-slots to fit it with headroom (`ICAP_SLOT_KB`, `dfu/layout.nim`), so a 2 MB board keeps more
-room for saved rigs. A slot change moves the bootloader's layout: pedals on the old one are
-updated by hand once (picotool), so it belongs before v1, not after. The cheap size savings
-(the regular fonts compressed, smaller glyph masks, a smaller CRC table: about 9 KB) go first.
+The app is 554 KB of its 640 KB slots (FIRMWARE-CHANGES 102). The cheap size savings first
+(the regular fonts compressed, smaller glyph masks, a smaller CRC table: about 9 KB), then
+smaller slots (`ICAP_SLOT_KB`), so a 2 MB board has more room for saved rigs. The editor
+changes a pedal's slots over USB either way (SYSEX-DFU.md, "Growing the slots": bootloader 2
+and later; only a pedal on bootloader 1 is flashed by hand, once), but only growing is
+tested (`sim/dfu_selftest.mjs`), and the rigs' floor only ever rises: a pedal whose slots
+shrink keeps the freed flash unused. To do: lower the floor once both slots fit below it,
+and a shrink in `dfu_selftest` (from A and from B, with power cuts).
 
 ## Clock, tap tempo and a tempo blink
 
