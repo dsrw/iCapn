@@ -24,10 +24,11 @@ targets:
     supportedDestinations: [iOS, macCatalyst]
     sources:
       - path: iCapn
-        excludes: ["Info.plist"]
+        excludes: ["Info.plist", "*.entitlements"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.icapn.editor
+        CODE_SIGN_ENTITLEMENTS: iCapn/iCapn.entitlements   # (iCloud Drive's folder and the app group: RigFolder.swift)
         PRODUCT_NAME: iCapn
         INFOPLIST_FILE: iCapn/Info.plist
         TARGETED_DEVICE_FAMILY: "1,2,6"
@@ -77,8 +78,9 @@ targets:
     supportedDestinations: [iOS, macCatalyst]
     sources:
       - path: iCapnPlugin
-        excludes: ["Info.plist"]
+        excludes: ["Info.plist", "*.entitlements"]
       - path: iCapn/MIDIBridge.swift
+      - path: iCapn/RigFolder.swift
       - path: iCapn/SiteSchemeHandler.swift
       - path: iCapn/midi-shim.js
         buildPhase: resources
@@ -92,6 +94,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.icapn.editor.plugin
+        CODE_SIGN_ENTITLEMENTS: iCapnPlugin/iCapnPlugin.entitlements   # (the app's rigs: RigFolder.swift)
         PRODUCT_NAME: iCapnPlugin
         INFOPLIST_FILE: iCapnPlugin/Info.plist
         TARGETED_DEVICE_FAMILY: "1,2,6"

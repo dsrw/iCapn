@@ -15,12 +15,14 @@ import UIKit
 import WebKit
 
 @objc(PluginViewController)
-public final class PluginViewController: AUViewController, AUAudioUnitFactory {
+public final class PluginViewController: AUViewController, AUAudioUnitFactory, WKNavigationDelegate {
   /// The engine's port, as the editor sees it (pedal.js finds pedals by "iCap'n").
   static let portName = "iCap'n plugin"
 
   private var webView: WKWebView?
   private let midi = MIDIBridge()
+  private let rigs = RigFolder()
+  private var baseScripts: [WKUserScript] = []
   private var listening: Int?
 
   public func createAudioUnit(with desc: AudioComponentDescription) throws -> AUAudioUnit {
@@ -45,10 +47,11 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
     config.setURLSchemeHandler(SiteSchemeHandler.bundled, forURLScheme: SiteSchemeHandler.scheme)
     let content = config.userContentController
     content.add(WeakHandler(midi), name: MIDIBridge.handlerName)
-    content.addUserScript(WKUserScript(source: "window.icapPlugin = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    content.add(WeakHandler(rigs), name: RigFolder.handlerName)
+    baseScripts.append(WKUserScript(source: "window.icapPlugin = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
     if let url = Bundle.main.url(forResource: "midi-shim", withExtension: "js"),
        let shim = try? String(contentsOf: url, encoding: .utf8) {
-      content.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+      baseScripts.append(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
     let web = WKWebView(frame: .zero, configuration: config)
     web.isOpaque = false
@@ -59,6 +62,8 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
     if #available(iOS 16.4, macCatalyst 16.4, *) { web.isInspectable = true }
     #endif
     midi.webView = web
+    rigs.webView = web
+    web.navigationDelegate = self
     web.translatesAutoresizingMaskIntoConstraints = false
     view.addSubview(web)
     NSLayoutConstraint.activate([
@@ -68,7 +73,23 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
       web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
     ])
     webView = web
-    web.load(URLRequest(url: SiteSchemeHandler.start))
+    rigs.open { [weak self] in                    // (the rigs read first: the page starts with them)
+      guard let self, let web = self.webView else { return }
+      self.installScripts()
+      web.load(URLRequest(url: SiteSchemeHandler.start))
+    }
+  }
+
+  /// The page's scripts, the rigs' as they are now among them (RigFolder.seed): before every load.
+  private func installScripts() {
+    guard let content = webView?.configuration.userContentController else { return }
+    content.removeAllUserScripts()
+    for s in baseScripts + [rigs.seed] { content.addUserScript(s) }
+  }
+
+  public func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    installScripts()
+    webView.reload()
   }
 
   deinit {

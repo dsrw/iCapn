@@ -176,7 +176,9 @@ Two layers (see memory `icaptain-binding-layers`):
   panel (Mac Catalyst for the Mac), CoreMIDI given to the page as Web MIDI. `cd apple && xcodegen`
   makes the project (not in git); build the editor first (the app copies it in). The page's half
   (`web/editor/app/native.js`, `native_state` / `icap_app_do` in `main.nim`: the right side drawn
-  into the panel's own document) is checked by `node sim/editor_app_selftest.mjs` (Chrome).
+  into the panel's own document) is checked by `node sim/editor_app_selftest.mjs` (Chrome). Rigs in
+  the app and the plugin are files in iCloud Drive, never the page's storage (`apple/README.md`,
+  "Rigs": `RigFolder.swift`; `apple/tests/run.sh`).
   Two plugins come with it: "iCap'n Tuner" (`apple/TunerKit`) and "iCap'n" (`apple/PLUGIN.md`:
   the firmware native as a MIDI plugin, the editor in its window; with a pedal plugged in the
   editor edits it, else the plugin's engine). Its engine: `apple/build_engine.sh` (the host engine's

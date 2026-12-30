@@ -22,6 +22,8 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     private var panelWidth: NSLayoutConstraint!
     private var sheet: UINavigationController?
     private var below: CGFloat = -1                     // what the page was last told is covered (--below)
+    private let rigs = RigFolder()
+    private var baseScripts: [WKUserScript] = []
     private let modeControl = UISegmentedControl(items: [
         UIImage(systemName: "cursorarrow")!, UIImage(systemName: "hand.raised")!,
     ])
@@ -41,10 +43,11 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         let content = config.userContentController
         content.add(WeakHandler(self), name: Self.appHandlerName)
         content.add(WeakHandler(midi), name: MIDIBridge.handlerName)
-        content.addUserScript(WKUserScript(source: Self.nativeFlag, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        content.add(WeakHandler(rigs), name: RigFolder.handlerName)
+        baseScripts.append(WKUserScript(source: Self.nativeFlag, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if let url = Bundle.main.url(forResource: "midi-shim", withExtension: "js"),
            let shim = try? String(contentsOf: url, encoding: .utf8) {
-            content.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            baseScripts.append(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
 
         webView = WKWebView(frame: .zero, configuration: config)
@@ -58,6 +61,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         if #available(iOS 16.4, macCatalyst 16.4, *) { webView.isInspectable = true }
         #endif
         midi.webView = webView
+        rigs.webView = webView
         webView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(webView)
 
@@ -90,7 +94,18 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
 
         layOutPanel(animated: false)
         updateBars()
-        webView.load(URLRequest(url: Self.startURL))
+        rigs.open { [weak self] in                 // (the rigs read first: the page starts with them)
+            guard let self else { return }
+            self.installScripts()
+            self.webView.load(URLRequest(url: Self.startURL))
+        }
+    }
+
+    /// The page's scripts, the rigs' as they are now among them (RigFolder.seed): before every load.
+    private func installScripts() {
+        let content = webView.configuration.userContentController
+        content.removeAllUserScripts()
+        for s in baseScripts + [rigs.seed] { content.addUserScript(s) }
     }
 
     static var panelWidth: CGFloat {
@@ -519,6 +534,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        installScripts()
         webView.reload()
     }
 }

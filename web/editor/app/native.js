@@ -1,3 +1,64 @@
+// Where the editor keeps what it stores (main.nim's storage_get / storage_set / storage_drop). In
+// a browser, this page's localStorage. In the app and the plugin (apple/: `window.icapRigSeed`,
+// set by RigFolder.swift before the page starts) the rigs are files in the app's iCloud Drive
+// folder, never this page's storage: the page is handed them all as it starts, keeps them here,
+// sends each change to the app, and hears of changes made elsewhere (`icapRigsUpdate`) as the
+// `storage` events another tab's would make. Rigs a page kept before (its localStorage) aren't
+// read. Everything else (folded drawings, recent gear, the pedal's id) stays the page's own.
+(() => {
+  const local = {
+    get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+    drop: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  const seed = window.icapRigSeed;
+  if (!seed || !window.webkit || !window.webkit.messageHandlers.icapRigs) { window.icapStore = local; return; }
+  const RIG = 'icapn-rig:', INDEX = 'icapn-rigs', DRAFT = 'icapn-draft';
+  const owns = (k) => k === INDEX || k === DRAFT || k.startsWith(RIG);
+  const rigs = new Map(Object.entries(seed.rigs || {}));
+  let index = seed.index || '';
+  const post = (m) => window.webkit.messageHandlers.icapRigs.postMessage(m);
+  window.icapRigsInCloud = !!seed.cloud;
+  window.icapStore = {
+    get: (k) => {
+      if (!owns(k)) return local.get(k);
+      if (k === INDEX) return index;
+      if (k === DRAFT) return '';
+      return rigs.get(k.slice(RIG.length)) || '';
+    },
+    set: (k, v) => {
+      if (!owns(k)) return local.set(k, v);
+      if (k === DRAFT) return;
+      if (k === INDEX) { if (v !== index) { index = v; post({ op: 'index', text: v }); } return; }
+      const id = k.slice(RIG.length);
+      if (rigs.get(id) === v) return;
+      rigs.set(id, v);
+      post({ op: 'put', id, text: v });
+    },
+    drop: (k) => {
+      if (!owns(k)) return local.drop(k);
+      if (!k.startsWith(RIG)) return;
+      const id = k.slice(RIG.length);
+      if (!rigs.has(id)) return;
+      rigs.delete(id);
+      post({ op: 'drop', id });
+    },
+  };
+  // From the app: {rigs: {id: text, or null: gone}, index}: what changed elsewhere.
+  window.icapRigsUpdate = (u) => {
+    const keys = [];
+    for (const [id, t] of Object.entries(u.rigs || {})) {
+      if (t == null) rigs.delete(id); else rigs.set(id, t);
+      keys.push(RIG + id);
+    }
+    if (u.index != null && u.index !== index) { index = u.index; keys.unshift(INDEX); }
+    for (const key of keys) {
+      try { window.dispatchEvent(new StorageEvent('storage', { key })); }
+      catch (e) { const ev = new Event('storage'); ev.key = key; window.dispatchEvent(ev); }
+    }
+  };
+})();
+
 // The editor in the app (apple/, `window.icapNative` set by it), and what lets one editor draw
 // into two documents: its own, and (in the app) the panel's, a window it opens whose web view
 // the app puts in a native panel. main.nim moves its right side (`aside.right`) into that

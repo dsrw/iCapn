@@ -93,5 +93,5 @@ There's no mode. The plugin's window holds the editor, which connects as it does
 - **Not yet tried in a host.** No host has loaded it: `auval` on the Mac doesn't see an unsigned
   build, and an iPhone needs a team (README, "Build"). Whether Cubasis takes `aumi` plugins, and
   how it routes them, is still to check.
-- **Saved rigs** in the plugin are its web view's own (localStorage). Shared rigs between the
-  app and the plugin (an App Group) are the next item.
+- **Saved rigs** in the plugin are the app's (README, "Rigs": iCloud Drive's folder, or the app
+  group's without iCloud). The rig a project plays is still the project's (`fullState`).

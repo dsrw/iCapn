@@ -16,6 +16,39 @@ simulator); what's around them is UIKit:
 - **MIDI** is CoreMIDI (`MIDIBridge.swift`), given to the page as Web MIDI (`midi-shim.js`), so
   `pedal.js` connects as it does in Chrome; WKWebView has no Web MIDI of its own.
 - **Save as a file** goes to the system's file exporter; links out open in the browser.
+- **Rigs** are files, not the page's storage (below).
+
+## Rigs
+
+The app's and the iCap'n plugin's rigs are the same: files in the app's iCloud Drive folder
+(**iCap'n** in Files, and on the Mac), one a rig, `<its name>.json` (the editor's document, as
+Save as a file writes it), on every device signed in to the same iCloud account
+(`iCapn/RigFolder.swift`, the plugin's too).
+
+- **The page keeps none of them.** It's handed them all before it starts (`window.icapRigSeed`,
+  added again before any reload, so a page never starts from older rigs), sends each edit to the
+  app (which writes the file a moment after the edits stop), and hears of changes made elsewhere
+  as another tab's (`icapRigsUpdate`, `web/editor/app/native.js`): another device, the app while
+  the plugin's open, a file added, changed or deleted in Files (the folder's looked at every 2 s
+  while the editor's open). Rigs kept in a page's localStorage before aren't read.
+- **Names.** A rig renamed renames its file; another of the same name is `<name> 2.json`; what a
+  file name can't hold (`/`, `:`) is `-`. A rig put in the folder by hand without an id gets one
+  from its file name. Which rig was open and the list's order are the app's or the plugin's own.
+- **Edited on two devices while one was offline:** iCloud keeps both; the newer edit stays the
+  rig, and the other becomes a rig of its own beside it, `<name> (from <device>)`, so nothing is
+  lost and either can be deleted.
+- **Without iCloud** (signed out, or iCloud Drive off for the app): the app group's folder, which
+  the app and the plugin share on this device (not shown in Files). Whether the plugin can use
+  the folder Files shows as On My iPhone is still to try on a phone.
+- **Signing.** iCloud Documents (container `iCloud.com.icapn.editor`) and the app group
+  (`group.com.icapn.editor`) are in `iCapn.entitlements` and `iCapnPlugin.entitlements`: a paid
+  team's capabilities, which Xcode's automatic signing registers (Signing & Capabilities, on both
+  targets). An unsigned build has neither and keeps its rigs in its own Documents folder.
+- **Tests:** `apple/tests/run.sh` (on the Mac: a folder of the test's; writes, renames, clashing
+  names, changes from outside, a file without an id, deletions both ways, an edit not yet
+  written against one from outside) and `node sim/editor_app_selftest.mjs` (the page's side: the
+  rigs it's handed, not its own storage, edits posted, rigs added, changed and deleted
+  elsewhere). iCloud's conflicts need two devices.
 
 ## The plugins (AUv3)
 

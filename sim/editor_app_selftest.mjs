@@ -164,6 +164,33 @@ try {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(SHOTS, 'app-main.png'), Buffer.from(shot.result.data, 'base64'));
   }
+
+  // The rigs as the app keeps them (RigFolder.swift: files, never the page's storage). The page
+  // is handed them before it starts; this page's localStorage still holds the rigs above
+  // ("Night rig"), which mustn't be read.
+  const rig = JSON.parse(await ev(`(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return localStorage.getItem('icapn-rig:' + r.current); })()`));
+  rig.name = 'Seeded rig';
+  rig.editor.id = 'seedrig1';
+  const seed = { rigs: { seedrig1: JSON.stringify(rig, null, 2) }, index: JSON.stringify({ current: 'seedrig1', order: ['seedrig1'] }), cloud: true };
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__rigPosts = [];
+    window.webkit = { messageHandlers: { icapRigs: { postMessage: (m) => window.__rigPosts.push(m) } } };
+    window.icapRigSeed = ${JSON.stringify(seed)};` });
+  await send('Page.navigate', { url: `http://127.0.0.1:${srv.port}/web/editor/app/` });
+  check('rigs from the app: the editor loads', await until(`!!document.querySelector('#left .sw')`, 20000));
+  s = await state();
+  check('...the rig the app handed it', s && s.rig === 'Seeded rig', s && s.rig);
+  check('...and only the app’s rigs (none of this page’s storage)', s && s.rigs.length === 1, s && JSON.stringify(s.rigs));
+  await app('rename', 'Cloud rig');
+  check('an edit goes to the app', await until(`window.__rigPosts.some((m) => m.op === 'put' && m.id === 'seedrig1' && JSON.parse(m.text).name === 'Cloud rig')`));
+  check('...not into the page’s storage', await ev(`localStorage.getItem('icapn-rig:seedrig1') === null`));
+  const other = { ...rig, name: 'From the iPad', editor: { ...rig.editor, id: 'otherrig' } };
+  await ev(`icapRigsUpdate(${JSON.stringify({ rigs: { otherrig: JSON.stringify(other) }, index: JSON.stringify({ current: 'seedrig1', order: ['otherrig', 'seedrig1'] }) })}); 1`);
+  check('a rig added elsewhere: listed', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].rigs.length === 2; })()`));
+  const changed = { ...rig, name: 'Changed on the Mac' };
+  await ev(`icapRigsUpdate(${JSON.stringify({ rigs: { seedrig1: JSON.stringify(changed) } })}); 1`);
+  check('the open rig changed elsewhere: shown as it is now', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].rig === 'Changed on the Mac'; })()`));
+  await ev(`icapRigsUpdate({ rigs: { otherrig: null }, index: ${JSON.stringify(JSON.stringify({ current: 'seedrig1', order: ['seedrig1'] }))} }); 1`);   // (as RigFolder sends it: the index with it)
+  check('a rig deleted elsewhere: gone from the list', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].rigs.length === 1; })()`));
   check('no page errors', errors.length === 0, errors.join(' | ').slice(0, 500));
 } catch (e) {
   failed++;

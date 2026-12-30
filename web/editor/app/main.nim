@@ -54,12 +54,14 @@ const
   BACK_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18l-6-6 6-6"/><path d="M5 12h14"/></svg>"""   ## ...and back out of it
   TURN_UP_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19.0 12.5A7 7 0 1 1 13.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.6 10.1L18.8 7.3L14.3 2.2Z" fill="currentColor"/></svg>"""   ## ↻: ... and up
 
-proc storage_get(key: cstring): cstring {.importjs: "((k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } })(#)".}
-proc storage_set(key, value: cstring) {.importjs: "((k, v) => { try { localStorage.setItem(k, v); } catch (e) {} })(#, #)".}
+proc storage_get(key: cstring): cstring {.importjs: "icapStore.get(#)".}
+  ## What the editor keeps (native.js: this page's storage; in the app and the plugin, rigs are
+  ## the app's files: apple/README.md, "Rigs").
+proc storage_set(key, value: cstring) {.importjs: "icapStore.set(#, #)".}
 proc listen_storage(cb: proc (key: cstring)) {.importjs: "window.addEventListener('storage', (e) => #(e.key || ''))".}
 proc panel_scroll(): int {.importjs: "((e) => e ? Math.round(e.scrollTop) : 0)(icapQ('.rbody'))".}
 proc set_panel_scroll(y: int) {.importjs: "((y) => { const e = icapQ('.rbody'); if (e) e.scrollTop = y; })(#)".}
-proc storage_drop(key: cstring) {.importjs: "((k) => { try { localStorage.removeItem(k); } catch (e) {} })(#)".}
+proc storage_drop(key: cstring) {.importjs: "icapStore.drop(#)".}
 proc fresh_id(): cstring {.importjs: "(() => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 16))()".}
 proc set_timeout(cb: proc (), ms: int): int {.importjs: "setTimeout(#, #)".}
 proc clear_timeout(t: int) {.importjs: "clearTimeout(#)".}
@@ -709,7 +711,8 @@ proc storage_changed(key: string) =
     if d == nil: return
     if d != doc or $d != $doc:                 # (a reorder is a change too)
       show(d)
-      say("This rig was changed in another tab; it's shown as it is now.")
+      say(if native_app() or in_plugin(): "This rig was changed elsewhere (another window or device); it's shown as it is now."
+          else: "This rig was changed in another tab; it's shown as it is now.")
   redraw()
 
 const OLD_RIG_GONE = "A rig saved in an older format was removed"
