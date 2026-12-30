@@ -59,8 +59,11 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   last, its Tuner: When it opens and When it closes, the tuner's own steps (TUNER.md, "Its own
   steps"; `gear.pedal.tuner`). Cap'n's panel has a Screen → to it. **The screen is always drawn**
   (the owner, 2026-12-30: "the CPU is here"): on the STD10 where it is; on a DIY board at the
-  pedal's right, in a box of its own; on App (no device) alone in that box. A device with no
-  screen of its own (the ESP32-S3 boards, the DIY demo, one described with none, App) shows the
+  pedal's right, in a box of its own; on This device (no hardware: the rig runs here) alone in that
+  box, larger (as Screen's panel draws it, but kept in sight in a short window: a phone on its side, a
+  plugin's window), the encoder's buttons under it: its screen is a real one, this device's (Status a
+  choice, the Tuner offered; no footswitches, so no labels). A headless board (the ESP32-S3 boards,
+  the DIY demo, one described with none) shows the
   screen it would have ("if this DID have a screen, this is what it would look like"): the
   simulator runs as the board given the STD10's screen (the host engine's `+screen`), its MIDI
   log and menus drawn. Its Screen panel offers only the MIDI log: Status is when something
@@ -378,7 +381,7 @@ ordinary steps, which can then be seen and edited like any others.
   no channel, MIDI, Follows or actions, and no chip: the drawing stands for it
   (2026-12-17; a **This rig** chip in the Gear row came and went on
   2026-12-30). Clicking the drawing around the switches (in Select, or
-  ⌘-clicked), or the screen's box (a DIY board's, App's), opens its panel,
+  ⌘-clicked), or the screen's box (a DIY board's, This device's), opens its panel,
   **Cap'n**: what the device is (its name, its controls to click, the Device
   menu), **Screen →**, then the rig's own steps
   (When the pedal starts, When anything is touched, When the power changes,
@@ -659,14 +662,16 @@ so taking the extra steps out undoes it.
 
 The rig's own switches, jacks, encoder and screen are a device's, and the editor
 draws the one the rig is for (`web/editor/app/device.nim`, 2026-12-27): an iCap'n
-pedal, a board of one's own, or **App** (none: the rig runs in the app, its plugin or
-the editor's simulator; "No device" before 2026-12-30). The rig says which in its `editor` block
+pedal, a board of one's own, or **This device** (no hardware: the rig runs here, in the app, its
+plugin or the editor's simulator, with a screen of its own: this device's; "No device", then "App",
+before 2026-12-30). In the plugin its MIDI goes out through the host; in the app and a browser the
+simulator's MIDI reaches no port yet. The rig says which in its `editor` block
 (`editor.board`), never sent to the pedal, fingerprinted or synced (`rig_key`
 drops `editor`): absent, the STD10 (every rig from before, the examples); a
 shipped board by its key (`{"key": "s3_supermini"}`, `boards.nim`'s `board_by_key`);
 one described in full (its name, its switches' rows, LEDs a switch, jacks,
 encoder, how much of a label its screen shows: 0, none, and whether it has a
-battery); or `{"key": "none"}` (App).
+battery); or `{"key": "none"}` (This device).
 The drawing follows it, under the **Cap'n** heading whatever the device (its
 Device menu names it): the switches by its rows (a gap where a row is short),
 a dot for one LED a switch, its jacks and encoder if it has them, and its screen,
@@ -676,21 +681,22 @@ on it, the screen between 2 and 3 (and 7 and 8), the encoder between 3 and 4 (8 
 9), across both rows, the expression pedals side by side under them. Anywhere else
 (the DIY boards, one described in full) it's drawn as before: the switches, then the
 jacks stacked beside the encoder; its screen in a box of its own at the pedal's right
-(the box is the body too: a click opens Cap'n, picking it's the Pedal). App draws that
-box alone (a Start a rig card under it while the rig has nothing). The simulator runs as
+(the box is the body too: a click opens Cap'n, picking it's the Pedal). This device draws
+that box alone, larger, with the encoder's buttons (a Start a rig card under it while the rig has
+nothing). The simulator runs as
 that board (the host engine's `board`: a shipped one's key, one described in full
-its description, `board_io.board_from_description`; App, the STD10; one with no screen
+its description, `board_io.board_from_description`; This device, the STD10; one with no screen
 of its own with `+screen`, given the STD10's: `sim/host/api.nim`), and the label
 checks, the knob layouts and the Screen settings go by it (`check.drawn`).
 
 What the device hasn't (2026-12-29): the rig's controls past its switches or jacks,
 or the encoder on one without, are problems that don't block (`check.device_problems`:
-"The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there"; on App,
-every one of the pedal's own: "In the app, the rig has no footswitches"; on one with no
+"The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there"; on This device,
+every one of the pedal's own: "This device has no footswitches"; on one with no
 screen of its own, what opens or reads the tuner, and its own steps); nothing is trimmed,
 since the rig may be for another device too. The Pedal's built-in parts follow it in
 pickers and its panel (`device.lacking_parts`, `model.lacking`): with no battery, its
-charge, On power and Has a battery aren't offered; with no screen, the tuner; on App, the
+charge, On power and Has a battery aren't offered; with no screen, the tuner; on This device, the
 brightness neither (the firmware reads them anyway: 100, yes, no).
 
 Connecting a pedal (its READ target 3, `board_to_json`): a rig that names none
@@ -698,16 +704,16 @@ Connecting a pedal (its READ target 3, `board_to_json`): a rig that names none
 to undo; one naming nothing on an STD10 stays so). A rig for another device stays
 drawn for its own (nothing is trimmed: what the connected one lacks does nothing
 there), and a note says so, with **Draw it for the …**. Cap'n's heading has a
-**Device** menu (the shipped boards, a connected one described in full, App: one
-edit, Undo); on App the drawing is the screen alone, in its box (a click there: Cap'n,
+**Device** menu (the shipped boards, a connected one described in full, This device: one
+edit, Undo); on This device the drawing is the screen alone, in its box (a click there: Cap'n,
 the rig's own steps and memories).
 Add gear starts with **iCap'n** (Connect one…, the boards) while the rig has none,
 and finds them when searched ("icap", "pedal"). **Built** (`node sim/editor_device_selftest.mjs`: the STD10, the
-SuperMini (its screen drawn at its right, only the MIDI log offered, no Tuner), a board described in full, App; `node sim/editor_connect_selftest.mjs`'s
+SuperMini (its screen drawn at its right, only the MIDI log offered, no Tuner), a board described in full, This device (its screen larger, with its buttons; Status and the log offered, the Tuner too); `node sim/editor_connect_selftest.mjs`'s
 "another board": a SuperMini connected, drawn, kept, still drawn disconnected).
 
 **Built (2026-12-27, later): the first launch.** A new user (no rig stored) starts with
-an empty rig on App ("My rig", `{"key": "none"}`), and under App's screen, a
+an empty rig on This device ("My rig", `{"key": "none"}`), and under its screen, a
 **Start a rig** card while the rig has nothing (no device, gear, controls or groups):
 **Connect** (a pedal connected draws the rig for itself, as above), **Add an iCap'n** (Add
 gear, its iCap'n first) and **Open an example** (Clovis Comet, in the empty rig's place).

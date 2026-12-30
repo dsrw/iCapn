@@ -33,7 +33,7 @@ leave the unmute to When it closes: closed by a click, the hold or the menus, it
 still unmutes. Not for the tuner as it is when the pedal starts or a rig arrives.
 
 **A device with no screen.** The editor doesn't offer the tuner for a rig drawn for a
-device with no screen of its own (a headless DIY board, App): nothing to show it on
+device with no screen of its own (a headless DIY board): nothing to show it on
 (ADVANCED-EDITOR.md, "Layout"). What a rig already has of it stays, with a note.
 
 **The screen.** The note (D#2: the octave when the source gives it), the cents

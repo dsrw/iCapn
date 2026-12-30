@@ -3129,7 +3129,7 @@ suite "the device a rig is drawn for":
     check d.device.switches == 6 and d.device.rows == @[@[0, 1, 2], @[3, 4, 5]] and d.device.jacks == 0 and
           not d.device.encoder and not d.device.screen and d.device.short_name == "ESP32-S3 SuperMini"
     d.set_device(no_device())
-    check not d.device.present and d.device.switches == 0 and not d.device.screen
+    check not d.device.present and d.device.switches == 0 and d.device.screen   # (This device: its own screen)
 
   test "a connected board (READ target 3): a shipped one by its name, another described in full":
     let shipped = parse_json(board_to_json(S3_DEVKITC))
@@ -3165,10 +3165,10 @@ suite "the device a rig is drawn for":
     check ps.map_it(it.what) == @["switch 8", "exp 1", "encoder"] and ps.all_it(not it.blocks)
     check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there."
     check device_problems(d, no_device()).len == 4 and
-          device_problems(d, no_device())[0].text.starts_with("In the app, the rig has no footswitches")
+          device_problems(d, no_device())[0].text.starts_with("This device has no footswitches")
     check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery", "tuner"] and
-          "brightness" in lacking_parts(no_device()) and "tuner" in lacking_parts(no_device())
-    check no_device().short_name == "App" and no_device().name == "App"
+          "brightness" in lacking_parts(no_device()) and "tuner" notin lacking_parts(no_device())   # (its screen's its own)
+    check no_device().short_name == "This device" and no_device().name == "This device" and no_device().screen
     let pg = d.gear(PEDAL_ID)
     check pg.use_parts(KNOBS, PU_READ).any_it(it.part_id == "battery")
     lacking = lacking_parts(sm)
@@ -3190,8 +3190,7 @@ suite "the device a rig is drawn for":
     let ps = device_problems(d, sm)
     check ps.map_it(it.what) == @["screen", "group " & g, "switch 1", "switch 2", "switch 3"] and ps.all_it(not it.blocks)
     check ps[0].text == "The ESP32-S3 SuperMini has no screen: its tuner shows nowhere there."
-    check device_problems(d, no_device()).any_it(it.what == "screen" and
-          it.text == "In the app, the rig has no screen: its tuner shows nowhere there.")
+    check not device_problems(d, no_device()).any_it(it.what == "screen")   # (This device: its own screen)
     let pg = d.gear(PEDAL_ID)
     check pg.use_parts(TOGGLES, PU_SET).any_it(it.part_id == "tuner")
     lacking = lacking_parts(sm)

@@ -109,8 +109,7 @@ async function scenario(base) {
 
     // Sections with nothing in them folded; something added to one opens it.
     const band = (name) => `[...document.querySelectorAll('#left .bandhead')].find((h) => h.querySelector('h6')?.textContent === '${name}')`;
-    check('...its groups (none): folded, saying so', await ev(`${band('Groups')}.classList.contains('shut') &&
-          ${band('Groups')}.querySelector('.said')?.textContent === 'none'`), await ev(`${band('Groups')}.outerHTML`));
+    check('...its groups (none): no Groups section (+ Group makes one)', await ev(`!${band('Groups')}`), await ev(`${band('Groups')}?.outerHTML`));
     await patch(`(d) => { for (const k of Object.keys(d.gear)) if (k !== 'pedal') delete d.gear[k];
       d.controls = (d.controls || []).filter((c) => c.kind === 'switch' && !JSON.stringify(c).includes('"gear"')); d.groups = []; }`);
     check('...no gear: folded', await until(`${band('Gear')}?.classList.contains('shut') && !document.querySelector('#left .chips')`),

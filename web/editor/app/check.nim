@@ -48,17 +48,17 @@ proc knob_layout_for*(sw, knobs: int, arrows = (-1, -1), places: seq[int] = @[])
   arranged(board_rows(), sw - 1, knobs, arrows, places)
 
 proc has_screen*(): bool =
-  ## The device has a screen of its own (a home-built pedal may have only LEDs; App, none): what the Screen settings and the tuner go by.
+  ## The device has a screen of its own (a home-built pedal may have only LEDs; This device has its own): what the Screen settings and the tuner go by.
   drawn.screen
 
 proc check_doc*(doc: JsonNode): string = upload(doc).error
 
 proc device_problems*(d: JsonNode, dv: Device): seq[Problem] =
   ## The rig's controls the device it's drawn for hasn't (a switch past its count, a
-  ## jack, the encoder; App, no device: all of the pedal's own), and, on one with no
+  ## jack, the encoder; This device: all of the pedal's own), and, on one with no
   ## screen of its own, what opens or reads the tuner: they go to it, and do nothing
   ## there (none of it blocks: the rig may be for another device too).
-  let name = if dv.present: "The " & dv.short_name else: "In the app, the rig"
+  let name = if dv.present: "The " & dv.short_name else: "This device"
   if not dv.screen:
     let no_tuner = name & " has no screen: its tuner shows nowhere there."
     var at: seq[string]

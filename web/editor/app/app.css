@@ -63,11 +63,15 @@ a:hover{text-decoration:underline}
 .btn.icon.panelbtn.on{border-color:var(--accent);color:var(--accent-ink)}
 
 /* ---- left: inventory + picker ---- */
-.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:0;padding:12px 20px 20px;container-type:inline-size}
+/* The left's side gutters: 20px, and in the app at least the safe area (a phone on its side: the notch, the
+   corners), its sections' bands still reaching the edges (native.js: viewport-fit=cover) */
+.left{--gut-l:20px;--gut-r:20px}
+.app.native>.left{--gut-l:max(20px,env(safe-area-inset-left));--gut-r:max(20px,env(safe-area-inset-right))}
+.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:0;padding:12px var(--gut-r) 20px var(--gut-l);container-type:inline-size}
 .bar{display:flex;align-items:center;gap:10px}
 /* the left's top bar stays at the top as the rest scrolls (Select / Play, Connect at hand): drawn over
    the padding above it, so at the top it's as it was; scrolled, a line and a shadow under it */
-.left>.bar{position:sticky;top:-12px;z-index:25;margin:-12px -20px 0;padding:12px 20px 8px;background:var(--bg);color:var(--ink)}
+.left>.bar{position:sticky;top:-12px;z-index:25;margin:-12px calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));padding:12px var(--gut-r) 8px var(--gut-l);background:var(--bg);color:var(--ink)}
 @supports (animation-timeline:scroll()){
   .left>.bar{animation:bar-stuck linear both;animation-timeline:scroll(nearest);animation-range:0 24px}
   @keyframes bar-stuck{from{box-shadow:0 1px 0 transparent}to{box-shadow:0 1px 0 var(--line),0 8px 12px -10px rgba(0,0,0,.45)}}}
@@ -182,6 +186,11 @@ a:hover{text-decoration:underline}
 .capn>.pedal:not(.cpu){flex:1 1 auto;min-width:0}
 .pedal.cpu{flex:0 0 auto;width:max-content;container-type:normal;justify-content:center;padding:8px}
 .pedal.cpu .scr{width:clamp(76px,22vw,132px)}
+/* This device's: the rig runs here, its screen as large as Screen's panel draws it (a short window: its
+   buttons in sight, and the section scaled to fit), the encoder's buttons under it */
+.pedal.cpu.here{flex-direction:column;align-items:center;padding:10px 14px}
+.pedal.cpu.here .scr{width:min(252px,calc(100vw - 60px),max(132px,100vh - 240px));max-width:none}
+.pedal.cpu.here .enc{margin-top:2px}
 .sws.hw .encctl{flex-direction:column;gap:3px;max-width:100%;justify-self:center;text-align:center;padding:4px 2px;min-width:0}
 .sws.hw .enct{align-items:center;max-width:100%}
 .sws.hw .enct small{max-width:100%}
@@ -257,7 +266,7 @@ svg.lines circle{fill:var(--accent-fill)}
 .banner{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-size:13px}
 /* (in the left's top bar, under its buttons: in sight while picking, the panel shown or not) */
 .bar:has(>.banner){flex-wrap:wrap}
-.bar>.banner{flex:1 0 100%;order:99;margin:2px -20px -8px;padding:8px 20px;border-top:1px solid var(--line)}
+.bar>.banner{flex:1 0 100%;order:99;margin:2px calc(-1 * var(--gut-r)) -8px calc(-1 * var(--gut-l));padding:8px var(--gut-r) 8px var(--gut-l);border-top:1px solid var(--line)}
 .bar>.nobanner{display:none}
 .banner p{margin:0;flex:1}
 .banner.nudge{animation:nudge .35s}
@@ -704,10 +713,10 @@ html.panel-doc .panelhead{display:none}
 /* A drawing folded to its heading (the pedal's, a controller's): the caret turned */
 /* the left's sections: full width, shaded in turn; each under a title bar that folds it (all of the bar
    a button, but its own buttons and menus), saying what's in it when folded */
-.band{margin:0 -20px;padding:0 20px 14px}
+.band{margin:0 calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));padding:0 var(--gut-r) 14px var(--gut-l)}
 .band.alt{background:var(--band)}
 .band:has(>.bandhead.shut){padding-bottom:0}
-.bandhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:40px;margin:0 -20px 2px;padding:4px 20px;
+.bandhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:40px;margin:0 calc(-1 * var(--gut-r)) 2px calc(-1 * var(--gut-l));padding:4px var(--gut-r) 4px var(--gut-l);
   cursor:pointer;user-select:none;-webkit-user-select:none}
 /* hovered: the wash a pick's targets get (--accent-soft), lighter, its caret and title the accent */
 .bandhead:hover{background:color-mix(in srgb,var(--accent-soft) 65%,transparent)}

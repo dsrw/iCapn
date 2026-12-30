@@ -1,13 +1,13 @@
 ## The device a rig runs on, as the editor draws it: an iCap'n pedal, a board of
-## one's own, or App (none: the rig runs in the app, or not yet put on anything). The firmware knows its own
+## one's own, or This device (none: the rig runs here, on the app, the plugin or the editor itself). The firmware knows its own
 ## board (`boards.nim`, READ target 3: `board_to_json`); the rig says which it's
 ## drawn for in its `editor` block (`editor.board`), which is never sent to the
 ## pedal, fingerprinted or synced (`rig_key` drops `editor`):
 ##
 ## - absent: the STD10 (rigs from before, and the examples);
 ## - `{"key": "std10"}` (or another shipped board's key, `board_by_key`);
-## - `{"key": "none"}`: App, no device: the rig's own controls aren't drawn, only
-##   its screen (as the simulator draws one), alone in a box of its own;
+## - `{"key": "none"}`: This device, no hardware: the rig's own controls aren't drawn, only
+##   its screen (a real one: this device's), larger, alone in a box of its own;
 ## - a connected board described in full (`device_json`): its name, its switches'
 ##   rows, LEDs a switch, jacks, encoder, how much of a label its screen
 ##   shows (0: no screen), and whether it has a battery.
@@ -38,10 +38,10 @@ const SHIPPED* = [("std10", "STD10"), ("diy", "DIY"), ("s3_devkitc", "ESP32-S3 D
   ## The shipped boards' keys and short names (boards.nim's BOARDS, in order).
 
 proc present*(dv: Device): bool = dv.key != NO_DEVICE
-proc screen*(dv: Device): bool = dv.present and dv.label_chars > 0
-  ## It has a screen of its own. The editor draws one for every device all the same (the
-  ## simulator's, as if it had one: `sim_board_of`), but what needs a real one (the tuner)
-  ## goes by this.
+proc screen*(dv: Device): bool = not dv.present or dv.label_chars > 0
+  ## It has a screen of its own (This device: its own, where the rig runs). The editor draws one
+  ## for every device all the same (on a headless board, the simulator's as if it had one:
+  ## `sim_board_of`), but what needs a real one (the tuner) goes by this.
 
 const LAYOUTS = [("std10", 2, 3)]
   ## Where a shipped board's screen and encoder sit among its switches, as the switch
@@ -61,7 +61,7 @@ proc device_of*(b: Board, key = ""): Device =
          leds: max(1, b.leds.per_switch), jacks: b.expression.len, encoder: b.encoder.present,
          label_chars: (if b.display.present: b.display.label_chars else: 0), battery: b.battery_adc >= 0)
 
-const APP* = "App"   ## what the editor calls no device: the rig runs in the app
+const APP* = "This device"   ## what the editor calls no hardware: the rig runs here (the app, the plugin, the editor)
 
 proc no_device*(): Device = Device(key: NO_DEVICE, name: APP)
 
@@ -131,8 +131,8 @@ proc lacking_parts*(dv: Device): seq[string] =
   ## The Pedal's built-in parts this device hasn't, which pickers don't offer (the
   ## firmware reads them anyway: a battery's charge 100, on power yes, as on a board
   ## without one): with no battery, its charge, on power and has a battery; with no
-  ## screen of its own, the tuner (nowhere to show it); with no device, the brightness
-  ## too (nothing to light).
+  ## screen of its own (a headless board), the tuner (nowhere to show it); on This device,
+  ## the brightness too (nothing to light).
   if not dv.battery: result.add ["battery", "power", "has_battery"]
   if not dv.screen: result.add "tuner"
   if not dv.present: result.add "brightness"

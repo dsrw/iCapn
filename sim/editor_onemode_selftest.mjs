@@ -840,11 +840,11 @@ async function short(base) {
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
     const tabs = await ev(`[...document.querySelectorAll('.bar .shorttabs .tab')].map((x) => x.textContent).join(',')`);
-    check('a short window: a row of tabs under the top bar, the pedal\'s at first, no title bars',
-          tabs === "Groups,Gear,Cap'n,MiniLab 3" && (await ev(`document.querySelector('.shorttabs .tab.on').textContent`)) === "Cap'n" &&
+    check('a short window: a row of tabs under the top bar (no Groups: the rig has none), the pedal\'s at first, no title bars',
+          tabs === "Gear,Cap'n,MiniLab 3" && (await ev(`document.querySelector('.shorttabs .tab.on').textContent`)) === "Cap'n" &&
           !(await ev(`[...document.querySelectorAll('#left .bandhead')].some((h) => h.offsetParent)`)), tabs);
     const fits = `(() => { const l = document.getElementById('left'); return l.scrollHeight <= l.clientHeight + 1; })()`;
-    for (const tab of ["Cap'n", 'MiniLab 3', 'Groups', 'Gear']) {
+    for (const tab of ["Cap'n", 'MiniLab 3', 'Gear']) {
       await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === ${JSON.stringify(tab)}).click(); 1`);
       check(`...${tab}: its section alone, fitting the window`, await until(`document.querySelectorAll('#left .band.on').length === 1 &&
             document.querySelector('.shorttabs .tab.on').textContent === ${JSON.stringify(tab)} && ${fits}`, 3000),
@@ -855,10 +855,10 @@ async function short(base) {
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('.shorttabs')`, 15000);
     await ev(H);
-    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Groups').click(); 1`);
+    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Gear').click(); 1`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('.shorttabs')`, 15000);
-    check('...the tab kept across a reload', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Groups'`, 4000));
+    check('...the tab kept across a reload', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Gear'`, 4000));
     await ev(H);
     // The rig menu: in the window, scrolling in itself.
     await ev(`document.querySelector('.docname').click(); 1`);
@@ -877,7 +877,7 @@ async function short(base) {
           ${inSight('.bar>.banner .btn')}`, 3000), await ev(`document.querySelector('.shorttabs .tab.on')?.textContent`));
     const marks = await ev(`[...document.querySelectorAll('.shorttabs .tab')].map((x) => x.textContent + ':' + ['on', 'offers', 'none'].filter((c) => x.classList.contains(c)).join('+')).join(',')`);
     check('...the tabs: the one shown solid, those with something to pick marked (the pedal: its switches), the rest dimmed',
-          marks === "Groups:none,Gear:on+offers,Cap'n:offers,MiniLab 3:none", marks);
+          marks === "Gear:on+offers,Cap'n:offers,MiniLab 3:none", marks);
     check('...the panel\'s button at the top row\'s right end', await ev(`(() => { const p = document.querySelector('.bar>.panelbtn').getBoundingClientRect(),
           d = document.querySelector('.docname').getBoundingClientRect(); return Math.abs(p.top + p.height / 2 - (d.top + d.height / 2)) < 4 && innerWidth - p.right <= 14; })()`));
     // A first row too long for the rest beside it (connected, a ⚠): the rest wraps, never the panel's button.

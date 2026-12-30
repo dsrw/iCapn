@@ -196,19 +196,20 @@ async function scenario(base) {
     check('...its Screen: every choice and the Tuner (a screen of its own)', await until(`__t.big() && __t.choices() === 'Footswitches,Status,MIDI log' && __t.tuner()`, 5000),
           await ev(`[__t.title(), __t.choices(), __t.tuner()]`));
     await drawnFor({ key: 'none' }, `if (d.gear.pedal) delete d.gear.pedal.tuner; delete d.display`);
-    check('App: no switches, jacks or encoder of its own; the menu says App', await until(`__t.sws() === 0 && __t.jacks() === 0 && !__t.enc() && __t.head() === 'App' &&
+    check('This device: no switches, jacks or encoder of its own; the menu says so', await until(`__t.sws() === 0 && __t.jacks() === 0 && !__t.enc() && __t.head() === 'This device' &&
           __t.section() === "Cap'n"`, 10000),
           JSON.stringify(await ev(`[__t.sws(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
-    check('...the screen alone in its box, drawn (the simulator as an STD10, its screen)', await until(`__t.alone() && __t.lit('#screen') && /STD10/.test(__t.board())`, 10000),
+    check('...the screen alone in its box, larger, the encoder\'s buttons under it, drawn (the simulator as an STD10, its screen)', await until(`__t.alone() && __t.lit('#screen') && /STD10/.test(__t.board()) &&
+          document.querySelector('#left .pedal.cpu.here .enc [data-turn]') && document.querySelector('#left .pedal.cpu.here .scr').getBoundingClientRect().width > 150`, 10000),
           await ev(`document.querySelector('#left .fit')?.innerHTML.slice(0, 300)`));
     check('...no This rig chip', await ev(`!document.querySelector('#left .thisrig, #left .chips [data-t="rig"]')`));
     await ev(`__t.corner('#left .pedal.cpu')`);
-    check('...its box clicked: Cap\'n, for App', await until(`__t.capn() && document.querySelector('.form .kind')?.textContent === 'App' &&
-          /runs in the app/.test(document.querySelector('.form').textContent)`, 3000),
+    check('...its box clicked: Cap\'n, for This device', await until(`__t.capn() && document.querySelector('.form .kind')?.textContent === 'This device' &&
+          /runs here, on this device/.test(document.querySelector('.form').textContent)`, 3000),
           await ev(`document.querySelector('.form')?.textContent?.slice(0, 200)`));
     await ev(`__t.screenPanel()`);
-    check('...Screen: only the MIDI log offered, no Tuner', await until(`__t.big() && __t.choices() === 'MIDI log' && !__t.tuner() &&
-          /In the app there's no screen/.test(document.querySelector('.sim.bigscreen .hint')?.textContent)`, 5000),
+    check('...Screen: Status and the MIDI log (no footswitches\' labels), and the Tuner: its screen\'s its own', await until(`__t.big() && __t.choices() === 'Status,MIDI log' && __t.tuner() &&
+          !document.querySelector('.sim.bigscreen .hint')`, 5000),
           await ev(`[__t.title(), __t.choices(), __t.tuner()]`));
     const pick = (v) => `(() => { const m = document.querySelector('#left .devmenu select'); m.value = '${v}'; m.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`;
     await ev(pick('s3_supermini'));

@@ -64,6 +64,12 @@
 // page looks up by selector, and listens for on `window`, it does in both (icapQ, icapById,
 // icapListen); elsewhere (a browser) there's one document and these are the usual calls.
 (() => {
+  // In the app, the page reaches under a phone's notch and corners, its sections' backgrounds too; what's
+  // in them stays inside the safe area (app.css: the left's gutters, env(safe-area-inset-*)).
+  if (window.icapNative) {
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+  }
   const docs = () => (window.icapPanelDoc ? [document, window.icapPanelDoc] : [document]);
   const listeners = [];
 

@@ -85,7 +85,7 @@ Two layers (see memory `icaptain-binding-layers`):
   `?example` opens one for the tests): `node sim/editor_gear_change_selftest.mjs` (Chrome).
   The device a rig is drawn for (`web/editor/app/device.nim`, the rig's `editor.board`, never sent:
   ADVANCED-EDITOR.md, "The device"; the section headed Cap'n, its screen always drawn: a DIY board's in a
-  box at its right, App's (no device) alone, one with no screen of its own the simulator's as if it had one
+  box at its right, This device's (no hardware: the rig runs here) alone and larger, a headless board's the simulator's as if it had one
   (the host engine's `+screen`), no Tuner offered there; the body or that box opens Cap'n, the rig's own
   steps and parts): `node sim/editor_device_selftest.mjs` (Chrome).
   The editor and a pedal (or the simulator) both changing the rig at once:
