@@ -46,9 +46,9 @@ suite "MIDI learn: the list":
     let l = learn_list(c)
     check l[0].gear == "Drive"
     check l.len == 1 + c.switches.len - 1                   # switch 3's is the Drive's
-    check l[1].gear == PEDAL_GROUP and l[1].part.starts_with("Switch 1")
+    check l[1].gear == PEDAL_GROUP and l[1].part.starts_with("Footswitch 1")
     check l[1].msgs == @[cc(1, 1, 127)]
-    for e in l: check e.part != "Switch 3"
+    for e in l: check e.part != "Footswitch 3"
     check groups(l) == @[("Drive", 1), (PEDAL_GROUP, c.switches.len - 1)]
 
   test "a switch with a label says it; one in the program or sending nothing isn't offered":
@@ -57,8 +57,8 @@ suite "MIDI learn: the list":
     c.switches[1].advanced = true
     c.switches[2].send_mode = SEND_DISABLED
     let l = learn_list(c)
-    check l[0].part == "Switch 1 DLY"
-    for e in l: check e.part notin ["Switch 2", "Switch 3"]
+    check l[0].part == "Footswitch 1 DLY"
+    for e in l: check e.part notin ["Footswitch 2", "Footswitch 3"]
 
   test "what the screen says of a message":
     check message_text(cc(1, 25, 127)) == "CC 25 = 127"

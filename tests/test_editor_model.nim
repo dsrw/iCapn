@@ -699,7 +699,7 @@ suite "toggle and momentary":
     check c["states"][0]["do"] == %*[{"op": "turn", "gear": "boost", "part": "on", "on": false}]
     uploads(d)
     let up = pedal_upload(d)
-    check up.error == "" and "switch 5" notin up.advanced.join(" ")
+    check up.error == "" and "footswitch 5" notin up.advanced.join(" ")
     d.from_states(c)
     check c{"states"} == nil and c["on"]{"release"} == nil and
           c["on"]["press"] == %*[{"op": "toggle", "gear": "boost", "part": "on"}]
@@ -748,7 +748,7 @@ suite "conditions":
     check d.problems.len == 0
     let u = pedal_upload(d)
     check u.error == ""
-    check "switch 10" in u.advanced
+    check "footswitch 10" in u.advanced
     check d.controls_using("gear", "pedal").len == 2     # switch 5 picks, switch 10 checks
     check d.controls_using("group", "orange_on").len == 1
 
@@ -1849,7 +1849,7 @@ suite "Send MIDI steps":
     check playable(d).control(Slot(kind: "switch", index: 1))["on"]["press"].len == 1
     c.steps[1]["channel"] = %5
     check d.problems.len == 0
-    check pedal_upload(d).advanced == @["switch 1"]
+    check pedal_upload(d).advanced == @["footswitch 1"]
     c.steps[1]["midi"] = %[]
     check d.problems.any_it(it.text == "Step 2 sends nothing.")
 
@@ -2101,7 +2101,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     e.steps.add %*{"op": "toggle", "gear": "fx", "part": "shimmer"}
     d.to_states(e, false)
     e["start"] = %"on"
-    check "switch 3" in d.pedal_upload.advanced
+    check "footswitch 3" in d.pedal_upload.advanced
 
   test "two states written On then Off: the same toggle switch, started and shown by which turns it on":
     var d = fx()
@@ -2118,7 +2118,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     d.set_starts_at(c, "off")
     check d.gear("fx").toggle_part("rotary"){"start"} == nil
     check d.pedal_upload.error == ""
-    check "switch 2" in d.pedal_upload.advanced           # the program's: a record is Off, On
+    check "footswitch 2" in d.pedal_upload.advanced           # the program's: a record is Off, On
     let on_color = c["states"][0]{"color"}
     d.from_states(c)                                      # back to plain steps: lit in On's color
     check c["on"]["press"] == %*[{"op": "toggle", "gear": "fx", "part": "rotary"}]
@@ -2448,7 +2448,7 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     six.steps.add %*{"op": "pick", "gear": "pedal", "part": "sw5_" & p2, "option": "on"}
     let kept_before = b.copy
     d.set_shared(sw(5), "main", true)
-    check d.problems.any_it(it.what == "switch 6@" & p2 and "put aside while switch 5 is the same on every page" in it.text)
+    check d.problems.any_it(it.what == "switch 6@" & p2 and "put aside while footswitch 5 is the same on every page" in it.text)
     d.delete_gear(d.add_gear("Tmp"))                        # any edit that prunes
     check d["editor"]["kept"][0] == kept_before             # its press still steps through its own states
     check six["on"]["press"][0]["part"].get_str == "sw5_" & p2
@@ -2863,7 +2863,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.same_refusal(k8, exp1) == "" and d.same_refusal(f1, exp1) == ""
     check d.same_refusal(pad1, exp2) == ""                # a pad, a jack that's a switch
     check "it's pressed, and a knob is turned" in d.same_refusal(k8, exp2)
-    check "set the jack up as a switch" in d.same_refusal(pad1, exp1)
+    check "set the expression pedal up as a switch" in d.same_refusal(pad1, exp1)
     check "it's pressed, and a knob is turned" in d.same_refusal(k8, sw2)
     check "only a controller's encoder" in d.same_refusal(k8, Slot(kind: "encoder"))
     check d.same_refusal(enc, exp1) == ""                 # a controller's encoder, a jack
@@ -2902,7 +2902,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.same_of(exp2) == k1 and d.followers(k1).len == 2
     check "one level" in d.same_refusal(d.dial_slot(id, "f1"), k8)
     let up = pedal_upload(d)
-    check up.error == "" and "expression 2" in up.advanced
+    check up.error == "" and "expression pedal 2" in up.advanced
     d.set_dial_knob(id, "k1", 0, "", "")                  # Knob 1 turns nothing: gone, and its mirrors their own
     d.prune
     check d.dial_control(id, "k8") == nil and d.control(exp2){"same_as"} == nil
@@ -2926,10 +2926,10 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check "one level" in d.same_refusal(pad1, Slot(kind: "switch", index: 6))   # (it's followed itself)
     check d.problems.len == 0
     let up = pedal_upload(d)
-    check up.error == "" and "switch 6" in up.advanced
+    check up.error == "" and "footswitch 6" in up.advanced
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
-  test "a switch's One at a time with: a group like any other, Group n made on use, the pedal's own and back":
+  test "a switch's Group: a group like any other, Group n made on use, the pedal's own and back":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
       "toggles": [{"id": "clean", "name": "Clean", "cc": 20}, {"id": "crunch", "name": "Crunch", "cc": 21},
@@ -2966,7 +2966,7 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "clean"}
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "lead"}
     up = pedal_upload(d)
-    check up.error == "" and "switch 1" in up.advanced and "switch 3" in up.advanced and "switch 2" notin up.advanced
+    check up.error == "" and "footswitch 1" in up.advanced and "footswitch 3" in up.advanced and "footswitch 2" notin up.advanced
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
     rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_PRESS)     # lead on
     rt.sent.set_len 0
@@ -3026,7 +3026,7 @@ suite "the device a rig is drawn for":
     check ps.map_it(it.what) == @["switch 8", "exp 1", "encoder"] and ps.all_it(not it.blocks)
     check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there."
     check device_problems(d, no_device()).len == 4 and
-          device_problems(d, no_device())[0].text.starts_with("With no device, the rig has no footswitches")
+          device_problems(d, no_device())[0].text.starts_with("With no pedal, the rig has no footswitches")
     check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery"] and
           "brightness" in lacking_parts(no_device())
     let pg = d.gear(PEDAL_ID)

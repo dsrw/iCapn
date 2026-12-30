@@ -305,7 +305,7 @@ suite "exclusive groups":
     var d = std_json.parse_json(GROUPED_RIG)
     std_json.add(d["controls"][0]["on"]["press"], std_json.`%*`({"op": "toggle", "gear": "d", "part": "on"}))
     let sp = document.split(d, std_json.parse_json(controls_to_json(default_config())))
-    check sp.advanced == @["switch 1", "switch 2", "switch 3", "switch 4"] and sp.program.len > 0
+    check sp.advanced == @["footswitch 1", "footswitch 2", "footswitch 3", "footswitch 4"] and sp.program.len > 0
 
   test "Group in a switch's menu: none, 1..8; read back the same":
     var cfg = paged_config(GROUPED_RIG)

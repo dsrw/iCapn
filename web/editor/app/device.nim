@@ -44,7 +44,7 @@ proc device_of*(b: Board, key = ""): Device =
          leds: max(1, b.leds.per_switch), jacks: b.expression.len, encoder: b.encoder.present,
          label_chars: (if b.display.present: b.display.label_chars else: 0), battery: b.battery_adc >= 0)
 
-proc no_device*(): Device = Device(key: NO_DEVICE, name: "No device")
+proc no_device*(): Device = Device(key: NO_DEVICE, name: "No pedal")
 
 proc shipped_key*(name: string): string =
   ## The key of the shipped board named so (a connected one's name), or "".
@@ -53,7 +53,7 @@ proc shipped_key*(name: string): string =
 
 proc short_name*(dv: Device): string =
   ## What the editor calls it: "STD10", "SuperMini", or its own name.
-  if not dv.present: return "No device"
+  if not dv.present: return "No pedal"
   for (k, s) in SHIPPED:
     if k == dv.key: return s
   dv.name

@@ -565,7 +565,7 @@ and its light again; other states' second state's steps become the press's.
   state shown off, else the first; for two states turning a toggle, where
   the toggle starts (its "On when the pedal starts"). The jacks and the
   push have Acts on gear and Remembers its own state too.
-- The pedal's panel lists **Switches with states** (the list, its states,
+- The pedal's panel lists **Footswitches with states** (the list, its states,
   "open" to the switch). Anything reads and sets them as it does any list:
   Pick, Next, If, lights, groups.
 - **Apply group**, **Clear group** and **Store in group** take "a group" or
@@ -776,7 +776,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   level; not itself). Mirroring, the panel says what (a link to it, **Pick
   another…**) and how it behaves; another mode makes it its own again, empty.
   Its own steps, states, light, knob editing and knobs go. A pad's cell is named as
-  the control it mirrors ("CHO", "FS 3"), a knob's or fader's as the gear knob that
+  the control it mirrors ("CHO", "FS3"), a knob's or fader's as the gear knob that
   control turns ("Muff Level", its value under it; turning none, as the control:
   "EXP 1"; a cell's name shrinks to fit, from 10px to the value's 8.5px, then takes two lines), with a bare link mark in its top right corner (its own name in its title;
   a footswitch's mark says what it mirrors: "⇄ Pad 2"; a jack's row and the encoder
@@ -838,7 +838,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   nothing of pages, as the pedal's own hasn't. Steps change its page as the
   pedal's: Choose its Page, or Next / Previous. Its pads, knobs, faders and
   encoder are the same on every page as they start (adding a page leaves them
-  so); a panel's "The same on every page" turned off gives each page its own,
+  so); a panel's "Same on every page" turned off gives each page its own,
   each starting as a copy of the one shown (as a footswitch's, and as the
   pedal's menu does), or as what it had before it was made the same, kept
   meanwhile; a page added later has none there (a pad dark, a knob turning
@@ -848,7 +848,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   another page or "On whatever page … is on". What it mirrors made the same
   on every page, it mirrors that; made its own on each again, the page that
   was shown's. A page deleted takes the mirrors of its controls with it.
-- **One at a time with** (a switch's panel, under its label, for a switch
+- **Group** (a switch's panel, under its label, for a switch
   turning something on and off): Nothing, the rig's groups that are one at a
   time, or Group 1..8 for each number none has (made when picked; one left
   with nothing goes). It puts the toggle the switch turns into that group

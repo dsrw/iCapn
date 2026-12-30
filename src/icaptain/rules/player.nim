@@ -726,7 +726,7 @@ proc jack_say(self: var Player, d: int, line2 = "") =
   let j = self.jack_of(d)
   if j < 0 or j >= self.jack_at.len: return
   let named = self.jack_name[j] != ""
-  self.lab_popup(d, self.jack_at[j], (if named: self.jack_name[j] else: "Expression " & $(j + 1)),
+  self.lab_popup(d, self.jack_at[j], (if named: self.jack_name[j] else: "EXP " & $(j + 1)),
                  (if line2 != "": line2 elif named: $self.jack_value[j] else: $self.jack_at[j]))
 
 proc jack_answer*(self: var Player, name: string, value: int, channel = -1, cc = -1) =

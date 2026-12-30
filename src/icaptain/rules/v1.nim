@@ -994,7 +994,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       let own = e{"label"}.get_str.strip
       let place = e{"switch"}.get_int(0)
       if e{"switch"} != nil and (place < 1 or place > 16):
-        fail(id & "/edit_knobs: switch " & $e["switch"] & " isn't a footswitch")
+        fail(id & "/edit_knobs: footswitch " & $e["switch"] & " isn't one the pedal has")
       if e{"color"} != nil and e["color"].get_int(0) < 1:
         fail(id & "/edit_knobs: color " & $e["color"] & " isn't one of the palette's")
       ps.add %*{"id": kn["id"], "label": names[k], "short": (if own != "": own else: shorts[k]), "switch": place,

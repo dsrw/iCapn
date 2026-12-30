@@ -128,11 +128,11 @@ proc same_as*(c: JsonNode): JsonNode =
   else: nil
 
 proc same_text*(t: JsonNode): string =
-  ## What `same_as` names, as the pedal calls it: "Footswitch 3", "Expression 1", "the encoder",
+  ## What `same_as` names, as the pedal calls it: "Footswitch 3", "Expression pedal 1", "the encoder",
   ## "pad lab/p5", "dial lab/k2".
   case t{"kind"}.get_str
   of "switch": "Footswitch " & $t{"index"}.get_int(0)
-  of "expression": "Expression " & $t{"index"}.get_int(0)
+  of "expression": "Expression pedal " & $t{"index"}.get_int(0)
   of "encoder": (if t{"gear"} == nil: "the encoder" else: "encoder " & t{"gear"}.get_str & "/" & t{"part"}.get_str)
   of "pad", "dial", "fader": t{"kind"}.get_str & " " & t{"gear"}.get_str & "/" & t{"part"}.get_str
   else: "?"
@@ -195,19 +195,19 @@ proc start_state*(c: JsonNode): string =
   st[if u >= 0: u else: 0]{"id"}.get_str
 
 proc states_list_name*(doc, c: JsonNode): string =
-  ## What a control's states list is called: its label, else "Switch 5"
-  ## ("Exp 1", "Encoder push"), on a page of its own "Switch 5 on FX".
+  ## What a control's states list is called: its label, else "Footswitch 5"
+  ## ("EXP 1", "Encoder press"), on a page of its own "Footswitch 5 on FX".
   let lab = c{"label"}
   if lab != nil and lab.kind == JString and lab.get_str != "": return lab.get_str
   result = case c{"kind"}.get_str
-    of "switch": "Switch " & $c{"index"}.get_int(0)
-    of "expression": "Exp " & $c{"index"}.get_int(0)
+    of "switch": "Footswitch " & $c{"index"}.get_int(0)
+    of "expression": "EXP " & $c{"index"}.get_int(0)
     of "pad":
       var name = c{"part"}.get_str
       for p in doc{"gear"}{c{"gear"}.get_str}{"pads"}.get_elems:
         if p{"id"}.get_str == name: name = p{"name"}.get_str(name)
       "Pad " & name
-    else: "Encoder push"
+    else: "Encoder press"
   let pg = c{"page"}.get_str("")
   if pg != "":
     var name = pg

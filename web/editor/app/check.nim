@@ -17,7 +17,7 @@ type Upload* = object
   error*: string           ## "" when it went through
   program*: seq[uint8]
   config*: string
-  advanced*: seq[string]   ## controls that run in the program ("switch 3", …)
+  advanced*: seq[string]   ## controls that run in the program ("footswitch 3", …)
   fingerprint*: uint32     ## the rig's version, as the pedal will compute it (`rig.nim`)
 
 const
@@ -115,7 +115,7 @@ proc device_problems*(d: JsonNode, dv: Device): seq[Problem] =
   ## The rig's controls the device it's drawn for hasn't (a switch past its count, a
   ## jack, the encoder; with no device, all of the pedal's own): they go to it, and do
   ## nothing there (none of it blocks: the rig may be for another device too).
-  let name = if dv.present: "The " & dv.short_name else: "With no device, the rig"
+  let name = if dv.present: "The " & dv.short_name else: "With no pedal, the rig"
   for c in d{"controls"}.get_elems:
     let s = c.slot_of
     if s.pad != "": continue                              # (a controller's)
@@ -124,14 +124,14 @@ proc device_problems*(d: JsonNode, dv: Device): seq[Problem] =
         if s.index <= dv.switches: "" elif dv.switches == 0: " has no footswitches"
         else: " has " & $dv.switches & " footswitch" & (if dv.switches == 1: "" else: "es")
       of "expression":
-        if s.index <= dv.jacks: "" elif dv.jacks == 0: " has no expression jacks"
-        else: " has " & $dv.jacks & " expression jack" & (if dv.jacks == 1: "" else: "s")
+        if s.index <= dv.jacks: "" elif dv.jacks == 0: " has no expression pedals"
+        else: " has " & $dv.jacks & " expression pedal" & (if dv.jacks == 1: "" else: "s")
       of "encoder": (if dv.encoder: "" else: " has no encoder")
       else: ""
     if why == "": continue
     let what = case s.kind
       of "switch": "Footswitch " & $s.index
-      of "expression": "Expression jack " & $s.index
+      of "expression": "Expression pedal " & $s.index
       else: "The encoder"
     result.add Problem(what: d.describe(c), text: name & why & ": " & what & " does nothing there.")
 

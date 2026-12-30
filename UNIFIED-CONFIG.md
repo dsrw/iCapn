@@ -444,7 +444,7 @@ it (taking out what they no longer turn, making "Group n" for a number the
 rig has none of, dropping a group emptied that way). Otherwise the group is
 lowered into the program (`v1.turn`, `others_off`: turned on, a toggle turns
 the group's others off; turned off, it sends only if it was on), and its
-switches with it. In the editor: a switch's **One at a time with** (Nothing,
+switches with it. In the editor: a switch's **Group** (Nothing,
 the rig's groups that are, a Group n for each free number, made when picked)
 and a group's **One at a time**. On the pedal: Controls > a switch > Group
 (none, 1..8).

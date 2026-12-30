@@ -115,8 +115,8 @@ proc text*(e: LogEntry): string =
     of ord(UE_ATTACHED): "gear attached"
     of ord(UE_DETACHED): "gear detached"
     of ord(UE_NOT_MIDI): "gear: no MIDI"
-    of ord(UE_SET_COMPUTER): "switch 1: host off"
-    else: "switch 6: host on"
+    of ord(UE_SET_COMPUTER): "FS1: host off"
+    else: "FS6: host on"
   of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =

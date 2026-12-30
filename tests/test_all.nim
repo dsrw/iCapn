@@ -276,7 +276,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     let its = ui.items(cfg)
     let sw = ui.item_row(cfg, AC_RIG_SWITCHES)
     let st = ui.item_row(cfg, AC_RIG_STATUS)
-    check its[sw].label == "Switches" and its[st].label == "Status" and its[st + 1].label == "MIDI log"
+    check its[sw].label == "Footswitches" and its[st].label == "Status" and its[st + 1].label == "MIDI log"
     ui.sel = sw                              # Switches: a toggle
     let before = cfg.system.switches
     ui.click(cfg)
@@ -1322,7 +1322,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_SETUP)
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System", "Tuner"]
     ui.on(SC_RIG)
-    check ui.labels(cfg) == @["Controls", "Pages", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
+    check ui.labels(cfg) == @["Controls", "Pages", "MIDI Teach", "Palette", "Footswitches", "Status", "MIDI log",
                               "Off brightness", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)
     ui.keeps_rigs = true                               # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
@@ -1331,7 +1331,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     nameless.system.name = ""
     check screen_title(ui, nameless) == "Rig"
     ui.on(SC_MIDI)
-    check ui.labels(cfg) == @["USB host mode", "Thru: USB->USB", "Thru: DIN<->USB", "Wireless", "Wireless ID"]
+    check ui.labels(cfg) == @["USB host mode", "Thru: USB to USB", "Thru: DIN and USB", "Wireless", "Wireless ID"]
     ui.on(SC_DISPLAY)
     check ui.labels(cfg) == @["Brightness", "Battery meter"]
     ui.on(SC_SYSTEM)

@@ -152,9 +152,9 @@ proc bridged(c: var Compiler, n: JsonNode, where: string): int =
   ## index, after checking it's on the pedal and not one of this tree's own.
   if n == nil or n.kind != JInt: fail(where & ": \"switch\" takes a switch number")
   let k = n.get_int
-  if k < 1 or k > MAX_BRIDGED: fail(where & ": switch " & $k & " is out of range (1.." & $MAX_BRIDGED & ")")
+  if k < 1 or k > MAX_BRIDGED: fail(where & ": footswitch " & $k & " is out of range (1.." & $MAX_BRIDGED & ")")
   if k in c.advanced_switches:
-    fail(where & ": switch " & $k & " is advanced: use its states instead")
+    fail(where & ": footswitch " & $k & " is advanced: use its states instead")
   c.bridge = c.bridge or (1 shl (k - 1))
   if c.track.owner >= 0: c.track.uses[c.track.owner] = c.track.uses[c.track.owner] or (1 shl (k - 1))
   k - 1

@@ -241,7 +241,7 @@ async function scenario(engine) {
       edit_knobs: [{ gear: 'dly', part: 'mix' }, { gear: 'dly', part: 'time' }] },
     { kind: 'switch', index: 3, page: 'fx', label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drv', part: 'on' }] } });
   const uk = C.upload(knobbed);
-  check('a rig with knobs to edit on a page: switch 3 advanced', !uk.error && uk.advanced.includes('switch 3'),
+  check('a rig with knobs to edit on a page: footswitch 3 advanced', !uk.error && uk.advanced.includes('footswitch 3'),
         JSON.stringify({ e: uk.error, advanced: uk.advanced }));
   await p.upload({ program: Uint8Array.from(uk.program), config: uk.config });
   await wait(800);

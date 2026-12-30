@@ -335,8 +335,8 @@ proc row(key, label: string, lo = 0, hi = 0, check = false): PedalSettingRow =
   PedalSettingRow(key: key, label: label, check: check, lo: lo, hi: hi)
 
 const USB_ROLE_NOTE* = "From the pedal's next power-on. On, the pedal drives a USB MIDI " &
-  "device (a modeler) and this editor can't reach it; hold switch 1 while powering " &
-  "it on to turn it off (holding 6 turns it on)."
+  "device (a modeler) and this editor can't reach it; hold footswitch 1 while " &
+  "powering it on to turn it off (holding footswitch 6 turns it on)."
 
 proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
   ## The settings this pedal has, from its board descriptor (READ target 3):

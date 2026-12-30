@@ -968,13 +968,13 @@ proc same_refusal*(d: JsonNode, me, t: Slot): string =
   if t == me: return "it's itself"
   if t.kind == "encoder" and t.pad == "":
     if not (me.kind == "encoder" and me.pad != ""):
-      return "only a controller's encoder mirrors the pedal's (its push and hold open the menus)"
+      return "only a controller's encoder mirrors the pedal's (its press and hold open the menus)"
   else:
     let pressed = d.pressed_slot(t)
     let mine = me.kind_word
     if pressed and me.kind notin ["pad", "switch", "expression"]: return "it's pressed, and " & mine & " is turned"
     if not pressed and me.kind in ["pad", "switch"]:
-      return "it's turned, and " & mine & " is pressed" & (if t.kind == "expression": " (set the jack up as a switch to mirror it)" else: "")
+      return "it's turned, and " & mine & " is pressed" & (if t.kind == "expression": " (set the expression pedal up as a switch to mirror it)" else: "")
     if t.pad != "" and not d.has_control(t):
       return (if t.kind == "pad": "the rig doesn't play that pad yet: give it steps first"
               else: "it turns nothing yet: give it a knob first")
@@ -1776,7 +1776,7 @@ proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
     if p == nil and gid == PEDAL_ID:
       for c in d.kept_controls:
         if c.has_states and states_list_id(c) == pid:
-          return "uses " & states_list_name(d, c) & "'s states, put aside while switch " &
+          return "uses " & states_list_name(d, c) & "'s states, put aside while footswitch " &
                  $c{"index"}.get_int & " is the same on every page"
     if not g.can(want(k)): return "uses gear that can't do that"
     if p == nil: return "has " & PART_WORDS[kind]

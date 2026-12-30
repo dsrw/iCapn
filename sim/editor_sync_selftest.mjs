@@ -263,7 +263,7 @@ async function scenario(engine, base) {
     check('the band rig is open', (await ev(`__t.doc().name`)) === rig.name, await ev(`__t.doc().name`));
     // A change in the editor: the home screen's switches, from Settings.
     await ev(`window.__editorFlip = () => {
-      const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Switches');
+      const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Footswitches');
       if (!l) return 'no Switches field: ' + document.querySelector('.rbody')?.textContent.slice(0, 80);
       const i = l.querySelector('input'), was = i.checked; i.click();
       return i.checked !== was && (__t.doc().display?.switches ?? true) === i.checked ? 'ok' : 'not changed: ' + was + ' ' + i.checked + ' ' + JSON.stringify(__t.doc().display); }; 1`);

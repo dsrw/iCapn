@@ -16,7 +16,7 @@ from ./rules/knob_edit import EDIT_BLINK_MS
 const
   BRIGHTNESS_POPUP_MS = 1200'u32
     ## How long the "Brightness: N%" overlay stays up after a change.
-  GEAR_MODE_NOTICE* = "USB host mode\nOff: hold 1 at power-on"
+  GEAR_MODE_NOTICE* = "USB host mode\nOff: hold FS1 at power-on"
     ## Over the home screen as a pedal in gear mode starts (USB-HOST.md), for
     ## a moment: the USB mark in the title bar stays.
   GEAR_NOTICE_MS = 3000'u32

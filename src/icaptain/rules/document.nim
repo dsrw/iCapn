@@ -40,7 +40,7 @@ type
     controls*: string        ## controls.json for the config blob
     source*: string          ## the stored source ("" = none)
     program*: seq[uint8]     ## compiled from `source` (empty if none)
-    advanced*: seq[string]   ## which controls ended up advanced ("switch 3", ...)
+    advanced*: seq[string]   ## which controls ended up advanced ("footswitch 3", ...)
     encoder_use*: string     ## the System setting the document asks for ("" = leave it)
     boot_message*: string    ## system.json's boot_message (JSON; "": none): the document's
                              ## `start`, when it's only actions' messages (else the program runs it)
@@ -58,6 +58,8 @@ proc describe(ct: JsonNode): string =
   let kind = ct{"kind"}.get_str("control")
   if ct.is_controller_control: kind & " " & ct{"gear"}.get_str & "/" & ct{"part"}.get_str
   elif kind == "encoder": "encoder"
+  elif kind == "switch": "footswitch " & $ct{"index"}.get_int(0)
+  elif kind == "expression": "expression pedal " & $ct{"index"}.get_int(0)
   else: kind & " " & $ct{"index"}.get_int(0)
 
 proc drop(o: JsonNode, k: string) =
@@ -1103,7 +1105,7 @@ proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
   ## The toggle turned on and off this way, on any gear sending on this
   ## channel (and so on), that no other switch has (`used`: two switches on
   ## one toggle would be the program's); else new gear with it as its toggle
-  ## `on`, named after the switch's label (`name`), or its CC ("CC n"), or "Switch".
+  ## `on`, named after the switch's label (`name`), or its CC ("CC n"), or "Footswitch".
   for id, g in doc["gear"].pairs:
     if g.is_memory or g{"channel"}.get_int != ch or g{"follows"}.get_bool(false) != follows: continue
     for t in g.parts(TOGGLES):
@@ -1113,8 +1115,8 @@ proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
         return (id, t.part_id)
   var taken: HashSet[string]
   for id, _ in doc["gear"].pairs: taken.incl id
-  let fallback = if on_off{"cc"} != nil: "CC " & $on_off["cc"].get_int else: "Switch"
-  let words = if name == "" or name.all_it(it in Digits) or name.starts_with("Switch "): fallback else: name
+  let fallback = if on_off{"cc"} != nil: "CC " & $on_off["cc"].get_int else: "Footswitch"
+  let words = if name == "" or name.all_it(it in Digits) or name.starts_with("Switch ") or name.starts_with("Footswitch "): fallback else: name
   var base = ""
   for c in words.to_lower_ascii:
     if c in {'a'..'z', '0'..'9'}: base.add c

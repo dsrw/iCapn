@@ -250,7 +250,7 @@ async function scenario(engine, base) {
           await until(`(__t.doc().controls || []).some((c) => c.kind === 'fader' && c.same_as?.kind === 'expression') &&
                        /^Volume( \\d+)?$/.test(__t.dtext('f1').trim()) && __t.dial('f1').querySelector('.samemark')?.textContent === '⇄'`, 3000),
           JSON.stringify(await ev(`[__t.dtext('f1'), __t.doc().controls]`)));
-    check('...its panel: Mirrors Expression jack 1 (that mode on), no knobs of its own', await until(`/Mirrors Expression jack 1/.test(document.querySelector('.form').textContent) &&
+    check('...its panel: Mirrors Expression pedal 1 (that mode on), no knobs of its own', await until(`/Mirrors Expression pedal 1/.test(document.querySelector('.form').textContent) &&
           ![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'Moving it turns')`, 3000));
     await ev(clickBtn('Turns gear knobs'));
     check('...Turns gear knobs: no control (turning nothing)', await until(`!(__t.doc().controls || []).some((c) => c.kind === 'fader')`, 3000));
@@ -404,7 +404,7 @@ async function scenario(engine, base) {
           (await ev(`(__t.doc().pages || []).length`)) === pedalPages, await ev(`document.querySelector('.form .kind')?.textContent`));
     check('...no Pages in its gear panel (as the pedal\'s own panel)', await ev(`(() => { __t.hit(document.querySelector('#left .padrow .lab'));
           return ![...document.querySelectorAll('.form button')].some((x) => x.textContent === '+ Page'); })()`));
-    const box = `[...document.querySelectorAll('.form label.field')].find((l) => /The same on every page/.test(l.textContent))?.querySelector('input')`;
+    const box = `[...document.querySelectorAll('.form label.field')].find((l) => /Same on every page/.test(l.textContent))?.querySelector('input')`;
     await ev(`__t.hit(__t.dial('k1'))`);
     check('...knob 1 (knob 2 mirrors it): the same on every page, and can be otherwise', await until(`__t.title() === 'Knob 1' && ${box}?.checked === true &&
           ${box}?.disabled === false`, 3000), await ev(`__t.title() + ' ' + (${box}?.checked) + ' ' + (${box}?.disabled)`));

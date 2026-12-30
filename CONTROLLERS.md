@@ -217,7 +217,7 @@ pages).
   wins (`drive_jack`: the jack moved 3 or more takes it back). A turn below the
   jack's deadband (2) can be lost. On a MiniLab, its popup names the knob the
   jack turns first and its value, as the pedal's knob screen names it (the
-  jack's name, "Expression 1", when it turns none), shown once the jack has
+  jack's name, "EXP 1", when it turns none), shown once the jack has
   turned it.
 - **Turned, mirroring a controller's knob, fader or encoder**: the same, against
   that one's position (`dial_lead`): its knobs move, and on a MiniLab the
@@ -298,7 +298,7 @@ a control's steps change each one's page.
 
 The editor (ADVANCED-EDITOR.md, "Pages"): tabs on its drawing as the pedal's
 (+ for another; a page's settings: name, what's on it, order, delete), a
-control's "The same on every page". Checked by `test_rules` ("pages: a knob, a fader or a pad its
+control's "Same on every page". Checked by `test_rules` ("pages: a knob, a fader or a pad its
 own on each of its controller's pages", "mirrors: one page's control") and
 `test_editor_model` ("pages: a controller's own").
 

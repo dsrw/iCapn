@@ -338,7 +338,13 @@ proc enc_use_str*(u: EncoderUse): string =
   of EU_MIDI: "send MIDI"
   of EU_PAGE: "page"
 
-proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
+proc follows_str(f: FeedbackMode, led = false): string =
+  ## "Follows the gear": yes (its state from what the gear sends back), no (its own), and
+  ## for a switch, no LED at all.
+  case f
+  of FB_MIDI: "yes"
+  of FB_AUTO: "no"
+  of FB_DISABLED: (if led: "no LED" else: "no")
 
 proc level_str*(level: int): string = $max(level, 0) & "%"
   ## A brightness: 0% too (never "off": Off brightness reads "0%").
@@ -369,7 +375,7 @@ proc link_names*(cfg: Config, mask: uint32): string =
         let s = cfg.switches[b]
         names.add(if s.label.len > 0: s.label else: "Footswitch " & $(b + 1))
     elif b == LINK_ENCODER: names.add "Encoder"
-    elif b - LINK_PEDAL < cfg.expression.len: names.add "Expression " & $(b - LINK_PEDAL + 1)
+    elif b - LINK_PEDAL < cfg.expression.len: names.add "Expression pedal " & $(b - LINK_PEDAL + 1)
   names.join(", ")
 
 proc advanced_items(result: var seq[MenuItem]) =
@@ -426,7 +432,7 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}:
     # An exclusive group: turned on, it turns the others in it off.
     result.add value_item(AC_SW_GROUP, "Group", (if s.group > 0: $s.group else: "none"))
-  result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
+  result.add value_item(AC_SW_FEEDBACK, "Follows the gear", follows_str(s.feedback_mode, led = true))
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_COLOR, "Color", s.color)
     result.add value_item(AC_SW_ON_LEVEL, "On brightness", level_str(s.on_level))
@@ -481,8 +487,8 @@ proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   if e.mode == ENC_ABSOLUTE:
     result.add value_item(AC_EN_MIN, "Min", $e.min)
     result.add value_item(AC_EN_MAX, "Max", $e.max)
-    result.add value_item(AC_EN_INIT, "Init", $e.init)
-    result.add value_item(AC_EN_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+    result.add value_item(AC_EN_INIT, "Starts at", $e.init)
+    result.add value_item(AC_EN_FEEDBACK, "Follows the gear", follows_str(e.feedback_mode))
 
 proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   let p = cfg.push
@@ -498,7 +504,7 @@ proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   if p.send_mode != PUSH_DISABLED:
     result.add value_item(AC_PU_CC, "CC", $int(p.cc))
   if p.send_mode == PUSH_TOGGLE:
-    result.add value_item(AC_PU_FEEDBACK, "Feedback", fb_str(p.feedback_mode))
+    result.add value_item(AC_PU_FEEDBACK, "Follows the gear", follows_str(p.feedback_mode))
   result.add note_item("holding always enters setup")
 
 proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
@@ -519,7 +525,7 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_EX_HEEL, "Heel", $e.min)
     result.add value_item(AC_EX_TOE, "Toe", $e.max)
   if e.mode == EXP_TOGGLE:
-    result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+    result.add value_item(AC_EX_FEEDBACK, "Follows the gear", follows_str(e.feedback_mode))
 
 # --- Controls overview: static labels + row<->control mapping (SPEC §9c) ----
 
@@ -533,9 +539,9 @@ proc control_label*(kind: EditKind, index: int): string =
   ## the per-control editor title so you always know which physical control it is.
   case kind
   of EK_SWITCH:  "Footswitch " & $(index + 1)
-  of EK_ENCODER: "Encoder rotate"
+  of EK_ENCODER: "Encoder"
   of EK_PUSH:    "Encoder press"
-  of EK_EXP:     "Expression " & $(index + 1)
+  of EK_EXP:     "Expression pedal " & $(index + 1)
 
 proc control_at*(cfg: Config, i: int): (EditKind, int) =
   ## Map a SC_CONTROL_LIST row to a control (same order as its items()).
@@ -564,9 +570,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
                                     elif self.gear_name.len == 0: "..."
                                     elif not self.gear_midi: self.gear_name & " (not MIDI)"
                                     else: self.gear_name))
-      result.add note_item("Off", "hold 1 at power-on")
-    result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
-    if self.has_din: result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
+      result.add note_item("Off", "hold FS1 at power-on")
+    result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB to USB", s.thru_usb)
+    if self.has_din: result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN and USB", s.thru_din)
     if self.has_radio: result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)
     if self.radio_id: result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
   of SC_RIG:
@@ -577,7 +583,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add nav_item(AC_NAV_PAGES, "Pages")
     result.add nav_item(AC_NAV_LEARN, "MIDI Teach")
     result.add nav_item(AC_NAV_PALETTE, "Palette")
-    result.add toggle_item(AC_RIG_SWITCHES, "Switches", s.switches)
+    result.add toggle_item(AC_RIG_SWITCHES, "Footswitches", s.switches)
     result.add value_item(AC_RIG_STATUS, "Status", status_str(s.status))
     result.add value_item(AC_RIG_LOG, "MIDI log", log_midi_str(s.log_midi))
     result.add value_item(AC_RIG_OFF_LEVEL, "Off brightness", level_str(s.off_level))

@@ -15,7 +15,7 @@ export learn
 
 const
   SENT_MS* = 1200           ## how long "Sent" shows before the next one comes up
-  PEDAL_GROUP* = "Switches" ## the pedal's own controls, as one gear
+  PEDAL_GROUP* = "Pedal"    ## the pedal's own controls, as one gear
 
 type
   LearnRole* = enum
@@ -46,7 +46,7 @@ proc standard_entries(cfg: Config, have: seq[LearnEntry]): seq[LearnEntry] =
       if s0.advanced or (p > 0 and not s0.paged): continue
       let s = cfg.on_page(p, i)
       if s.send_mode notin {SEND_MOMENTARY, SEND_TOGGLE}: continue
-      let name = "Switch " & $(i + 1) & (if s.label.len > 0: " " & s.label else: "")
+      let name = "Footswitch " & $(i + 1) & (if s.label.len > 0: " " & s.label else: "")
       if s.cc_enabled: offer(name, cc(s.channel, s.cc, s.on_value))
       elif s.on_messages.len > 0: offer(name, s.on_messages[0])
   let e = cfg.encoder
@@ -55,11 +55,11 @@ proc standard_entries(cfg: Config, have: seq[LearnEntry]): seq[LearnEntry] =
     offer("Encoder", cc(e.channel, e.cc, if e.mode == ENC_ABSOLUTE: mid else: 65'u8))
   let p = cfg.push
   if not e.advanced and p.send_mode != PUSH_DISABLED:
-    offer("Encoder push", cc(p.channel, p.cc, 127))
+    offer("Encoder press", cc(p.channel, p.cc, 127))
   for j, x in cfg.expression:
     if x.advanced: continue
     let v = if x.mode == EXP_CONTINUOUS: uint8(clamp((x.min + x.max) div 2, 0, 127)) else: 127'u8
-    offer("Expression " & $(j + 1), cc(x.channel, x.cc, v))
+    offer("Expression pedal " & $(j + 1), cc(x.channel, x.cc, v))
 
 proc learn_list*(cfg: Config): seq[LearnEntry] =
   ## Everything MIDI learn offers: the rig's list (its gear, from the
