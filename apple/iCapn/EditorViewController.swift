@@ -10,12 +10,16 @@ import WebKit
 /// (`window.open`) and draws the panel into it, so it's still one editor (native.js).
 final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDelegate,
                                   WKScriptMessageHandler, UIDocumentPickerDelegate,
-                                  UIAdaptivePresentationControllerDelegate {
+                                  UIAdaptivePresentationControllerDelegate, UIGestureRecognizerDelegate {
     static let appHandlerName = "icapApp"
 
     private var webView: WKWebView!
     private let midi = MIDIBridge()
     private let panel = PanelViewController()
+    /// A drag that starts on the gear panel (the editor's page): the page's, never the detail panel's
+    /// sheet's, even as it crosses onto the sheet (`presentSheet` has the sheet's drags wait for it to
+    /// fail). It takes no touch from the page.
+    private let gearDrag = UIPanGestureRecognizer()
     private var state = EditorState()
     private var panelShown = true                        // (a wide window's column)
     private var panelTrailing: NSLayoutConstraint!
@@ -53,6 +57,11 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         webView = WKWebView(frame: .zero, configuration: config)
         webView.uiDelegate = self
         webView.navigationDelegate = self
+        gearDrag.cancelsTouchesInView = false
+        gearDrag.delaysTouchesBegan = false
+        gearDrag.delaysTouchesEnded = false
+        gearDrag.delegate = self
+        webView.addGestureRecognizer(gearDrag)
         webView.isOpaque = false
         webView.backgroundColor = view.backgroundColor
         webView.scrollView.backgroundColor = view.backgroundColor
@@ -377,14 +386,15 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         present(nav, animated: true) { [weak self, weak nav] in
             guard let self, let nav else { return }
             // The sheet moves (its heights, down to close) from its bar and grabber only: a drag that
-            // starts on the page is the page's (a scroll, the screen turning the encoder).
+            // starts on its page is the page's (a scroll, the screen turning the encoder), and one that
+            // starts on the gear panel stays the gear panel's when it crosses onto the sheet. (Every pan
+            // from the sheet up to the window: the sheet's own aren't all on its container.)
             var at: UIView? = nav.view
-            let container = nav.presentationController?.containerView
             while let v = at {
-                for g in v.gestureRecognizers ?? [] where g is UIPanGestureRecognizer && g !== self.panel.pageDrag {
+                for g in v.gestureRecognizers ?? [] where g is UIPanGestureRecognizer && g !== self.panel.pageDrag && g !== self.gearDrag {
                     g.require(toFail: self.panel.pageDrag)
+                    g.require(toFail: self.gearDrag)
                 }
-                if v === container { break }
                 at = v.superview
             }
             self.tellBelow()
@@ -418,6 +428,11 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
         tellBelow()
+    }
+
+    /// The gear panel's drag goes alongside the page's own (its scrolling), never instead of it.
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        g === gearDrag
     }
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
