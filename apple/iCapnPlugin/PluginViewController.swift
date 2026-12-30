@@ -31,7 +31,7 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory, W
 
   public override func loadView() {
     let root = UIView()
-    root.backgroundColor = UIColor(red: 0.067, green: 0.071, blue: 0.082, alpha: 1)   // the editor's --bg
+    root.backgroundColor = UIColor.black   // the editor's --bg
     view = root
     preferredContentSize = CGSize(width: 800, height: 300)
   }

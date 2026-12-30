@@ -102,7 +102,7 @@ function marker(rgb, x0, x1) {
   }
   return n;
 }
-const AMBER = [0xff, 0xb0, 0x20], GREEN = [0x3d, 0xd6, 0x7a];
+const AMBER = [0xff, 0xb0, 0x20], GREEN = [0xa8, 0xff, 0x60];
 const anyMarker = () => marker(AMBER, 12, 228) + marker(GREEN, 12, 228);
 
 // E♭2 (MIDI 39) four cents flat: the bend at ±2 semitones, then the note.

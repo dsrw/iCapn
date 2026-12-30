@@ -1552,8 +1552,8 @@ suite "an advanced encoder's push":
     check ui.poll_hold(cfg, 1000 + HOLD_MS.uint32)
     check ui.screen == SC_SETUP
 
-suite "the regular fonts (csource/icap_font_*.c, tools/font_subset.py)":
-  ## LVGL's Montserrat, cut down to what text can use: every symbol the UI shows
+suite "the regular fonts (csource/icap_font_*.c, tools/make_fonts.sh)":
+  ## Jost, with the FontAwesome symbols text can use: every symbol the UI shows
   ## (lvgl.nim's LV_SYMBOL_*s) must be in each, or it draws as a box.
   const ROOT = current_source_path().parent_dir.parent_dir
 

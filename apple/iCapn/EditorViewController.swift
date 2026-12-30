@@ -34,7 +34,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.067, green: 0.071, blue: 0.082, alpha: 1)   // the editor's --bg
+        view.backgroundColor = UIColor.black   // the editor's --bg
         overrideUserInterfaceStyle = .dark
 
         let config = WKWebViewConfiguration()

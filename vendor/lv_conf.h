@@ -404,10 +404,10 @@
  *E.g. #define LV_FONT_CUSTOM_DECLARE   LV_FONT_DECLARE(my_font_1) LV_FONT_DECLARE(my_font_2)*/
 /*iCap'n: the regular Montserrat sizes the UI uses (14, 18, 28) are LVGL's built-in
  *ones cut down to the glyphs text can use (tools/font_subset.py), in csource/.*/
-#define LV_FONT_CUSTOM_DECLARE LV_FONT_DECLARE(montserrat_14) LV_FONT_DECLARE(montserrat_18) LV_FONT_DECLARE(montserrat_28)
+#define LV_FONT_CUSTOM_DECLARE LV_FONT_DECLARE(jost_14) LV_FONT_DECLARE(jost_18) LV_FONT_DECLARE(jost_28)
 
 /*Always set a default font*/
-#define LV_FONT_DEFAULT &montserrat_14
+#define LV_FONT_DEFAULT &jost_14
 
 /*Enable handling large font and/or fonts with a lot of characters.
  *The limit depends on the font size, font face and bpp.

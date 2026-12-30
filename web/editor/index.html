@@ -6,21 +6,21 @@
 <title>iCap'n rules editor</title>
 <meta name="claude:search" content="An editor for footswitch pedal rules: write a pedal document as JSON, compile it, and play them on a simulated ten-switch pedal whose LEDs, labels and MIDI output update live. A finished program uploads to the pedal over Web MIDI SysEx. Looks like a dark floor pedal beside a code editor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool for a player tweaking their rig, calm and exact
    IDEA the pedal itself, sat on the bench beside its program
    PICTURE the ten-switch enclosure: LED rings and labels live, a screen with the MIDI it sends, the encoder and two pedals
    COLOR graphite enclosure #1c2230 (the pedal's header gray), its UI blue #2f81ff, LED colors from the program; white / near-black ground
-   TYPE Archivo wide 800 for titles + Archivo; JetBrains Mono for the rules
+   TYPE Jost (800 for titles); IBM Plex Mono for the rules
    LAYOUT laptop: pedal left (55%), editor right, same height; phone: title, pedal, editor */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f13);--ink:light-dark(#14171c,#e9edf3);--dim:light-dark(#5b6472,#9aa4b3);--line:light-dark(#d9dee6,#262c36);--panel:light-dark(#f3f5f8,#151920);--case:#1c2230;--case2:#121722;--accent:#2f81ff;--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1e7a3c,#7fd69a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
 header{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;padding:20px max(3vw,16px) 12px}
-h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:112%;margin:0;flex:1 1 auto}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0;flex:1 1 auto}
 h2{font-size:17px;margin:0 0 8px;font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 select,button,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
@@ -38,7 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .lab{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border-radius:4px;background:#0b0e14;min-height:20px}
 .num{font-size:13px;color:#8d97a8}
 .mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin:14px 0;align-items:stretch}
-.screen{background:#05070a;border:3px solid #0b0e14;border-radius:8px;padding:8px 10px;font:13px/1.45 "JetBrains Mono",monospace;height:170px;overflow:auto;color:#cfe0ff}
+.screen{background:#05070a;border:3px solid #0b0e14;border-radius:8px;padding:8px 10px;font:13px/1.45 "IBM Plex Mono",monospace;height:170px;overflow:auto;color:#cfe0ff}
 .screen .in{color:#9aa4b3}.screen .sys{color:#7fd69a}
 .knobs{display:grid;gap:8px;align-content:start;justify-items:center}
 .enc{display:flex;gap:6px}
@@ -47,12 +47,12 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .exp input{min-height:24px;padding:0;accent-color:var(--accent)}
 .editing{font-size:13px;color:#ffd27f;min-height:20px;text-align:center}
 .side{display:grid;grid-template-rows:auto minmax(320px,1fr) auto;gap:10px}
-textarea{width:100%;height:100%;min-height:320px;resize:vertical;font:13.5px/1.5 "JetBrains Mono",monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);tab-size:2}
+textarea{width:100%;height:100%;min-height:320px;resize:vertical;font:13.5px/1.5 "IBM Plex Mono",monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);tab-size:2}
 .status{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
 .status.ok{color:var(--good)}.status.err{color:var(--bad)}
 .lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;padding:0 max(3vw,16px) 32px}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.states{display:grid;grid-template-columns:auto auto;gap:2px 16px;font:13.5px/1.5 "JetBrains Mono",monospace;justify-content:start}
+.states{display:grid;grid-template-columns:auto auto;gap:2px 16px;font:13.5px/1.5 "IBM Plex Mono",monospace;justify-content:start}
 .states .v{color:var(--accent);font-weight:600}
 .inb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .inb input{width:5.5em}
@@ -60,7 +60,7 @@ textarea{width:100%;height:100%;min-height:320px;resize:vertical;font:13.5px/1.5
 .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
 .note{font-size:14px;color:var(--dim);margin:8px 0 0}
 @media(max-width:600px){.mid{grid-template-columns:minmax(0,1fr)}.screen{height:130px}.row{gap:4px}.pedal{padding:12px}.knobs{grid-template-columns:minmax(0,1fr);justify-items:stretch}.enc{justify-content:center}.lab{font-size:12px;padding:1px 3px}header .bar{width:100%}#ex{flex:1 1 8em}}
-@media(max-width:900px){kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(max-width:900px){kbd{font:13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 @media(prefers-reduced-motion:reduce){.ring{transition:none}}
 </style>
 </head>

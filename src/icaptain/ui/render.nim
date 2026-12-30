@@ -25,8 +25,8 @@ when defined(use_lvgl):
 const
   W = 240'i16
   H = 240'i16
-  HEADER_GRAY = Color(r: 0x1c, g: 0x22, b: 0x30)  # one status/header gray, every screen
-  INK        = Color(r: 0xe7, g: 0xea, b: 0xf1)
+  HEADER_GRAY = Color(r: 0x1e, g: 0x0b, b: 0x2b)  # one status/header shade (a purple), every screen
+  INK        = Color(r: 0xed, g: 0xed, b: 0xed)
 
 # --- small helpers ---------------------------------------------------------
 
@@ -169,7 +169,7 @@ proc draw_brightness_popup(ui: Ui, eng: Engine, scr: LvObj) =
   ## brightness (composited on top, like the hold ring).
   const POPUP_W = 160'i16
   const POPUP_H = 46'i16
-  discard make_panel(scr, (W - POPUP_W) div 2, (H - POPUP_H) div 2, POPUP_W, POPUP_H, Color(r: 0x2a, g: 0x32, b: 0x44))
+  discard make_panel(scr, (W - POPUP_W) div 2, (H - POPUP_H) div 2, POPUP_W, POPUP_H, Color(r: 0x2c, g: 0x16, b: 0x40))
   let lbl = lv_label_create(scr)
   lv_label_set_text(lbl, ("Brightness: " & $eng.config.system.brightness & "%").cstring)
   lv_obj_align(lbl, LV_ALIGN_CENTER, 0, 0)
@@ -181,20 +181,23 @@ proc draw_brightness_popup(ui: Ui, eng: Engine, scr: LvObj) =
 # use the immediate `lv_obj_clean` + rebuild path below. See [[icaptain-binding-layers]].
 
 const
-  ACCENT_C = Color(r: 0x2f, g: 0x81, b: 0xff)
-  INK_C   = Color(r: 0xe7, g: 0xea, b: 0xf1)
-  DIM_C   = Color(r: 0x63, g: 0x6d, b: 0x82)
-  MUTED_C = Color(r: 0x8b, g: 0x93, b: 0xa7)
+  # The owner's IR_Black (as the editor): a purple behind white text (what's selected), magenta for
+  # rings and arcs (the editor's accent), its grays a touch purple.
+  ACCENT_C = Color(r: 0x7b, g: 0x1f, b: 0xa8)     # a fill under white text: a selected row, key, button
+  RING_C  = Color(r: 0xa8, g: 0xff, b: 0x60)      # a line: the knob's arc, the push disc, the focus ring
+  INK_C   = Color(r: 0xed, g: 0xed, b: 0xed)
+  DIM_C   = Color(r: 0x6f, g: 0x68, b: 0x78)
+  MUTED_C = Color(r: 0x9b, g: 0x94, b: 0xa3)
   WHITE_C = Color(r: 0xff, g: 0xff, b: 0xff)
-  SEP_C   = Color(r: 0x26, g: 0x2c, b: 0x3a)
-  GREEN_C = Color(r: 0x1f, g: 0x9d, b: 0x57)   # switch "on" fill / battery good
-  BAT_RED = Color(r: 0xd6, g: 0x45, b: 0x3d)
+  SEP_C   = Color(r: 0x2a, g: 0x18, b: 0x38)
+  GREEN_C = Color(r: 0xa8, g: 0xff, b: 0x60)   # IR_Black's neon green: a toggle on, the battery good
+  BAT_RED = Color(r: 0xdc, g: 0x14, b: 0x3c)   # crimson, the editor's --bad
   BAT_AMBER = Color(r: 0xe4, g: 0xa0, b: 0x08)
-  BTN_BORDER_C = Color(r: 0x3a, g: 0x42, b: 0x54) # unselected confirm button edge
+  BTN_BORDER_C = Color(r: 0x3f, g: 0x2a, b: 0x55) # unselected confirm button edge
   PAD_CELL_C = Color(r: 0x22, g: 0x22, b: 0x22)
-  WIDE_C   = Color(r: 0x2a, g: 0x32, b: 0x44)      # keyboard BKSP/DONE base
+  WIDE_C   = Color(r: 0x2c, g: 0x16, b: 0x40)      # keyboard BKSP/DONE base
   BOLT_AMBER = Color(r: 0xff, g: 0xd4, b: 0x00)
-  WARN_C   = Color(r: 0xff, g: 0x2a, b: 0x2a)      # the "connect the editor" hint
+  WARN_C   = Color(r: 0xdc, g: 0x14, b: 0x3c)      # the "connect the editor" hint
 
 type
   ListRow = object
@@ -480,7 +483,7 @@ proc build_overlay(v: var OverlayView, icon: int) =
 
   v.popup = mk_obj(root)
   v.popup.size(160, 46); v.popup.align(LV_ALIGN_CENTER, 0, 0)
-  v.popup.bg(Color(r: 0x2a, g: 0x32, b: 0x44)); v.popup.radius(4)
+  v.popup.bg(Color(r: 0x2c, g: 0x16, b: 0x40)); v.popup.radius(4)
   v.popup.no_scroll(); v.popup.hidden(true)
   v.popup_label = mk_label(v.popup)
   v.popup_label.align(LV_ALIGN_CENTER, 0, 0); v.popup_label.text_color(WHITE_C)
@@ -499,7 +502,7 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
     v.knob_ring.hidden(not shown)
     if shown:
       v.knob_ring.arc_value(ui.knob_hold_pct)
-      v.knob_ring.arc_color(if ui.knob_hold_look < 0: ACCENT_C
+      v.knob_ring.arc_color(if ui.knob_hold_look < 0: RING_C
                             else: screen_of(rgb_color(look_rgb(ui.knob_hold_look)), 100))
   let popup_visible = eng.ticks_ms < ui.brightness_popup_until
   let notice_visible = not popup_visible and ui.notice_shown(eng.ticks_ms)
@@ -863,13 +866,13 @@ proc stomp_icon(root: Widget, cx, cy, d: int16) =
   ## "listening". The animation runs off the free-running lv_timer_handler.
   var disc = mk_obj(root)
   disc.size(d, d); disc.pos(cx - d div 2, cy - d div 2); disc.no_scroll()
-  disc.radius(LV_RADIUS_CIRCLE); disc.bg(Color(r: 0x12, g: 0x18, b: 0x24))
-  disc.border(ACCENT_C, 3)
-  lv_obj_set_style_shadow_color(disc.obj, lv_color_make(ACCENT_C.r, ACCENT_C.g, ACCENT_C.b), LV_PART_MAIN)
+  disc.radius(LV_RADIUS_CIRCLE); disc.bg(Color(r: 0x17, g: 0x07, b: 0x22))
+  disc.border(RING_C, 3)
+  lv_obj_set_style_shadow_color(disc.obj, lv_color_make(RING_C.r, RING_C.g, RING_C.b), LV_PART_MAIN)
   lv_obj_set_style_shadow_opa(disc.obj, LV_OPA_40, LV_PART_MAIN)
   var dot = mk_obj(disc)
   dot.size(d div 3, d div 3); dot.align(LV_ALIGN_CENTER, 0, 0); dot.no_scroll()
-  dot.radius(LV_RADIUS_CIRCLE); dot.bg(ACCENT_C)
+  dot.radius(LV_RADIUS_CIRCLE); dot.bg(RING_C)
   var a: LvAnim
   lv_anim_init(addr a)
   lv_anim_set_var(addr a, pointer(disc.obj))
@@ -934,9 +937,9 @@ const
   T_STRIP_X = 12'i16       ## the needle's strip and the strobe's band: their left edge...
   T_STRIP_W = 216'i16      ## ...and width
   T_MARKER_W = 8'i16
-  T_GREEN = Color(r: 0x3d, g: 0xd6, b: 0x7a)  # in tune
+  T_GREEN = Color(r: 0xa8, g: 0xff, b: 0x60)  # in tune
   T_OFF = Color(r: 0xff, g: 0xb0, b: 0x20)    # off
-  T_BAND = Color(r: 0x10, g: 0x14, b: 0x1c)
+  T_BAND = Color(r: 0x12, g: 0x06, b: 0x1a)
 
 proc strobe_step*(at, tenths: int, dt: uint32): int =
   ## Where the strobe's stripes are (thousandths of a pixel, within a period)
@@ -1234,7 +1237,7 @@ proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
       v.cells.add s
   v.ring = mk_obj(root)
   v.ring.size(cell - 2, cell - 2); v.ring.no_scroll()
-  v.ring.border(ACCENT_C, 2); v.ring.radius(4); v.ring.hidden(true)
+  v.ring.border(RING_C, 2); v.ring.radius(4); v.ring.hidden(true)
   if v.show_idx:
     var bh = mk_label(root)
     bh.text("Hold to go back")

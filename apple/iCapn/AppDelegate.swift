@@ -29,7 +29,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let nav = UINavigationController(rootViewController: EditorViewController())
         window.rootViewController = nav
         window.overrideUserInterfaceStyle = .dark          // (the editor's dark)
-        window.tintColor = UIColor(red: 1.0, green: 0.48, blue: 0.09, alpha: 1)   // the editor's accent
+        window.tintColor = UIColor(red: 0.659, green: 1.0, blue: 0.376, alpha: 1)   // the editor's accent (#a8ff60)
         window.makeKeyAndVisible()
         self.window = window
     }

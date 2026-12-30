@@ -39,7 +39,7 @@
   border: 3px solid var(--pick, #ff9a3c); }
 .pedal-dev .silk, .pedal-dev .plabel { position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap; }
 .pedal-dev .silk { color: var(--silk); font: 700 24px/1 "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif; letter-spacing: .5px; }
-.pedal-dev .plabel { color: #ffd9a8; font: 600 20px/1 "Archivo", "Helvetica Neue", Arial, sans-serif; max-width: 250px;
+.pedal-dev .plabel { color: #ffd9a8; font: 600 20px/1 "Jost", "Helvetica Neue", Arial, sans-serif; max-width: 250px;
   overflow: hidden; text-overflow: ellipsis; }
 
 /* display: black glass in a raised bezel */

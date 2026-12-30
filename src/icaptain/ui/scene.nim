@@ -55,7 +55,7 @@ proc wrap(o: LvObj): Widget =
 
 # --- raw style helpers (on a bare LvObj; the Widget setters below cache) -----
 
-const ACCENT = Color(r: 0x2f, g: 0x81, b: 0xff)
+const ACCENT = Color(r: 0xa8, g: 0xff, b: 0x60)   # (render.nim's RING_C: the editor's accent)
 
 proc lv(c: Color): LvColor {.inline.} = lv_color_make(c.r, c.g, c.b)
 
@@ -68,18 +68,18 @@ proc set_text_color*(o: LvObj, c: Color) =
   lv_obj_set_style_text_color(o, lv(c), LV_PART_MAIN)
 
 proc font_for(px: int, bold: bool): ptr LvFont =
-  ## Regular: the nearest Montserrat size at or below px (14/18/28): ASCII, the
-  ## degree sign, the bullet and the LV_SYMBOL_*s lvgl.nim names (tools/font_subset.py).
-  ## Bold: the generated Montserrat-Bold faces (14/18/28/40), ASCII only (symbols
+  ## Regular: the nearest Jost Medium size at or below px (14/18/28): ASCII, the
+  ## degree sign, the bullet and the LV_SYMBOL_*s lvgl.nim names (tools/make_fonts.sh).
+  ## Bold: the Jost Bold faces (14/18/28/40), ASCII only (symbols
   ## come from the regular fonts, which is all titles, <value> and the status need).
   if bold:
-    if px >= 40: addr montserrat_bold_40
-    elif px >= 28: addr montserrat_bold_28
-    elif px >= 18: addr montserrat_bold_18
-    else: addr montserrat_bold_14
-  elif px >= 28: addr montserrat_28
-  elif px >= 18: addr montserrat_18
-  else: addr montserrat_14
+    if px >= 40: addr jost_bold_40
+    elif px >= 28: addr jost_bold_28
+    elif px >= 18: addr jost_bold_18
+    else: addr jost_bold_14
+  elif px >= 28: addr jost_28
+  elif px >= 18: addr jost_18
+  else: addr jost_14
 
 proc set_font*(o: LvObj, px: int, bold = false) =
   lv_obj_set_style_text_font(o, font_for(px, bold), LV_PART_MAIN)
@@ -109,7 +109,7 @@ proc style_hold_ring*(arc: LvObj) =
   lv_obj_remove_style(arc, nil, LV_PART_KNOB)
   lv_obj_clear_flag(arc, LV_OBJ_FLAG_CLICKABLE)
   lv_obj_set_style_radius(arc, LV_RADIUS_CIRCLE, LV_PART_MAIN)
-  arc.set_bg(Color(r: 0x0a, g: 0x0d, b: 0x14))
+  arc.set_bg(Color(r: 0x0c, g: 0x04, b: 0x12))
   lv_obj_set_style_pad_all(arc, 7, LV_PART_MAIN)
   lv_obj_set_style_arc_color(arc, lv(Color(r: 0xff, g: 0xff, b: 0xff)), LV_PART_MAIN)
   lv_obj_set_style_arc_opa(arc, LV_OPA_20, LV_PART_MAIN)

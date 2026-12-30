@@ -6,19 +6,9 @@
 The code points are comma-separated, each a number (0x.. or decimal) or a range
 (a-b). The glyphs kept are copied byte for byte (bitmaps, metrics, kerning
 classes); only the glyphs left out, and the cmap entries that reached them, go.
-The firmware's regular fonts are LVGL's built-in Montserrat cut down this way
-(csource/icap_font_*.c): every glyph but the FontAwesome symbols the UI doesn't
-show. To regenerate them, from the repo root:
-
-    for s in 14 18 28; do
-      python3 tools/font_subset.py vendor/lvgl/src/font/lv_font_montserrat_$s.c \\
-        csource/icap_font_$s.c montserrat_$s "$(python3 tools/font_subset.py --keep)"
-    done
-    python3 tools/font_compress.py csource/icap_font_28.c
-
-The 28 is kept compressed (tools/font_compress.py: the same pixels, 5.6 KB
-less, drawn a little slower); the 14 and 18 draw most of the screen's text,
-so they stay plain (compressed, 2.6 KB less, everything drawn ~4% slower).
+The pedal's fonts are made by tools/make_fonts.sh (Jost, with the FontAwesome
+symbols KEEP names: `--keep` prints the list it takes); this subsets one made
+another way.
 """
 import re
 import sys

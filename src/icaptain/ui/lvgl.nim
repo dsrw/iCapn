@@ -91,8 +91,8 @@ const
   LV_OBJ_FLAG_SCROLLABLE* = 16'u32
   LV_STATE_CHECKED* = 0x0001'u16  ## lv_state_t: "on" for a switch/checkbox
   LV_IMG_CF_ALPHA_8BIT* = 14'u8   ## lv_img_cf_t: one color (the img_recolor style), 8-bit alpha
-  # Built-in symbol glyphs (UTF-8; in the stock Montserrat fonts, not in our
-  # ASCII-only bold ones).
+  # Symbol glyphs (UTF-8: FontAwesome's, in our regular fonts, not in the
+  # ASCII-only bold ones: tools/make_fonts.sh).
   LV_SYMBOL_LEFT* = "\xEF\x81\x93"
   LV_SYMBOL_RIGHT* = "\xEF\x81\x94"
   LV_SYMBOL_OK* = "\xEF\x80\x8C"
@@ -106,17 +106,17 @@ const
 
 when defined(use_lvgl):
   var
-    # LVGL's, cut down (csource/icap_font_*.c); lv_conf.h declares them.
-    montserrat_14* {.importc, header: "lvgl/lvgl.h".}: LvFont
-    montserrat_18* {.importc, header: "lvgl/lvgl.h".}: LvFont
-    montserrat_28* {.importc, header: "lvgl/lvgl.h".}: LvFont
-    montserrat_bold_14* {.importc.}: LvFont   ## generated: csource/icap_font_bold_14.c
-    montserrat_bold_18* {.importc.}: LvFont   ## generated: csource/icap_font_bold_18.c
-    montserrat_bold_28* {.importc.}: LvFont   ## generated: csource/icap_font_bold_28.c
-    montserrat_bold_40* {.importc.}: LvFont   ## generated: csource/icap_font_bold_40.c
+    # Jost with FontAwesome's symbols (csource/icap_font_*.c, tools/make_fonts.sh); lv_conf.h declares them.
+    jost_14* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    jost_18* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    jost_28* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    jost_bold_14* {.importc.}: LvFont   ## generated: csource/icap_font_bold_14.c
+    jost_bold_18* {.importc.}: LvFont   ## generated: csource/icap_font_bold_18.c
+    jost_bold_28* {.importc.}: LvFont   ## generated: csource/icap_font_bold_28.c
+    jost_bold_40* {.importc.}: LvFont   ## generated: csource/icap_font_bold_40.c
 else:
-  var montserrat_14*, montserrat_18*, montserrat_28*, montserrat_bold_14*,
-    montserrat_bold_18*, montserrat_bold_28*, montserrat_bold_40*: LvFont
+  var jost_14*, jost_18*, jost_28*, jost_bold_14*,
+    jost_bold_18*, jost_bold_28*, jost_bold_40*: LvFont
 
 # --- core / display ---------------------------------------------------------------
 

@@ -22,7 +22,7 @@ final class PanelViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.09, green: 0.094, blue: 0.106, alpha: 1)   // the editor's --panel
+        view.backgroundColor = UIColor(red: 0.078, green: 0.012, blue: 0.114, alpha: 1)   // the editor's --panel (#14031d)
         overrideUserInterfaceStyle = .dark
         edge.translatesAutoresizingMaskIntoConstraints = false
         edge.backgroundColor = .separator

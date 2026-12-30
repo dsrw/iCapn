@@ -46,7 +46,7 @@ function noticeShown(core) {
   for (let y = 90; y < 150; y++) {
     for (let x = 20; x < 220; x++) {
       const o = (y * 240 + x) * 4;
-      if (Math.abs(fb[o] - 0x2a) < 6 && Math.abs(fb[o + 1] - 0x32) < 6 && Math.abs(fb[o + 2] - 0x44) < 6) n++;
+      if (Math.abs(fb[o] - 0x2c) < 6 && Math.abs(fb[o + 1] - 0x16) < 6 && Math.abs(fb[o + 2] - 0x40) < 6) n++;
     }
   }
   return n > 4000;
