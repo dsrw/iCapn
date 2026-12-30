@@ -41,14 +41,14 @@ host library, and the editor can still reach the pedal over Bluetooth.
 
 ## In gear mode
 
-- The screen says so as it starts ("USB host mode / Off: hold 1 at
+- The screen says so as it starts ("USB host mode / Off: hold FS1 at
   power-on", for 3 s over the home screen), and a USB mark stays in the
   title bar, left of the battery: dim while no MIDI device is attached,
   bright once one is (a device without MIDI leaves it dim). The log has "USB host mode" (with
-  "switch 6: host on" or "switch 1: host off" when a held switch chose it).
+  "FS6: host on" or "FS1: host off" when a held switch chose it).
 - A device attached logs "gear attached" and shows its name (its USB product
   string, else `USB vid:pid`) over the home screen for 3 s; MIDI shows
-  "Gear: <name>" (or "none", or "(not MIDI)"), and "Computer: hold 1 at
+  "Gear: <name>" (or "none", or "(not MIDI)"), and "Computer: hold FS1 at
   power-on". Taken away: "gear detached". A device without a MIDI interface:
   "gear: no MIDI".
 - No editor, mirror or firmware updates: SysEx over USB is the device's own
@@ -162,7 +162,7 @@ on the way. The setup:
    its power plug into a USB charger.
 3. **The gear's own computer cable** (USB-A to whatever the gear has) from
    the Y cable's female end to the gear's data port.
-4. Turn gear mode on: hold switch 6 while the pedal powers on (or the MIDI
+4. Turn gear mode on: hold footswitch 6 while the pedal powers on (or the MIDI
    menu's "USB host mode"). The USB mark in the title bar is dim until the
    gear connects, then bright, and its name shows for a few seconds.
 

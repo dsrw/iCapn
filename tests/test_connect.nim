@@ -32,7 +32,7 @@ proc send(app: var IoApp, frame: seq[uint8]): seq[Frame] =
   app.out_frames()
 
 proc later(app: var IoApp, ms: int) =
-  ## Move the pedal's clock on (the host HAL's is the real one).
+  ## Move the pedal's clock on (the host HAL's moves only so).
   app.hal.start = app.hal.start - init_duration(milliseconds = ms)
 
 proc events(frames: seq[Frame]): seq[StreamEvent] =
@@ -435,7 +435,7 @@ suite "the rig's fingerprint: the editor's and the pedal's agree":
   test "a document's upload, on the pedal and back from its flash":
     var doc = sj(DEMO_TREE)
     doc["editor"] = %*{"id": "rig-demo", "history": ["x"]}
-    let up = default_upload(doc)
+    let up = upload(doc)
     check up.program.len > 0
     let blob = cast[string](up.config)
     check not cast[string](up.program).contains("rig-demo")    # not in the program
@@ -474,8 +474,8 @@ suite "the rig's fingerprint: the editor's and the pedal's agree":
       of 1: e.system.encoder_use = EU_MIDI
       of 2: e.switches[4].color = 3
       of 3: e.palette.colors.set_len(5)
-      of 4: e.system.unlit_level = 20                          # the rig's unlit brightness
-      of 5: e.switches[4].unlit_level = 0
+      of 4: e.system.off_level = 20                          # the rig's off brightness
+      of 5: e.switches[4].off_level = 0
       else: e.advanced_src = "\0{}"
       check rig_fingerprint(e) != fp and not same_rig(c, e)
 
@@ -706,7 +706,7 @@ suite "editing knobs on the pedal (core0)":
          "light": {"when": {"on": "dly", "part": "on"}, "color": 1},
          "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}],
          "blink": {"on": "dly", "part": "on"}}]}""")     # (blinking: the program's, the delay a memory)
-    let up = default_upload(doc)
+    let up = upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
     app.quiet()
@@ -841,7 +841,7 @@ suite "a rig's steps: the pedal's power, battery and brightness (FIRMWARE-CHANGE
     "power_changed": [{"op": "start", "timer": "idle"}],
     "controls": [{"kind": "switch", "index": 2, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
                   "light": {"color": 1}}]}""")
-  let up = default_upload(doc)
+  let up = upload(doc)
   for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
     discard app.send(fr)
   discard app.pass()

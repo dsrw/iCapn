@@ -114,7 +114,7 @@ async function scenario(engine, base) {
     check('the MPK\'s pads: a cell each under the pedal', await ev(`document.querySelectorAll('#left .padc').length`) === 8);
     check('A1 shows its label; the others, dashed (no control)',
           await ev(`__t.pad('a1').textContent.includes('REC') && !__t.pad('a1').classList.contains('unset') && __t.pad('a2').classList.contains('unset')`));
-    check('A1 lit as the pedal lights it: unlit red (10%)', await until(`/rgb\\(25, 7, 7\\)/.test(__t.light('a1'))`, 10000), await ev(`__t.light('a1')`));
+    check('A1 lit as the pedal lights it: off red (10%)', await until(`/rgb\\(25, 7, 7\\)/.test(__t.light('a1'))`, 10000), await ev(`__t.light('a1')`));
     await ev(`__t.setting('play')`);
     await until(`__t.play()`, 2000);
     await ev(`__t.hit(__t.pad('a1'))`);

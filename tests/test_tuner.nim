@@ -237,12 +237,12 @@ suite "the tuner on the pedal":
     for fr in host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes): discard app.send(fr)
     discard app.pass()
     discard app.tuner_frames()
-    check app.look(9) != app.engine.config.palette.look(cfg.switches[9].lit_shade)                         # unlit while it's closed
+    check app.look(9) != app.engine.config.palette.look(cfg.switches[9].on_shade)                         # off while it's closed
     app.hal.sw_down[9] = true; discard app.tick()
     check app.engine.tuner.open and app.hal.bends
     check app.tuner_ports >= 2                                       # USB and DIN (the radio's wire)
     check app.tuner_frames == @[true]
-    check app.look(9) == app.engine.config.palette.look(cfg.switches[9].lit_shade)         # lit while it's up
+    check app.look(9) == app.engine.config.palette.look(cfg.switches[9].on_shade)         # lit while it's up
     app.hal.sw_down[9] = false; discard app.tick()
     check app.midi_of().len == 0                                     # it sends no MIDI of its own
     app.bend_in(3, bend_for(-4.0))
@@ -282,7 +282,7 @@ suite "the tuner on the pedal":
          "on": {"press": [{"op": "if", "cond": {"on": "pedal", "part": "tuner"},
                            "then": [{"op": "turn", "gear": "pedal", "part": "tuner", "on": false},
                                     {"op": "send", "midi": [{"cc": 5, "value": 1}], "channel": 2}]}]}}]}""")
-    let up = default_upload(doc)
+    let up = upload(doc)
     check up.program.len > 0
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
@@ -300,7 +300,7 @@ suite "the tuner on the pedal":
     app.press(1)                                                     # on again: no change, nothing said
     check app.engine.tuner.open and app.tuner_frames.len == 0
     check app.engine.config.switches[0].send_mode == SEND_TUNER      # (switch 1: the pedal's own Tuner switch)
-    check app.look(0) == app.engine.config.palette.look(app.engine.config.switches[0].lit_shade)   # lit: it's up
+    check app.look(0) == app.engine.config.palette.look(app.engine.config.switches[0].on_shade)   # lit: it's up
     app.press(0)                                                     # flipped: off
     check not app.engine.tuner.open and app.tuner_frames == @[false]
     app.press(0)                                                     # flipped: on
@@ -313,12 +313,12 @@ suite "the tuner on the pedal":
     let doc = std_json.parse_json("""{"icapn": 1, "name": "Tune", "gear": {},
       "controls": [{"kind": "switch", "index": 10, "label": "TUNE",
                     "on": {"press": [{"op": "toggle", "gear": "pedal", "part": "tuner"}]},
-                    "light": {"when": {"on": "pedal", "part": "tuner"}, "color": 3, "unlit": "off"}}]}""")
+                    "light": {"when": {"on": "pedal", "part": "tuner"}, "color": 3, "off": "off"}}]}""")
     let sp = document.split(doc, std_json.parse_json(controls_to_json(default_config())))
     check sp.advanced.len == 0 and sp.program.len == 0              # the pedal's own: a Tuner switch
     var cfg = default_config()
     load_controls(sp.controls, cfg)
-    check cfg.switches[9].send_mode == SEND_TUNER and cfg.switches[9].color == 3 and cfg.switches[9].unlit_level == 0
+    check cfg.switches[9].send_mode == SEND_TUNER and cfg.switches[9].color == 3 and cfg.switches[9].off_level == 0
     let back = document.merge(controls_to_json(cfg), nil, std_json.parse_json(system_to_json(cfg.system))).doc
     var c10: JsonNode
     for c in std_json.items(back["controls"]):

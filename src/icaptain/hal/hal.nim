@@ -29,6 +29,18 @@ type
     bytes*: seq[uint8]
     port*: MidiPort
 
+proc midi_byte*(queue: var seq[HalMidiIn], parser: var MidiParser, b: uint8, port: MidiPort, bends: bool) =
+  ## One raw MIDI byte in, through `parser` (models/midi's, one a port): what it
+  ## completes queued, tagged with `port`; a pitch bend only while `bends` (the
+  ## tuner's up, TUNER.md). Every backend's MIDI in comes this way.
+  let m = parser.feed(b)
+  case m.kind
+  of MI_NONE: discard
+  of MI_MSG: queue.add HalMidiIn(msg: m.msg, port: port)
+  of MI_REALTIME: queue.add HalMidiIn(realtime: m.realtime, port: port)
+  of MI_BEND:
+    if bends: queue.add HalMidiIn(msg: m.msg, bend: true, port: port)
+
 when defined(pico):
   include ./hal_pico
 elif defined(esp32):

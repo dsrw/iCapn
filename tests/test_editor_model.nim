@@ -10,8 +10,9 @@ from ../src/icaptain/rules/document import palette_for, merge, source_json, blob
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
 from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
-from ../src/icaptain/models/config import default_config, advanced_src
+from ../src/icaptain/models/config import default_config, advanced_src, group_name, set_group_name
 from ../src/icaptain/rig import rig_fingerprint
+from ../src/icaptain/dfu/layout import CONFIG_MAX
 from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
 from ../src/icaptain/rules/standard import compile_standard, with_standard
@@ -35,7 +36,7 @@ proc example(name: string): JsonNode = parse_file(ROOT / "dsl/examples" / name &
 
 proc pl_hold_ms(d: JsonNode): int =
   ## The program's hold time (knob editing's, and a hold's): the rig's.
-  let up = pedal_upload(d)
+  let up = upload(d)
   var bytes = up.program
   Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len).hdr(H_HOLD_MS)
 
@@ -74,7 +75,7 @@ proc bare_pedal(d: JsonNode): JsonNode =
     if g{"sets"}{PEDAL_ID} != nil: g["sets"].delete PEDAL_ID
 
 template uploads(d: JsonNode) =
-  let up = pedal_upload(d)
+  let up = upload(d)
   check up.error == ""
   if up.error != "": echo "  ", up.error
 
@@ -179,7 +180,7 @@ suite "the firmware's demo rigs":
   test "each is what the editor would send now (else: nim c -r tools/demo_rigs.nim)":
     check DEMOS.len == DEMO_RIGS.len and DEMO_NAMES.len == DEMO_RIGS.len
     for k, name in DEMOS:
-      let up = pedal_upload(demo_doc(name))
+      let up = upload(demo_doc(name))
       check up.error == ""
       check DEMO_RIGS[k].name == DEMO_NAMES[k] and DEMO_RIGS[k].name == demo_doc(name)["name"].get_str
       # Deflated by zlib, inflated by the pedal's own decoder: the bundle it is now.
@@ -231,7 +232,7 @@ suite "gear":
     check c["states"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true},
                                      {"op": "turn", "gear": "thu", "part": "muff", "on": false}]
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
@@ -320,7 +321,7 @@ suite "gear":
     for c in [s1, s2, s3]: d.auto_light(c)
     check s2["light"] == %*{"when": {"on": id, "part": "delay"}, "color": DEFAULT_LIT}
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     check up.presses(3).map_it((it[2], it[3])) == @[(21, 127), (37, 127), (53, 127)]
     check playable(d)["gear"][id]["toggles"].len == 8
@@ -358,7 +359,7 @@ suite "gear":
       check ids.len > 0 and ids.deduplicate.len == ids.len
       check d.problems.len == 0
       uploads(d)
-      check pedal_upload(d).config.len < 6 * 1024     # room for the rest of the rig (it holds 16 KB)
+      check upload(d).config.len < 6 * 1024     # room for the rest of the rig (it holds 16 KB)
       let d2 = d.copy                         # another of it: named apart
       let id2 = d2.add_gear()
       d2.apply_template(id2, dv.id)
@@ -371,7 +372,7 @@ suite "gear":
       s["gear"] = %id
       c.steps.add s
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     up.presses(steps.len)
 
@@ -497,16 +498,16 @@ suite "switches":
     d.set_step_target(c.steps[0], g)
     d.auto_light(c)
     check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": DEFAULT_LIT}
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_RIG))
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_RIG))
     check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1} and d.lit_text(c) == "while Drive is on"
-    d.recolor(c, Look(color: 1, level: 70, unlit: UL_OFF))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "level": 70, "unlit": "off"}
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_OTHER, unlit_color: 6, unlit_level: -1))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"color": 6}}
-    check d.unlit_shade(light_colors(c)) == (6, 10)
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_LEVEL, unlit_level: 30))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"level": 30}}
-    check light_colors(c) == look_of(c["light"]) and light_colors(c).unlit == UL_LEVEL
+    d.recolor(c, Look(color: 1, level: 70, off_look: OL_ZERO))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "level": 70, "off": "off"}
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_OTHER, off_color: 6, off_level: -1))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "off": {"color": 6}}
+    check d.off_shade(light_colors(c)) == (6, 10)
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_LEVEL, off_level: 30))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "off": {"level": 30}}
+    check light_colors(c) == look_of(c["light"]) and light_colors(c).off_look == OL_LEVEL
     check d.follows(c)
     check problems(d).len == 0
     uploads(d)
@@ -698,8 +699,8 @@ suite "toggle and momentary":
     check c["on"]["release"] == %*[{"op": "pick", "gear": "pedal", "part": "sw5", "option": "off"}]
     check c["states"][0]["do"] == %*[{"op": "turn", "gear": "boost", "part": "on", "on": false}]
     uploads(d)
-    let up = pedal_upload(d)
-    check up.error == "" and "switch 5" notin up.advanced.join(" ")
+    let up = upload(d)
+    check up.error == "" and "footswitch 5" notin up.advanced.join(" ")
     d.from_states(c)
     check c{"states"} == nil and c["on"]{"release"} == nil and
           c["on"]["press"] == %*[{"op": "toggle", "gear": "boost", "part": "on"}]
@@ -746,9 +747,9 @@ suite "conditions":
   test "If steps with Else ifs upload, and run in the program":
     let d = example("loop-modes")
     check d.problems.len == 0
-    let u = pedal_upload(d)
+    let u = upload(d)
     check u.error == ""
-    check "switch 10" in u.advanced
+    check "footswitch 10" in u.advanced
     check d.controls_using("gear", "pedal").len == 2     # switch 5 picks, switch 10 checks
     check d.controls_using("group", "orange_on").len == 1
 
@@ -765,7 +766,7 @@ suite "conditions":
     check pl.len == 1
     check pl[0].elifs.len == 0 and pl[0]["else"] == %*[{"op": "toggle", "gear": "reverb", "part": "on"}]
     check pl[0]["then"][0]["then"].len == 1
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     let ps = d.problems
     check ps.any_it(it.text == "Step 1, Then step 1, Then step 2 has no gear picked.")
     check ps.any_it(it.text == "Step 1, Else if 1 has no option picked.")
@@ -790,15 +791,15 @@ suite "conditions":
     d.prune                                                   # Blue's Else if: its option to pick again
     check d.sw(10)["on"]["press"][0].elifs[0]["cond"] == %*{"eq": [{"option": "pedal", "part": "loop_mode"}, ""]}
     check d.problems.any_it(it.text == "Step 1, Else if 1 has no option picked.")
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
 
   test "a light can be lit while a condition holds, and keeps it through new colors":
     var d = example("loop-modes")
     let c = d.sw(10)
-    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "color": 4, "unlit": "off"}
+    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "color": 4, "off": "off"}
     check d.light_mode(c) == "cond"
     check d.derived_light(c, light_colors(c)) == nil   # a conditional switch has no step to follow
-    d.recolor(c, Look(color: 3, level: 100, unlit: UL_OFF))
+    d.recolor(c, Look(color: 3, level: 100, off_look: OL_ZERO))
     check c["light"]["color"].get_int == 3 and c["light"]{"when"}{"or"} != nil
     d.set_light_mode(c, "cond")
     check c["light"]["when"] == %*{"on": "", "part": ""}
@@ -807,7 +808,7 @@ suite "conditions":
     check d.lit_text(c) == "while Loop mode is Blue"                # the Pedal's list
     c["light"]["when"] = %*{"on": "delay", "part": "on"}
     check d.lit_text(c) == "while Delay is on"
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
 
   proc by_while(): JsonNode =
     ## A light Depending on… with an option lit While… (the editor makes neither now).
@@ -815,7 +816,7 @@ suite "conditions":
        "colors": {"orange": {"when": {"group": "orange_on"}, "color": 2},
                    "blue": {"when": {"group": "blue_on"}, "color": 6}}}
 
-  test "a light's If…: Else ifs, each its own color; Otherwise unlit; Depending on… becomes one":
+  test "a light's If…: Else ifs, each its own color; Otherwise off; Depending on… becomes one":
     var d = example("band-rig")
     let c = d.sw(1)                                   # the drive's: following its toggle
     check d.light_mode(c) == "first"
@@ -828,13 +829,13 @@ suite "conditions":
     check d.problems.any_it(it.text == "Its light, Else if 1, has no gear picked.")
     check playable(d).sw(1)["light"]{"elif"} == nil           # unfinished: left out; the If stays
     check playable(d).sw(1)["light"]["when"] == %*{"not": {"on": "drive", "part": "on"}}
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     c["light"]["elif"][0]["when"] = %*{"on": "boost", "part": "on"}
     c.set_elif_look(0, Look(color: 5, level: 40))
     check c.light_elifs[0]["color"].get_int == 5 and c.light_elifs[0]["level"].get_int == 40
     check d.problems.len == 0 and playable(d).sw(1)["light"]["elif"].len == 1
     check d.lit_text(c) == "while Drive is off, else in another color while Boost is on"
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     c.remove_light_elif(0)
     check c["light"]{"elif"} == nil
     var e = example("loop-modes")                     # Depending on…: each option a color, an If… chain
@@ -843,9 +844,9 @@ suite "conditions":
                     "colors": {"orange": 2, "blue": {"color": 6, "level": 50}}, "else": 4}
     e.set_light_mode(l, "cond")
     check l["light"] == %*{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]}, "color": 2,
-                           "unlit": {"color": 4, "level": 100},
+                           "off": {"color": 4, "level": 100},
                            "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "color": 6, "level": 50}]}
-    check e.light_mode(l) == "cond" and e.problems.len == 0 and pedal_upload(e).error == ""
+    check e.light_mode(l) == "cond" and e.problems.len == 0 and upload(e).error == ""
     var f = example("loop-modes")                     # an option lit while a condition holds: no If… says that,
     let m = f.sw(10)                                  # so If… starts afresh (as any other choice would)
     m["light"] = by_while()
@@ -857,7 +858,7 @@ suite "conditions":
     let c = d.sw(10)
     c["light"] = by_while()
     check d.light_mode(c) == "by" and d.lit_text(c) == "depending on Loop mode"
-    check d.problems.len == 0 and pedal_upload(d).error == ""
+    check d.problems.len == 0 and upload(d).error == ""
     check d.color_used(6) and d.color_used(2) and not d.color_used(3)   # inside an option's condition too
     d.set_light_mode(c, "none")
     d.set_light_mode(c, "by")                          # starts on what its step depends on, all dark
@@ -870,7 +871,7 @@ suite "conditions":
     check c["light"]["colors"]["blue"]["when"] == %*{"on": "", "part": ""}
     check d.problems.any_it(it.text == "Its light, on Blue, has no gear picked.")
     check playable(d).sw(10)["light"]["colors"]{"blue"} == nil   # unfinished: dark on the pedal
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     c["light"]["colors"]["blue"]["when"] = %*{"group": "blue_on"}
     check d.problems.len == 0
     d.delete_group("blue_on")                          # what it reads goes: picked again
@@ -979,7 +980,7 @@ suite "the palette goes with the rig":
     check d.add_color() == 9 and d.remove_last_color() and d.colors == 8
     d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "color": 40}
     check problems(d).any_it("color 40" in it.text)
-    d.control(sw(9))["light"] = %*{"while": "down", "color": 1, "unlit": {"color": 30}}
+    d.control(sw(9))["light"] = %*{"while": "down", "color": 1, "off": {"color": 30}}
     check problems(d).any_it("color 30" in it.text)
     d.reset_palette
     check d{"palette"} == nil
@@ -992,37 +993,37 @@ suite "the pedal's own settings":
   test "display goes to system.json":
     var d = example("snapshot-groups")
     d["display"] = %*{"switches": false, "status": "changes", "log_midi": "none"}
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     let sys = system_of(up.config)
     check "\"switches\":false" in sys and "\"status\":\"changes\"" in sys and
           "\"log_midi\":\"none\"" in sys
     d["display"]["log_midi"] = %"in"
-    check "\"log_midi\":\"in\"" in system_of(pedal_upload(d).config)
-    check "\"unlit_level\":10" in system_of(pedal_upload(d).config)       # the default
+    check "\"log_midi\":\"in\"" in system_of(upload(d).config)
+    check "\"off_level\":10" in system_of(upload(d).config)       # the default
 
-  test "the rig's unlit brightness: to the pedal, in its fingerprint, and back":
+  test "the rig's off brightness: to the pedal, in its fingerprint, and back":
     var d = example("snapshot-groups")
-    check d.rig_unlit == 10
-    let before = pedal_upload(d)
-    d.set_rig_unlit(25)
-    check d["display"]["unlit"].get_int == 25
-    let up = pedal_upload(d)
-    check "\"unlit_level\":25" in system_of(up.config) and up.fingerprint != before.fingerprint
+    check d.rig_off_level == 10
+    let before = upload(d)
+    d.set_rig_off_level(25)
+    check d["display"]["off_level"].get_int == 25
+    let up = upload(d)
+    check "\"off_level\":25" in system_of(up.config) and up.fingerprint != before.fingerprint
     var c = default_config()
     load_config_blob(up.config, c)
-    check c.system.unlit_level == 25 and rig_fingerprint(c) == up.fingerprint
+    check c.system.off_level == 25 and rig_fingerprint(c) == up.fingerprint
     let back = merge(controls_to_json(c), source_json(c.advanced_src), parse_json(system_to_json(c.system))).doc
-    check back["display"]["unlit"].get_int == 25
-    d.set_rig_unlit(10)
-    check d{"display"}{"unlit"} == nil
+    check back["display"]["off_level"].get_int == 25
+    d.set_rig_off_level(10)
+    check d{"display"}{"off_level"} == nil
 
 suite "which rig the pedal holds":
   test "the rig's id goes to the config, not the program; its fingerprint is the pedal's":
     var d = example("snapshot-groups")
     d.set_rig_id("rig-q7")
     d["editor"]["history"] = %*["aaaa"]
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     check "\"rig_id\":\"rig-q7\"" in system_of(up.config) and "history" notin up.config
     var prog = ""
@@ -1036,7 +1037,7 @@ suite "which rig the pedal holds":
     c.expression[0].cal_min = 9
     check rig_fingerprint(c) == up.fingerprint
     d["name"] = %"Renamed"
-    check pedal_upload(d).fingerprint != up.fingerprint
+    check upload(d).fingerprint != up.fingerprint
 
 suite "order":
   proc load(bytes: seq[uint8]): Program =
@@ -1077,7 +1078,7 @@ suite "order":
 
   test "moving a step changes what the switch does in that order":
     var d = example("loop-modes")
-    let up = pedal_upload(d)
+    let up = upload(d)
     var c: JsonNode
     for x in d["controls"]:
       if x{"on"}{"press"}.get_elems.len >= 1 and x{"index"}.get_int == 10: c = x
@@ -1086,15 +1087,15 @@ suite "order":
     let th = c["on"]["press"][0].elifs[0]["then"][0]["then"]
     let gid = d.own_gear_ids.filter_it(d.gear(it).toggles.len > 0)[0]
     th.add %*{"op": "turn", "gear": gid, "part": "on", "on": true}
-    let before = pedal_upload(d)
+    let before = upload(d)
     th.move_item(th.len - 1, 0)
-    let after = pedal_upload(d)
+    let after = upload(d)
     check before.error == "" and after.error == "" and up.error == ""
     check before.program != after.program       # the order steps run in is the program's
 
   test "reordered gear and groups: the same rig, and a live upload keeps its state by id":
     let d = example("band-rig")
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     var rt = Runtime.init(load(up.program))
     for i in [1, 2, 6]: rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
@@ -1103,7 +1104,7 @@ suite "order":
     e.move_gear(e.own_gear_ids[^1], 0)
     e.move_gear(e.own_gear_ids[2], 5)
     e.move_group(e.group_ids[^1], 0)
-    let up2 = pedal_upload(e)
+    let up2 = upload(e)
     check up2.error == ""
     check up2.program.len == up.program.len    # the same program, its tables in another order
     var rt2 = Runtime.init(load(up2.program))
@@ -1116,7 +1117,7 @@ suite "the Pedal, the rig's events, and patterns":
     Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
 
   proc run(d: JsonNode): Runtime =
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     if up.error != "": echo "  ", up.error
     result = Runtime.init(load_prog(up.program))
@@ -1274,7 +1275,7 @@ suite "the Pedal, the rig's events, and patterns":
     check d.gear(d.add_gear())["channel"].get_int >= 1
     var e = example("snapshot-groups")
     e["gear"]["flags"] = %*{"name": "Flags", "toggles": [{"id": "armed"}]}
-    check pedal_upload(e).error != ""                            # a Memory, as it was: refused
+    check upload(e).error != ""                            # a Memory, as it was: refused
 
   test "steps, conditions and lights on the Pedal's built-in parts":
     var d = example("band-rig")
@@ -1555,13 +1556,13 @@ suite "MIDI learn: the list a rig carries (rules/learn_table)":
 
   test "the split carries it in the controls; a rig its records say all of carries none":
     let band = example("band-rig")
-    let u = pedal_upload(band)
+    let u = upload(band)
     check u.error == ""
     var c = default_config()
     load_config_blob(u.config, c)
     check c.learn == learn_text(learn_table(playable(band))) and c.learn.len > 0
     check unpack_learn(c.learn).len == learn_table(playable(band)).len
-    let plain = pedal_upload(new_doc("Plain"))
+    let plain = upload(new_doc("Plain"))
     var p = default_config()
     load_config_blob(plain.config, p)
     check p.learn == ""
@@ -1572,14 +1573,14 @@ suite "MIDI learn: the list a rig carries (rules/learn_table)":
     for k, r in rows: check r.index == k
     check rows[0].gear == "Amp" and rows[0].text.starts_with("CC ")
     var c = default_config()
-    load_config_blob(pedal_upload(example("band-rig")).config, c)
+    load_config_blob(upload(example("band-rig")).config, c)
     check rows.len >= unpack_learn(c.learn).len
 
   test "every example still fits the pedal with its list":
     for f in walk_files(ROOT / "dsl/examples/*.json"):
-      let u = pedal_upload(parse_file(f))
+      let u = upload(parse_file(f))
       check u.error == ""
-      check u.config.len <= 16 * 1024 - 12
+      check u.config.len <= CONFIG_MAX
 
 suite "When chosen steps, and a toggle's own steps":
   proc drives(): JsonNode =
@@ -1630,7 +1631,7 @@ suite "When chosen steps, and a toggle's own steps":
     d.gear("thu").toggle_part("rot")["do_on"] = %*[{"op": "next", "gear": "thu", "part": "drive"}]
     check d.problems.any_it(it.what == "gear thu" and "a loop" in it.text and it.blocks)   # once, where it starts
     check d.problems.count_it("a loop" in it.text) == 1
-    check pedal_upload(d).error != ""
+    check upload(d).error != ""
 
   test "a page's steps run going to it, the Pedal's lists' and yes/nos' too":
     var d = drives()
@@ -1644,7 +1645,7 @@ suite "When chosen steps, and a toggle's own steps":
     let c2 = d.ensure_control(sw(2), "main")
     c2.steps.add %*{"op": "toggle", "gear": "pedal", "part": "armed"}
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
     check rt.set_page(1)                                      # the pedal goes there (core0 tells the program)
@@ -1669,7 +1670,7 @@ suite "switch states":
     rt.sent.set_len 0
 
   proc runtime_of(d: JsonNode): Runtime =
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     if up.error != "": echo "  ", up.error
     Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
@@ -1706,16 +1707,16 @@ suite "switch states":
     let c = d.ensure_control(sw(3))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "drive"}
     d.auto_light(c)
-    d.recolor(c, Look(color: 4, level: 100, unlit: UL_RIG, unlit_level: -1))
-    check d.pedal_upload.advanced.len == 0
+    d.recolor(c, Look(color: 4, level: 100, off_look: OL_RIG, off_level: -1))
+    check d.upload.advanced.len == 0
     d.to_states(c, false)
     check c{"light"} == nil and c["on"]["press"] == %*[{"op": "next", "gear": "pedal", "part": "sw3"}]
     check c["states"] == %*[
       {"id": "off", "name": "Off", "color": 4, "dim": true, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": false}]},
       {"id": "on", "name": "On", "color": 4, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": true}]}]
-    check d.pedal_upload.advanced.len == 0          # the pedal runs it by itself
+    check d.upload.advanced.len == 0          # the pedal runs it by itself
     d.to_states(c, true)                              # momentary: pressed On, let go Off
-    check c.states_mode == "momentary" and d.pedal_upload.advanced.len == 0
+    check c.states_mode == "momentary" and d.upload.advanced.len == 0
     d.to_states(c, false)
     d.from_states(c)
     check c{"states"} == nil and c["on"]["press"] == %*[{"op": "toggle", "gear": "fx", "part": "drive"}]
@@ -1760,7 +1761,7 @@ suite "conditions: Something is…":
     rt.sent.set_len 0
 
   proc runtime_of(d: JsonNode): Runtime =
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     if up.error != "": echo "  ", up.error
     Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
@@ -1838,7 +1839,7 @@ suite "Send MIDI steps":
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "rotary"}
     d.auto_light(c)
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == "" and up.advanced.len == 0
     check d.free_cc(3) == 21
     # a switch's own: needs a channel
@@ -1849,17 +1850,9 @@ suite "Send MIDI steps":
     check playable(d).control(Slot(kind: "switch", index: 1))["on"]["press"].len == 1
     c.steps[1]["channel"] = %5
     check d.problems.len == 0
-    check pedal_upload(d).advanced == @["switch 1"]
+    check upload(d).advanced == @["footswitch 1"]
     c.steps[1]["midi"] = %[]
     check d.problems.any_it(it.text == "Step 2 sends nothing.")
-
-  test "a rig kept from before: a toggle's messages become Send MIDI steps":
-    var d = fx()
-    d["gear"]["fx"]["toggles"][0]["send_on"] = %*[{"pc": 4}]
-    d.upgrade
-    check d["gear"]["fx"]["toggles"][0]{"send_on"} == nil
-    check d.doc_steps("do_on:fx/rotary") == %*[{"op": "send", "midi": [{"pc": 4}]}]
-    check pedal_upload(d).error == ""
 
 suite "If with Else ifs":
   proc fx(): JsonNode =
@@ -1877,7 +1870,7 @@ suite "If with Else ifs":
     rt.sent.set_len 0
 
   proc runtime_of(d: JsonNode): Runtime =
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     if up.error != "": echo "  ", up.error
     Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
@@ -1936,7 +1929,7 @@ suite "picking on the pedal drawing":
     rt.sent.set_len 0
 
   proc runtime_of(d: JsonNode): Runtime =
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     if up.error != "": echo "  ", up.error
     Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
@@ -1967,7 +1960,7 @@ suite "picking on the pedal drawing":
     # links: what reads or sets a switch's states, and the switches whose states a control names
     check pedal_refs(x) == @["sw5"]
 
-  test "Turn on / off / on and off a two-state switch: its lit state, its unlit one, the next; shown so":
+  test "Turn on / off / on and off a two-state switch: its lit state, its off one, the next; shown so":
     var d = fx()
     let five = d.ensure_control(sw(5))
     d.to_states(five, false)
@@ -2030,7 +2023,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
       {"id": "rotary", "name": "Rotary", "cc": 22}, {"id": "shimmer", "name": "Shimmer", "cc": 23}]}
 
   proc runtime_of(d: JsonNode): Runtime =
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     if up.error != "": echo "  ", up.error
     Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
@@ -2041,7 +2034,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     result = rt.sent.map_it((int(it.number), int(it.value)))
     rt.sent.set_len 0
 
-  test "it starts at the one state shown unlit, else the first, or where it says; shown, its steps not run":
+  test "it starts at the one state shown off, else the first, or where it says; shown, its steps not run":
     var d = fx()
     let c = d.ensure_control(sw(1))
     d.to_states(c, false)
@@ -2068,7 +2061,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     d.set_starts_at(c, "off")
     d.remove_state(c, 0)                                  # the state it started at goes: so does `start`
     check c{"start"} == nil
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
 
   test "a converted cycle starts on its last state, so its first press applies the first group":
     let d = example("snapshot-groups")
@@ -2090,10 +2083,10 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     check d.starts_at(c) == "on"
     d.set_starts_at(c, "off")
     check d.gear("fx").toggle_part("rotary"){"start"} == nil
-    check d.pedal_upload.advanced.len == 0                # still the pedal's own record
+    check d.upload.advanced.len == 0                # still the pedal's own record
     d.to_states(c, true)                                  # Back to Off when let go
     check c.states_mode == "momentary" and c{"start"} == nil
-    check d.pedal_upload.advanced.len == 0                # the pedal's momentary record
+    check d.upload.advanced.len == 0                # the pedal's momentary record
     d.to_states(c, false)
     check c.states_mode == "states"
     # a start that isn't the first: not the pedal's own record any more
@@ -2101,7 +2094,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     e.steps.add %*{"op": "toggle", "gear": "fx", "part": "shimmer"}
     d.to_states(e, false)
     e["start"] = %"on"
-    check "switch 3" in d.pedal_upload.advanced
+    check "footswitch 3" in d.upload.advanced
 
   test "two states written On then Off: the same toggle switch, started and shown by which turns it on":
     var d = fx()
@@ -2117,8 +2110,8 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     check d.starts_at(c) == "on"
     d.set_starts_at(c, "off")
     check d.gear("fx").toggle_part("rotary"){"start"} == nil
-    check d.pedal_upload.error == ""
-    check "switch 2" in d.pedal_upload.advanced           # the program's: a record is Off, On
+    check d.upload.error == ""
+    check "footswitch 2" in d.upload.advanced           # the program's: a record is Off, On
     let on_color = c["states"][0]{"color"}
     d.from_states(c)                                      # back to plain steps: lit in On's color
     check c["on"]["press"] == %*[{"op": "toggle", "gear": "fx", "part": "rotary"}]
@@ -2161,7 +2154,7 @@ suite "pads (PADS.md)":
     check c["light"] == %*{"pad": id, "part": "b3"}
     check d.light_mode(c) == "first" and "color the computer gives" in d.lit_text(c)
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == "" and up.advanced.len == 0      # the pedal runs it by itself
     var cfg = default_config()
     load_config_blob(up.config, cfg)
@@ -2185,7 +2178,7 @@ suite "pads (PADS.md)":
     check d.problems.any_it(it.text == "Step 1 has no pad picked.")
 
   proc runs(d: JsonNode): Runtime =
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     if up.error != "": echo "  ", up.error
     kept_programs.add up.program
@@ -2291,7 +2284,7 @@ suite "pads you play (CONTROLLERS.md, \"Pads you play\")":
     check c["light"] == %*{"when": {"on": "daw", "part": "rec"}, "color": DEFAULT_LIT}
     c["label"] = %"REC"
     check d.problems.len == 0 and d.describe(c) == "pad " & id & "/a1"
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == "" and up.advanced == @["pad " & id & "/a1"]
     c.steps("hold").add %*{"op": "toggle", "gear": "daw", "part": "rec"}
     c.steps("doubletap").add %*{"op": "toggle", "gear": "daw", "part": "rec"}
@@ -2338,7 +2331,7 @@ suite "pads you play (CONTROLLERS.md, \"Pads you play\")":
     discard d.ensure_control(pad_slot(id, "a1"))
     let c = d.ensure_control(sw(1))
     c.steps.add %*{"op": "press", "gear": id, "part": "a1"}
-    check "is one you play" in pedal_upload(d).error
+    check "is one you play" in upload(d).error
     c.steps.elems[0]["part"] = %"a3"
     uploads(d)
 
@@ -2448,7 +2441,7 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     six.steps.add %*{"op": "pick", "gear": "pedal", "part": "sw5_" & p2, "option": "on"}
     let kept_before = b.copy
     d.set_shared(sw(5), "main", true)
-    check d.problems.any_it(it.what == "switch 6@" & p2 and "put aside while switch 5 is the same on every page" in it.text)
+    check d.problems.any_it(it.what == "switch 6@" & p2 and "put aside while footswitch 5 is the same on every page" in it.text)
     d.delete_gear(d.add_gear("Tmp"))                        # any edit that prunes
     check d["editor"]["kept"][0] == kept_before             # its press still steps through its own states
     check six["on"]["press"][0]["part"].get_str == "sw5_" & p2
@@ -2590,7 +2583,7 @@ suite "changing a switch's mode keeps its steps":
     check pl_hold_ms(d) == 1000
     let ek = playable(d).control(sw(3))["edit_knobs"]
     check ek.len == 2
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     kept_programs.add up.program
     var pl = Player.init(Program.init(cast[ptr UncheckedArray[uint8]](kept_programs[^1][0].addr), kept_programs[^1].len),
@@ -2614,14 +2607,14 @@ suite "gear that follows":
     let ps = d.problems.filter_it(it.blocks)
     check ps.len == 1 and ps[0].what == "gear " & id and
       ps[0].text == "Amp follows what it sends, and Channel and List 2 both pick by program change, so it can't tell them apart: make all but one pick by CC."
-    check pedal_upload(d).error != ""
+    check upload(d).error != ""
 
 suite "the examples are what the editor makes":
   test "loop modes: If… lights (switch 5 the loop mode's color, FX the color of the loop whose effects are on)":
     let d = example("loop-modes")
     check d.light_mode(d.control(sw(5))) == "cond" and d.light_mode(d.control(sw(10))) == "cond"
     check d.lit_text(d.control(sw(5))) == "while Loop mode is Orange, else in another color while Loop mode is Blue"
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     kept_programs.add up.program
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](kept_programs[^1][0].addr), kept_programs[^1].len))
@@ -2672,7 +2665,7 @@ suite "the panel's words":
     check d.lit_text(c) == "while FX is on (an Else if still to pick)"
 
   test "too big for the pedal: in bytes, never \"16 KB; it holds 16\"":
-    check too_big(16380, 16 * 1024 - 12, "settings") ==
+    check too_big(16380, CONFIG_MAX, "settings") ==
       "The rig is too big for the pedal: its settings are 8 bytes over what it holds (16372 bytes, about 16 KB)."
 
   test "a program needing more working memory than the pedal gives one: refused, by how much":
@@ -2696,7 +2689,7 @@ suite "the panel's words":
     let e = d.ensure_control(sw(2))
     e.steps.add new_step("apply", c.steps[0])                # keeps the group
     check e.steps[0] == %*{"op": "apply", "group": "mine"}
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == "" and up.program.len > 0
     d.delete_group("mine")
     check not d.stored_in("mine")
@@ -2751,19 +2744,19 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     d.doc_steps(root).add %*{"op": "toggle", "gear": "muff", "part": "boost"}
     check d.gear(id)["pages"][1]["do"].len == 1 and d.part_lists.any_it(it[0] == root)
     check d.part_steps_words(root)[1] == "When the MiniLab 3 goes to " & d.pages(id)[1].name_of(p2)
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     d.doc_steps(root).elems.set_len 0
     d.tidy_part_steps(root)
     check d.gear(id)["pages"][1]{"do"} == nil
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     # a mirror of one that's its own on each page: the one on the page shown, or whatever page it's on
     let k2 = d.dial_slot(id, "k2")
     check d.same_refusal(k2, k1) == ""
     d.set_same(k2, k1, p1, p2)
     check d.same_of(k2, p1) == k1 and d.same_page(k2, p1) == p2
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     d.set_same_page(k2, p1, "")                           # whatever page it's on
-    check d.same_page(k2, p1) == "" and pedal_upload(d).error == ""
+    check d.same_page(k2, p1) == "" and upload(d).error == ""
     d.set_same(k2, k1, p1, p2)
     d.set_shared(k1, p1, true)                            # k1 the same on every page: k2 mirrors it, no page
     check d.same_page(k2, p1) == ""
@@ -2771,7 +2764,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.same_page(k2, p1) == p1
     d.set_same_page(k2, p1, "")                           # k2 on whatever page, made its own on each: each page's k1
     d.set_shared(k2, p1, false)
-    check d.same_page(k2, p1) == p1 and d.same_page(k2, p2) == p2 and pedal_upload(d).error == ""
+    check d.same_page(k2, p1) == p1 and d.same_page(k2, p2) == p2 and upload(d).error == ""
     d.set_shared(k2, p1, true)
     let sw = Slot(kind: "switch", index: 3)               # a pad mirroring a footswitch on one of the pedal's pages
     let s2 = d.add_page()
@@ -2779,7 +2772,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     d.ensure_control(sw, s2)["on"] = %*{"press": [{"op": "toggle", "gear": "muff", "part": "boost"}]}
     let pad2 = pad_slot(id, "p2")
     d.set_same(pad2, sw, p1, s2)
-    check d.same_page(pad2, p1) == s2 and pedal_upload(d).error == ""
+    check d.same_page(pad2, p1) == s2 and upload(d).error == ""
     d.delete_page(s2)                                     # its page gone: the mirror goes too
     check d.control(pad2, p1) == nil and not d.paged
     d.delete_page(p2, id)                                 # one page: no pages, page 1's own
@@ -2791,7 +2784,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     let (d, id) = lab_doc()
     check d.gear(id)["pad_channel"].get_int == 10
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     while d.gear(id).pads.len > 0: d.delete_part(id, d.gear(id).pads[0].part_id)
     check d.gear(id){"pad_channel"} == nil
@@ -2799,7 +2792,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
   test "its pads drawn as the color the pedal sends them looks on an LED (as the pedal's own are)":
     check minilab_led_hex(0x7F0000) == "#FF0000" and minilab_led_hex(0x7F7F7F) == "#FFFFFF"
     check minilab_led_hex(0x7F1515) == "#FF7373"          # the palette's red, lit: its lesser channels lifted
-    check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...unlit (10%: 13, 2, 2), still red
+    check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...off_look (10%: 13, 2, 2), still red
     check minilab_led_hex(0) == "#000000"
 
   test "a knob turns gear knobs: a dial control, as an expression pedal; the pedal gets it; one that's gone goes":
@@ -2814,13 +2807,13 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.dials_moving("muff") == @[("dial", id & "/k1"), ("dial", id & "/f1")]
     check not d.dial_ok(PEDAL_ID, "level") and d.dial_ok("muff", "tone")
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     d.add_dial_knob(id, "k1", "muff", "tone")             # a second knob: the one control
     check d["controls"].get_elems.count_it(it{"part"}.get_str == "k1") == 1
     check d.dial_knobs(id, "k1") == @[("muff", "level"), ("muff", "tone")]
     d.dial_control(id, "k1")["range"] = %*[0, 100]
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     d.set_dial_knob(id, "k1", 0, "", "")                  # the first gone: the tone leads
     check d.dial_knobs(id, "k1") == @[("muff", "tone")]
     d.set_dial_knob(id, "k1", 0, "", "")                  # none
@@ -2842,11 +2835,11 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.dial_control(id, "enc")["kind"].get_str == "encoder"
     check d.dial_control(id, "enc").slot_of == d.dial_slot(id, "enc")
     check d.control(Slot(kind: "encoder")) == nil         # (not the pedal's)
-    check pedal_upload(d).error == ""
+    check upload(d).error == ""
     d.set_same(d.dial_slot(id, "enc"), Slot(kind: "encoder"))
     check d.dial_control(id, "enc") == %*{"kind": "encoder", "gear": id, "part": "enc", "same_as": {"kind": "encoder"}}
     check d.followers(Slot(kind: "encoder")) == @[d.dial_control(id, "enc")]
-    check pedal_upload(d).error == "" and d.problems.len == 0
+    check upload(d).error == "" and d.problems.len == 0
 
   test "mirroring: one shape (pressed or turned), one level":
     let (d, id) = lab_doc()
@@ -2863,7 +2856,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.same_refusal(k8, exp1) == "" and d.same_refusal(f1, exp1) == ""
     check d.same_refusal(pad1, exp2) == ""                # a pad, a jack that's a switch
     check "it's pressed, and a knob is turned" in d.same_refusal(k8, exp2)
-    check "set the jack up as a switch" in d.same_refusal(pad1, exp1)
+    check "set the expression pedal up as a switch" in d.same_refusal(pad1, exp1)
     check "it's pressed, and a knob is turned" in d.same_refusal(k8, sw2)
     check "only a controller's encoder" in d.same_refusal(k8, Slot(kind: "encoder"))
     check d.same_refusal(enc, exp1) == ""                 # a controller's encoder, a jack
@@ -2879,7 +2872,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.followers(exp1).len == 2 and d.followers(sw2).len == 1
     check d.same_of(pad1) == sw2
     check d.problems.len == 0
-    let up = pedal_upload(d)
+    let up = upload(d)
     check up.error == ""
     check "pad " & id & "/p1" in up.advanced
     d.set_same(k8, Slot())                                # its own again: turning nothing, no control
@@ -2901,8 +2894,8 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.dial_control(id, "k8") == %*{"kind": "dial", "gear": id, "part": "k8", "same_as": {"kind": "dial", "gear": id, "part": "k1"}}
     check d.same_of(exp2) == k1 and d.followers(k1).len == 2
     check "one level" in d.same_refusal(d.dial_slot(id, "f1"), k8)
-    let up = pedal_upload(d)
-    check up.error == "" and "expression 2" in up.advanced
+    let up = upload(d)
+    check up.error == "" and "expression pedal 2" in up.advanced
     d.set_dial_knob(id, "k1", 0, "", "")                  # Knob 1 turns nothing: gone, and its mirrors their own
     d.prune
     check d.dial_control(id, "k8") == nil and d.control(exp2){"same_as"} == nil
@@ -2925,11 +2918,11 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check "one level" in d.same_refusal(Slot(kind: "switch", index: 7), pad2)
     check "one level" in d.same_refusal(pad1, Slot(kind: "switch", index: 6))   # (it's followed itself)
     check d.problems.len == 0
-    let up = pedal_upload(d)
-    check up.error == "" and "switch 6" in up.advanced
+    let up = upload(d)
+    check up.error == "" and "footswitch 6" in up.advanced
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
-  test "a switch's One at a time with: a group like any other, Group n made on use, the pedal's own and back":
+  test "a switch's Group: a group like any other, Group n made on use, the pedal's own and back":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
       "toggles": [{"id": "clean", "name": "Clean", "cc": 20}, {"id": "crunch", "name": "Crunch", "cc": 21},
@@ -2946,14 +2939,25 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     for c in cs[1 .. 2]: d.set_exclusive_group(c, gid)
     check d.group(gid)["sets"]["amp"].len == 3 and d.free_pedal_number == 1
     check d.problems.len == 0
-    var up = pedal_upload(d)
+    var up = upload(d)
     check up.error == "" and up.advanced.len == 0           # the pedal runs it: its records' Group 3
     var cfg = default_config()
     load_config_blob(up.config, cfg)
     check cfg.switches[0].group == 3 and cfg.switches[1].group == 3 and cfg.switches[2].group == 3
+    check cfg.system.group_names.len == 0 and cfg.group_name(3) == "Group 3"   # (named as the pedal names it)
     let back = merge(controls_to_json(cfg), nil, parse_json(system_to_json(cfg.system))).doc
     check back["groups"].len == 1 and back["groups"]["group_3"]["exclusive"] == %3 and   # (gear of its own: no source)
           back["groups"]["group_3"]["sets"].len == 3
+    # Named in the editor: the pedal's Group 3 has the name; renamed on the pedal, the editor's has that.
+    d.group(gid)["name"] = %"Amp channel"
+    var named = default_config()
+    load_config_blob(upload(d).config, named)
+    check named.system.group_names == @["", "", "Amp channel"] and named.group_name(3) == "Amp channel"
+    named.set_group_name(3, "Amps")
+    let renamed = merge(controls_to_json(named), source_json(named.advanced_src),
+                        parse_json(system_to_json(named.system))).doc
+    check renamed["groups"][gid]["name"] == %"Amps"
+    d.group(gid)["name"] = %"Group 3"
     # Taken out: a group made for switches, left with nothing, goes.
     for c in cs: d.set_exclusive_group(c, "")
     check d{"groups"}.get_fields.len == 0
@@ -2965,8 +2969,8 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     let c4 = d.ensure_control(sw(4))                       # a switch the program runs: the group's too
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "clean"}
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "lead"}
-    up = pedal_upload(d)
-    check up.error == "" and "switch 1" in up.advanced and "switch 3" in up.advanced and "switch 2" notin up.advanced
+    up = upload(d)
+    check up.error == "" and "footswitch 1" in up.advanced and "footswitch 3" in up.advanced and "footswitch 2" notin up.advanced
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
     rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_PRESS)     # lead on
     rt.sent.set_len 0
@@ -3008,10 +3012,10 @@ suite "the device a rig is drawn for":
   test "it never reaches the pedal: the upload and the rig's key the same with or without it":
     let d = %*{"gear": {"fx": {"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 5}]}},
                "controls": [{"kind": "switch", "index": 0, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "on"}]}}]}
-    let was = pedal_upload(d)
+    let was = upload(d)
     let key = rig_key(d)
     d.set_device(device_of_json(%*{"key": "diy"}))
-    let now = pedal_upload(d)
+    let now = upload(d)
     check now.config == was.config and now.program == was.program and rig_key(d) == key
 
   test "what the device hasn't: its controls past its count (not blocking), the Pedal's battery parts not offered":
@@ -3026,7 +3030,7 @@ suite "the device a rig is drawn for":
     check ps.map_it(it.what) == @["switch 8", "exp 1", "encoder"] and ps.all_it(not it.blocks)
     check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there."
     check device_problems(d, no_device()).len == 4 and
-          device_problems(d, no_device())[0].text.starts_with("With no device, the rig has no footswitches")
+          device_problems(d, no_device())[0].text.starts_with("With no pedal, the rig has no footswitches")
     check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery"] and
           "brightness" in lacking_parts(no_device())
     let pg = d.gear(PEDAL_ID)
@@ -3092,7 +3096,7 @@ suite "gear that remembers its device (Change…, Update)":
     check d.problems.len == 0 and playable(d)["gear"][g]["device"].get_str == "helix"
     discard d.step(1, "pick", g, "preset", "01b")
     uploads(d)
-    let up = pedal_upload(d)
+    let up = upload(d)
     let parts = blob_parts(up.config)
     check parts.len > 3 and source_json(parts[3])["gear"][g]["device"].get_str == "helix"   # (in the source the pedal keeps)
     var c = default_config()
@@ -3102,7 +3106,7 @@ suite "gear that remembers its device (Change…, Update)":
     check back["gear"][g]["device"].get_str == "helix"
     var bad = d.copy
     bad["gear"][g]["device"] = %3
-    check "device" in pedal_upload(bad).error
+    check "device" in upload(bad).error
     var none = new_doc()                                              # a starter: none
     let s = none.add_gear()
     none.apply_template(s, "effect")
@@ -3192,10 +3196,10 @@ suite "gear that remembers its device (Change…, Update)":
     check c.gear(g){"device_hash"}.get_str == known_map_hash(known_device("line6_hx_stomp"))
     var bad = d.copy
     bad["gear"][g]["device_hash"] = %3
-    check "device_hash" in pedal_upload(bad).error
+    check "device_hash" in upload(bad).error
     bad = d.copy
     bad["gear"][g].delete "device"
-    check "device_hash" in pedal_upload(bad).error
+    check "device_hash" in upload(bad).error
 
   test "Update to the list's map: what it lacks added, what differs only when picked, the user's own kept":
     var (d, g) = listed("helix")

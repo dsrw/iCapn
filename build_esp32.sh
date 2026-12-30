@@ -9,7 +9,7 @@
 #
 # The board: ICAP_BOARD=s3_devkitc (the default) or s3_supermini
 # (src/icaptain/boards.nim). One sdkconfig serves both (no PSRAM, 4 MB flash).
-# Extra Nim switches: NIM_EXTRA (e.g. -d:rules_demo). ICAP_QEMU=1 builds the
+# Extra Nim switches: NIM_EXTRA. ICAP_QEMU=1 builds the
 # image the QEMU test boots (sim/esp32_qemu_selftest.mjs) into
 # esp32/build/qemu-<board>: the same Nim, with no USB, BLE or RMT under the
 # emulator (MIDI on UART1 instead: esp32/sdkconfig.qemu, ICAP_QEMU in esp32/main/*.c).

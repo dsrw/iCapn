@@ -52,9 +52,12 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_PALETTE: "Palette"
   of SC_SYSTEM: "System"
   of SC_RIG: (if cfg.system.name.len > 0: cfg.system.name else: "Rig")   # the rig's name
-  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" elif ui.kbd.page_name: "Page name" else: "Label")
+  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" elif ui.kbd.page_name: "Page name"
+                   elif ui.kbd.group_name: "Group name" else: "Label")
   of SC_PAGES: "Pages"
   of SC_PAGE: cfg.page_str(ui.page_pick)
+  of SC_GROUPS: "Groups"
+  of SC_GROUP: cfg.group_name(ui.group_pick)
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
   of SC_COLOR_PICK: "Pick color"
   of SC_CONFIRM: "Confirm"
@@ -327,7 +330,7 @@ proc list_screen(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
   ## for). Must match model.items(): omitting one renders it blank.
   s in {SC_SETUP, SC_RIG, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_SAVED_RIGS, SC_SAVED_RIG,
-        SC_PAGES, SC_PAGE,
+        SC_PAGES, SC_PAGE, SC_GROUPS, SC_GROUP,
         SC_COLOR_DETAIL, SC_CUSTOM, SC_CONTROL_LIST, SC_LEARN_GEAR}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
@@ -797,9 +800,9 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       # The cell mirrors the switch's LED, not its on/off flag: a momentary
       # switch's LED follows the host echo.
       # The fill is the color as the screen shows a brightness (`screen_of`:
-      # an unlit color stays visibly colored); any fill darker than the cell
+      # an off color stays visibly colored); any fill darker than the cell
       # gray uses the gray, so the cell never vanishes into the black screen.
-      # A standard switch unlit labels itself in its lit color.
+      # A standard switch off labels itself in its lit color.
       var fill: Color
       var label: string
       var ink = Color()
@@ -812,8 +815,8 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
         let swc = eng.rec(i)
         let pal = eng.config.palette
         if swc.send_mode notin {SEND_PAD, SEND_DISABLED} and pal.valid_index(swc.color) and
-           eng.sw[i].rgb == pal.look(swc.unlit_shade(eng.config.system.unlit_level)):
-          ink = pal.screen_of(swc.lit_shade)
+           eng.sw[i].rgb == pal.look(swc.off_shade(eng.config.system.off_level)):
+          ink = pal.screen_of(swc.on_shade)
           lit_ink = not ink.dark_ink
       let gray = max(fill.r, max(fill.g, fill.b)) < max(HEADER_GRAY.r, max(HEADER_GRAY.g, HEADER_GRAY.b))
       v.cells[i].box.bg(if gray: HEADER_GRAY else: fill)

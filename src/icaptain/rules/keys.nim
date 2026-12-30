@@ -37,7 +37,7 @@ const
                    k("timers", SH_LIST, "timer"), k"hold_ms",
                    k("display", SH_OBJ, "display"), k"palette",
                    k"editor"]),     # (the editor's own notes, §5a: never lowered, never read here)
-    ("display", @[k"switches", k"status", k"log_midi", k"unlit"]),
+    ("display", @[k"switches", k"status", k"log_midi", k"off_level"]),
     # gear (§2) and the Pedal (§4)
     ("gear", @[k"name", k"channel", k"follows", k("toggles", SH_LIST, "toggle"), k("lists", SH_LIST, "list"),
                k("knobs", SH_LIST, "knob"), k("actions", SH_LIST, "action"), k("pads", SH_LIST, "pad"),
@@ -99,10 +99,10 @@ const
     ("knob ref", @[k"gear", k"part"]),
     ("option ref", @[k"option", k"part"]),
     # lights (§5), by form
-    ("light when", @[k("when", SH_EXPR), k("color", SH_COLOR), k"level", k("unlit", SH_COLOR),
+    ("light when", @[k("when", SH_EXPR), k("color", SH_COLOR), k"level", k("off", SH_COLOR),
                      k("elif", SH_LIST, "light elif")]),
     ("light elif", @[k("when", SH_EXPR), k("color", SH_COLOR), k"level"]),
-    ("light while", @[k"while", k("color", SH_COLOR), k"level", k("unlit", SH_COLOR)]),
+    ("light while", @[k"while", k("color", SH_COLOR), k"level", k("off", SH_COLOR)]),
     ("light by", @[k("by", SH_OBJ, "option ref"), k("colors", SH_BY_COLORS), k"labels", k("else", SH_COLOR)]),
     ("light pad", @[k"pad", k"part"]),
     ("light color", @[k("color", SH_COLOR), k"level"]),

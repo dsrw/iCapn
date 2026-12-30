@@ -33,7 +33,7 @@ Note Off (velocity 0). A pad switch is momentary: nothing is remembered.
 Pulsing and blinking keep time with the MIDI clock coming in (24 ticks a
 quarter note; Start puts the beat's first tick on the next tick); with no
 clock, or none for half a second, 120 BPM. The color is shown at the
-pedal's brightness; the rig's unlit brightness and palette don't apply.
+pedal's brightness; the rig's off brightness and palette don't apply.
 Before the computer sends a color, the pad is dark; its label still shows.
 
 ### Defaults

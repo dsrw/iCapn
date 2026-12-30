@@ -21,7 +21,7 @@ const PAGED_RIG = """{"icapn": 1, "name": "Paged",
      "light": {"when": {"on": "rev", "part": "on"}, "color": 4}},
     {"kind": "switch", "index": 9, "label": "FX",
      "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]},
-     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "color": 5, "unlit": "off"}},
+     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "color": 5, "off": "off"}},
     {"kind": "switch", "index": 10, "label": "PAGE",
      "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}, "light": 8}]}"""
 
@@ -32,7 +32,9 @@ proc paged_split(text = PAGED_RIG): Split =
   document.split(std_json.parse_json(text), std_json.parse_json(controls_to_json(default_config())))
 
 proc paged_config(text = PAGED_RIG): Config =
-  let (_, blob) = default_upload(std_json.parse_json(text))
+  let up = upload(std_json.parse_json(text))
+  check up.error == ""
+  let blob = up.config
   result = default_config()
   check load_config_blob(blob, result)
 
@@ -65,7 +67,7 @@ suite "pages on the pedal: the config":
     check c.on_page(2, 0).send_mode == SEND_DISABLED           # no control on that page: inert
     check not c.switches[1].paged and c.on_page(2, 1).cc == 22  # the same on every page
     check c.switches[8].send_mode == SEND_GO_PAGE and c.switches[8].to_page == 1 and
-          c.switches[8].color == 5 and c.switches[8].unlit_level == 0
+          c.switches[8].color == 5 and c.switches[8].off_level == 0
     check c.switches[9].send_mode == SEND_NEXT_PAGE and c.switches[9].color == 8
 
   test "merge brings the pages back, and they split the same again":
@@ -99,7 +101,10 @@ suite "pages on the pedal: core0":
     discard app_rules_reset()
     Hal.init(STD10).flash_clear()
     var app = booted(STD10, default_config())
-    let (prog, blob) = default_upload(paged_config().merged)   # (as the editor has it)
+    let up = upload(paged_config().merged)   # (as the editor has it)
+    check up.error == ""
+    let prog = up.program
+    let blob = up.config
     check prog.len == 0
     discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
     discard app.out_frames()
@@ -126,7 +131,10 @@ suite "pages on the pedal: core0":
     std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "fx", "label": "MAIN",
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "main"}]},
       "light": {"while": "down", "color": 2}}))
-    let (prog, blob) = default_upload(d)
+    let up = upload(d)
+    check up.error == ""
+    let prog = up.program
+    let blob = up.config
     check prog.len > 0
     discard app.send_all(host_frames(TARGET_RULES, prog))
     discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
@@ -142,6 +150,28 @@ suite "pages on the pedal: core0":
     app.hal.sw_down[2] = false; discard app.tick()
     check app.rules.rt.page == 0 and app.page == 0
 
+  test "an encoder the program runs, its use Page: a page a detent, stopping at the ends (FIRMWARE-CHANGES 108)":
+    # Its push has steps of its own, so the program runs it, turns and all.
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = booted(STD10, default_config())
+    var d = std_json.parse_json(PAGED_RIG)
+    std_json.add(d["controls"], std_json.`%*`({"kind": "encoder", "turn": "page",
+      "on": {"press": [{"op": "send", "midi": [{"cc": 98, "value": 1}], "channel": 3}]}}))
+    let up = upload(d)
+    check up.error == ""
+    discard app.send_all(host_frames(TARGET_RULES, up.program))
+    discard app.send_all(host_frames(TARGET_CONFIG, up.config.to_bytes))
+    discard app.out_frames()
+    check app.rules_on and app.engine.config.encoder.advanced and app.engine.config.system.encoder_use == EU_PAGE
+    check app.page == 0
+    app.hal.enc_delta = 1; discard app.tick()
+    check app.page == 1 and app.rules.rt.page == 1
+    app.hal.enc_delta = 5; discard app.tick()
+    check app.page == 2 and app.rules.rt.page == 2            # (it stops at the last)
+    app.hal.enc_delta = -2; discard app.tick()
+    check app.page == 0 and app.rules.rt.page == 0            # two detents, two pages
+
   test "editing a switch's knobs ends when the pedal goes to another page":
     # Switch 3 edits the delay's knobs on Main; on Effects it turns the drive on and off.
     discard app_rules_reset()
@@ -154,7 +184,10 @@ suite "pages on the pedal: core0":
       "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}]}))
     std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "fx", "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}}))
-    let (prog, blob) = default_upload(d)
+    let up = upload(d)
+    check up.error == ""
+    let prog = up.program
+    let blob = up.config
     discard app.send_all(host_frames(TARGET_RULES, prog))
     discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
     discard app.out_frames()
@@ -286,7 +319,9 @@ suite "exclusive groups":
           $groups["group_2"]["exclusive"] == "2"
     check splits_back(c)
     # Through the pedal with its source (as the editor reads it): the rig's own names and gear.
-    let (_, blob) = default_upload(std_json.parse_json(GROUPED_RIG))
+    let up = upload(std_json.parse_json(GROUPED_RIG))
+    check up.error == ""
+    let blob = up.config
     var cfg = default_config()
     check load_config_blob(blob, cfg)
     let back = document.merge(controls_to_json(cfg), document.source_json(cfg.advanced_src),
@@ -305,7 +340,7 @@ suite "exclusive groups":
     var d = std_json.parse_json(GROUPED_RIG)
     std_json.add(d["controls"][0]["on"]["press"], std_json.`%*`({"op": "toggle", "gear": "d", "part": "on"}))
     let sp = document.split(d, std_json.parse_json(controls_to_json(default_config())))
-    check sp.advanced == @["switch 1", "switch 2", "switch 3", "switch 4"] and sp.program.len > 0
+    check sp.advanced == @["footswitch 1", "footswitch 2", "footswitch 3", "footswitch 4"] and sp.program.len > 0
 
   test "Group in a switch's menu: none, 1..8; read back the same":
     var cfg = paged_config(GROUPED_RIG)

@@ -41,7 +41,13 @@ Two layers (see memory `icaptain-binding-layers`):
   `nim c -r --hints:off tests/test_rules.nim` (kept separate: it imports the
   reference engine, whose names clash with the firmware's). A control run as the
   pedal's record and as the program must do the same: `tests/test_both_ways.nim`
-  (in `test_all`; `BOTH_WAYS_N=1000` for more random rigs).
+  (in `test_all`; `BOTH_WAYS_N=1000` for more random rigs, `BOTH_WAYS_SEED` for others: a
+  failing one names its seed). The host HAL's clock (`hal_sim`) moves only when a test moves it,
+  never with real time, so the Nim tests time the same on a slow machine.
+  The simulator's self-tests, as CI runs them (`.github/workflows/ci.yml`: a build job, then
+  jobs side by side): `node sim/run_tests.mjs` (`--fast`, the default: the engine tests;
+  `--chrome` the editor's; `--slow` updates, the heap, lockstep; `--match` the emulator against
+  rp2040js; `--all`; names to pick some; `--list`). It says what each needs when it's missing.
 - Rules: a whole-pedal document (standard + advanced controls, `UNIFIED-CONFIG.md`)
   goes to the pedal as a config plus a program. `tools/rulesc.nim` compiles a
   tree, or `split`s a document against the pedal's config (`build/icapn-upload
@@ -53,7 +59,8 @@ Two layers (see memory `icaptain-binding-layers`):
   editor (`web/editor/app/`, Nim with Karax (vendored in `web/vendor/karax`), design in
   `ADVANCED-EDITOR.md`) is tested by `nim c -r --hints:off tests/test_editor_model.nim` (its
   document model runs natively); `web/editor/index.html` is an internal text editor for the
-  document (`?dev` on the editor links to it; never point users at it). The pedal drawing
+  document (`?dev` on the editor links to it; never point users at it; its `icapn.js` and
+  `examples.js` are build.sh's, not in git). The pedal drawing
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
@@ -132,15 +139,14 @@ Two layers (see memory `icaptain-binding-layers`):
   default, so the firmware runs dual-core as on silicon (`ICAP_SIM_DUAL=0`, `?dual=0`: one
   core; `sim/bench_dual.sh` times both). With one core it must match stock rp2040js
   (`ICAP_SIM_ENGINE=js`): the hashes of `node sim/emu_bench.mjs --nemu` and
-  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
-  ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
+  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`.
   A second engine, the host engine (`sim/host/`, built by `sim/host/build.sh`, which
   `sim/web/build.sh` runs), emulates no CPU: the firmware's own code built to wasm over
   `hal/hal_host.nim` (`-d:sim_host`), both cores' passes taken in turn in one thread, for
   boards on other chips, and the editor's. `?engine=host` on the sim page (the editor's default),
   `ICAP_SIM_ENGINE=host` for node tools; `node sim/host/compare.mjs` checks it against the
   emulator. It has no heap or stack limits of the pedal's: the editor refuses a rig bigger than
-  the pedal's flash regions (`web/editor/app/check.nim`), and `upload_heap_selftest` checks on
+  the pedal's flash regions (`src/icaptain/rules/upload.nim`), and `upload_heap_selftest` checks on
   the emulator that rigs that size fit the pedal's heap.
   Mirror mode (`MIRROR.md`: core1 alone, replaying a recorded pedal) is checked by
   `node sim/host/mirror_selftest.mjs`. It doesn't model
@@ -206,7 +212,7 @@ Two layers (see memory `icaptain-binding-layers`):
   human-facing docs.
 - **Palette:** colors only (hues at full brightness), numbered 1..126 as shown;
   0 is "none" and there's no black entry. Brightness is where a color is used:
-  a switch lit at 100%, unlit at the rig's unlit brightness (10% default)
+  a switch on at 100%, off at the rig's Off brightness (10% default)
   unless it says (`Shade`, `models/palette.nim`). (The UI prototype used a
   0-based array displaying `i+1`.)
 - **Dim colors:** low brightnesses are floored so they stay visibly colored

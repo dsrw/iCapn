@@ -93,16 +93,16 @@ suite "the pedal's own switches":
     app.down(0)
     check app.sent == @[program_change(2, 10)]
 
-  test "a toggle flips, lit while on; unlit, its color at the rig's unlit brightness":
+  test "a toggle flips, lit while on; off, its color at the rig's off brightness":
     var c = clovis_comet()
     c.switches[0].send_mode = SEND_TOGGLE
     c.switches[0].feedback_mode = FB_AUTO
     var app = pedal_of(c)
     app.tap(0)
-    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].lit_shade)
+    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].on_shade)
     app.tap(0)
     check not app.sw_on(0) and
-          app.look(0) == app.shade_look(shade(c.switches[0].color, c.system.unlit_level))
+          app.look(0) == app.shade_look(shade(c.switches[0].color, c.system.off_level))
 
   test "the gear's feedback: its on value on, its off value off, any other ignored":
     var c = clovis_comet()
@@ -112,7 +112,7 @@ suite "the pedal's own switches":
     app.heard(cc(1, 1, 42))
     check not app.sw_on(0)
     app.heard(cc(1, 1, 127))
-    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].lit_shade)
+    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].on_shade)
     app.heard(cc(1, 1, 42))
     check app.sw_on(0)
     app.heard(cc(1, 1, 0))
@@ -315,6 +315,21 @@ suite "the pedal's own pads (PADS.md)":
     check app.look(1) == pack_look(0x0000FF, 65) and app.look(0) == pack_look(0x00FF00, 10)
     app.heard(cc(10, 36, 5))                     # a CC on the number: not a color
     check app.look(0) == pack_look(0x00FF00, 10)
+
+  test "pads on pages: each its own color, taken whatever page shows (FIRMWARE-CHANGES 108)":
+    var c = paged_config()
+    c.switches[0].send_mode = SEND_PAD
+    c.switches[0].pad = pad_addr(false, 1)                  # Main: A1 (36)
+    c.pages[1].switches[0].send_mode = SEND_PAD
+    c.pages[1].switches[0].pad = pad_addr(true, 7)          # Effects: B7 (50)
+    var app = pedal_of(c)
+    app.heard(note_on(7, 36, 5))                            # Main's: red
+    app.heard(note_on(4, 50, 45))                           # Effects', while Main shows: blue
+    check app.look(0) == pack_look(0xFF0000, 100)
+    check app.go_page(1) and app.look(0) == pack_look(0x0000FF, 65)
+    app.heard(note_on(3, 36, 0))                            # Main's dark, while Effects shows
+    check app.look(0) == pack_look(0x0000FF, 65)
+    check app.go_page(0) and app.look(0) == 0
 
   test "velocity 0, or a note off on any channel, turns it dark":
     var app = pedal_of(pad_config())

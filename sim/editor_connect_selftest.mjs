@@ -279,7 +279,7 @@ async function scenario(engine, base) {
     // An edit here reaches the pedal: the home screen's switches (a rig setting).
     const fp0 = await ev(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint)`);
     await ev(`window.__sendingSeen = false; window.__sendingLook = setInterval(() => { if (document.querySelector('.sending')) __sendingSeen = true; }, 10); 1`);
-    await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Switches'); l.querySelector('input').click(); return 1; })()`);
+    await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Footswitches'); l.querySelector('input').click(); return 1; })()`);
     const moved = await until(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint !== ${JSON.stringify(fp0)})`, 30000);
     check('an edit here goes to the pedal', moved);
     check('..."Sending…" while it goes, then not', await ev(`__sendingSeen`) && await until(`!document.querySelector('.sending')`, 5000));
@@ -309,8 +309,8 @@ async function scenario(engine, base) {
     const P = '__pedal.sim';
     const run = async (js, ms) => { await ev(`${js}; 1`); await sleep(ms); };
     await run(`${P}.encoderDown()`, 1700); await run(`${P}.encoderUp()`, 400);
-    // Setup, open Rig, turn to its Switches and toggle it (a rig setting).
-    for (const [act, ms] of [['push', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['push', 0]]) {
+    // Setup, open Rig, turn to its Footswitches and toggle it (a rig setting).
+    for (const [act, ms] of [['push', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['push', 0]]) {
       if (act === 'push') { await run(`${P}.encoderDown()`, 100); await run(`${P}.encoderUp()`, 300); }
       else await run(`${P}.encoderTurn(1, 1)`, 300);
     }
@@ -498,8 +498,8 @@ async function device(base) {
     await until(`!!document.querySelector('.pedalconn')`, 20000);
     if (await ev(`!!document.querySelector('.dialog')`)) await ev(`__t.click('.dialog .choice')`);   // (whichever: the drawing's the point)
     check('connected to a SuperMini: drawn as one (six switches, no jacks or encoder, its name)',
-          await until(`${sws} === 6 && !document.querySelector('#left .encctl') && /SuperMini/.test(__t.text('#left .pedalhead h6'))`, 20000),
-          JSON.stringify(await ev(`[${sws}, __t.text('#left .pedalhead h6'), __t.text('.dialog'), __t.text('.notice')]`)));
+          await until(`${sws} === 6 && !document.querySelector('#left .encctl') && /SuperMini/.test(__t.text('#left .devmenu'))`, 20000),
+          JSON.stringify(await ev(`[${sws}, __t.text('#left .devmenu'), __t.text('.dialog'), __t.text('.notice')]`)));
     const kept = `(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)).editor?.board?.key ?? ''; })()`;
     check('...kept with the rig', await until(`${kept} === 's3_supermini'`, 5000), await ev(kept));
     await ev(`__t.click('.pedalconn button')`);

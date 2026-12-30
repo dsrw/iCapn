@@ -31,7 +31,7 @@ type
     page: int              ## the page memory (-1: one page)
     pages: int
     on_mem: seq[seq[int]]  ## per page, per switch: the memory that's it on (-1: none)
-    pad_mem: seq[int]      ## per switch: the color its host last sent it (-1: not a pad)
+    pad_mem: seq[seq[int]] ## per page, per switch: the color its host last sent it (-1: not a pad)
     down_mem: seq[int]     ## per paged switch: the page its press went to (-1: none)
     sends: seq[seq[int]]   ## per page, per switch: the code sending what it is now (on or off), a
                            ## subroutine (`OP_CALL`) its press, group, resync and the editor's steps call
@@ -232,14 +232,14 @@ proc light(b: var Builder, cfg: Config, k, i: int) =
   ## Pushes its color now (`palette.look`).
   let s = cfg.on_page(k, i)
   let pal = cfg.palette
-  let lit = pal.look(s.lit_shade)
-  let unlit = pal.look(s.unlit_shade(cfg.system.unlit_level))
+  let lit = pal.look(s.on_shade)
+  let off = pal.look(s.off_shade(cfg.system.off_level))
   template pick(b: var Builder) =
-    # (the condition on the stack: unlit, else lit)
-    b.op(OP_MAP_WIDE, 2, (unlit shr 16) and 0xFFFF, unlit and 0xFFFF, (lit shr 16) and 0xFFFF, lit and 0xFFFF)
+    # (the condition on the stack: off, else lit)
+    b.op(OP_MAP_WIDE, 2, (off shr 16) and 0xFFFF, off and 0xFFFF, (lit shr 16) and 0xFFFF, lit and 0xFFFF)
   case s.send_mode
   of SEND_PAD:
-    b.op(OP_PUSH, -2); b.op(OP_GET, b.pad_mem[i]); b.op(OP_SUB)   # (`pad.pad_code`)
+    b.op(OP_PUSH, -2); b.op(OP_GET, b.pad_mem[k][i]); b.op(OP_SUB)   # (`pad.pad_code`)
   of SEND_DISABLED: b.op(OP_PUSH, 0)
   of SEND_NEXT_PAGE, SEND_PREV_PAGE: b.wide(lit)
   of SEND_GO_PAGE:
@@ -341,7 +341,7 @@ proc compile_standard*(cfg: Config, editor: Program): seq[uint8] =
     for pg in cfg.pages: ids.add pg.id
     b.page = b.memory("page", ST_ENUM, 0, b.pages - 1, 0, b.names(ids))
   b.on_mem = new_seq[seq[int]](b.pages)
-  b.pad_mem = new_seq[int](n)
+  b.pad_mem = new_seq[seq[int]](b.pages)
   b.down_mem = new_seq[int](n)
   for p in 0 ..< b.pages:
     b.on_mem[p] = new_seq[int](n)
@@ -355,14 +355,22 @@ proc compile_standard*(cfg: Config, editor: Program): seq[uint8] =
       if s.turns or s.send_mode == SEND_PAD:
         let at = if cfg.paged(i): "@" & cfg.pages[p].id else: ""
         b.on_mem[p][i] = b.memory("sw" & $(i + 1) & at & ":" & switch_sig(s), ST_BOOL, 0, 1, 0)
+  for p in 0 ..< b.pages:
+    b.pad_mem[p] = new_seq[int](n)
+    for i in 0 ..< n:
+      b.pad_mem[p][i] = -1
+      if cfg.switches[i].advanced: continue
+      if p > 0 and not cfg.paged(i):
+        b.pad_mem[p][i] = b.pad_mem[0][i]
+        continue
+      let s = cfg.on_page(p, i)
+      if s.send_mode == SEND_PAD:                # (a paged one's own on each page, as its on)
+        let at = if cfg.paged(i): "@" & cfg.pages[p].id else: ""
+        b.pad_mem[p][i] = b.memory("pad" & $(i + 1) & at & ":" & switch_sig(s), ST_INT, 0, 2047, 0)
   for i in 0 ..< n:
-    b.pad_mem[i] = -1
     b.down_mem[i] = -1
-    if cfg.switches[i].advanced: continue
-    for p in 0 ..< b.pages:
-      if cfg.on_page(p, i).send_mode == SEND_PAD and b.pad_mem[i] < 0:
-        b.pad_mem[i] = b.memory("pad" & $(i + 1) & ":" & switch_sig(cfg.on_page(p, i)), ST_INT, 0, 2047, 0)
-    if cfg.paged(i): b.down_mem[i] = b.memory("down" & $(i + 1), ST_INT, 0, b.pages - 1, 0)
+    if not cfg.switches[i].advanced and cfg.paged(i):
+      b.down_mem[i] = b.memory("down" & $(i + 1), ST_INT, 0, b.pages - 1, 0)
   # Each record's messages for what it is now (`sends`).
   b.sends = new_seq[seq[int]](b.pages)
   for p in 0 ..< b.pages:
@@ -399,25 +407,21 @@ proc compile_standard*(cfg: Config, editor: Program): seq[uint8] =
   var ch_base = @[0]
   for c in 0 ..< 16: ch_base.add c * 128
   for i in 0 ..< n:
-    if b.pad_mem[i] < 0: continue
     for p in 0 ..< (if cfg.paged(i): b.pages else: 1):
+      let m = b.pad_mem[p][i]
+      if m < 0: continue
       let s = cfg.on_page(p, i)
-      if s.send_mode != SEND_PAD: continue
       # Its host's color message (PADS.md): a note on, any channel (how it shows), on
-      # its note, while it shows; velocity 0 or a note off darkens it.
+      # its note, whatever page shows (a pad on another page shows it when it's back);
+      # velocity 0 or a note off darkens it.
       let at = b.here
-      var other = -1
-      if cfg.paged(i):
-        b.op(OP_GET, b.page); b.op(OP_PUSH, p); b.op(OP_EQ)
-        other = b.jump(OP_JZ)
       b.op(OP_INPUT, ord(IK_VALUE))
       let dark = b.jump(OP_JZ)
       b.op(OP_INPUT, ord(IK_CHANNEL)); b.op(OP_MAP, ch_base.len)
       for x in ch_base: b.code.add int16(x)
-      b.op(OP_INPUT, ord(IK_VALUE)); b.op(OP_ADD); b.op(OP_SET, b.pad_mem[i]); b.op(OP_RET)
+      b.op(OP_INPUT, ord(IK_VALUE)); b.op(OP_ADD); b.op(OP_SET, m); b.op(OP_RET)
       b.land(dark)
-      b.op(OP_PUSH, 0); b.op(OP_SET, b.pad_mem[i])
-      if other >= 0: b.land(other)
+      b.op(OP_PUSH, 0); b.op(OP_SET, m)
       b.op(OP_RET)
       b.inbound.add [ord(IE_NOTE), 0, pad_note(s.pad), at, -1]
   # The encoder and its push.

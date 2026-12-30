@@ -75,6 +75,11 @@ const
   RULES_REGION*   = 16 * 1024
   CONFIG_OFFSET*  = 0x1FC000'u32   ## the config (hal/pico/flash.nim)
   CONFIG_REGION*  = 16 * 1024
+  REGION_HEAD*    = 12             ## each region's header: magic, length, FNV-1a (hal/pico/flash.nim)
+  PROGRAM_MAX*    = RULES_REGION - REGION_HEAD
+    ## The most program a pedal stores, and so takes over SysEx, keeps in a saved
+    ## rig or lets the editor send (`rules/upload`); every engine holds to it.
+  CONFIG_MAX*     = CONFIG_REGION - REGION_HEAD   ## ...and the most config blob
   RECORD_LEN*     = 0x100'u32      ## 256 B = one flash page
   RECORDS_PER_META* = META_LEN div RECORD_LEN ## 16
   TRIAL_LIMIT*    = 3'u32          ## boots a new firmware gets to confirm itself before it's reverted

@@ -1,7 +1,24 @@
-# Build everything and run every test on the work branch (no deploy): host and
-# rules tests, the editor's, the firmware, the Nim emulator (wasm, with
-# wasi-sdk), the simulator's self-tests (with two emulated cores and one), and
-# the emulator against stock rp2040js (output hashes and a short fuzz).
+# Build everything and run every test on the work branch (no deploy), in jobs
+# side by side:
+#   host-tests      the Nim tests: tests/test_all, test_rules, test_editor_model
+#   build           the firmware, rulesc, the emulator and the host engine (wasm,
+#                   with wasi-sdk), the simulator page and the editor; packed as
+#                   one artifact for the test jobs
+#   firmware-extra  the firmware dfu_selftest updates from and to: the 704 KB
+#                   slots' build, and two earlier commits' (sim/old_firmware.sh,
+#                   cached by commit)
+#   sim             node sim/run_tests.mjs --fast --match: the simulator's
+#                   self-tests on both engines (two emulated cores and one),
+#                   and the emulator against stock rp2040js
+#   sim-slow, dfu   --slow, on three runners: firmware updates (dfu_selftest,
+#                   in two), the heap at the biggest rigs, the mirror in
+#                   lockstep with the uf2
+#   editor          --chrome: the editor's self-tests in headless Chrome
+# sim/run_tests.mjs holds the list (people run the same). Not run here:
+# sim/esp32_qemu_selftest.mjs (Espressif's QEMU and ESP-IDF 5.5), the apple/
+# tests (Xcode: apple/tests/run.sh, swift test in apple/TunerKit and
+# apple/EngineKit), and the measurements (host/compare.mjs, mirror_perf.mjs,
+# bench_dual.sh); real hardware never.
 name: CI
 
 on:
@@ -19,56 +36,21 @@ concurrency:
 
 env:
   NIM_VERSION: 2.4.0
+  # Arm only publishes some releases for Linux; 15.3.rel2 (used locally) isn't one.
   ARM_GCC: 15.2.rel1
   PICO_SDK_VERSION: 2.1.1
   WASI_SDK: 25
+  # dfu_selftest's pedal on the first flash layout (sim/old_firmware.sh's default
+  # commit is the other one it updates from).
+  FIRST_LAYOUT_REV: d64af7e
 
 jobs:
-  test:
+  host-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-
-      - name: Cache toolchains
-        uses: actions/cache@v5
-        with:
-          path: ~/tools
-          key: tools-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}-wasi${{ env.WASI_SDK }}
-
-      - name: Install Nim, Arm GCC, Pico SDK, wasi-sdk
-        run: |
-          set -euo pipefail
-          mkdir -p ~/tools && cd ~/tools
-          if [[ ! -d nim-$NIM_VERSION ]]; then
-            curl -fsSL https://nim-lang.org/download/nim-$NIM_VERSION-linux_x64.tar.xz | tar xJ
-          fi
-          if [[ ! -d arm-gnu-toolchain ]]; then
-            curl -fsSL https://developer.arm.com/-/media/Files/downloads/gnu/$ARM_GCC/binrel/arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi.tar.xz | tar xJ
-            mv arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi arm-gnu-toolchain
-          fi
-          if [[ ! -d pico-sdk ]]; then
-            git clone --depth 1 --branch $PICO_SDK_VERSION https://github.com/raspberrypi/pico-sdk.git
-            git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
-          fi
-          if [[ ! -d wasi-sdk ]]; then
-            curl -fsSL https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-$WASI_SDK/wasi-sdk-$WASI_SDK.0-x86_64-linux.tar.gz | tar xz
-            mv wasi-sdk-$WASI_SDK.0-x86_64-linux wasi-sdk
-          fi
-          W=$HOME/tools/wasi-sdk
-          { echo "LLVM=$W/bin"; echo "LLD=$W/bin"; echo "WASI_SYSROOT=$W/share/wasi-sysroot"
-            echo "WASI_RT=$(ls -d $W/lib/clang/* | head -1)"; } >> "$GITHUB_ENV"
-          echo "$HOME/tools/nim-$NIM_VERSION/bin" >> "$GITHUB_PATH"
-          echo "$HOME/tools/arm-gnu-toolchain/bin" >> "$GITHUB_PATH"
-          echo "PICO_SDK_PATH=$HOME/tools/pico-sdk" >> "$GITHUB_ENV"
-
-      - name: Install build packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config binaryen
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: sim/package-lock.json
+      - uses: ./.github/actions/toolchains
 
       - name: Host tests
         run: nim c -r --hints:off tests/test_all.nim
@@ -79,13 +61,24 @@ jobs:
       - name: Editor model tests
         run: nim c -r --hints:off tests/test_editor_model.nim
 
-      - name: Editor build
-        run: web/editor/build.sh
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/toolchains
+        with:
+          full: 'true'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
 
       - name: Build firmware
-        env:
-          CXXFLAGS: -include cstdint
-        run: ./build_pico.sh
+        run: |
+          ./build_pico.sh | tee /tmp/build.log
+          grep -q '>> built:' /tmp/build.log
 
       - name: Build rulesc
         run: mkdir -p build && nim c --hints:off -o:build/rulesc tools/rulesc.nim
@@ -95,34 +88,202 @@ jobs:
           cd sim && npm ci
           ./web/build.sh
 
-      - name: Simulator self-tests (dual-core, the default)
-        run: |
-          cd sim
-          node web/selftest.mjs
-          node play_selftest.mjs
-          node mcp/selftest.mjs
+      - name: Editor build
+        run: web/editor/build.sh
 
-      - name: Simulator self-tests (one core)
+      # (A tarball: an artifact keeps no file modes, and build/rulesc runs.)
+      - name: Pack the outputs
+        run: |
+          tar czf /tmp/build-outputs.tgz \
+            build/rulesc build/nemu.wasm build/host.wasm \
+            csource/build/icaptain.uf2 csource/build/icaptain_a.elf csource/build/icaptain_a.bin \
+            csource/build/icaptain_b.bin csource/build/icap_updater.bin \
+            sim/icaptain-sim.uf2 sim/icaptain-sim-b.bin sim/icap-updater.bin \
+            sim/web/assets sim/web/pedal.css sim/web/sim.bundle.js sim/web/sim.js \
+            web/editor/app/app.js web/editor/icapn.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-outputs
+          path: /tmp/build-outputs.tgz
+          retention-days: 3
+
+  firmware-extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0              # (the earlier commits, for sim/old_firmware.sh)
+      - uses: ./.github/actions/toolchains
+        with:
+          full: 'true'
+
+      - name: Cache the earlier firmware
+        id: old
+        uses: actions/cache@v5
+        with:
+          path: |
+            build/old-firmware.uf2
+            build/first-layout.uf2
+          key: old-firmware-${{ hashFiles('sim/old_firmware.sh') }}-${{ env.FIRST_LAYOUT_REV }}-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}
+
+      - name: Build the earlier firmware
+        if: steps.old.outputs.cache-hit != 'true'
+        run: |
+          sim/old_firmware.sh
+          sim/old_firmware.sh "$FIRST_LAYOUT_REV" first-layout
+
+      - name: Build the 704 KB slots' firmware
         env:
-          ICAP_SIM_DUAL: '0'
+          ICAP_SLOT_KB: '704'
+          ICAP_BUILD_DIR: csource/build-704
         run: |
-          cd sim
-          node web/selftest.mjs
-          node play_selftest.mjs
-          node mcp/selftest.mjs
+          ./build_pico.sh | tee /tmp/build.log
+          grep -q '>> built:' /tmp/build.log
 
-      - name: Emulator matches stock rp2040js
+      - name: Pack the outputs
         run: |
-          cd sim
-          node emu_bench.mjs | grep -o 'hash [0-9a-f]*' > /tmp/js.txt
-          node emu_bench.mjs --nemu | grep -o 'hash [0-9a-f]*' > /tmp/nemu.txt
-          cat /tmp/nemu.txt
-          test -s /tmp/js.txt && diff /tmp/js.txt /tmp/nemu.txt
-          node nemu/fuzz.mjs 300 1
+          tar czf /tmp/firmware-extra.tgz build/old-firmware.uf2 build/first-layout.uf2 \
+            csource/build-704/icaptain.uf2 csource/build-704/icaptain_a.bin \
+            csource/build-704/icaptain_b.bin csource/build-704/icap_updater.bin
 
-      - name: Dual-core emulation repeats itself
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-extra
+          path: /tmp/firmware-extra.tgz
+          retention-days: 3
+
+  sim:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/toolchains     # (nim: some tests build their bridge to the editor's code)
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
+      - run: cd sim && npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-outputs
+          path: /tmp
+      - run: tar xzf /tmp/build-outputs.tgz
+
+      - name: Simulator self-tests, and the emulator against stock rp2040js
+        run: node sim/run_tests.mjs --fast --match --jobs=2
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: sim-logs
+          path: build/test-logs
+          retention-days: 7
+
+  # The emulator's long ones, a runner each: the heap and the mirror in lockstep
+  # (the build alone), and dfu_selftest in two (with firmware-extra's).
+  sim-slow:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/toolchains
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
+      - run: cd sim && npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-outputs
+          path: /tmp
+      - run: tar xzf /tmp/build-outputs.tgz
+
+      - name: The heap at the biggest rigs, the mirror in lockstep (the emulator)
+        run: node sim/run_tests.mjs upload_heap_selftest mirror_lockstep --jobs=2 --timeout=30
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: sim-slow-logs
+          path: build/test-logs
+          retention-days: 7
+
+  dfu:
+    needs: [build, firmware-extra]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [dfu_selftest-cuts, dfu_selftest-rest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/toolchains
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
+      - run: cd sim && npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-outputs
+          path: /tmp
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware-extra
+          path: /tmp
+      - run: tar xzf /tmp/build-outputs.tgz && tar xzf /tmp/firmware-extra.tgz
+
+      - name: Firmware updates from the editor (the emulator, ${{ matrix.part }})
+        run: node sim/run_tests.mjs ${{ matrix.part }} --timeout=30
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ${{ matrix.part }}-logs
+          path: build/test-logs
+          retention-days: 7
+
+  editor:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/toolchains
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
+      - run: cd sim && npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-outputs
+          path: /tmp
+      - run: tar xzf /tmp/build-outputs.tgz
+
+      # The runner's Google Chrome. Ubuntu 24.04's AppArmor keeps unprivileged
+      # programs from making user namespaces, which Chrome's sandbox needs (an
+      # image without the setting needs nothing).
+      - name: Chrome
         run: |
-          cd sim
-          node emu_bench.mjs --nemu --dual --reps 2 | tee /tmp/dual.txt
-          grep -q '^busy .*midi [1-9]' /tmp/dual.txt
-          ! grep -q NONDETERMINISTIC /tmp/dual.txt
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          echo "CHROME=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"
+
+      - name: The editor's self-tests (headless Chrome)
+        run: node sim/run_tests.mjs --chrome --jobs=2
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: editor-logs
+          path: build/test-logs
+          retention-days: 7

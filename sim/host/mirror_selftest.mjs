@@ -269,7 +269,7 @@ await step('brightness popup', async () => {
   turn(-2); shot('brightness-popup'); run(400); turn(1); run(1800);   // the popup, and it going
 });
 await step('MIDI Teach: Sent timing', async () => {
-  holdEnc(); click(); turn(2); click(); click();   // Setup > Rig > MIDI Teach > All gear
+  holdEnc(); click(); turn(3); click(); click();   // Setup > Rig > MIDI Teach > All gear
   shot('learn'); click(); shot('learn-sent'); run(1600);   // push: it sends, shows Sent, then the next one
   tap(7); run(400); tap(9); tap(7); run(1600);             // SEND, next, SEND (its footswitches)
   holdEnc(); holdEnc(); holdEnc(); holdEnc(); run(300);

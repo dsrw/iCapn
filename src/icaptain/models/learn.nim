@@ -24,8 +24,8 @@ const
 
 type
   LearnEntry* = object
-    gear*: string            ## what it belongs to: a gear's name ("Tremolo"), or the pedal's ("Switches")
-    part*: string            ## what it is ("On/off", "Mix", "Scene: A", "Switch 4 DLY")
+    gear*: string            ## what it belongs to: a gear's name ("Tremolo"), or the pedal's ("Pedal")
+    part*: string            ## what it is ("On/off", "Mix", "Scene: A", "Footswitch 4 DLY")
     msgs*: seq[MidiMsg]      ## what it sends, in order (one, usually)
 
 proc same_message(a, b: MidiMsg): bool =

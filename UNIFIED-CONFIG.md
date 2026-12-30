@@ -42,7 +42,7 @@ the gear again, or makes it.
                 "midi": [{ "pc": 4 }] }] }],
   "follows": true } },                             "on_messages": [{ "type": "pc", "channel": 2, "data1": 4 }],
 { "kind": "switch", "index": 1, "label": "DRV",    "feedback_mode": "midi",
-  "states": [                                        "color": 4, "unlit_level": 0 }
+  "states": [                                        "color": 4, "off_level": 0 }
     { "id": "off", "name": "Off",
       "do": [{ "op": "turn", "gear": "drive", "part": "on", "on": false }] },
     { "id": "on", "name": "On", "color": 4,
@@ -50,11 +50,11 @@ the gear again, or makes it.
   "on": { "press": [{ "op": "next", "gear": "pedal", "part": "sw1" }] } }
 ```
 
-A switch's record has one `color` (a palette number), lit at `lit_level`%
-(100 when left out) and unlit as `unlit_color` (0 or left out: `color`) at
-`unlit_level`% (-1 or left out: the rig's, `system.json`'s `unlit_level`,
-the document's `display.unlit`; 0: dark). The two states say the same: the
-second's `color` and `level` lit, the first's unlit (`dim`: the rig's; no
+A switch's record has one `color` (a palette number), lit at `on_level`%
+(100 when left out) and off as `off_color` (0 or left out: `color`) at
+`off_level`% (-1 or left out: the rig's, `system.json`'s `off_level`,
+the document's `display.off_level`; 0: dark). The two states say the same: the
+second's `color` and `level` lit, the first's off (`dim`: the rig's; no
 color: dark). The editor's toggle and momentary switches are these two
 states (a press stepping through them; momentary, pressed into the second and
 let go into the first), and `merge` writes every standard switch, the push
@@ -121,7 +121,7 @@ record holds more (`config_blob_valid`).
 
 A switch that opens and closes the tuner (`TUNER.md`) is standard too: its press
 is `toggle` on `pedal.tuner` and nothing else, lit while the tuner's up (`light`:
-`{"when": {"on": "pedal", "part": "tuner"}, "color", "level", "unlit"}`) or in
+`{"when": {"on": "pedal", "part": "tuner"}, "color", "level", "off"}`) or in
 one color (a palette number, `{color, level}`, or none: dark). Its record's
 `send_mode` is `"tuner"`; it sends no MIDI.
 
@@ -397,8 +397,8 @@ the page's name.
   document they're a switch whose press is `next` / `prev` / `pick` on
   `pedal.page` and nothing else. Next and Previous show one color (`light`: a
   palette number, `{color, level}`, or none: dark). Go to page is lit on its
-  page and unlit elsewhere (`light`: `{"when": {"eq": [{"option": "pedal",
-  "part": "page"}, id]}, "color", "level", "unlit"}`). The encoder's "page"
+  page and off elsewhere (`light`: `{"when": {"eq": [{"option": "pedal",
+  "part": "page"}, id]}, "color", "level", "off"}`). The encoder's "page"
   use steps the config's pages and stops at the ends.
 - **One page system.** When the rig also has a program (advanced controls,
   a page's `do` steps), the program's page memory follows the config's page by
@@ -444,10 +444,15 @@ it (taking out what they no longer turn, making "Group n" for a number the
 rig has none of, dropping a group emptied that way). Otherwise the group is
 lowered into the program (`v1.turn`, `others_off`: turned on, a toggle turns
 the group's others off; turned off, it sends only if it was on), and its
-switches with it. In the editor: a switch's **One at a time with** (Nothing,
+switches with it. In the editor: a switch's **Group** (Nothing,
 the rig's groups that are, a Group n for each free number, made when picked)
 and a group's **One at a time**. On the pedal: Controls > a switch > Group
-(none, 1..8).
+(none, or a group by its name), and Setup > Rig > Groups: each group a switch is in, its
+name to edit and its footswitches.
+
+Each numbered group's name goes to the pedal too, run there or not (`SystemConfig.group_names`,
+by number; one named "Group n" as none; the pedal's keyboard makes up to 12 characters), and comes back the same:
+renamed on the pedal, `merge` gives the document's group the new name (cleared, "Group n").
 
 ## Work, roughly in order
 

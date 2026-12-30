@@ -47,10 +47,10 @@ message, a Note On on the pad's note:
 - the **color**: the rig palette's color's nearest entry in Akai's palette
   (`pad.nearest_pad_index`, by RGB distance);
 - **lit** (full brightness): channel 7, solid 100%;
-- **unlit** or any lower brightness: the nearest of channels 1–7's
-  brightnesses (10, 25, 50, 65, 75, 90, 100%): the rig's unlit 10% is
+- **off** or any lower brightness: the nearest of channels 1–7's
+  brightnesses (10, 25, 50, 65, 75, 90, 100%): the rig's off 10% is
   channel 1, the pad's dimmest solid (Akai's protocol has no off-but-tinted;
-  10% is what the pedal's own LEDs do for unlit, so a pad reads like a
+  10% is what the pedal's own LEDs do for off, so a pad reads like a
   footswitch beside it);
 - **blinking**: channel 15, blinking every 1/4 note (at 120 BPM with no
   clock, 250 ms on and off: as the pedal's own blink);
@@ -64,7 +64,7 @@ whenever it changes, everywhere the pedal sends MIDI.
 **Its own messages heard back aren't presses.** A host can route the pedal's
 output straight back into it (Cubasis does, as the owner found), and a color
 message lands on a pad's note; on the pad's channel too when the gear's
-channel is one the colors use (1 and 7 unlit and lit, 15 blinking), where
+channel is one the colors use (1 and 7 off and lit, 15 blinking), where
 it would read as a press, change the light, send another color, and so on.
 So a Note On that is exactly (channel, note, velocity) a color message the
 pedal sent a pad in the last second (`PAD_ECHO_MS`) is ignored: not a press,
@@ -217,7 +217,7 @@ pages).
   wins (`drive_jack`: the jack moved 3 or more takes it back). A turn below the
   jack's deadband (2) can be lost. On a MiniLab, its popup names the knob the
   jack turns first and its value, as the pedal's knob screen names it (the
-  jack's name, "Expression 1", when it turns none), shown once the jack has
+  jack's name, "EXP 1", when it turns none), shown once the jack has
   turned it.
 - **Turned, mirroring a controller's knob, fader or encoder**: the same, against
   that one's position (`dial_lead`): its knobs move, and on a MiniLab the
@@ -298,7 +298,7 @@ a control's steps change each one's page.
 
 The editor (ADVANCED-EDITOR.md, "Pages"): tabs on its drawing as the pedal's
 (+ for another; a page's settings: name, what's on it, order, delete), a
-control's "The same on every page". Checked by `test_rules` ("pages: a knob, a fader or a pad its
+control's "Same on every page". Checked by `test_rules` ("pages: a knob, a fader or a pad its
 own on each of its controller's pages", "mirrors: one page's control") and
 `test_editor_model` ("pages: a controller's own").
 
@@ -336,7 +336,7 @@ absolute.
   change or always (never off); not for the pedal's own changes. A knob the
   pedal is editing just updates its edit screen.
 - **Its pads' colors**: the rig palette's color exactly, as 7-bit RGB
-  (`controllers.minilab_rgb`): lit at 100%, unlit at the rig's unlit
+  (`controllers.minilab_rgb`): lit at 100%, off at the rig's off
   brightness, floored as the pedal's LEDs are (a faint color stays colored;
   brightness 0 dark). Blinking shows solid. Pad n is color id 0x34 + n (pads
   1–8; 9–16 at 0x44), kept across bank switches and presses. Sent over USB
@@ -458,7 +458,7 @@ On the real MPK:
   Off on release.
 - The MPK's pads take the APC mini mk2's color messages: checked with
   Cubasis, all eight pads took the colors on channel 7. Still to see: how
-  near the colors are to the rig's, channel 1 (10%) visible as unlit,
+  near the colors are to the rig's, channel 1 (10%) visible as off,
   channel 15's blink.
 - Cubasis passes no SysEx between the pedal and the MPK, so there the
   refresh is what relights the pads; the Device Inquiry is for hosts and
@@ -474,7 +474,7 @@ On the owner's MiniLab 3 (its DAW mode; the table's "to check" column, and):
   once).
 - How its pads' LEDs take the 7-bit RGB: the editor draws them as the
   pedal's own LEDs (the value a linear duty, `model.minilab_led_hex`), so
-  the rig's unlit 10% shows as a dim but plainly colored pad; one that
+  the rig's off 10% shows as a dim but plainly colored pad; one that
   corrects for gamma itself would show it darker.
 - How long its "Bank A" popup after an init covers the screen (the pedal
   holds back 1.5 s); whether text under a popup shows once it hides (the

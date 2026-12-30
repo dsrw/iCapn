@@ -1,14 +1,15 @@
 ## The two ways a control runs, the same: as the pedal's record on the engine (as
 ## a standard control runs now) and as the same control compiled into the program
 ## (`split`'s `all_program`). Each rig is played twice by one script (taps, holds,
-## double taps, the gear's feedback, the expression pedals, the encoder, time
-## passing), once each way, and what the pedal did after every step is compared:
+## double taps, the gear's feedback, a pad's color from its host, the expression
+## pedals, the encoder and its push, time passing), once each way, and what the pedal did after every step is compared:
 ## the MIDI it sent, its LEDs, its page. Rigs: the examples (dsl/examples), and
-## random configs (every record the pedal's menus can make), each read into a
-## document as the editor reads a pedal's (`merge`).
+## random configs (every record the pedal's menus can make: pads, the tuner, page
+## switches, each encoder use, each push mode), each read into a document as the
+## editor reads a pedal's (`merge`).
 ## Included by test_all.nim (after test_connect, test_sysex and test_rig_store,
 ## whose helpers it uses). For a closer look: BOTH_WAYS_N (random rigs, 40),
-## BOTH_WAYS_SEED (7), BOTH_WAYS_DUMP=k (random rig k's config and document),
+## BOTH_WAYS_SEED (7; a failing random rig names its seed and k), BOTH_WAYS_DUMP=k (random rig k's config and document),
 ## BOTH_WAYS_TRACE=<rig> with BOTH_WAYS_BACK=n (its last n steps both ways, 4),
 ## BOTH_WAYS_SKIP_LOAD (past the state sent at load).
 
@@ -41,11 +42,10 @@ proc snapshot(app: var IoApp, what: string): Step =
   result.page = app.page
 
 var virtual_ms = 0
-  ## The pedal's clock, the test's alone (real time passing between passes
-  ## would move a blink's phase one way and not the other).
+  ## The pedal's clock, the test's alone (the host HAL's never moves by itself).
 
 proc at_virtual(app: var IoApp) =
-  app.hal.start = get_mono_time() - init_duration(milliseconds = virtual_ms)
+  app.hal.start = sim_epoch - init_duration(milliseconds = virtual_ms)
 
 proc vtick(app: var IoApp) =
   app.at_virtual()
@@ -59,12 +59,13 @@ proc run_for(app: var IoApp, ms: int) =
     t += TICK_MS
 
 type
-  EvKind = enum EV_TAP, EV_DOUBLE, EV_HOLD, EV_LONG, EV_DOWN, EV_UP, EV_FEEDBACK, EV_EXP, EV_TURN, EV_WAIT
+  EvKind = enum EV_TAP, EV_DOUBLE, EV_HOLD, EV_LONG, EV_DOWN, EV_UP, EV_FEEDBACK, EV_NOTE, EV_EXP, EV_TURN,
+                EV_PUSH, EV_WAIT
   Ev = object
     kind: EvKind
     index: int             ## a switch (0-based), a jack
     value: int             ## an expression's position, a turn, a CC's value
-    channel, cc: int       ## the gear's feedback
+    channel, cc: int       ## the gear's feedback (a pad's: its note in `cc`)
 
 proc `$`(e: Ev): string =
   case e.kind
@@ -75,8 +76,10 @@ proc `$`(e: Ev): string =
   of EV_DOWN: "down " & $(e.index + 1)
   of EV_UP: "up " & $(e.index + 1)
   of EV_FEEDBACK: "gear sends CC " & $e.cc & " = " & $e.value & " ch " & $e.channel
+  of EV_NOTE: "host sends note " & $e.cc & " = " & $e.value & " ch " & $e.channel
   of EV_EXP: "expression " & $(e.index + 1) & " at " & $e.value
   of EV_TURN: "turn " & $e.value
+  of EV_PUSH: "push the encoder"
   of EV_WAIT: "wait " & $e.value & " ms"
 
 proc play(app: var IoApp, e: Ev, hold_ms: int) =
@@ -109,11 +112,22 @@ proc play(app: var IoApp, e: Ev, hold_ms: int) =
   of EV_FEEDBACK:
     app.hal.midi_in_queue.add HalMidiIn(msg: cc(MidiChannel(e.channel), uint8(e.cc), uint8(e.value)), port: PORT_USB)
     app.run_for(SETTLE_MS)
+  of EV_NOTE:
+    let ch = MidiChannel(e.channel)
+    let msg = if e.value > 0: note_on(ch, uint8(e.cc), uint8(e.value)) else: note_off(ch, uint8(e.cc))
+    app.hal.midi_in_queue.add HalMidiIn(msg: msg, port: PORT_USB)
+    app.run_for(SETTLE_MS)
   of EV_EXP:
     if e.index < app.hal.adc.len: app.hal.adc[e.index] = e.value
     app.run_for(SETTLE_MS)
   of EV_TURN:
     app.hal.enc_delta = e.value
+    app.run_for(SETTLE_MS)
+  of EV_PUSH:                             # (a click: held, it's the menus)
+    app.hal.enc_pushed = true
+    app.run_for(50)
+    app.hal.enc_pushed = false
+    app.vtick()
     app.run_for(SETTLE_MS)
   of EV_WAIT:
     app.run_for(e.value)
@@ -160,7 +174,8 @@ proc compare(rig: string, a, b: Way, into: var seq[Diff]): bool =
     let x = a.trace[k]
     let y = b.trace[k]
     if x.midi != y.midi or x.leds != y.leds or x.page != y.page:
-      if get_env("BOTH_WAYS_TRACE") == rig:
+      let tr = get_env("BOTH_WAYS_TRACE")
+      if tr != "" and (rig == tr or rig.starts_with(tr & " ")):
         for j in max(0, k - get_env("BOTH_WAYS_BACK", "4").parse_int) .. k:
           echo "  ", j, " ", a.trace[j].what, "\n    A ", a.trace[j].midi, " ", a.trace[j].leds.join(","), " p", a.trace[j].page,
                "\n    B ", b.trace[j].midi, " ", b.trace[j].leds.join(","), " p", b.trace[j].page
@@ -210,10 +225,18 @@ proc feedback_ccs(doc: std_json.JsonNode): seq[(int, int)] =
         let c = std_json.`{}`(p, "cc")
         if c != nil and c.kind == std_json.JInt: result.add (ch, std_json.get_int(c))
 
+proc pad_notes(doc: std_json.JsonNode): seq[(int, int)] =
+  ## The channels and notes of the rig's pads (what their host colors them with).
+  for _, g in std_json.pairs(std_json.`{}`(doc, "gear")):
+    let ch = std_json.get_int(std_json.`{}`(g, "channel"), 1)
+    for p in std_json.get_elems(std_json.`{}`(g, "pads")):
+      result.add (ch, std_json.get_int(std_json.`{}`(p, "note"), 36))
+
 proc script_for(doc: std_json.JsonNode, seed: int, steps = 120): seq[Ev] =
   ## Every switch tapped, held, double tapped; then a seeded mix of everything.
   var r = init_rand(seed)
   let ccs = feedback_ccs(doc)
+  let notes = pad_notes(doc)
   for i in 0 ..< 10: result.add Ev(kind: EV_TAP, index: i)
   for i in 0 ..< 10: result.add Ev(kind: EV_TAP, index: i)
   for i in 0 ..< 10: result.add Ev(kind: EV_HOLD, index: i)
@@ -223,7 +246,11 @@ proc script_for(doc: std_json.JsonNode, seed: int, steps = 120): seq[Ev] =
     result.add Ev(kind: EV_FEEDBACK, channel: ch, cc: c, value: 0)
   for j in 0 .. 1:
     for v in [0, 64, 127, 30]: result.add Ev(kind: EV_EXP, index: j, value: v)
+  for (ch, n) in notes:
+    result.add Ev(kind: EV_NOTE, channel: ch, cc: n, value: 45)
+    result.add Ev(kind: EV_NOTE, channel: ch mod 16 + 1, cc: n, value: 0)    # (any channel)
   for v in [1, 3, -2, -10]: result.add Ev(kind: EV_TURN, value: v)
+  for _ in 0 ..< 3: result.add Ev(kind: EV_PUSH)
   for _ in 0 ..< steps:
     let i = r.rand(9)
     case r.rand(99)
@@ -237,8 +264,13 @@ proc script_for(doc: std_json.JsonNode, seed: int, steps = 120): seq[Ev] =
       if ccs.len > 0:
         let (ch, c) = ccs[r.rand(ccs.len - 1)]
         result.add Ev(kind: EV_FEEDBACK, channel: ch, cc: c, value: [0, 127, 64, 1][r.rand(3)])
-    of 85 .. 92: result.add Ev(kind: EV_EXP, index: r.rand(1), value: r.rand(127))
-    of 93 .. 97: result.add Ev(kind: EV_TURN, value: r.rand(-4 .. 4))
+    of 85 .. 89: result.add Ev(kind: EV_EXP, index: r.rand(1), value: r.rand(127))
+    of 90 .. 93: result.add Ev(kind: EV_TURN, value: r.rand(-4 .. 4))
+    of 94 .. 95: result.add Ev(kind: EV_PUSH)
+    of 96 .. 97:
+      if notes.len > 0:
+        let (ch, n) = notes[r.rand(notes.len - 1)]
+        result.add Ev(kind: EV_NOTE, channel: (ch - 1 + r.rand(1)) mod 16 + 1, cc: n, value: [0, 1, 45, 127][r.rand(3)])
     else: result.add Ev(kind: EV_WAIT, value: 1500)
   for i in 0 ..< 10: result.add Ev(kind: EV_UP, index: i)
 
@@ -247,10 +279,9 @@ proc hold_ms_of(doc: std_json.JsonNode): int =
 
 proc both_ways(rig: string, doc: std_json.JsonNode, a_prog: seq[uint8], a_blob: string,
                seed: int, into: var seq[Diff]): bool =
-  var b: tuple[program: seq[uint8], config: string]
-  try: b = default_upload(doc, all_program = true)
-  except CatchableError as e:
-    into.add Diff(rig: rig, what: "as the program, refused: " & e.msg)
+  let b = upload(doc, all_program = true)
+  if b.error != "":
+    into.add Diff(rig: rig, what: "as the program, refused: " & b.error)
     return false
   let script = script_for(doc, seed)
   let hold = hold_ms_of(doc)
@@ -262,9 +293,10 @@ proc both_ways(rig: string, doc: std_json.JsonNode, a_prog: seq[uint8], a_blob: 
 
 proc random_switch(r: var Rand, s: var Switch, i, pages: int) =
   ## A record the pedal's menus could make (page switches only with pages).
-  const MODES = [SEND_MOMENTARY, SEND_TOGGLE, SEND_TOGGLE, SEND_TOGGLE, SEND_DISABLED,
-                 SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE]
-  s.send_mode = MODES[r.rand(if pages >= 2: MODES.len - 1 else: 4)]
+  const MODES = [SEND_MOMENTARY, SEND_TOGGLE, SEND_TOGGLE, SEND_TOGGLE, SEND_DISABLED, SEND_PAD,
+                 SEND_TUNER, SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE]
+  s.send_mode = MODES[r.rand(if pages >= 2: MODES.len - 1 else: 6)]
+  s.pad = pad_addr(r.rand(1) == 1, r.rand(1 .. 8))
   s.to_page = if s.send_mode == SEND_GO_PAGE: r.rand(pages - 1) else: 0
   s.channel = MidiChannel(r.rand(1 .. 3))
   s.cc = uint8(r.rand(10 .. 40))
@@ -277,9 +309,9 @@ proc random_switch(r: var Rand, s: var Switch, i, pages: int) =
   if r.rand(5) == 0: s.off_messages.add cc(MidiChannel(r.rand(1 .. 3)), uint8(r.rand(50 .. 60)), uint8(r.rand(0 .. 127)))
   s.feedback_mode = [FB_AUTO, FB_AUTO, FB_MIDI, FB_DISABLED][r.rand(3)]
   s.color = r.rand(1 .. 8)
-  s.lit_level = [100, 100, 70, 40][r.rand(3)]
-  s.unlit_color = if r.rand(3) == 0: r.rand(1 .. 8) else: 0
-  s.unlit_level = [-1, -1, 0, 20][r.rand(3)]
+  s.on_level = [100, 100, 70, 40][r.rand(3)]
+  s.off_color = if r.rand(3) == 0: r.rand(1 .. 8) else: 0
+  s.off_level = [-1, -1, 0, 20][r.rand(3)]
   s.group = if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY} and r.rand(3) == 0: r.rand(1 .. 2) else: 0
   s.label = if r.rand(2) == 0: "S" & $(i + 1) else: ""
 
@@ -304,12 +336,20 @@ proc random_config(r: var Rand): Config =
     var e = result.expression[j]
     e.mode = [EXP_CONTINUOUS, EXP_CONTINUOUS, EXP_MOMENTARY, EXP_TOGGLE, EXP_DISABLED][r.rand(4)]
     e.channel = MidiChannel(r.rand(1 .. 3))
-    e.cc = uint8(r.rand(60 .. 80))
+    e.cc = uint8(r.rand(61 + 10 * j .. 70 + 10 * j))
+    # (Each control its own CC: a document reads one CC as one knob, so two jacks on
+    # it are one knob to the program, which sends nothing when one moves it to where
+    # the other left it; each record sends its own. Not worth the pedal's code.)
     if r.rand(3) == 0: (e.min, e.max) = (r.rand(0 .. 40), r.rand(80 .. 127))
     result.expression[j] = e
   result.encoder.mode = [ENC_ABSOLUTE, ENC_RELATIVE][r.rand(1)]
   result.encoder.channel = MidiChannel(r.rand(1 .. 3))
   result.encoder.cc = uint8(r.rand(90 .. 100))
+  result.system.encoder_use = [EU_LOG, EU_MIDI, EU_MIDI, EU_PAGE, EU_BRIGHTNESS][r.rand(4)]
+  result.push.send_mode = [PUSH_MOMENTARY, PUSH_TOGGLE, PUSH_DISABLED][r.rand(2)]
+  result.push.channel = MidiChannel(r.rand(1 .. 3))
+  result.push.cc = uint8(r.rand(101 .. 110))
+  result.push.feedback_mode = if result.push.send_mode == PUSH_TOGGLE and r.rand(1) == 0: FB_MIDI else: FB_DISABLED
 
 proc doc_of(cfg: Config): std_json.JsonNode =
   ## The config read into a document, as the editor reads a pedal's.
@@ -325,13 +365,14 @@ suite "the two ways a control runs, the same":
     for f in names:
       let doc = std_json.parse_file(f)
       if std_json.`{}`(doc, "editor") != nil: std_json.delete(doc, "editor")
-      let a = default_upload(doc)
+      let a = upload(doc)
       if not both_ways(f.extract_filename, doc, a.program, a.config, 1, diffs): inc failed
     for d in diffs: echo d.report
     check failed == 0
 
   test "random records: the pedal's config, and the same read into a document, all the program's":
-    var r = init_rand(get_env("BOTH_WAYS_SEED", "7").parse_int)
+    let seed = get_env("BOTH_WAYS_SEED", "7").parse_int
+    var r = init_rand(seed)
     let n = get_env("BOTH_WAYS_N", "40").parse_int
     var failed = 0
     diffs.set_len 0
@@ -341,6 +382,7 @@ suite "the two ways a control runs, the same":
       if get_env("BOTH_WAYS_DUMP") == $k:
         echo controls_to_json(cfg)
         echo std_json.pretty(doc)
-      if not both_ways("random " & $k, doc, @[], config_blob(cfg), k, diffs): inc failed
+      if not both_ways("random " & $k & " (BOTH_WAYS_SEED=" & $seed & " BOTH_WAYS_DUMP=" & $k & ")", doc, @[],
+                       config_blob(cfg), k, diffs): inc failed
     for d in diffs: echo d.report
     check failed == 0

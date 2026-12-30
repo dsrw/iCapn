@@ -1,5 +1,5 @@
 /* The editor (main.nim). The left is inventory and picker; the right panel
-   is how everything works, under the pedal's screen. From web/editor/proto/. */
+   is how everything works, under the pedal's screen. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f5f7,#121417);--panel:light-dark(#ffffff,#1b1e23);--raise:light-dark(#eceef2,#22262c);
   --line:light-dark(#d5d9e0,#2e333a);--band:light-dark(#eaecf0,#181b1f);--ink:light-dark(#15181d,#ece8e1);--dim:light-dark(#566070,#a3a9b1);

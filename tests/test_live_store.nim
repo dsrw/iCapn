@@ -12,6 +12,9 @@ from ../src/icaptain/rules/runtime import Kept, KeptMemory, KeptValue, keep, res
 from ../src/icaptain/rules/program import H_STATES, H_PARAMS, count, state_id, str, fnv1a
 from ../src/icaptain/rules/player import switch_label
 
+# (A switch's knobs to edit are those of gear it acts on, as the editor makes them:
+# `playable`, which every upload goes through, drops the rest. Switch 3 turns the
+# boost on, which leaves the state as these tests play it.)
 const LIVE_DOC = """{"icapn": 1, "name": "Kept",
   "gear": {"amp": {"name": "Amp", "channel": 1,
                    "toggles": [{"id": "boost", "cc": 20}],
@@ -25,13 +28,14 @@ const LIVE_DOC = """{"icapn": 1, "name": "Kept",
                                                        "hold": [{"op": "pick", "gear": "amp", "part": "chan", "option": "lead"}]},
      "light": {"when": {"on": "amp", "part": "boost"}, "color": 1}},
     {"kind": "switch", "index": 2, "label": "CH", "on": {"press": [{"op": "next", "gear": "amp", "part": "chan"}]}},
-    {"kind": "switch", "index": 3, "label": "GAIN", "edit_knobs": [{"gear": "amp", "part": "gain"}]}]}"""
+    {"kind": "switch", "index": 3, "label": "GAIN", "on": {"press": [{"op": "turn", "gear": "amp", "part": "boost", "on": true}]},
+     "edit_knobs": [{"gear": "amp", "part": "gain"}]}]}"""
 
 proc live_rig(name = "Kept", toggle_sw = 4): tuple[config: string, program: seq[uint8]] =
   ## The rig above, its switch 5 a standard toggle (CC 5), named `name`.
   var doc = sj(LIVE_DOC)
   std_json.`[]=`(doc, "name", std_json.`%`(name))
-  let up = default_upload(doc)
+  let up = upload(doc)
   var c = default_config()
   do_assert load_config_blob(up.config, c)
   c.switches[toggle_sw].send_mode = SEND_TOGGLE
@@ -184,7 +188,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     live_reset()
     var doc = sj(LIVE_DOC)
     std_json.`[]=`(doc, "start", sj("""[{"op": "pick", "gear": "amp", "part": "chan", "option": "lead"}]"""))
-    let up = default_upload(doc)
+    let up = upload(doc)
     flashed((up.config, up.program))
     var app = boot()
     discard app.drained()
@@ -424,7 +428,7 @@ suite "the kept state: each rig its own":
     discard app.drained()
     var doc = sj(LIVE_DOC)
     std_json.`[]=`(doc, "name", std_json.`%`("Kept 2"))
-    let up = default_upload(doc)
+    let up = upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
     check app.gain == 69 and app.boost == 1
@@ -469,7 +473,7 @@ suite "the kept state: each rig its own":
     app.tap(t)
     check app.sw_on(t)
     app.settle()
-    let up = default_upload(sj(LIVE_DOC))
+    let up = upload(sj(LIVE_DOC))
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
     for k in 0 ..< 3: app.both_cores(ui)                # (core1 has it too)
@@ -547,14 +551,14 @@ const PADS_DOC = """{"icapn": 1, "name": "Pads",
 suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
   proc pads_booted(): IoApp =
     live_reset()
-    let up = default_upload(sj(PADS_DOC))
+    let up = upload(sj(PADS_DOC))
     var h = Hal.init(STD10)
     h.flash_save(up.config)
     discard h.rules_save(up.program)
     result = boot()
   const INQUIRY = @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
   const LIT = @[0x96'u8, 36, 4]                 # A1: red (4), 100% (channel 7)
-  const UNLIT = @[0x90'u8, 36, 4]               # ...at 10% (channel 1)
+  const PAD_OFF = @[0x90'u8, 36, 4]               # ...at 10% (channel 1)
   proc reply(app: var IoApp, mfr: uint8) =
     app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x7E, 0x00, 0x06, 0x02, mfr, 0x55, 0x00, 0x19, 0x00,
                                                 1, 0, 0, 0, 0xF7], port: PORT_USB)
@@ -563,7 +567,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     var app = pads_booted()
     check app.rules_on
     let first = app.drained()
-    check first.count(UNLIT) == 1
+    check first.count(PAD_OFF) == 1
     app.hal.midi_in_queue.add HalMidiIn(msg: note_on(10, 36, 100), port: PORT_USB)
     discard app.pass()
     let pressed = app.midi_of()
@@ -579,7 +583,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
         discard app.pass(250)
         for m in app.midi_of():
           if m == INQUIRY: inc inquiries
-          if m == UNLIT: inc lights
+          if m == PAD_OFF: inc lights
       (inquiries, lights)
     var app = pads_booted()
     discard app.drained()
@@ -589,7 +593,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
       var doc = sj(PADS_DOC)
       std_json.`[]=`(doc["gear"]["mpk"], "refresh", std_json.`%`(r))
       live_reset()
-      let up = default_upload(doc)
+      let up = upload(doc)
       var h = Hal.init(STD10)
       h.flash_save(up.config)
       discard h.rules_save(up.program)
@@ -609,26 +613,26 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     check app.pads_state == 1                                # (not answering: unknown)
     app.reply(0x41)                                          # Roland's: let be
     discard app.pass()
-    check UNLIT notin app.midi_of() and app.pads_state == 1
+    check PAD_OFF notin app.midi_of() and app.pads_state == 1
     app.reply(0x47)                                          # Akai's: newly there
     discard app.pass()
-    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
+    check app.midi_of().count(PAD_OFF) == 1 and app.pads_state == 2
     for k in 0 ..< 24:                                       # 6 s, answering each inquiry: nothing more
       discard app.pass(250)
       for m in app.midi_of():
         if m == INQUIRY: app.reply(0x47)
-        check m != UNLIT
+        check m != PAD_OFF
     discard app.pass()                                       # (the last reply)
-    check UNLIT notin app.midi_of() and app.pads_state == 2
+    check PAD_OFF notin app.midi_of() and app.pads_state == 2
     var lights = 0                                           # it stops answering (gone, or the host stopped passing it)
     for k in 0 ..< 48:                                       # 12 s: answered for 7 s more, then the refresh
       discard app.pass(250)
-      lights += app.midi_of().count(UNLIT)
+      lights += app.midi_of().count(PAD_OFF)
       if k == 20: check app.pads_state == 2
     check app.pads_state == 1 and lights in 2 .. 3
     app.reply(0x47)                                          # ...and back
     discard app.pass()
-    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
+    check app.midi_of().count(PAD_OFF) == 1 and app.pads_state == 2
 
   test "the controller's state: on the pedal's screen (its header) and in the stream":
     var app = pads_booted()
@@ -658,7 +662,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     var doc = sj(PADS_DOC)
     std_json.`[]=`(doc["gear"]["mpk"], "channel", std_json.`%`(7))     # (a lit pad's channel: an echo lands on it)
     live_reset()
-    let up = default_upload(doc)
+    let up = upload(doc)
     var h = Hal.init(STD10)
     h.flash_save(up.config)
     discard h.rules_save(up.program)
@@ -698,7 +702,7 @@ const LAB_DOC = """{"icapn": 1, "name": "Lab",
 suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
   proc lab_booted(status = SS_CHANGES): IoApp =
     live_reset()
-    let up = default_upload(sj(LAB_DOC))
+    let up = upload(sj(LAB_DOC))
     var c = default_config()
     do_assert load_config_blob(up.config, c)
     c.system.status = status
@@ -708,7 +712,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
     result = boot()
   const INQUIRY = @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
   let init = minilab_init()
-  let unlit = minilab_color(0, minilab_rgb(pack_look(0xFF2B2B, 10)))
+  let off_rgb = minilab_color(0, minilab_rgb(pack_look(0xFF2B2B, 10)))
   let rest = minilab_text("Lab", "")
   proc arturia(app: var IoApp) =
     app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x02, 0x00, 0x20, 0x6B, 0x02, 0x00,
@@ -725,7 +729,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
   test "power-on: its pads' colors, its init, then (its popup gone) the rig's name; Arturia's reply after none: again":
     var app = lab_booted()
     let first = app.drained()
-    check init in first and unlit in first
+    check init in first and off_rgb in first
     check rest notin first                                   # (held back: its "Bank A" popup)
     check app.pads_state == 1 and app.controllers_state == 1
     var asked = 0
@@ -740,7 +744,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
     app.arturia()
     discard app.pass()
     let again = app.midi_of()
-    check init in again and unlit in again
+    check init in again and off_rgb in again
     check app.pads_state == 2 and app.controllers_state == 1 + 2   # (1, and Arturia's bit)
     check rest in app.settled                                # its text again after the new init
     app.arturia()
@@ -821,7 +825,8 @@ const SAME_DOC = """{"icapn": 1, "name": "Same",
                    "encoders": [{"id": "enc", "name": "Encoder", "cc": 28, "push_cc": 118}],
                    "pads": [{"id": "p1", "name": "Pad 1", "note": 36}, {"id": "p2", "name": "Pad 2", "note": 37},
                             {"id": "p3", "name": "Pad 3", "note": 38}]}},
-  "controls": [{"kind": "switch", "index": 1, "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
+  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "knob", "gear": "muff", "part": "level", "value": 64}]},
+                "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
                {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
                 "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
                {"kind": "expression", "index": 1, "on": {"change": [{"op": "knob", "gear": "amp", "part": "vol", "value": {"input": "position"}}]}},
@@ -837,7 +842,7 @@ const SAME_DOC = """{"icapn": 1, "name": "Same",
 suite "a MiniLab 3's controls the same as the pedal's, and a footswitch a pad's (CONTROLLERS.md, FIRMWARE-CHANGES 85, 86)":
   proc same_booted(): IoApp =
     live_reset()
-    let up = default_upload(sj(SAME_DOC))
+    let up = upload(sj(SAME_DOC))
     var c = default_config()
     do_assert load_config_blob(up.config, c)
     var h = Hal.init(STD10)
@@ -864,7 +869,7 @@ suite "a MiniLab 3's controls the same as the pedal's, and a footswitch a pad's 
     for k in 0 ..< 3: discard app.pass()
     let out2 = app.midi_of()
     check @[0xB3'u8, 30, 0] in out2
-    check minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10))) in out2              # unlit, as the LED
+    check minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10))) in out2              # off, as the LED
 
   test "a pad the same as a footswitch that edits knobs: held, it opens them; the pedal's roles then":
     var app = same_booted()

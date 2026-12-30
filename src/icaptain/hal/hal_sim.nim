@@ -6,6 +6,7 @@
 ## is also the substrate for the headless DIY path during development.
 
 import std/[times, monotimes]
+from ../dfu/layout import CONFIG_MAX, PROGRAM_MAX, LIVE_LEN
 
 type
   Hal* = object
@@ -14,6 +15,7 @@ type
     pixels*: seq[Color]           ## per-pixel color, len = switches*per_switch
     adc*: seq[int]                ## last raw ADC per expression channel (0..127)
     enc_delta*: int               ## encoder detents turned since the last read (tests)
+    enc_pushed*: bool             ## the encoder's button held down (tests)
     battery_pct*: int
     on_usb*: bool                 ## USB power present (tests set it)
     usb_mounted*: bool            ## a computer mounted it, or gear's ready (tests set it; true at first)
@@ -33,7 +35,12 @@ type
     gear_attached*, gear_midi*: bool   ## the device on the port, in gear mode (tests set it)
     gear_name*: string
     gear_change_count*: uint32    ## bumped by the tests with each change
-    start*: MonoTime
+    start*: MonoTime              ## the clock's zero: `ticks_ms` is sim_epoch - start (tests move it back)
+
+let sim_epoch* = get_mono_time()
+  ## The host HAL's clock stands still: a Hal's `ticks_ms` is how far a test has
+  ## moved its `start` back from this (0 as it starts), never real time, so a
+  ## test sees the same times on a slow machine as on a fast one.
 
 var sim_usb_at_power_on* = true
   ## USB up as the next Hal starts (tests: plugged in later).
@@ -51,7 +58,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   result.battery_pct = 82
   result.usb_mounted = sim_usb_at_power_on
   result.backlight_pct = 100
-  result.start = get_mono_time()
+  result.start = sim_epoch
 
 proc deinit*(self: var Hal) = discard
 
@@ -65,13 +72,13 @@ proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] =
   if self.gear: (self.gear_attached, self.gear_midi, self.gear_name) else: (false, false, "")
 
 proc ticks_ms*(self: Hal): uint32 =
-  uint32((get_mono_time() - self.start).in_milliseconds)
+  uint32((sim_epoch - self.start).in_milliseconds)
 
 proc read_switches*(self: Hal): seq[bool] = self.sw_down
 
 proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int] =
-  ## Host stub: tests set `enc_delta` (or drive the engine directly).
-  result = (self.enc_delta, false, 0)
+  ## Host stub: tests set `enc_delta` and `enc_pushed` (or drive the engine directly).
+  result = (self.enc_delta, self.enc_pushed, 0)
   self.enc_delta = 0
 
 proc set_pixel*(self: var Hal, index: int, color: Color) =
@@ -135,7 +142,7 @@ proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
 
 # --- the kept state (live_store.nim): the same NOR model, its own power cut ----
 
-const SIM_LIVE_LEN = 0x4000       ## (dfu/layout.nim's LIVE_LEN)
+const SIM_LIVE_LEN = int(LIVE_LEN)
 
 var
   sim_live_on* = false            ## the region's there (off: none, as on the ESP32-S3, so
@@ -196,7 +203,7 @@ proc charge_enable*(self: var Hal, on: bool) =
 # one process (lets the persistence round-trip be unit-tested). Stores the bare
 # payload; the device backend adds a magic/hash header on real flash.
 
-var sim_flash: array[16 * 1024 - 12, char]   ## the config region (less its header)
+var sim_flash: array[CONFIG_MAX, char]   ## the config region (less its header)
 var sim_flash_len = 0
 
 proc flash_save*(self: Hal, payload: string) =
@@ -214,7 +221,7 @@ proc config_in_place*(self: Hal): tuple[data: ptr UncheckedArray[char], len: int
   if sim_flash_len == 0: (nil, 0)
   else: (cast[ptr UncheckedArray[char]](addr sim_flash[0]), sim_flash_len)
 
-var sim_cfg_stage: array[16 * 1024 - 12, char]   ## (the device's staging buffer: `config_staging`)
+var sim_cfg_stage: array[CONFIG_MAX, char]   ## (the device's staging buffer: `config_staging`)
 
 proc config_staging*(self: Hal, n: int): ptr UncheckedArray[char] =
   ## Where a config of `n` bytes is put to be saved (`flash_save_staged`).
@@ -309,7 +316,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
 var sim_stage: seq[uint8]
 
 proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
-  if sim_stage.len == 0: sim_stage = new_seq[uint8](16 * 1024 - 12)
+  if sim_stage.len == 0: sim_stage = new_seq[uint8](PROGRAM_MAX)
   cast[ptr UncheckedArray[uint8]](sim_stage[0].addr)
 
 proc rules_save_staged*(self: var Hal, n: int): bool =

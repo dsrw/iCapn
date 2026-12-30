@@ -1,7 +1,7 @@
 # Firmware changes the new editor needs
 
-A running list, kept while the editor's layout rethink is built (prototype in
-`web/editor/proto/`). Not all of these block the editor; each says whether it
+A running list, kept while the editor's layout rethink is built (its prototype was
+`web/editor/proto/`, since removed). Not all of these block the editor; each says whether it
 does. "Verify" means check what the firmware already does before building.
 
 ## The sim follows the editor
@@ -2019,6 +2019,42 @@ toe (11) and the boot message (31).
    the emulator (3000 CCs a second there: its tap takes the pedal's MIDI as fast as it's made)
    and checks the mirror the same, during it and after.
 
+104. **Group names on the pedal, and its menus' names** (the owner, 2026-12-30: one name per
+   thing, "Unlit means 0 brightness", and the groups named on the pedal as in the editor).
+   - The config's system settings gain `group_names` (a list of strings, Group 1's first, at most 8;
+     the pedal's keyboard makes up to 12 characters, as a page name's: SYSEX.md, "The config's binary form"): what the pedal
+     calls each exclusive group. None or "" is "Group n"; a name that is the default goes as none,
+     and empty ones at the end are dropped. They're the rig's (in the fingerprint, edited on the
+     pedal a rig edit). `split` sends each numbered group's name; `merge` puts a name the pedal
+     has that isn't the one sent back in the document's group (cleared: "Group n").
+   - Setup > Rig > **Groups** (after Pages): each group a switch is in, by name; one opened has
+     its Name (the keyboard, as a page's: empty is "Group n") and its footswitches ("FS1, FS2, FS3";
+     more than three "FS1, FS2 +k"). A switch's Group row shows the group's name.
+   - The brightness settings without "unlit": the system's `unlit_level` is `off_level`, a
+     switch's `lit_level` / `unlit_level` / `unlit_color` are `on_level` / `off_level` /
+     `off_color` (the document's `display.unlit` is `display.off_level`, a light's `unlit` is its
+     `off`). The menus: a switch's On brightness, Off brightness and Off color, the rig's Off
+     brightness; a level of 0 reads "0%", never "off", and a switch's own default "rig's 10%".
+   - One name per thing in the menus: Footswitch n (FSn where it's short), Expression pedal n
+     (EXP n), the Encoder and the Encoder press, the Pedal; "Follows the gear" (yes, no, no LED),
+     "Starts at", "Same on every page", "Thru: USB to USB" / "Thru: DIN and USB", Rig > Footswitches.
+   The config's layout changes (its field names): a rig from an earlier build is refused and sent
+   again. `tests/test_group_names.nim` (in `test_all`) checks the names both ways, the menus and
+   the binary and JSON forms; `tests/test_editor_model.nim` an editor's group named and renamed.
+
+105. **One MIDI byte parser** (a structural review, 2026-12-29). The running-status parser of
+   incoming MIDI was copied into the Pico's, the ESP32-S3's and the host engine's HALs; it's one
+   pure `MidiParser.feed` now (`models/midi.nim`: a byte in, what it completes out), and each HAL
+   queues what it gives through hal.nim's `midi_byte`. Its behavior is the copies' (they were
+   the same): channel messages with running status, a note on of velocity 0 a note off, pitch
+   bends only while the tuner's up, real-time bytes anywhere (the clock, Start, Continue and Stop
+   kept, the rest dropped), SysEx and system common ending the running status (whole SysEx
+   messages are the SysexAssembler's), channel pressure, poly aftertouch and stray data bytes
+   dropped. `tests/test_all.nim` tests it once. The app is 328 B smaller.
+   With it, the `-d:rules_demo` build goes (`io_core.nim`: the demo pedal's program and config
+   built in, run when flash held none, for the simulator and benches before rigs could be sent
+   to it): nothing used it any more, and the demo pedal is a demo rig (Load rig) on every build.
+
 106. **8 KB off the app** (the owner, 2026-12-30: "the cheap size savings first", from 101's size
    review). The app is 546,292 B, 8,184 B less than 102's 554,476, the updater 58,588 B (944 less),
    the bootloader 28,372 B. Nothing on the screen changes:
@@ -2068,3 +2104,22 @@ toe (11) and the boot message (31).
    format never) and `tests/test_rig_store.nim` (a full store on 640 KB slots, the floor lowered by the
    HELLO that confirms the smaller slots, every rig kept, the freed sectors used); their fixtures place
    the slots as this build or the first format has them, as the pedal would.
+
+108. **An encoder the program runs, its use Page, turns the pages; an encoder's knob read back
+   starts where it does; a pad on a page takes its color while another shows** (found by
+   `tests/test_both_ways.nim`, given the encoder's uses and push modes, 2026-12-30). An encoder with
+   `"turn": "page"` whose push has steps of its own is the program's (`split`: its use Page, its
+   `rotate` stepping the program's page), but the pedal gave the program an encoder's turns only
+   with the use MIDI, so turning it did nothing. Now with the use Page the program gets them a
+   detent at a time (`io_core`): a page a detent, stopping at the ends, as a standard encoder's. And
+   a pedal's MIDI encoder read into a document (`merge`) didn't write its knob's `start` when it was
+   the range's middle; to the program a knob with none isn't known, so the same encoder as the
+   program's sent nothing for it at load, where the record sends its value. `merge` writes it
+   always. A standard pad switch with pages kept one color for the switch (`standard.nim`), so it
+   took its host's color only while its page showed (else a pad on another page, with another note,
+   would have shown it): a pad's page come back showed what it had before, or another page's pad's
+   color, where the program's pad shows the last its host sent. Now a paged pad has a color of its
+   own on each page, taken whatever page shows. `tests/test_pages.nim` ("an encoder the program
+   runs"), `tests/test_rules.nim` ("the encoder moving a knob") and `tests/test_standard.nim` ("pads
+   on pages") check them; `test_both_ways`'s random rigs now have pads, the Tuner switch, every
+   encoder use, every push mode, the encoder pushed and the pads' colors from their host.
