@@ -171,11 +171,11 @@ async function bothAtOnce(b, { who, P, link, which }) {
   const { push, run } = await toUnlit(ev, P);
   await push();                                                     // into the value
   for (let k = 0; k < 5; k++) await run(`${P}.encoderTurn(1, 1)`, 450);
-  await sleep(1200);
-  const mid = await ev(`__t.doc().display?.unlit ?? 10`);
+  const want1 = up(unlit0, 5);
+  await until(`(__t.doc().display?.unlit ?? 10) === ${want1}`);    // (still in its edit: as soon as it's here,
+  const mid = await ev(`__t.doc().display?.unlit ?? 10`);          // not a set time: a slow machine's later)
   await push();                                                     // done with it
   await sleep(3500);
-  const want1 = up(unlit0, 5);
   const unlit1 = await ev(`__t.doc().display?.unlit ?? 10`);
   check(`${who}: a value turned five detents lands, every detent (still in its edit)`, unlit1 === want1,
         JSON.stringify({ unlit0, mid, unlit1, want1 }));
