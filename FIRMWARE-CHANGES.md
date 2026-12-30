@@ -1,7 +1,7 @@
 # Firmware changes the new editor needs
 
-A running list, kept while the editor's layout rethink is built (prototype in
-`web/editor/proto/`). Not all of these block the editor; each says whether it
+A running list, kept while the editor's layout rethink is built (its prototype was
+`web/editor/proto/`, since removed). Not all of these block the editor; each says whether it
 does. "Verify" means check what the firmware already does before building.
 
 ## The sim follows the editor

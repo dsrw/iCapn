@@ -148,9 +148,10 @@ and one with an off/on pair both have `role: tuner`.
 
 ## Revisions from building the examples (2026-12-18)
 
-Building `db/proposal/` (the schema, the validator, Helix Floor, TimeLine MX, Axe-Fx
-III, Fractal's protocol, our 36 records converted) changed these; the proposal's
-`README-proposal.md` is the current word on field names.
+Building the proposal's draft (`db/proposal/`, removed 2026-12-30, in git at 7bd4f49: the
+schema, the validator, Helix Floor, TimeLine MX, Axe-Fx III, Fractal's protocol, our 36
+records converted by `tools/gear_to_proposal.py`) changed these; its `README-proposal.md` is
+the last word on field names.
 
 - `on`/`off` keys read as booleans in YAML: a toggle has `on_value`, `off_value`,
   `on_from`. A choice's list is `choices` (not `values`, too close to OpenMIDI's

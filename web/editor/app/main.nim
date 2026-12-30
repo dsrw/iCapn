@@ -1,4 +1,4 @@
-## The editor, in Nim with Karax (the layout of web/editor/proto/). The left
+## The editor, in Nim with Karax (the layout of its prototype, since removed). The left
 ## is what you have and where you pick things: groups, gear, the pedal and
 ## its pages. The right is how the selected thing works, under the pedal's
 ## own screen. Every edit goes through `model` and can be undone; after each

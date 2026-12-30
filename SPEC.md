@@ -119,7 +119,7 @@ ship host-locking reset behavior. Test gate, not a design blocker.
 - **`palette.json`** — the color palette (§7).
 - **`board.json`** — optional board descriptor override (§2b).
 - **`presets/*.json`** — read-only bundled gear presets (§3c), copied into `controls.json`
-  when chosen.
+  when chosen. *(As built: none, §3c.)*
 
 JSON conventions mirror enu: `snake_case` keys, colors as `"RRGGBB"` strings, round-trips
 cleanly, unknown keys preserved where practical for forward-compat.

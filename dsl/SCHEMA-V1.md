@@ -11,7 +11,7 @@ v1 only. v0.2 trees live on as the reference engine's fixtures
 
 **Why change.** v0.2 describes MIDI and memories: `bindings`, hand-declared
 `state`, radio, set and scenes groups, `scenes`, raw `send`s. The editor (see
-`web/editor/proto/`) describes the rig: gear, what each gear can do, and groups
+`web/editor/app/`) describes the rig: gear, what each gear can do, and groups
 that set gear. v1 makes the document say what the editor says, so that:
 
 - everything the model writes opens in the editor;

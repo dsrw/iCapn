@@ -278,7 +278,7 @@ the way of an end-to-end DFU trial on the sim today:
 1. **rp2040js does not emulate flash erase/program.** Its SSI peripheral
    (`peripherals/ssi.js`) only answers the `READ_STATUS` (0x05) poll with
    "write-complete"; it never modifies the flash array (the array is read-only
-   XIP). Verified empirically (`sim/flash_test.mjs`): changing brightness in the
+   XIP). Verified empirically (`sim/flash_test.mjs`, since removed): changing brightness in the
    sim triggers the config auto-save, no fault occurs, but the reserved region at
    `0x1FC000` stays `0xFF`. So config persistence AND a real DFU slot-write /
    metadata-flip are no-ops under the stock emulator. **Path:** add a flash-chip
