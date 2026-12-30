@@ -98,15 +98,18 @@ Two layers (see memory `icaptain-binding-layers`):
   --hints:off tools/gear_library.nim` checks them and writes `web/editor/app/gear_library_data.nim`
   (OpenMIDI's gear compact: `gear_compact.nim`) and `db/openmidi-diffs.md` (where ours and
   OpenMIDI's disagree) (`tests/test_editor_model.nim` fails when it's stale).
+  Your rigs in the editor, one list with a connected pedal's saved rigs (by id, only the open rig
+  copied; Delete from both, Remove from pedal, a full pedal: PEDAL-CONNECT.md, "Your rigs: one
+  list"): `node sim/editor_rigs_selftest.mjs` (Chrome).
   Saved rigs (Setup > Rig > Save rig / Load rig, `rig_store.nim`, SYSEX.md "Saved rigs":
   deflated (`deflate.nim`, `inflate.nim`) in 4 KB sectors, by serial, in the region below
   the kept state and, on a chip bigger than 2 MB, past 2 MB (`flash_chip.nim`: the JEDEC ID
   and the board's size; `dfu/layout.nim`); RAM on the host engine; none on the ESP32-S3):
   `tests/test_rig_store.nim` (in `test_all`: deflate round trips, the flash-size decision,
   power cuts at every flash operation of a save, overwrite and delete, full, two areas, the
-  menus, the SysEx) and `node sim/saved_rigs_selftest.mjs` (the pedal's menus and the editor's
-  Pedal, on both engines; nemu with `flashWrites`, kept through a restart, and an 8 MB chip
-  with `flashLog2`).
+  menus, the SysEx, the rig it plays saved as another takes its place) and
+  `node sim/saved_rigs_selftest.mjs` (the pedal's menus and the editor's Pedal, on both engines;
+  nemu with `flashWrites`, kept through a restart, and an 8 MB chip with `flashLog2`).
   The kept state (each rig as it was left, across a power cycle, sent at boot and on a rig
   loaded: `live_store.nim`, FIRMWARE-CHANGES 73; 0x1F2000 in flash, never part of a rig; RAM on
   the host engine; none on the ESP32-S3): `tests/test_live_store.nim` (in `test_all`: the 1 s

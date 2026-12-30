@@ -3,9 +3,24 @@ import Foundation
 /// What the editor tells the app after it draws (main.nim `native_state`), for the native
 /// toolbar, menus and panel. Sent only when it changes.
 struct EditorState: Decodable, Equatable {
+    /// A row of Your rigs: here, on the pedal connected, or both (PEDAL-CONNECT.md, "Your rigs").
     struct Rig: Decodable, Equatable {
-        let id: String
+        let id: String             // here: its id ("": only on the pedal)
         let name: String
+        var tag = ""               // "Only here", "Only on the pedal" (else none: both, or no pedal)
+        var onPedal = false        // the pedal keeps it too
+        var serial = 0             // on the pedal: its saved rig's serial (0: not)
+
+        enum CodingKeys: String, CodingKey { case id, name, tag, onPedal, serial }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decodeIfPresent(String.self, forKey: .id) ?? ""
+            name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+            tag = try c.decodeIfPresent(String.self, forKey: .tag) ?? ""
+            onPedal = try c.decodeIfPresent(Bool.self, forKey: .onPedal) ?? false
+            serial = try c.decodeIfPresent(Int.self, forKey: .serial) ?? 0
+        }
     }
 
     struct Problem: Decodable, Equatable {

@@ -2085,3 +2085,7 @@ toe (11) and the boot message (31).
    `tests/test_rig_store.nim` checks each (and power cuts at every flash operation of that save,
    with room and without), `sim/saved_rigs_selftest.mjs` the menus' Load rig and New rig and an
    editor's upload on both engines. The app is 8.9 KB smaller (558116 B, now 549204 B).
+   In the editor (no protocol change): Your rigs is one list, its rigs and a connected pedal's by
+   id, marked only where one is in one place; the rig opened while connected is played and kept
+   on the pedal, the only one copied; Delete takes a rig from both, Remove from pedal from the
+   pedal alone (PEDAL-CONNECT.md, "Your rigs: one list"; `sim/editor_rigs_selftest.mjs`).

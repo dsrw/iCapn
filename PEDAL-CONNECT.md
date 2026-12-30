@@ -193,7 +193,11 @@ The rig open in the editor is the one the pedal plays. When the editor
 connects, or another rig is opened, made or deleted while connected, and the
 pedal holds another rig, that rig is checked: if it's one of the editor's
 rigs, as they last matched and not changed on the pedal since, sending the
-open rig loses nothing, so it goes without a question. (Rigs are told apart
+open rig loses nothing, so it goes without a question. Opening another while
+connected, the same goes for a rig the pedal keeps a saved copy of: the pedal
+brings that copy up to date before the next rig takes its place (`SYSEX.md`,
+"Saved rigs"). And the rig opened, if the pedal keeps a copy of it that
+differs, is asked about first (the same dialog: "Your rigs", below). (Rigs are told apart
 by id, not name: two rigs can share a name, and a rig keeps its id when
 renamed.) Otherwise the editor shows a dialog:
 
@@ -498,17 +502,53 @@ setting.
   program's (the pedal runs that switch by itself), so that switch is pressed
   instead (`document.standard_switch`). Refused (a group just added, not on
   the pedal yet; one that can't be applied), it says so.
-- **The pedal's saved rigs** (protocol 11: Setup > Rig > Save rig and Load
-  rig, `SYSEX.md`, "Saved rigs"). Connected to a pedal that keeps rigs, the
-  rigs menu (the rig's name, "Your rigs, examples, files") has **On the
-  pedal**: the rigs it keeps, read each time the menu opens (RIGS). Clicking
-  one opens it here (read off the pedal: one of yours as the pedal has it
-  opens that rig; another version, or one not yours, comes in as a rig of its
-  own, named so it's not taken for another); × deletes it from the pedal
-  (Undo saves it there again). **Save this rig on the pedal** keeps the rig
-  as it is there, under its name (one of that name is replaced; no room: it
-  says to delete one first), and notes that version in the rig's history, so
-  loading it on the pedal later finds them in step.
+- **Your rigs: one list, here and on the pedal** (protocol 11: Setup > Rig >
+  Save rig and Load rig, `SYSEX.md`, "Saved rigs"). The rigs menu (the rig's
+  name, "Your rigs, examples, files") lists the rigs here (this browser's
+  storage, or the app's files: `apple/README.md`, "Rigs") and, connected to a
+  pedal that keeps rigs, the rigs it keeps (RIGS, read as it connects, as the
+  menu opens and after another rig goes to it), one row a rig by its id
+  (`rig_rows`). A rig in both places has no mark; only the exceptions do:
+  *Only here*, *Only on the pedal* (after the rigs here), *Only here (the
+  pedal is full)*. Not connected, the list is the rigs here alone, unmarked:
+  no pedal's list is kept or guessed. The plugin's own engine keeps none
+  (its rigs are the app's: `apple/PLUGIN.md`), so with it the list is the
+  rigs here.
+  - **Only the open rig is copied.** Connecting reads the pedal's list and
+    copies nothing by itself; the rig the pedal plays is checked as before
+    ("Syncing the rig"). A rig opened while connected is played on the pedal
+    and kept there too (`keep_on_pedal`): once the pedal plays it, it's saved
+    there if the pedal has no copy of it. A copy it has the pedal keeps up to
+    date itself, when another rig takes its place (`SYSEX.md`, "Saved rigs";
+    FIRMWARE-CHANGES 110), so the open rig, while connected, is the same in
+    both places, and one not opened while connected can stay in one.
+  - **Opening one in both places** whose copies differ (the pedal's copy is
+    checked as the rig the pedal plays is, by fingerprint and history) brings
+    up the same dialog, about that copy (`copy_choice`): the pedal's copy
+    taken here (and played as the pedal keeps it), or this one played and
+    kept over it. The same copy: it's sent, no question.
+  - **Opening one only on the pedal** reads it off the pedal: it becomes one
+    of yours under its own id (named so it isn't taken for another of
+    yours), the pedal plays it as it keeps it, and it's in both places.
+  - **A full pedal** still plays the rig opened; it's only here then (its row
+    says *Only here (the pedal is full)*) and a message says to remove a rig
+    from the pedal. Room made from the list keeps it there.
+  - **A name the pedal keeps for another rig** (it keeps one rig of each
+    name): the rig opened is renamed first (a toast says so), never the
+    other lost.
+  - **Delete** (a row's ×, or Delete this rig) takes the rig from both places
+    (Undo brings it back to both: the pedal's copy saved there again; the
+    open rig, opened again, kept there as it is here). There's no deleting it
+    here alone while connected. A row in both places also has **Remove from
+    pedal**: the rig stays here, *Only here* (Undo saves it there again). A
+    row only on the pedal: × deletes it there. Not connected, × deletes the
+    rig here (the pedal, next connected, still lists its copy).
+  - One transfer at a time: a save waits for an upload on its way, and an
+    upload for the saves and for another rig's upload still on its way
+    (`save_on`, `pedal_uploads`).
+  - `node sim/editor_rigs_selftest.mjs` (Chrome) checks the list connected and
+    not, opening each kind, Delete with Undo, Remove from pedal and a full
+    pedal; `sim/saved_rigs_selftest.mjs` the pedal's side.
 - **The pedal's own settings** head Settings while one is connected, and
   only then: the rows are what its board has (`pedal_setting_rows`: a radio's
   only with a radio, DIN thru only with DIN, the battery's only with a

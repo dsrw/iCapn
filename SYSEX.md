@@ -231,6 +231,11 @@ new rig with a new serial, so a serial never names another rig.
   editor reads never has a stale copy of a rig edited on the pedal. A rig with
   no copy isn't saved by itself. New rig makes a rig of its own: a new id,
   never synced.
+- **The editor** lists them with its own rigs, one row a rig by its id, and
+  saves only the rig open while connected, once the pedal plays it, if the
+  pedal has no copy of it (its copy the pedal keeps up to date itself, above);
+  its Delete is a CLEAR as well as its own (PEDAL-CONNECT.md, "Your rigs: one
+  list").
 
 A saved rig survives a power cut at any point: its parts are written and read
 back, then its commit record (with its own CRC) last; one not finished is never

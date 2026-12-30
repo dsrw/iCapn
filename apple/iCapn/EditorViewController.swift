@@ -424,19 +424,29 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
 
     private func rigMenu() -> UIMenu {
         let rigs = state.rigs.map { r in
-            UIAction(title: r.name, state: r.id == state.rigId ? .on : .off) { [weak self] _ in self?.perform("rig", r.id) }
+            UIAction(title: r.name, subtitle: r.tag.isEmpty ? nil : r.tag,
+                     state: !r.id.isEmpty && r.id == state.rigId ? .on : .off) { [weak self] _ in
+                if r.id.isEmpty { self?.perform("pedal_rig", String(r.serial)) } else { self?.perform("rig", r.id) }
+            }
+        }
+        let onPedal = state.rigs.first { $0.id == state.rigId }?.onPedal ?? false
+        var rigActions: [UIMenuElement] = [
+            UIAction(title: "Rename…", image: UIImage(systemName: "pencil")) { [weak self] _ in self?.rename() },
+            UIAction(title: "New rig", image: UIImage(systemName: "plus")) { [weak self] _ in self?.perform("new_rig") },
+            UIAction(title: "Duplicate", image: UIImage(systemName: "plus.square.on.square")) { [weak self] _ in self?.perform("duplicate") },
+            UIAction(title: "Delete this rig", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in self?.confirmDelete() },
+        ]
+        if onPedal {                    // (the pedal keeps it too: room made there, kept here)
+            rigActions.insert(UIAction(title: "Remove from pedal", image: UIImage(systemName: "minus.circle")) { [weak self] _ in
+                self?.perform("remove_from_pedal")
+            }, at: 3)
         }
         let examples = state.examples.enumerated().map { k, name in
             UIAction(title: name) { [weak self] _ in self?.perform("example", String(k)) }
         }
         return UIMenu(children: [
             UIMenu(title: "Your rigs", options: .displayInline, children: rigs),
-            UIMenu(options: .displayInline, children: [
-                UIAction(title: "Rename…", image: UIImage(systemName: "pencil")) { [weak self] _ in self?.rename() },
-                UIAction(title: "New rig", image: UIImage(systemName: "plus")) { [weak self] _ in self?.perform("new_rig") },
-                UIAction(title: "Duplicate", image: UIImage(systemName: "plus.square.on.square")) { [weak self] _ in self?.perform("duplicate") },
-                UIAction(title: "Delete this rig", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in self?.confirmDelete() },
-            ]),
+            UIMenu(options: .displayInline, children: rigActions),
             UIMenu(title: "Examples", image: UIImage(systemName: "doc.on.doc"), children: examples),
             UIMenu(options: .displayInline, children: [
                 UIAction(title: "Open a file…", image: UIImage(systemName: "folder")) { [weak self] _ in self?.perform("open_file") },
@@ -503,8 +513,10 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     }
 
     private func confirmDelete() {
+        let onPedal = state.rigs.first { $0.id == state.rigId }?.onPedal ?? false
         let alert = UIAlertController(title: "Delete \u{201C}\(state.rig)\u{201D}?",
-                                      message: "It goes from this device; Undo brings it back while the editor's open.",
+                                      message: onPedal ? "It goes from this device and the pedal; Undo brings it back to both while the editor's open."
+                                                       : "It goes from this device; Undo brings it back while the editor's open.",
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in self?.perform("delete_rig") })
