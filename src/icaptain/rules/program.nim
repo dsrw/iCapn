@@ -79,7 +79,8 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 23          ## 23: the pedal's own section (`rules/standard`: its records,
+  FORMAT_VERSION* = 24          ## 24: the tuner's own steps (`H_TUNER`: run as it opens or closes)
+                                ## 23: the pedal's own section (`rules/standard`: its records,
                                 ## compiled on the pedal, after the editor's), its switches block
                                 ## 22: each controller's own pages (its page memory, their names),
                                 ## a dial mirrored on whatever page it's on (`SAME_FOLLOW`)
@@ -108,7 +109,7 @@ const
                                 ## 11: the groups' own steps (`H_APPLIES`)
                                 ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
                                 ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
-  HEADER_WORDS* = 35
+  HEADER_WORDS* = 36
   STATE_WORDS* = 7
   BINDING_WORDS* = 10
   GROUP_WORDS* = 3
@@ -173,6 +174,8 @@ const
                            ## changing it: after a boot or a rig loaded (`Runtime.resync`); -1: none
   H_CONTROLLERS* = 33      ## the controllers block (CONTROLLERS.md: their dialects, dials); 0: none
   H_SWITCHES* = 34         ## the pedal's section only: its switches block (`std_switches`); 0: none
+  H_TUNER* = 35            ## code run when the tuner opens or closes, however it does (the
+                           ## document's tuner steps: `tuner_changed`); -1: none
 
   STD_SWITCH_WORDS* = 4    ## a standard switch in it: its control, the expression that's 1
                            ## while it's on, the code putting it on, and off (-1: none)
@@ -257,7 +260,8 @@ type
     OP_CHOOSE        ## s: pop a value into enum state s, then run that value's chosen
                      ## steps (the state's chosen table), even if it was already so
     OP_CHOOSE_STEP   ## s, by: state s's value `by` on (wrapping), chosen as OP_CHOOSE
-    OP_SET_TUNER     ## pop 0 / 1: the pedal's tuner closed or open (TUNER.md)
+    OP_SET_TUNER     ## pop 0 / 1: the pedal's tuner closed or open (TUNER.md); a change
+                     ## runs the tuner's own steps (`H_TUNER`)
     OP_CASE          ## s, n, t0..t(n-1): jump to t[v], v state s's value (on, if out of range)
     OP_CALL          ## pc: run the code at pc (to its return), then on: a subroutine
     OP_FOLLOW        ## s, off, on: the input's value off: state s 0; on: 1; else nothing
@@ -856,6 +860,7 @@ proc verify*(p: Program): string =
   if not entry_ok(p.hdr(H_START)): return "start offset"
   if not entry_ok(p.hdr(H_TOUCHED)): return "touched offset"
   if not entry_ok(p.hdr(H_POWER)): return "power offset"
+  if not entry_ok(p.hdr(H_TUNER)): return "tuner offset"
   if not entry_ok(p.hdr(H_RESYNC)): return "resync offset"
   for g in 0 ..< ng:
     let s = p.group_state(g)

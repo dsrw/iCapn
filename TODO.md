@@ -3,16 +3,6 @@
 Larger items still to do. Small gaps in finished work are listed in the docs
 for that work (e.g. `OVERNIGHT.md`, `CLAUDE.md`).
 
-## The tuner's own When it turns on / off (later)
-
-The owner (2026-12-29) wants a switch that mutes everything and opens the tuner. Today
-that's a switch's steps: Toggle the Pedal's Tuner, then If the tuner is up, Send MIDI to
-mute, otherwise to unmute. But closing the tuner another way (an encoder click, the hold)
-leaves the mute on. Give the Pedal's built-in Tuner its own When it turns on / When it
-turns off steps, as a gear toggle has, so the mute follows the tuner however it opens or
-closes: the editor's Pedal panel, the format (`dsl/SCHEMA-V1.md` §4, the built-in parts)
-and the program (its change running the steps). Not yet: logged on the owner's word.
-
 ## Smaller slots
 
 Done on the emulator (FIRMWARE-CHANGES 106, 107): the app is 538 KB of 576 KB slots, the

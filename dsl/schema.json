@@ -40,6 +40,7 @@
     "start": { "$ref": "#/$defs/actionList", "description": "run once at power-on (not on an upload)" },
     "touched": { "$ref": "#/$defs/actionList", "description": "run when anything on the pedal is touched (a switch pressed, the encoder turned or pushed, a pedal moved), before what it does" },
     "power_changed": { "$ref": "#/$defs/actionList", "description": "run when the pedal goes onto or off power (USB); {\"pedal\": \"power\"} reads which" },
+    "tuner_changed": { "$ref": "#/$defs/actionList", "description": "run once each time the pedal's tuner opens or closes, however it does; {\"pedal\": \"tuner\"} reads which" },
     "timers": {
       "type": "array",
       "description": "Timers with their own steps: an `after` without `do` (re)starts one.",

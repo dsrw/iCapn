@@ -47,8 +47,10 @@ const
                k("pages", SH_LIST, "gear page"),   # (a controller's own pages: CONTROLLERS.md, "Pages")
                k("encoders", SH_LIST, "encoder part"),
                k"device",        # (the gear list's device it came from: the editor's, the pedal ignores it)
-               k"device_hash"]), # (a fingerprint of the list's map of it when added or last updated: the editor's)
+               k"device_hash",   # (a fingerprint of the list's map of it when added or last updated: the editor's)
                                  # (a controller beside the pedal, CONTROLLERS.md: what it speaks, its knobs)
+               k("tuner", SH_OBJ, "pedal tuner")]),   # (the Pedal's: its tuner's own steps, §4)
+    ("pedal tuner", @[k("do_on", SH_STEPS), k("do_off", SH_STEPS)]),
     ("toggle", @[k"id", k"name", k"cc", k"on", k"off", k"start", k("do_on", SH_STEPS), k("do_off", SH_STEPS)]),
     ("list", @[k"id", k"name", k"send", k"start", k("options", SH_LIST, "option")]),
     ("option", @[k"id", k"name", k"value", k("send", SH_MESSAGES), k("do", SH_STEPS), k"group"]),

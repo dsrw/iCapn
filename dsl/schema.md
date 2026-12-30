@@ -43,6 +43,7 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
                    and after an upload (v1 lowering writes it: each toggle, list, knob) */ ],
   "touched":  [ /* optional: actions run when anything is touched, before what it does */ ],
   "power_changed": [ /* optional: actions run when the pedal goes onto or off power (USB) */ ],
+  "tuner_changed": [ /* optional: actions run when the pedal's tuner opens or closes */ ],
   "timers":   [ /* optional: {"id", "do": [action...]}: steps an `after` without `do` runs */ ],
   "applies":  [ /* optional: {"id", "do": [action...]}: a v1 group's steps, run by its id (SysEx DO) */ ]
 }
@@ -312,6 +313,11 @@ stores hex.
   `{"pedal":"power"}` gives the new state). Not at power-on, and not for a rig that arrives: it
   starts knowing the state. On a pedal, a battery is found by a probe a few seconds after boot,
   so one started unplugged sees the change then.
+- **Tuner:** `tuner_changed` runs once each time the tuner opens or closes, however it does: a
+  `set_tuner` that changes it (run in its place, as steps that steps run: nested, capped as
+  they are), or the pedal itself (a Tuner switch, the encoder leaving its screen, the menus, an
+  editor). `{"pedal":"tuner"}` reads which. Not for the state a program starts with (the
+  tuner as it is when it arrives), and not for a `set_tuner` that leaves it as it was.
 - **Ordering** when several handlers react to one inbound event: document order — global `on_midi`
   handlers first, then controls in `controls` order.
 - **State reads are live and sequential.** An action sees the effects of the actions before it in

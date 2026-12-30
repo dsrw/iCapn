@@ -1,0 +1,25 @@
+{
+ "tree": "tuner-steps.doc.json",
+ "steps": [
+  {"comment": "the Tuner switch opens it: its When it opens mutes", "switch": "sw1", "action": "press",
+   "expect_midi": ["cc ch1 cc7 0"], "check_state": {"pedal.muted": true}, "check_pedal": {"tuner": true},
+   "check_led": {"sw1": {"color": "FFD400"}, "sw3": {"color": "FF2B2B"}}},
+  {"switch": "sw1", "action": "release"},
+  {"comment": "opened again while it's up: nothing runs", "switch": "sw2", "action": "press", "expect_midi": []},
+  {"switch": "sw2", "action": "release"},
+  {"comment": "closed by the pedal (the encoder leaving its screen): When it closes unmutes", "pedal": {"tuner": false},
+   "expect_midi": ["cc ch1 cc7 100"], "check_state": {"pedal.muted": false}, "check_pedal": {"tuner": false}},
+  {"comment": "closed again: nothing", "pedal": {"tuner": false}, "expect_midi": []},
+  {"comment": "opened by the pedal (Setup > Tuner)", "pedal": {"tuner": true},
+   "expect_midi": ["cc ch1 cc7 0"], "check_state": {"pedal.muted": true}},
+  {"comment": "a step closing it, after the amp's toggle", "switch": "sw3", "action": "press",
+   "expect_midi": ["cc ch1 cc30 127", "cc ch1 cc7 100"], "check_state": {"pedal.muted": false}, "check_pedal": {"tuner": false}},
+  {"switch": "sw3", "action": "release"},
+  {"comment": "closing it when it's closed: nothing more", "switch": "sw3", "action": "press",
+   "expect_midi": ["cc ch1 cc30 0"]},
+  {"switch": "sw3", "action": "release"},
+  {"comment": "the Tuner switch again: open, then closed", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc7 0"]},
+  {"switch": "sw1", "action": "release"},
+  {"switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc7 100"], "check_pedal": {"tuner": false}}
+ ]
+}

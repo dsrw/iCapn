@@ -37,13 +37,13 @@ type
     ## code reads or sets, the states it sets, the other controls it reads
     ## (bit per control) and the standard switches it reaches (bit per switch).
     ## Steps that steps run (a state's chosen steps, a binding's on / off
-    ## code) are owners of their own after the controls (`hook_of_state`,
-    ## `hook_of_binding`), and count for every control that runs them (`runs`).
+    ## code, the tuner's steps) are owners of their own after the controls (`hook_of_state`,
+    ## `hook_of_binding`, `hook_of_tuner`), and count for every control that runs them (`runs`).
     owner: int                    ## the control being compiled, -1: none
     reads, writes: seq[seq[int]]
     ctls, uses: seq[int]
     runs: seq[seq[int]]           ## the hook owners each owner's code runs
-    nctl, nstates: int
+    nctl, nstates, nbindings: int
 
   Compiler = object
     tree: JsonNode
@@ -121,6 +121,7 @@ proc wrote(c: Compiler, s: int) =
 
 proc hook_of_state(t: Track, s: int): int = t.nctl + s
 proc hook_of_binding(t: Track, b: int): int = t.nctl + t.nstates + b
+proc hook_of_tuner(t: Track): int = t.nctl + t.nstates + t.nbindings   ## (`tuner_changed`)
 
 proc runs_hook(c: Compiler, h: int) =
   ## The code being compiled runs hook owner h's steps.
@@ -650,6 +651,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if not a.has_key("value"): fail(at & ": set_tuner needs a value")
     discard c.cexpr(a["value"], ty(T_BOOL), at)
     c.emit_op(OP_SET_TUNER)
+    c.runs_hook(c.track.hook_of_tuner)     # (opened or closed: the tuner's own steps run)
   of "clear_lights":
     # {"switch"?: n}: one switch, or (without) every switch, back to its own light
     if a.has_key("switch"): discard c.cexpr(a["switch"], ty(T_INT), at)
@@ -809,9 +811,10 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       if k in 1 .. 255: c.advanced_switches.incl k
   if c.syms.controls.len > MAX_CONTROLS: fail("more than " & $MAX_CONTROLS & " controls")
   let nctl = c.syms.controls.len
-  let owners = nctl + c.state_decl.len + c.syms.bindings.len   # controls, then hooks
+  let owners = nctl + c.state_decl.len + c.syms.bindings.len + 1   # controls, then hooks (the tuner's last)
   c.track.nctl = nctl
   c.track.nstates = c.state_decl.len
+  c.track.nbindings = c.syms.bindings.len
   c.track.reads = new_seq[seq[int]](owners)
   c.track.writes = new_seq[seq[int]](owners)
   c.track.ctls = new_seq[int](owners)
@@ -1042,6 +1045,9 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   let start_code = c.chandler(tree{"start"}, "start")
   let touched_code = c.chandler(tree{"touched"}, "touched")
   let power_code = c.chandler(tree{"power_changed"}, "power_changed")
+  c.track.owner = c.track.hook_of_tuner   # (what its steps do, a step opening or closing it does)
+  let tuner_code = c.chandler(tree{"tuner_changed"}, "tuner_changed")
+  c.track.owner = -1
   let resync_code = c.chandler(tree{"resync"}, "resync")
   # Each group's steps, by its id: what the editor's Play runs on a click (SysEx DO).
   var apply_recs: seq[int]
@@ -1298,6 +1304,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   words[H_START] = start_code
   words[H_TOUCHED] = touched_code
   words[H_POWER] = power_code
+  words[H_TUNER] = tuner_code
   words[H_APPLIES] = applies_off
   words[H_RESYNC] = resync_code
   words[H_CONTROLLERS] = controllers_off

@@ -587,6 +587,7 @@ proc compile_standard*(cfg: Config, editor: Program): seq[uint8] =
   result.put(H_START, -1)
   result.put(H_TOUCHED, -1)
   result.put(H_POWER, -1)
+  result.put(H_TUNER, -1)
   result.put(H_RESYNC, resync_at)
   result.put(H_HOLD_MS, STD_HOLD_MS)
 

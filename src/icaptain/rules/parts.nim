@@ -63,6 +63,10 @@ const
   PEDAL_TUNER* = "tuner"       ## its tuner's up (a toggle: TUNER.md)
   BUILTIN_PARTS* = [PEDAL_PAGE, PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER]
   READ_ONLY_PARTS* = [PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY]
+  TUNER_STEPS* = ["do_on", "do_off"]
+    ## The tuner's own steps (dsl/SCHEMA-V1.md §4): when it opens, when it closes, however
+    ## it does. Written on the Pedal under the tuner's id (`gear.pedal.tuner`), with a
+    ## toggle's keys for its When it turns on / off; `pedal_gear` puts them on the tuner.
 
 proc is_memory*(g: JsonNode): bool =
   ## Gear with no MIDI channel: the Pedal (no other gear may lack one). It
@@ -87,6 +91,16 @@ proc is_states*(p: JsonNode): bool = p != nil and p{"control"}.get_bool(false)
 proc is_builtin_part*(gid, pid: string): bool = gid == PEDAL_ID and pid in BUILTIN_PARTS
 
 proc is_read_only_part*(gid, pid: string): bool = gid == PEDAL_ID and pid in READ_ONLY_PARTS
+
+proc tuner_steps_home*(doc: JsonNode, make = false): JsonNode =
+  ## Where the tuner's own steps are written (`gear.pedal.tuner`), or nil;
+  ## `make`: made if missing.
+  if doc == nil or doc.kind != JObject: return nil
+  if not make: return doc{"gear"}{PEDAL_ID}{PEDAL_TUNER}
+  if doc{"gear"} == nil or doc["gear"].kind != JObject: doc["gear"] = new_j_object()
+  if doc["gear"]{PEDAL_ID} == nil: doc["gear"][PEDAL_ID] = new_j_object()
+  if doc["gear"][PEDAL_ID]{PEDAL_TUNER} == nil: doc["gear"][PEDAL_ID][PEDAL_TUNER] = new_j_object()
+  doc["gear"][PEDAL_ID][PEDAL_TUNER]
 
 proc page_options*(doc: JsonNode): JsonNode =
   ## The document's pages as a list's options.
@@ -247,10 +261,11 @@ proc toggle_form*(c: JsonNode): tuple[gear, part: string] =
 proc pedal_gear*(doc: JsonNode): JsonNode =
   ## The Pedal as gear: its built-in parts first (marked `builtin`, and
   ## `read_only` the ones nothing sets; the page only with two pages or
-  ## more; the tuner after the owner's toggles), then the owner's own (the document's `gear.pedal`, the same
-  ## nodes), then each control's `states` as a list (marked `control`, its
-  ## options the same nodes). A fresh object each time: change the owner's
-  ## parts through `doc.gear.pedal`, a control's states on the control.
+  ## more; the tuner after the owner's toggles, with its own steps, `TUNER_STEPS`),
+  ## then the owner's own (the document's `gear.pedal`, the same nodes), then each
+  ## control's `states` as a list (marked `control`, its options the same nodes). A
+  ## fresh object each time: change the owner's parts through `doc.gear.pedal` (the
+  ## tuner's steps through `tuner_steps_home`), a control's states on the control.
   let own = doc{"gear"}{PEDAL_ID}
   result = %*{"name": PEDAL_NAME}
   var toggles = %*[{"id": PEDAL_POWER, "name": "On power", "builtin": true, "read_only": true},
@@ -264,7 +279,10 @@ proc pedal_gear*(doc: JsonNode): JsonNode =
   for (kind, xs) in [(TOGGLES, toggles), (LISTS, lists), (KNOBS, knobs)]:
     for p in own{kind}.get_elems: xs.add p
     result[kind] = xs
-  toggles.add %*{"id": PEDAL_TUNER, "name": "Tuner", "builtin": true}   # (after the owner's: theirs first in a picker)
+  var tuner = %*{"id": PEDAL_TUNER, "name": "Tuner", "builtin": true}   # (after the owner's: theirs first in a picker)
+  for k in TUNER_STEPS:                       # its own steps: the document's (the same nodes)
+    if own{PEDAL_TUNER}{k} != nil: tuner[k] = own[PEDAL_TUNER][k]
+  toggles.add tuner
   for c in doc{"controls"}.get_elems:
     if c.kind == JObject and c.has_states:
       lists.add %*{"id": states_list_id(c), "name": states_list_name(doc, c), "control": true,

@@ -561,7 +561,10 @@ proc run_action(e: Engine, a: JsonNode) =
   of "set_brightness":
     e.brightness = max(0, min(100, val_int(e.eval_expr(a["value"]))))
   of "set_tuner":
-    e.tuner = val_bool(e.eval_expr(a["value"]))
+    let on = val_bool(e.eval_expr(a["value"]))
+    if on != e.tuner:                    # opened or closed: the tree's `tuner_changed`, once
+      e.tuner = on
+      e.nested(e.tree{"tuner_changed"})
   of "clear_lights":
     let sw = if a.has_key("switch"): val_int(e.eval_expr(a["switch"])) else: 0
     if sw == 0: e.lights.clear()
@@ -621,6 +624,15 @@ proc power_changed*(e: Engine, power: bool) =
   if e.tree{"power_changed"} == nil: return
   e.clear_ctx()
   e.run_actions(e.tree["power_changed"])
+
+proc tuner_changed*(e: Engine, open: bool) =
+  ## The tuner opened or closed another way than a step (the encoder, the menus,
+  ## an editor): the tree's `tuner_changed` steps, if it changed.
+  if open == e.tuner: return
+  e.tuner = open
+  if e.tree{"tuner_changed"} == nil: return
+  e.clear_ctx()
+  e.run_actions(e.tree["tuner_changed"])
 
 proc power_on*(e: Engine) =
   ## The tree's `start` steps, once when the pedal starts.

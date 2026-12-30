@@ -25,6 +25,13 @@ again. It goes back to the screen it came from. The switches keep working while 
 up (that's how a Tuner switch closes it; it also means the LEDs don't show flat or
 sharp).
 
+**Its own steps.** The Pedal's Tuner has a When it opens and a When it closes
+(`gear.pedal.tuner`'s `do_on` and `do_off`, `dsl/SCHEMA-V1.md` §4; in the editor,
+the Screen panel's Tuner). They run once each time it opens or closes, whichever of
+the ways above did it, so a switch that mutes everything and opens the tuner can
+leave the unmute to When it closes: closed by a click, the hold or the menus, it
+still unmutes. Not for the tuner as it is when the pedal starts or a rig arrives.
+
 **The screen.** The note (D#2: the octave when the source gives it), the cents
 ("-4 cents"), a needle on a strip (±50 cents across it, amber off, green within ±2
 cents), and below it a strobe: stripes that drift right when sharp and left when

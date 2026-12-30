@@ -329,13 +329,18 @@ proc touched*(self: var Player) =
 
 proc set_pedal*(self: var Player, battery: int, has_battery: bool, brightness: int, tuner = false) =
   ## The pedal as it is now, for the program to read (`{"pedal": ...}`).
-  ## Power comes through `power_changed`.
+  ## Power comes through `power_changed`. The tuner opened or closed (not by a
+  ## step: the encoder, the menus, an editor) runs its own steps.
   self.rt.battery = battery
   self.rt.has_battery = has_battery
   self.rt.brightness = brightness
-  if self.rt.tuner != tuner:
-    self.rt.tuner = tuner
-    self.rt.dirty = true          # (a light may say whether it's up)
+  self.rt.tuner_changed(tuner)
+
+proc set_tuner*(self: var Player, open: bool) =
+  ## The tuner as it is, without running anything (a program just started).
+  if self.rt.tuner != open:
+    self.rt.tuner = open
+    self.rt.dirty = true
 
 proc power_changed*(self: var Player, power: bool) =
   ## On power (USB) or off it: the document's `power_changed` steps, if it changed.

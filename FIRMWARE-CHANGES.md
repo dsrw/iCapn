@@ -2158,3 +2158,31 @@ toe (11) and the boot message (31).
    id, marked only where one is in one place; the rig opened while connected is played and kept
    on the pedal, the only one copied; Delete takes a rig from both, Remove from pedal from the
    pedal alone (PEDAL-CONNECT.md, "Your rigs: one list"; `sim/editor_rigs_selftest.mjs`).
+
+111. **The tuner's own When it opens / When it closes** (the owner, 2026-12-31: a switch that mutes
+   everything and opens the tuner, the mute coming off however the tuner closes). The Pedal's
+   built-in Tuner has steps of its own, written on the Pedal under its id with a toggle's keys
+   (`"gear": {"pedal": {"tuner": {"do_on": [...], "do_off": [...]}}}`, `dsl/SCHEMA-V1.md` §4),
+   the one thing about a built-in part a document writes. They run once each time it opens or
+   closes, whatever does it: a step (in that step's place, nested as a toggle's own steps are), the
+   pedal's own Tuner switch (its record's step, so the program's steps run for a standard switch
+   too), a click or the hold leaving its screen, Setup > Tuner, an editor. Not for a step leaving it
+   as it was, and not for how it is when the pedal starts or a rig arrives (`Player.set_tuner`, as
+   `set_power`). Steps opening and closing it in a loop are refused, as a toggle's are (`loops`:
+   the tuner's steps are its toggle's in `pedal_gear`); the runtime's nesting cap stays behind that.
+   - **Program format 24**: a header slot, `H_TUNER` (36 header words), the tree's `tuner_changed`
+     (an If on `{"pedal": "tuner"}`: `do_on`, else `do_off`). `OP_SET_TUNER` runs it when it changes
+     the tuner, `Runtime.tuner_changed` when the pedal did (`set_pedal`, every pass). Neither runs
+     while the editor's section is out of date. The reference engine does the same
+     (`dsl/engine/icapn_engine.nim`), held to it by the eval `dsl/v1/evals/tuner-steps.json`.
+   - In the editor: Screen's panel ends with Tuner, its When it opens and When it closes (the same
+     steps editor as the rig's own steps; `do_on:pedal/tuner` / `do_off:pedal/tuner`, written down
+     only while one has a step), there with no screen too; a problem in them is Screen's.
+   `tests/test_rules.nim` (the eval, once per change, nested, the loops and what's refused),
+   `tests/test_tuner.nim` (on the pedal: the Tuner switch's record, the pedal closing and opening it,
+   a step, nothing for the tuner up as the rig arrives), `tests/test_both_ways.nim` (every third
+   random rig with the tuner's steps, from its first step: see its note on the load),
+   `tests/test_editor_model.nim`, `sim/tuner_selftest.mjs` (both engines: opened by the Tuner switch
+   and a step, closed by a click of the encoder, its hold and the switch) and
+   `sim/editor_onemode_selftest.mjs` (Screen's Tuner, a step added). The app is 264 B bigger
+   (541228 B, now 541492 B of the 589824 B slot).

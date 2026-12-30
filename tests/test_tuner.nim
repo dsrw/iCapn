@@ -325,6 +325,56 @@ suite "the tuner on the pedal":
       if std_json.has_key(c, "index") and std_json.get_int(c["index"]) == 10: c10 = c
     check c10 != nil and $c10["on"] == $doc["controls"][0]["on"] and $c10["light"] == $doc["controls"][0]["light"]
 
+  test "the tuner's own steps: When it opens and When it closes, however it opens or closes":
+    # A switch that only opens the tuner (the pedal's own Tuner switch: a record), the
+    # mute in the tuner's own steps: closed by the pedal (a click on the encoder,
+    # Setup, an editor: core1's CMD_TUNER), it still unmutes.
+    let doc = std_json.parse_json("""{"icapn": 1, "name": "Tune",
+      "gear": {"pedal": {"tuner": {
+        "do_on": [{"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 0}]}],
+        "do_off": [{"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 100}]}]}}},
+      "controls": [
+        {"kind": "switch", "index": 1, "label": "TUNE", "on": {"press": [{"op": "toggle", "gear": "pedal", "part": "tuner"}]},
+         "light": {"when": {"on": "pedal", "part": "tuner"}, "color": 3}},
+        {"kind": "switch", "index": 2, "label": "OPEN", "on": {"press": [{"op": "turn", "gear": "pedal", "part": "tuner", "on": true}]}}]}""")
+    let up = upload(doc)
+    check up.error == "" and up.program.len > 0
+    app.engine.tuner.set_open(true)                                  # (up as the rig arrives: nothing runs for it)
+    discard app.pass()
+    for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
+      discard app.send(fr)
+    discard app.pass()
+    check app.rules_on and app.engine.config.switches[0].send_mode == SEND_TUNER
+    discard app.pass(100)
+    let mute = cc(1, 7, 0).to_bytes
+    let unmute = cc(1, 7, 100).to_bytes
+    check mute notin app.midi_of()
+    proc press(app: var IoApp, i: int) =
+      app.hal.sw_down[i] = true; app.later(25); discard app.tick()
+      app.hal.sw_down[i] = false; app.later(25); discard app.tick()
+    proc count(xs: seq[seq[uint8]], m: seq[uint8]): int =
+      for x in xs:
+        if x == m: inc result
+    app.press(0)                                                     # the Tuner switch closes it: unmute
+    var got = app.midi_of()
+    check not app.engine.tuner.open and got.count(unmute) == 1 and got.count(mute) == 0
+    app.press(0)                                                     # ...and opens it: mute, once
+    got = app.midi_of()
+    check app.engine.tuner.open and got.count(mute) == 1 and got.count(unmute) == 0
+    app.press(1)                                                     # opened while it's up: nothing
+    check app.midi_of().count(mute) == 0
+    app.engine.tuner.set_open(false)                                 # closed by the pedal (core1's CMD_TUNER)
+    app.later(25); discard app.tick()
+    got = app.midi_of()
+    check got.count(unmute) == 1 and got.count(mute) == 0
+    app.later(25); discard app.tick()
+    check app.midi_of().count(unmute) == 0                           # once
+    app.engine.tuner.set_open(true)                                  # opened by the pedal (Setup > Tuner)
+    app.later(25); discard app.tick()
+    check app.midi_of().count(mute) == 1
+    app.press(1)                                                     # a step opening it: already up, nothing
+    check app.midi_of().count(mute) == 0
+
 suite "the tuner's screen (core1)":
   setup:
     discard app_rules_reset()

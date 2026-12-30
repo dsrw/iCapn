@@ -473,8 +473,11 @@ proc run(self: var Runtime, entry: int): int =
                 of PV_TUNER: ord(self.tuner))
     of OP_SET_TUNER:
       let on = self.pop() != 0
-      self.tuner = on
       self.tuner_set = ord(on)
+      if on != self.tuner:            # opened or closed: the tuner's own steps, once
+        self.tuner = on
+        self.dirty = true
+        if self.editor_on: self.nested(p.hdr(H_TUNER))
     of OP_SET_BRIGHTNESS:
       let v = clamp(self.pop(), 0, 100)
       self.brightness = v
@@ -621,6 +624,18 @@ proc power_changed*(self: var Runtime, power: bool) =
   if power == self.power: return
   self.power = power
   let code = self.prog.hdr(H_POWER)
+  if code < 0 or not self.editor_on: return
+  self.clear_inputs()
+  self.handler(code)
+
+proc tuner_changed*(self: var Runtime, open: bool) =
+  ## The tuner opened or closed another way than a step (the encoder, the menus,
+  ## an editor): the document's tuner steps (`H_TUNER`), which read which. Once
+  ## per change; a step opening or closing it runs them itself (`OP_SET_TUNER`).
+  if open == self.tuner: return
+  self.tuner = open
+  self.dirty = true               # (a light may say whether it's up)
+  let code = self.prog.hdr(H_TUNER)
   if code < 0 or not self.editor_on: return
   self.clear_inputs()
   self.handler(code)

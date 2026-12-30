@@ -8,7 +8,10 @@
 // shows too; pressed again, it closes (TUNER, closed) and home is back. Opened
 // again: PITCH (our SysEx reading, the app's AUv3's) for E♭2 a few cents flat,
 // stray note-ons on every channel between the readings changing nothing, and
-// no pitch going back to "Play a note"; PITCH while it's closed, nothing.
+// no pitch going back to "Play a note"; PITCH while it's closed, nothing. Then
+// the tuner's own steps (When it opens: a mute; When it closes: the unmute,
+// `gear.pedal.tuner`): sent once each time it opens or closes, opened by the Tuner
+// switch or a step, closed by a click of the encoder, its hold, the Tuner switch.
 //   node sim/tuner_selftest.mjs            both engines (the emulator, then the host engine)
 //   ICAP_SIM_ENGINE=host node sim/tuner_selftest.mjs     one
 //   PNG=/some/dir node sim/tuner_selftest.mjs            the screens as pictures too
@@ -120,6 +123,27 @@ const RIG = {
       light: { when: { on: 'pedal', part: 'tuner' }, color: 3 } }],
 };
 
+const STEPS_RIG = {
+  icapn: 1, name: 'Tune and mute', editor: { id: 'rig-tune-mute' },
+  gear: { pedal: { tuner: {
+    do_on: [{ op: 'send', channel: 1, midi: [{ cc: 7, value: 0 }] }],
+    do_off: [{ op: 'send', channel: 1, midi: [{ cc: 7, value: 100 }] }] } } },
+  controls: [
+    { kind: 'switch', index: 10, label: 'TUNE', on: { press: [{ op: 'toggle', gear: 'pedal', part: 'tuner' }] },
+      light: { when: { on: 'pedal', part: 'tuner' }, color: 3 } },
+    { kind: 'switch', index: 1, label: 'MUTE', on: { press: [
+      { op: 'send', channel: 2, midi: [{ cc: 20, value: 127 }] }, { op: 'turn', gear: 'pedal', part: 'tuner', on: true }] } }],
+};
+const msgs = (bytes) => {
+  const r = [];
+  for (let k = 0; k < bytes.length;) {
+    const n = (bytes[k] & 0xf0) === 0xc0 || (bytes[k] & 0xf0) === 0xd0 ? 2 : 3;
+    r.push(Array.from(bytes.slice(k, k + n)).join(' '));
+    k += n;
+  }
+  return r;
+};
+
 async function scenario(engine) {
   console.log(`-- ${engine}`);
   lcd = new ST7789();
@@ -204,6 +228,41 @@ async function scenario(engine) {
   check('...nothing sent back', core.takeMidi().length === 0 && naks.length === 0, JSON.stringify(naks));
   await press(9);
   check('closed again', said.join() === 'true,false,true,false' && anyMarker() === 0, JSON.stringify(said));
+
+  // The tuner's own steps: mute as it opens, unmute as it closes, however it does.
+  const up2 = C.upload(STEPS_RIG);
+  check('the tuner\'s own steps: a program, switch 10 still the pedal\'s own Tuner switch',
+        !up2.error && up2.program.length > 0 && !up2.advanced.includes('footswitch 10') && up2.advanced.includes('footswitch 1'), JSON.stringify({ e: up2.error, a: up2.advanced }));
+  const r2 = await p.upload({ program: Uint8Array.from(up2.program), config: up2.config });
+  check('...uploaded', r2.ok, JSON.stringify(r2));
+  await wait(1500);                               // (the state it sends as it loads)
+  core.takeMidi();
+  const MUTE = '176 7 0', UNMUTE = '176 7 100', MARK = '177 20 127';
+  const count = (bytes, m) => msgs(bytes).filter((x) => x === m).length;
+  let got = await press(9);
+  check('switch 10 opens it: When it opens sends the mute, once', count(got, MUTE) === 1 && count(got, UNMUTE) === 0 &&
+        said.at(-1) === true, JSON.stringify(msgs(got)));
+  core.encoderDown(); await wait(80); core.encoderUp(); await wait(400);
+  got = core.takeMidi();
+  check('...a click of the encoder closes it: When it closes sends the unmute, once', count(got, UNMUTE) === 1 &&
+        count(got, MUTE) === 0 && said.at(-1) === false && anyMarker() === 0, JSON.stringify({ m: msgs(got), said }));
+  got = await press(0);
+  check('switch 1 (its own message, then a step opening it): the mute after its message', count(got, MUTE) === 1 &&
+        msgs(got).indexOf(MARK) >= 0 && msgs(got).indexOf(MARK) < msgs(got).indexOf(MUTE) && said.at(-1) === true,
+        JSON.stringify(msgs(got)));
+  got = await press(0);
+  check('...again while it\'s up: its message, no mute', count(got, MUTE) === 0 && count(got, MARK) === 1, JSON.stringify(msgs(got)));
+  got = await press(9);
+  check('switch 10 closes it: the unmute', count(got, UNMUTE) === 1 && count(got, MUTE) === 0 && said.at(-1) === false,
+        JSON.stringify(msgs(got)));
+  await press(9);
+  core.takeMidi();
+  core.encoderDown(); await wait(1800); core.encoderUp(); await wait(500);
+  got = core.takeMidi();
+  check('...opened again and closed by the hold: the unmute', count(got, UNMUTE) === 1 && count(got, MUTE) === 0 &&
+        said.at(-1) === false, JSON.stringify({ m: msgs(got), said }));
+  await wait(500);
+  check('...and nothing more', core.takeMidi().length === 0);
   await p.close();
 }
 

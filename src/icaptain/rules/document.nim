@@ -113,6 +113,7 @@ proc refs_outside(doc, ct: JsonNode): CountTable[string] =
             count_refs(o{"do"}, gear, result)               # its When chosen steps
         for t in g.parts(TOGGLES):
           for key in ["do_on", "do_off"]: count_refs(t{key}, gear, result)
+        for key in TUNER_STEPS: count_refs(g{PEDAL_TUNER}{key}, gear, result)   # (the Pedal's tuner's)
     elif k == "controls":
       for c in v:
         if c != ct: count_refs(c, gear, result)

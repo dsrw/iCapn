@@ -90,11 +90,13 @@ proc fire(rt: var Runtime, syms: Symbols, step: JsonNode) =
       else: IE_NOTE
     rt.inbound(ev, ib{"channel"}.get_int(1), ib{"number"}.get_int(0), ib{"value"}.get_int(0))
   elif step.has_key("pedal"):
-    # the pedal's own state: {"battery": %, "has_battery": bool, "power": bool}
+    # the pedal's own state: {"battery": %, "has_battery": bool, "power": bool, "tuner": bool}
+    # (the tuner opened or closed by the pedal: the encoder, the menus, an editor)
     let pd = step["pedal"]
     if pd{"battery"} != nil: rt.battery = pd["battery"].get_int
     if pd{"has_battery"} != nil: rt.has_battery = pd["has_battery"].get_bool
     if pd{"power"} != nil: rt.power_changed(pd["power"].get_bool)
+    if pd{"tuner"} != nil: rt.tuner_changed(pd["tuner"].get_bool)
 
 proc fire_ref(e: Engine, step: JsonNode) =
   if step.has_key("switch"):
@@ -115,6 +117,7 @@ proc fire_ref(e: Engine, step: JsonNode) =
     if pd{"battery"} != nil: e.battery = pd["battery"].get_int
     if pd{"has_battery"} != nil: e.has_battery = pd["has_battery"].get_bool
     if pd{"power"} != nil: e.power_changed(pd["power"].get_bool)
+    if pd{"tuner"} != nil: e.tuner_changed(pd["tuner"].get_bool)
 
 proc run_spec(path: string): seq[string] =
   ## Problems found (empty = pass).
@@ -174,6 +177,10 @@ proc run_spec(path: string): seq[string] =
           result.add &"{label}: {id} blink {l.blink}, want {want[\"blink\"].getBool}"
     if rt.brightness != reference.brightness:
       result.add &"{label}: brightness {rt.brightness}, reference {reference.brightness}"
+    if rt.tuner != reference.tuner:
+      result.add &"{label}: tuner {rt.tuner}, reference {reference.tuner}"
+    if step{"check_pedal"}{"tuner"} != nil and rt.tuner != step["check_pedal"]["tuner"].get_bool:
+      result.add &"{label}: tuner {rt.tuner}, want {step[\"check_pedal\"][\"tuner\"].getBool}"
     if step{"check_pedal"}{"brightness"} != nil and rt.brightness != step["check_pedal"]["brightness"].get_int:
       result.add &"{label}: brightness {rt.brightness}, want {step[\"check_pedal\"][\"brightness\"].getInt}"
     if step.has_key("check_state"):
@@ -2253,6 +2260,60 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
     rt.switch_event(flip, EV_PRESS)
     check not rt.tuner and rt.tuner_set == 0
     check "\"tuner\"" in $pedal_gear(d)                           # the editor's Pedal has it
+
+  test "the tuner's own steps (`gear.pedal.tuner`): once per change, nested in a step's place, never looping":
+    proc msgs(rt: var Runtime): seq[string] =
+      for m in rt.sent: result.add m.midi_str
+      rt.sent.set_len(0)
+    var d = paged()
+    d["gear"]["pedal"] = %*{"tuner": {
+      "do_on": [{"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 0}]}],
+      "do_off": [{"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 100}]}]}}
+    d["controls"][0]["on"] = %*{"press": [{"op": "toggle", "gear": "pedal", "part": "tuner"},
+                                          {"op": "toggle", "gear": "drive", "part": "on"}]}
+    check "tuner_changed" in lower(d)
+    var (rt, _) = runtime_of(d)
+    let flip = rt.control_at(CK_SWITCH, 1)
+    check rt.msgs.len == 0                                       # (nothing at the start: it's closed)
+    rt.switch_event(flip, EV_PRESS)
+    check rt.msgs == @["cc ch1 cc7 0", "cc ch1 cc30 127"]        # (its steps in the step's place)
+    check rt.tuner and rt.tuner_set == 1
+    rt.tuner_changed(true)                                       # (the pedal says what it knows: no change)
+    check rt.msgs.len == 0
+    rt.tuner_changed(false)                                      # (closed on the pedal: the encoder)
+    check rt.msgs == @["cc ch1 cc7 100"] and not rt.tuner
+    rt.editor_on = false                                         # (the editor's section out of date: they don't run)
+    rt.tuner_changed(true)
+    check rt.msgs.len == 0 and rt.tuner
+    rt.editor_on = true
+    # When it opens, closing it again: both run, once each (a step changes it, nested).
+    rt.tuner_changed(false)
+    discard rt.msgs
+    d["gear"]["pedal"]["tuner"]["do_on"].add %*{"op": "turn", "gear": "pedal", "part": "tuner", "on": false}
+    (rt, _) = runtime_of(d)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.msgs == @["cc ch1 cc7 0", "cc ch1 cc7 100", "cc ch1 cc30 127"]
+    check not rt.tuner and rt.tuner_set == 0 and rt.cut == 0
+    # Steps of its own opening it again when it closes: a loop, refused (as a toggle's).
+    d["gear"]["pedal"]["tuner"]["do_off"].add %*{"op": "toggle", "gear": "pedal", "part": "tuner"}
+    check "a loop" in refusal(d)
+    d["gear"]["pedal"]["tuner"]["do_off"] = %*[]
+    d["gear"]["pedal"]["tuner"]["do_on"] = %*[{"op": "turn", "gear": "pedal", "part": "tuner", "on": true}]
+    check "a loop" in refusal(d)
+    # Only the Pedal has a tuner; it has nothing else; its steps are steps.
+    var e = paged()
+    e["gear"]["drive"]["tuner"] = %*{"do_on": []}
+    check "the Pedal's" in refusal(e)
+    e = paged()
+    e["gear"]["pedal"] = %*{"tuner": {"do_open": []}}
+    check "did you mean `do_on`" in refusal(e)
+    e["gear"]["pedal"] = %*{"tuner": {"do_on": [{"op": "togle", "gear": "drive", "part": "on"}]}}
+    check "toggle" in refusal(e)
+    e["gear"]["pedal"] = %*{"toggles": [{"id": "tuner"}]}
+    check "is its own" in refusal(e)                             # (not a memory of the same id)
+    # The editor's Pedal: the tuner's steps on its tuner (the same nodes).
+    let t = pedal_gear(d).find_in("toggles", "tuner")
+    check t{"do_on"}.len == 1 and t{"do_on"} == d["gear"]["pedal"]["tuner"]["do_on"]
 
   test "a group sets the brightness; nothing sets the battery, power or a battery":
     var d = paged()

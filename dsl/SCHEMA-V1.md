@@ -362,6 +362,24 @@ Tuner) until it closes (leaving its screen closes it too), and a condition or
 a light reads it. A switch whose only step toggles it, lit while it's up or in
 one color, is standard: the pedal's own Tuner switch (`UNIFIED-CONFIG.md`).
 
+**The tuner's own steps** are the one thing about a built-in part the document
+writes: under its id on the Pedal, with a toggle's keys for When it turns on /
+off (§2), `do_on` as it opens and `do_off` as it closes.
+
+```jsonc
+"pedal": { "tuner": { "do_on":  [ { "op": "send", "channel": 1, "midi": [ { "cc": 7, "value": 0 } ] } ],
+                      "do_off": [ { "op": "send", "channel": 1, "midi": [ { "cc": 7, "value": 100 } ] } ] } }
+```
+
+They run once each time it opens or closes, however it does: a step (in that
+step's place, as a toggle's own steps run in the step that turns it), a Tuner
+switch, a click or the hold leaving its screen, Setup > Tuner, an editor. A
+step that leaves it as it was (opening it while it's up) runs neither, and
+nothing runs for how it is when the pedal starts or a rig arrives. So a mute
+put on as it opens comes off as it closes, whatever closes it. Steps that open
+or close it again in a loop (`do_off` opening it) are refused as a toggle's
+are; `do_on` closing it runs both, once each. Only the Pedal has a `tuner`.
+
 **Memories**: logic the rig can't hold (a mode selector, which song you're
 on, a modifier flag, a counter) goes on the Pedal as parts of its own:
 toggles (yes or no), lists (one of a list) and knobs (a number). They send
@@ -876,7 +894,10 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   every knob write is clamped to the knob's range;
 - the document's `start` is the tree's `start`, the program's start hook;
   `touched`, `power_changed` and `timers` are the tree's (`start` / `stop`
-  are `after` without `do` / `cancel`); setting the Pedal's brightness is
+  are `after` without `do` / `cancel`), and the tuner's own steps its
+  `tuner_changed` (an If on the tuner: `do_on`, else `do_off`; the program's
+  tuner hook, run by `set_tuner` when it changes it and by the pedal when it
+  opens or closes the tuner itself); setting the Pedal's brightness is
   `set_brightness`, and reading its brightness, battery and power is v0.2's
   `{"pedal": ...}`;
 - a switch's `held` lists are `after` timers its `press` starts and its

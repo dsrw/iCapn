@@ -123,7 +123,9 @@ A switch that opens and closes the tuner (`TUNER.md`) is standard too: its press
 is `toggle` on `pedal.tuner` and nothing else, lit while the tuner's up (`light`:
 `{"when": {"on": "pedal", "part": "tuner"}, "color", "level", "off"}`) or in
 one color (a palette number, `{color, level}`, or none: dark). Its record's
-`send_mode` is `"tuner"`; it sends no MIDI.
+`send_mode` is `"tuner"`; it sends no MIDI. The tuner's own steps (When it
+opens / closes: `gear.pedal.tuner`, `dsl/SCHEMA-V1.md` §4) are the program's,
+which runs them however it opens or closes, this record's press too.
 
 The editor shows a Standard/Advanced badge on every control as you edit. An
 edit that turns a switch advanced says why, e.g. "double-tap can't be edited on

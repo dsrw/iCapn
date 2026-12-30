@@ -546,6 +546,7 @@ proc build_player(self: var IoApp) =
                            self.hal.board.switch_rows)
   self.rules.lab_hold = lab_hold
   self.rules.set_power(self.engine.on_power)
+  self.rules.set_tuner(self.engine.tuner.open)   # (as it is: not a change)
   self.stream.resend_states()      # (its memories are numbered its own way)
   self.std_page_seen = self.rules.rt.std_page
 

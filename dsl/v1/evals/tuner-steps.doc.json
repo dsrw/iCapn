@@ -1,0 +1,45 @@
+{
+  "icapn": 1,
+  "name": "The tuner's own steps: opening it mutes the amp, closing it unmutes, however it opens or closes",
+  "gear": {
+    "amp": {"name": "Amp", "channel": 1, "toggles": [{"id": "on", "cc": 30}]},
+    "pedal": {
+      "toggles": [{"id": "muted", "name": "Muted"}],
+      "tuner": {
+        "do_on": [
+          {"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 0}]},
+          {"op": "turn", "gear": "pedal", "part": "muted", "on": true}
+        ],
+        "do_off": [
+          {"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 100}]},
+          {"op": "turn", "gear": "pedal", "part": "muted", "on": false}
+        ]
+      }
+    }
+  },
+  "controls": [
+    {
+      "kind": "switch",
+      "index": 1,
+      "label": "TUNE",
+      "on": {"press": [{"op": "toggle", "gear": "pedal", "part": "tuner"}]},
+      "light": {"when": {"on": "pedal", "part": "tuner"}, "color": 3}
+    },
+    {
+      "kind": "switch",
+      "index": 2,
+      "label": "OPEN",
+      "on": {"press": [{"op": "turn", "gear": "pedal", "part": "tuner", "on": true}]}
+    },
+    {
+      "kind": "switch",
+      "index": 3,
+      "label": "AMP",
+      "on": {"press": [
+        {"op": "toggle", "gear": "amp", "part": "on"},
+        {"op": "turn", "gear": "pedal", "part": "tuner", "on": false}
+      ]},
+      "light": {"when": {"on": "pedal", "part": "muted"}, "color": 1}
+    }
+  ]
+}

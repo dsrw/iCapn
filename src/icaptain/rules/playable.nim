@@ -483,7 +483,8 @@ proc event_keys*(c: JsonNode): seq[string] =
 proc part_lists*(d: JsonNode): seq[(string, JsonNode)] =
   ## Steps that giving a part a value runs (key, steps): an option's When
   ## chosen ("do:<gear>/<list>/<option>"), a toggle's When it turns on or
-  ## off ("do_on:" / "do_off:<gear>/<toggle>"), a pad's When its color
+  ## off ("do_on:" / "do_off:<gear>/<toggle>"; the Pedal's tuner's when it opens
+  ## or closes, "do_on:pedal/tuner", `tuner_steps_home`), a pad's When its color
   ## changes ("pad:<gear>/<pad>"), a page's ("page:<id>"; a controller's
   ## "page:<gear>/<id>": when it goes there, CONTROLLERS.md "Pages").
   for gid in d.gear_ids:
@@ -518,7 +519,9 @@ proc part_steps_at*(d: JsonNode, root: string): (JsonNode, string) =
       let o = d.gear(path[0]).list_part(path[1]).option(path[2])
       if o != nil: return (o, "do")
   of "do_on", "do_off":
-    if path.len == 2:
+    if path.len == 2 and is_builtin_part(path[0], path[1]):
+      if path[1] == PEDAL_TUNER: return (tuner_steps_home(d), kind)   # (the Pedal's tuner's: written there)
+    elif path.len == 2:
       let t = d.gear(path[0]).toggle_part(path[1])
       if t != nil: return (t, kind)
   of "pad":

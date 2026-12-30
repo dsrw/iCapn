@@ -1165,6 +1165,8 @@ proc lower_gear(l: var Lowering) =
       fail("gear '" & gid & "' has no MIDI channel: every gear has one (what the rig only remembers goes on the Pedal, `pedal`)")
     if not memory and (vg["channel"].kind != JInt or vg["channel"].get_int notin 1 .. 16):
       fail("gear '" & gid & "': its channel is a number 1..16 (not " & $vg["channel"] & ")")
+    if not memory and vg{PEDAL_TUNER} != nil:
+      fail("gear '" & gid & "': `tuner` is the Pedal's (its tuner's own steps): gear's toggles have their own `do_on` / `do_off`")
     if not memory:
       for kind in [TOGGLES, KNOBS]:
         for p in vg.parts(kind):
@@ -1428,6 +1430,26 @@ proc lower_toggle_steps(l: var Lowering) =
         l.bindings[m][code] = xs
         l.place = ""
         l.own_channel = 0
+
+proc lower_tuner_steps(l: var Lowering): seq[JsonNode] =
+  ## The tuner's own steps (`gear.pedal.tuner`: `do_on` when it opens, `do_off` when it
+  ## closes): the tree's `tuner_changed`, which the program runs once each time it
+  ## opens or closes, however it does (a step, a Tuner switch, the encoder, the menus,
+  ## an editor), reading which.
+  l.ctl = ""
+  let t = tuner_steps_home(l.doc)
+  if t == nil: return
+  var xs: array[2, JsonNode]
+  for n, (k, words) in [("do_on", "when it opens"), ("do_off", "when it closes")]:
+    xs[n] = new_j_array()
+    if t{k}.get_elems.len == 0: continue
+    l.place = "the Pedal's tuner " & words
+    xs[n] = l.lower_actions(t[k])
+    l.place = ""
+  if xs[0].len == 0 and xs[1].len == 0: return
+  var x = %*{"op": "if", "cond": {"pedal": PEDAL_TUNER}, "then": xs[0]}
+  if xs[1].len > 0: x["else"] = xs[1]
+  @[x]
 
 proc send_steps(l: var Lowering, gid: string, xs: JsonNode): seq[JsonNode] =
   ## The Send MIDI steps among a part's own steps (`do`, `do_on`, `do_off`):
@@ -1951,6 +1973,7 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   let start = l.lower_actions(doc{"start"})
   let touched = l.lower_actions(doc{"touched"})
   let power_changed = l.lower_actions(doc{"power_changed"})
+  let tuner_changed = l.lower_tuner_steps()
   var timers = new_jarray()
   for id, t in l.timers: timers.add %*{"id": id, "do": l.lower_actions(t{"do"})}
   # Each group as the steps that apply it, for the editor's Play (SysEx DO):
@@ -1973,6 +1996,7 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   if start.len > 0: result["start"] = start
   if touched.len > 0: result["touched"] = touched
   if power_changed.len > 0: result["power_changed"] = power_changed
+  if tuner_changed.len > 0: result["tuner_changed"] = %tuner_changed
   if timers.len > 0: result["timers"] = timers
   if applies.len > 0: result["applies"] = applies
   let status = l.status_of(doc)
