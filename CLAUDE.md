@@ -83,7 +83,7 @@ Two layers (see memory `icaptain-binding-layers`):
   `node sim/editor_sync_selftest.mjs` (Chrome; PEDAL-CONNECT.md, "Kept in step").
   The editor's one mode (the pedal always live; Select or Play: their buttons, V, H, Esc, and their
   ⌘/⌥ modifiers, a pedal press never selecting, page tabs moving the pedal, Undo while playing, a rig
-  that can't run, Play's clicks on groups and gear, the hold button under the screen): `node sim/editor_onemode_selftest.mjs` (Chrome; ADVANCED-EDITOR.md, "The pedal").
+  that can't run, Play's clicks on groups and gear, the screen in the drawing (between switches 2/3 and 7/8, the encoder between 3/4 and 8/9: `device.hardware_layout`), a click on it the Pedal's panel with the screen larger and the hold button under it, picking the Tuner on it): `node sim/editor_onemode_selftest.mjs` (Chrome; ADVANCED-EDITOR.md, "The pedal").
   The pedal's config is binary (`config_io.nim`, SYSEX.md): the pedal handles no JSON config;
   the editor and the tools convert (`config_json.nim`). `node sim/upload_heap_selftest.mjs`
   uploads rigs as big as the pedal takes (the most gear, program, pages), again and again, boots
