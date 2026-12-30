@@ -7684,6 +7684,7 @@ proc start() =
   listen("pointermove", drag_moved)
   listen("pointerup", drag_up)
   listen("pointercancel", proc (ev: Event) =
+    dial_drag = ""                          # (a touch that became a scroll: no knob turning on)
     drag_cancel()
     redraw())
   listen("touchmove", proc (ev: Event) =

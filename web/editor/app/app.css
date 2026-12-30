@@ -509,6 +509,10 @@ h4.sech .btn.link{margin-left:auto;margin-right:4px;font-weight:500}
 .app.native.short>.left>.bar{display:flex}
 .app.native.short>.left>.bar>:not(.shorttabs){display:none}
 .app.native>.right{display:none}   /* (until it's in the panel's window) */
+/* What the app's bars and its panel's sheet cover at the bottom (--below, set by the app): as much
+   room again at the end of the left, so all of it scrolls into sight above them. Room added moves
+   nothing; taken away (the sheet gone), only what's near the end settles down */
+.app.native>.left::after{content:"";flex:none;height:var(--below,0px);transition:height .25s}
 html.panel-doc,html.panel-doc body{height:100%;margin:0;background:var(--panel);overflow:hidden}
 html.panel-doc .right{position:static;display:flex;width:auto;height:100vh;height:100dvh;transform:none;visibility:visible;
                       border-left:0;box-shadow:none;transition:none}
@@ -556,7 +560,11 @@ html.panel-doc .panelhead{display:none}
 .labtop .dialcells{flex:1 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 6px;align-content:start}
 .labtop .fadercells{flex:1 1 0;min-width:0;max-width:206px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px 6px}
 .dialc,.padc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:1px solid transparent;border-radius:8px;padding:5px 0 4px;color:inherit;min-width:0;max-width:100%}
-.dialc{touch-action:none;cursor:ns-resize}
+.dialc{touch-action:manipulation;cursor:ns-resize}
+/* A touch drag scrolls the page, but in Play from the knob or fader itself (or the encoder's knob),
+   where it turns it: its name and value under it still scroll, and a MiniLab's many controls don't
+   leave only the gaps between them to scroll by */
+.app.play .dialc .dialk,.app.play .labenc .encknob{touch-action:none}
 .dialc.fader span{letter-spacing:0}
 /* a cell's name: as big as fits its width (a monospace character is .61em with its spacing; --n its
    characters), from the value's size under it (8.5px) to 10px; past that, two lines, then cut short */

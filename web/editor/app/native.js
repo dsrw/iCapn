@@ -95,6 +95,17 @@
     el.classList.remove('justpicked'); void el.offsetWidth; el.classList.add('justpicked');
     setTimeout(() => el.classList.remove('justpicked'), 1600);
   };
+  // What the app's bars and sheet cover at the bottom (EditorViewController's tellBelow): as much room
+  // at the end of the left (app.css `--below`, its height sliding), and the lines drawn again now and
+  // once it's slid, their drawing sized to the left (it would keep the left as long as it was).
+  let belowTimer = 0;
+  window.icapBelow = (px) => {
+    document.documentElement.style.setProperty('--below', `${px}px`);
+    const again = () => window.icap_app_redraw && window.icap_app_redraw();
+    again();
+    clearTimeout(belowTimer);
+    belowTimer = setTimeout(again, 300);
+  };
   // A short window (a plugin's in a host, a phone on its side): 450px is `short_window()`'s.
   window.icapShort = () => window.matchMedia('(max-height: 450px)').matches;
   // There, the left's section shown (`.band.on`) scaled to fit the window's height, its drawing

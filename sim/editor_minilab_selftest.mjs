@@ -157,8 +157,16 @@ async function scenario(engine, base) {
     const rest = JSON.stringify(await ev(said));
     check('...Pad 1, which the rig doesn\'t play: dark (the pedal sends it nothing)', (await ev(`__t.light('p1')`)) === '',
           await ev(`__t.light('p1')`));
+    // A touch drag over a knob scrolls the page (a MiniLab is mostly knobs and faders), but in
+    // Play from the knob or fader itself, which it turns.
+    const touch = (sel) => `getComputedStyle(__t.dial('k1')${sel}).touchAction`;
+    check('Select: a touch over a knob scrolls', (await ev(touch('.querySelector(".dialk")'))) !== 'none',
+          await ev(touch('.querySelector(".dialk")')));
     await ev(`__t.setting('play')`);
     await until(`__t.play()`, 2000);
+    check('Play: a touch drag on the knob itself turns it (no scrolling there)', (await ev(touch('.querySelector(".dialk")'))) === 'none',
+          await ev(touch('.querySelector(".dialk")')));
+    check('...on its name, it scrolls', (await ev(touch(''))) !== 'none', await ev(touch('')));
     await ev(`__in.length = 0; __t.drag(__t.dial('k1'), 9)`);
     check('Play, knob 1 dragged up 9 px: relative turns to the pedal (CC 86, 65 and up)',
           await until(`__in.length >= 3 && __in.every((b, k) => k % 3 !== 0 || b === 0xb0) && __in.filter((b, k) => k % 3 === 2).every((v) => v > 64)`, 3000),

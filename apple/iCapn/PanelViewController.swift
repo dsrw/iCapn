@@ -7,6 +7,7 @@ import WebKit
 /// selected, and Done).
 final class PanelViewController: UIViewController {
     var onClose: (() -> Void)?
+    var onLayout: (() -> Void)?         // (its size changed: a sheet moved between its heights)
 
     private var webView: WKWebView?
     private let edge = UIView()
@@ -33,6 +34,11 @@ final class PanelViewController: UIViewController {
             self?.onClose?()
         })
         updateChrome()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        onLayout?()
     }
 
     private func updateChrome() {

@@ -21,6 +21,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     private var panelTrailing: NSLayoutConstraint!
     private var panelWidth: NSLayoutConstraint!
     private var sheet: UINavigationController?
+    private var below: CGFloat = -1                     // what the page was last told is covered (--below)
     private let modeControl = UISegmentedControl(items: [
         UIImage(systemName: "cursorarrow")!, UIImage(systemName: "hand.raised")!,
     ])
@@ -65,6 +66,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         view.addSubview(panel.view)
         panel.didMove(toParent: self)
         panel.onClose = { [weak self] in self?.setPanel(shown: false) }
+        panel.onLayout = { [weak self] in self?.tellBelow() }
 
         let guide = view.safeAreaLayoutGuide
         panelWidth = panel.view.widthAnchor.constraint(equalToConstant: Self.panelWidth)
@@ -206,6 +208,8 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard webView === self.webView else { return }
         tellCompact()
+        below = -1
+        tellBelow()
         #if DEBUG
         // A script to run in the page once it's up (testing on a simulator:
         // SIMCTL_CHILD_ICAPN_TEST_SCRIPT=... xcrun simctl launch ...).
@@ -296,19 +300,43 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
             s.prefersScrollingExpandsWhenScrolledToEdge = false
         }
         sheet = nav
-        present(nav, animated: true)
+        present(nav, animated: true) { [weak self] in self?.tellBelow() }
     }
 
     private func dismissSheet(keepPanel: Bool = false) {
         guard let nav = sheet else { return }
         sheet = nil
         nav.dismiss(animated: !keepPanel)
+        tellBelow()
+    }
+
+    /// What covers the bottom of the page: the bars (the safe area's bottom: a phone's toolbar, the
+    /// home indicator) and the panel's sheet while it's up. The page leaves as much room at the end of
+    /// its left (app.css `--below`), so everything scrolls into sight above them: the Maps and keyboard
+    /// convention. Room added moves nothing; taken away, what's near the end settles down.
+    private func tellBelow() {
+        guard isViewLoaded, webView != nil else { return }
+        var covered = view.safeAreaInsets.bottom
+        if let nav = sheet, nav.view.window != nil {
+            let top = nav.view.convert(nav.view.bounds, to: view).minY
+            covered = max(covered, view.bounds.maxY - top)
+        }
+        covered = max(0, covered.rounded())
+        guard covered != below else { return }
+        below = covered
+        webView.evaluateJavaScript("window.icapBelow && icapBelow(\(Int(covered))); 1")
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        tellBelow()
     }
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         // Swiped down: the page's panel closes too.
         sheet = nil
         perform("panel", "0")
+        tellBelow()
     }
 
     // MARK: the bars

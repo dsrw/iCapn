@@ -133,6 +133,20 @@ try {
   await app('panel', '0');
   check('...the sheet swiped away: closed', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return !s[s.length - 1].panelOpen; })()`));
 
+  // What the app's sheet covers at the bottom (icapBelow): as much room at the end of the left,
+  // where it was scrolled kept.
+  const room = `(() => { const l = document.getElementById('left'); return [l.scrollHeight, l.scrollTop]; })()`;
+  await ev(`document.getElementById('left').scrollTop = 40; 1`);
+  const [h0, t0] = await ev(room);
+  await ev(`icapBelow(300); 1`);
+  await sleep(400);
+  const [h1, t1] = await ev(room);
+  check('the sheet up (--below 300px): the left 300px longer, scrolled where it was', h1 - h0 >= 299 && h1 - h0 <= 301 && t1 === t0, `${h0},${t0} -> ${h1},${t1}`);
+  await ev(`icapBelow(0); 1`);
+  await sleep(600);
+  const [h2] = await ev(room);
+  check('...gone: as long as before', Math.abs(h2 - h0) <= 1, `${h0} -> ${h2}`);
+
   // A phone on its side: a short window, one section at a time; of the page's bar only its tabs.
   await send('Emulation.setDeviceMetricsOverride', { width: 852, height: 393, deviceScaleFactor: 1, mobile: false });
   check('on its side: the short layout', await until(`document.querySelector('.app').classList.contains('short')`));
