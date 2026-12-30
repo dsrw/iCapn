@@ -284,8 +284,8 @@ proc check_rules(self: var IoApp, quiet = false) =
   self.rules_on = false
   self.links = default(array[LINK_COUNT, uint32])
   var ok = self.rules_loaded and self.rules.rt.prog.source_hash == fnv1a(cfg.source_bytes)
-  for i, s in cfg.switches:
-    if s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
+  for i, s in cfg.switches:             # (the board's: a rig for more switches runs what it has)
+    if i < self.hal.board.switch_count and s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
   if cfg.encoder.advanced and not self.rules.runs(CK_ENCODER, 1): ok = false
   for j, e in cfg.expression:
     if e.advanced and not self.rules.runs(CK_EXPRESSION, j + 1): ok = false

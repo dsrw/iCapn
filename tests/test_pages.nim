@@ -356,3 +356,24 @@ suite "exclusive groups":
     ui.rotate(cfg, -1); ui.rotate(cfg, -1); ui.rotate(cfg, -1); ui.click(cfg)
     check cfg.switches[4].group == MAX_SWITCH_GROUPS
     check splits_back(cfg)
+
+suite "a rig for more switches than the board has":
+  test "the switches the board has run the program; the rest do nothing (FIRMWARE-CHANGES 113)":
+    # Switches 1 and 9 the program's; the SuperMini has six.
+    discard app_rules_reset()
+    Hal.init(S3_SUPERMINI).flash_clear()
+    var app = booted(S3_SUPERMINI, default_config(S3_SUPERMINI.switch_count))
+    var d = std_json.parse_json(PAGED_RIG)
+    d["controls"][0]["on"]["press"] = std_json.`%*`([{"op": "send", "midi": [{"cc": 77, "value": 5}], "channel": 4}])
+    d["controls"][3]["on"]["press"] = std_json.`%*`([{"op": "send", "midi": [{"cc": 78, "value": 1}], "channel": 4}])   # (switch 9: the program's)
+    let up = upload(d)
+    check up.error == ""
+    discard app.send_all(host_frames(TARGET_RULES, up.program))
+    discard app.send_all(host_frames(TARGET_CONFIG, up.config.to_bytes))
+    discard app.out_frames()
+    check app.engine.config.switches.len > S3_SUPERMINI.switch_count and app.engine.config.switches[8].advanced
+    check app.rules_on
+    discard app.midi_of()
+    app.hal.sw_down[0] = true; discard app.tick()
+    app.hal.sw_down[0] = false; discard app.tick()
+    check cc(4, 77, 5).to_bytes in app.midi_of()

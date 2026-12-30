@@ -2196,3 +2196,13 @@ toe (11) and the boot message (31).
    made by `tools/make_fonts.sh` (was LVGL's Montserrat); the bold 28 and 40 compressed as before.
    No format change. Tests: `sim/tuner_selftest.mjs` and `sim/usb_role_selftest.mjs` look for the
    new colors. The app is about 6 KB smaller than with Montserrat (534948 B before the tuner's steps).
+
+113. **A rig for more footswitches than the board has runs on it** (found drawing the editor's
+   Band rig, ten switches, for the six-switch ESP32-S3 SuperMini: every advanced control dark,
+   "rules out of date"). `io_core.check_rules` asked whether the program runs every advanced
+   switch in the config, the board's or not; the player has a control only for the board's, so
+   a switch past the board's last counted as missing and the whole program as out of date. Now
+   only the board's switches are asked; the config's others do nothing there (as the editor says
+   of what a device lacks). No format change; a rig sized to its board runs as before. Test:
+   `tests/test_pages.nim` ("a rig for more switches than the board has": switch 1 runs the
+   program on the SuperMini while switch 9 is the program's too; fails without the fix).
