@@ -347,17 +347,24 @@ ordinary steps, which can then be seen and edited like any others.
   problem, "Step 1, Else if 2 has no gear picked.", and is left out of
   what the pedal gets (what's after it in the chain stays).
 - **The Pedal** (SCHEMA-V1 §4) is the pedal itself as gear: never deleted,
-  no channel, MIDI, Follows or actions. It has no chip (2026-12-17): it's the
-  pedal drawing. Clicking the drawing around the switches opens **The
-  pedal**: the rig's own steps, then its parts: its built-in parts (the
-  page, with two pages or more; the brightness; the battery, on power and
-  has a battery, marked "Only read"), its switches with states, and its
-  memories: any number of "Yes or no", "One of a list" (named options) and
-  "A number" (from–to), each with a start, added there; in Play, what it
-  holds now at the top. Going to a page is a step on the Pedal's page (Pick
-  an option, Next, Previous); setting the brightness a step on its
-  brightness (Set a knob or number). Groups set its memories, page and
-  brightness as they set gear.
+  no channel, MIDI, Follows or actions. Its chip is **This rig** (2026-12-30;
+  it had none from 2026-12-17, the drawing standing for it), always first in
+  the Gear row, saying what's in it ("2 steps, 1 timer, 3 memories", "None
+  yet": `rig_steps_count`). Its panel, **This rig**, has the rig's own steps
+  (When the pedal starts, When anything is touched, When the power changes,
+  When it hears… (a note, CC or program change; any number or one; any
+  channel or one), and Timers, each named, with a time and its own steps),
+  then its parts: its built-in parts (the page, with two pages or more; the
+  brightness; the battery, on power and has a battery, marked "Only read"),
+  its switches with states, and its memories: any number of "Yes or no",
+  "One of a list" (named options) and "A number" (from–to), each with a
+  start, added there; in Play, what it holds now at the top. Clicking the
+  drawing around the switches (in Select, or ⌘-clicked) opens **The pedal**,
+  the device's own panel (what it is, Open This rig →); picking, it's the
+  Pedal, as the chip is. Going to a page is a step on the Pedal's page (shown
+  as Go to page, Next page, Previous page with two pages or more); setting
+  the brightness a step on its brightness (Set a knob or number). Groups set
+  its memories, page and brightness as they set gear.
 - **Picking on the drawing** (2026-12-17). A picker wanting something the
   Pedal offers marks the drawing in the picking style, as gear's chips:
   - a switch (an expression jack's switch, the encoder's push) with states
@@ -583,11 +590,8 @@ and its light again; other states' second state's steps become the press's.
   added or deleted, and a switch made the same on every page (or not), carry
   references to its states the same way.
 
-- **Settings** has:
-  - the rig's hold time;
-  - "The rig's own steps": When the pedal starts, When anything is touched,
-    When it hears… (a note, CC or program change; any number or one; any
-    channel or one), and Timers (each named, with a time and its own steps).
+- **Settings** has the rig's hold time (the rig's own steps are This rig's:
+  "The Pedal", above).
 
 ## Patterns
 
@@ -655,8 +659,8 @@ to undo; one naming nothing on an STD10 stays so). A rig for another device stay
 drawn for its own (nothing is trimmed: what the connected one lacks does nothing
 there), and a note says so, with **Draw it for the …**. The pedal's heading has a
 **Device** menu (the shipped boards, a connected one described in full, No
-device: one edit, Undo); with no device there's no drawing, and a **This rig** chip
-heads the Gear row for the rig's own steps and memories (its panel, "This rig").
+device: one edit, Undo); with no device there's no drawing (the **This rig** chip
+heads the Gear row either way: the rig's own steps and memories).
 Add gear starts with **iCap'n** (Connect one…, the boards) while the rig has none,
 and finds them when searched ("icap", "pedal"). **Built** (`node sim/editor_device_selftest.mjs`: the STD10, the
 SuperMini, a board described in full, none; `node sim/editor_connect_selftest.mjs`'s
