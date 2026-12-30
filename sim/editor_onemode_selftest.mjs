@@ -126,18 +126,35 @@ async function scenario(engine, base) {
   try {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=${engine}` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
-    check('a fresh start (nothing saved; ?example: the band rig, not an empty one) shows the pedal\'s screen, in its own section under the pedal',
-          await until(`!!document.querySelector('#left .screenband .sim:not(.closed) canvas#screen') && !document.querySelector('.right .sim')`, 5000),
-          await ev(`document.querySelector('.sim')?.className + ' / in: ' + document.querySelector('.sim')?.parentElement.className`));
-    await ev(`document.querySelector('#left .screenhead').click(); 1`);
-    check('...its title bar folds it (the canvas kept, hidden: the simulator draws on)',
-          await until(`!!document.querySelector('#left .screenband .sim.closed canvas#screen') && /Show/.test(document.querySelector('#left .screenhead').title)`));
-    await b.send('Page.reload');
-    await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
-    check('...folded, it stays folded after a reload', await until(`!!document.querySelector('#left .screenband .sim.closed')`, 5000));
-    await ev(`document.querySelector('#left .screenhead').click(); 1`);
-    check('...and opens again, drawn', await until(`!!document.querySelector('#left .screenband .sim:not(.closed)') &&
-          (() => { const c = document.getElementById('screen'), d = c.getContext('2d').getImageData(0, 0, 240, 240).data; for (let i = 3; i < d.length; i += 4) if (d[i - 1] || d[i - 2] || d[i - 3]) return true; return false; })()`, 8000));
+    const lit = (sel) => `(() => { const c = document.querySelector('${sel}'); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, 240, 240).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i - 1] || d[i - 2] || d[i - 3]) return true; return false; })()`;
+    check('a fresh start (nothing saved; ?example: the band rig, not an empty one) shows the pedal\'s screen in its drawing, no section of its own',
+          await until(`!!document.querySelector('#left .pedal.hw .sws.hw .scr canvas#screen.lcd') && !document.querySelector('.screenband') &&
+            !document.querySelector('.right .sim') && ${lit('#screen')}`, 8000),
+          await ev(`document.querySelector('#screen')?.parentElement.className + ' / band: ' + !!document.querySelector('.screenband')`));
+    // Where it is, as on the STD10: the screen between columns 2 and 3 (switches 2, 3, 7, 8 round it), the
+    // encoder between 3 and 4 (3, 4, 8, 9), both across the rows; the expression pedals side by side.
+    const at = await ev(`(() => { const r = (e) => e.getBoundingClientRect(), c = (e) => { const b = r(e); return [b.left + b.width / 2, b.top + b.height / 2]; };
+      const sw = (i) => c(document.querySelector('#left .sw[data-id="' + i + '"]'));
+      const [sx, sy] = c(document.querySelector('#left .scr')), [ex, ey] = c(document.querySelector('#left .sws .encctl'));
+      const e1 = r(document.querySelector('#left .exp[data-id="1"]')), e2 = r(document.querySelector('#left .exp[data-id="2"]'));
+      return { screen: sw(2)[0] < sx && sx < sw(3)[0] && sw(7)[0] < sx && sx < sw(8)[0] && sw(2)[1] < sy && sy < sw(7)[1],
+               encoder: sw(3)[0] < ex && ex < sw(4)[0] && sw(8)[0] < ex && ex < sw(9)[0] && sw(3)[1] < ey && ey < sw(8)[1],
+               sliders: Math.abs(e1.top - e2.top) < 2 && e1.right <= e2.left,
+               small: r(document.querySelector('#left .scr canvas')).width < 170 }; })()`);
+    check('...between switches 2, 3, 7 and 8; the encoder between 3, 4, 8 and 9; the expression pedals side by side; the screen small',
+          at.screen && at.encoder && at.sliders && at.small, JSON.stringify(at));
+    await ev(`document.querySelector('#left .scr').click(); 1`);
+    check('a click on the screen: the pedal selected, its panel with the screen larger at its top, its buttons under it',
+          await until(`document.querySelector('.right .title')?.textContent === 'The pedal' && !!document.querySelector('#left .pedal.picked') &&
+            document.querySelector('.rbody .form > .title + .sim.bigscreen canvas#screenbig.lcd') != null &&
+            !!document.querySelector('.sim.bigscreen .enc [data-hold]') && ${lit('#screenbig')} &&
+            document.querySelector('#screenbig').getBoundingClientRect().width > document.querySelector('#screen').getBoundingClientRect().width`, 5000),
+          await ev(`document.querySelector('.right .title')?.textContent`));
+    await ev(`document.querySelector('#left .pedalhead').click(); 1`);
+    check('...the pedal folded: the panel\'s screen still drawn', await until(`!document.querySelector('#left .pedal') && ${lit('#screenbig')}`, 3000));
+    await ev(`document.querySelector('#left .pedalhead').click(); 1`);
+    check('...and opened again: the drawing\'s drawn', await until(lit('#screen'), 3000));
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
@@ -174,6 +191,19 @@ async function scenario(engine, base) {
             pressed === wantPress && selected === wantSel, JSON.stringify({ pressed, selected, sel: await ev(`__t.sel()`) }));
       sw = sw === 5 ? 2 : sw + 1;
     }
+
+    // The screen in Play: the pedal's body (a click nothing, ⌘-click (Ctrl) the pedal selected).
+    await ev(`__t.setting('play')`);
+    await ev(`__t.pick('drive')`);
+    await sleep(150);
+    await ev(`__t.hit(document.querySelector('#left .scr'))`);
+    await sleep(300);
+    check('Play: a click on the screen does what one on the pedal\'s body does: nothing', /Drive/.test(await ev(`__t.sel()`)), await ev(`__t.sel()`));
+    await ev(`__t.hit(document.querySelector('#left .scr'), 'sel')`);
+    check('...⌘-click (Ctrl): the pedal, its screen at the panel\'s top', await until(`document.querySelector('.right .title')?.textContent === 'The pedal' &&
+          !!document.querySelector('.sim.bigscreen canvas#screenbig')`, 2000), await ev(`__t.sel()`));
+    await ev(`__t.setting('edit')`);
+    await until(`!__t.play() && getComputedStyle(document.querySelector('#left .sw')).cursor !== 'pointer'`, 2000);
 
     // The picker on: the pointer isn't a hand; Esc turns it off; after a reload it's off.
     await ev(`__t.setting('edit')`);
@@ -229,6 +259,8 @@ async function scenario(engine, base) {
       check(`${use}: a press on the pedal leaves the selection`, !s.includes('Footswitch 3'), s);
     }
     await ev(`__t.setting('edit')`);
+    await ev(`document.querySelector('#left .scr').click(); 1`);       // the pedal's panel: its screen and buttons
+    await until(`!!document.querySelector('.sim.bigscreen .enc [data-hold]')`, 3000);
 
     // The button under the screen where ⌂ was: what holding the push does, at
     // once (no ring, no second's wait): at home it opens setup (a gear), else
@@ -621,6 +653,15 @@ async function words(base) {
     const banner = await ev(`__t.text('.banner')`);
     check('picking gear to turn on and off: a line on what to do (what it can pick is marked: the pedal too, its tuner)',
           banner === 'Pick gear to turn on and off, or + Gear for new gear.Cancel' && (await ev(`!!document.querySelector('#left .pedal.target')`)), banner);
+    const tuner = await ev(`(() => { const c = document.querySelector('#left .scr.target canvas#tunerpv'); if (!c) return 'no tuner';
+      const d = c.getContext('2d').getImageData(0, 0, 240, 240).data, px = (x, y) => [...d.slice((y * 240 + x) * 4, (y * 240 + x) * 4 + 3)];
+      return JSON.stringify({ header: px(120, 3), marker: px(111, 140), live: !document.querySelector('#left canvas#screen') }); })()`);
+    check('...the screen marked, showing the tuner (its title bar, its amber needle), not the live screen',
+          /"header":\[28,34,48\]/.test(tuner) && /"marker":\[255,176,32\]/.test(tuner) && /"live":true/.test(tuner), tuner);
+    await ev(`document.querySelector('#left .scr').click(); 1`);
+    check('...a click on it: the step turns the Pedal\'s Tuner on and off', await until(`!document.querySelector('.banner') &&
+          /Tuner/.test(document.querySelector('.rbody .step').textContent) && !!document.querySelector('#left canvas#screen')`, 3000),
+          await ev(`document.querySelector('.rbody .step')?.textContent`));
     check('no page errors', b.errors.length === 0, b.errors.join(' | '));
   } finally {
     b.close();
@@ -642,10 +683,10 @@ async function short(base) {
     await ev(H);
     const tabs = await ev(`[...document.querySelectorAll('.bar .shorttabs .tab')].map((x) => x.textContent).join(',')`);
     check('a short window: a row of tabs under the top bar, the pedal\'s at first, no title bars',
-          tabs === 'Screen,Groups,Gear,Pedal,MiniLab 3' && (await ev(`document.querySelector('.shorttabs .tab.on').textContent`)) === 'Pedal' &&
+          tabs === 'Groups,Gear,Pedal,MiniLab 3' && (await ev(`document.querySelector('.shorttabs .tab.on').textContent`)) === 'Pedal' &&
           !(await ev(`[...document.querySelectorAll('#left .bandhead')].some((h) => h.offsetParent)`)), tabs);
     const fits = `(() => { const l = document.getElementById('left'); return l.scrollHeight <= l.clientHeight + 1; })()`;
-    for (const tab of ['Pedal', 'Screen', 'MiniLab 3', 'Groups', 'Gear']) {
+    for (const tab of ['Pedal', 'MiniLab 3', 'Groups', 'Gear']) {
       await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === '${tab}').click(); 1`);
       check(`...${tab}: its section alone, fitting the window`, await until(`document.querySelectorAll('#left .band.on').length === 1 &&
             document.querySelector('.shorttabs .tab.on').textContent === '${tab}' && ${fits}`, 3000),
@@ -656,10 +697,10 @@ async function short(base) {
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('.shorttabs')`, 15000);
     await ev(H);
-    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Screen').click(); 1`);
+    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Groups').click(); 1`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('.shorttabs')`, 15000);
-    check('...the tab kept across a reload', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Screen'`, 4000));
+    check('...the tab kept across a reload', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Groups'`, 4000));
     await ev(H);
     // The rig menu: in the window, scrolling in itself.
     await ev(`document.querySelector('.docname').click(); 1`);
@@ -678,7 +719,7 @@ async function short(base) {
           ${inSight('.bar>.banner .btn')}`, 3000), await ev(`document.querySelector('.shorttabs .tab.on')?.textContent`));
     const marks = await ev(`[...document.querySelectorAll('.shorttabs .tab')].map((x) => x.textContent + ':' + ['on', 'offers', 'none'].filter((c) => x.classList.contains(c)).join('+')).join(',')`);
     check('...the tabs: the one shown solid, those with something to pick marked (the pedal: its switches), the rest dimmed',
-          marks === 'Screen:none,Groups:none,Gear:on+offers,Pedal:offers,MiniLab 3:none', marks);
+          marks === 'Groups:none,Gear:on+offers,Pedal:offers,MiniLab 3:none', marks);
     check('...the panel\'s button at the top row\'s right end', await ev(`(() => { const p = document.querySelector('.bar>.panelbtn').getBoundingClientRect(),
           d = document.querySelector('.docname').getBoundingClientRect(); return Math.abs(p.top + p.height / 2 - (d.top + d.height / 2)) < 4 && innerWidth - p.right <= 14; })()`));
     // A first row too long for the rest beside it (connected, a ⚠): the rest wraps, never the panel's button.

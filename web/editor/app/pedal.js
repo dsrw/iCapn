@@ -317,11 +317,15 @@
       this._dim();
     }
 
+    // The CSS filter its screen is drawn with: dimmed as its backlight is.
+    screenFilter() {
+      const b = this.backlight;
+      return b >= 100 ? '' : `brightness(${b <= 0 ? 0 : (0.25 + 0.75 * b / 100).toFixed(2)})`;
+    }
+
     _dim() {
       const c = this._canvas && root.document?.getElementById(this._canvas);
-      if (!c) return;
-      const b = this.backlight;
-      c.style.filter = b >= 100 ? '' : `brightness(${b <= 0 ? 0 : (0.25 + 0.75 * b / 100).toFixed(2)})`;
+      if (c) c.style.filter = this.screenFilter();
     }
 
     // The mirror: the pedal's screen, live, on the host engine (same build only).

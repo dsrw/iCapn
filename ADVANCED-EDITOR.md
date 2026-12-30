@@ -51,10 +51,11 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   with something selected it's nowhere. As on the pedal, the newest is at the bottom, and
   whatever the pedal sends (the simulator, or a connected pedal, a press made on it too)
   brings it back there; scrolled up, it stays put till then.
-- **The pedal's screen** is the left's first section, Screen (the simulator's, or a connected
-  pedal's mirrored), its encoder's buttons under it; it folds as the others do (a folded one
-  keeps its canvas, hidden: the simulator draws into it from the start). A device with no
-  screen starts it folded, saying so.
+- **The pedal's screen** is in the pedal's drawing, where it is on the pedal (the simulator's,
+  or a connected pedal's mirrored), small: the pedal isn't made bigger to read it. A click on it
+  is one on the pedal's body (2026-12-30, the owner's design): the Pedal's panel, whose top has
+  the screen larger, with the encoder's buttons under it ("The pedal", below). There's no
+  section of its own.
 - **Picking** (a step's gear, a group's gear, a control): its banner is in the left's top bar,
   under its buttons, so it's in sight as the left scrolls: a line on what to do ("Pick gear to
   turn on and off, or + Gear for new gear."; what it can pick is marked) and Cancel (Done). The
@@ -65,17 +66,18 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   row of their own when it wraps (600 px wide or less); a narrow window's panel button is the
   bar's last, or, wrapped, the first row's, at its right end.
 - **A short window** (450 px tall or less: a plugin's window in a host, a phone on its side):
-  a thinner top bar, and under it a row of tabs, the left's sections one at a time (Screen,
-  Groups, Gear, the pedal, each controller; their own title bars hidden, the pedal's Restart and
+  a thinner top bar, and under it a row of tabs, the left's sections one at a time (Groups,
+  Gear, the pedal, each controller; their own title bars hidden, the pedal's Restart and
   Settings at the row's end, a controller's "connected" / "?"); the tab is kept. The pedal, its
   screen and a controller are scaled to fit the height (down to half size). A pick opens the
   tab its targets are on (the groups, the gear, the pedal's controls); something added, its own.
+  The Pedal's panel there fits its screen to the window's height, its buttons in sight.
   No lines between what's selected and what it's related to (a section at a time).
   Picking, the tab shown is solid orange (as what's "now"), the tabs with something to pick are
   washed and dashed (as the targets), the rest dimmed.
   Long menus scroll in themselves, inside the window (as everywhere).
-- **The button under the pedal's screen** is what holding the push does: ⚙ (setup) at home,
-  back elsewhere, and back while a switch's knobs are being edited (it ends that).
+- **The button under the pedal's screen** (in the Pedal's panel) is what holding the push does:
+  ⚙ (setup) at home, back elsewhere, and back while a switch's knobs are being edited (it ends that).
 - **+ Gear and + Group** work in either: adding is editing, so Select comes on
   with the new one selected (on a phone the panel opens).
 - **The panel's width** is the same in Play and Select: 440 px while the
@@ -91,10 +93,10 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
   and the groups as boxes, snapshots groups holding their effects, groups and
   snapshots. Each opens a form.
-- **The pedal** (middle): drawn like the physical pedal, by the same component
-  as the simulator page (`web/pedal/`). Switches 1–5 along the top, 6–10 below,
-  the encoder between switches 3/4 and 8/9, the expression pedals
-  along the bottom. An expression pedal in a continuous mode (anything that uses
+- **The pedal** (middle): drawn like the physical pedal (the editor's own drawing; the
+  simulator page has its own, `web/pedal/`). Switches 1–5 along the top, 6–10 below, the
+  screen between switches 2/3 and 7/8, the encoder between 3/4 and 8/9, the expression
+  pedals side by side along the bottom. An expression pedal in a continuous mode (anything that uses
   the whole range) looks like a treadle; in toggle or momentary it looks like a
   footswitch. The picture comes from a layout description (positions and kinds
   of controls) rather than being hard-coded, so custom pedals can supply their
@@ -633,8 +635,16 @@ one described in full (its name, its switches' rows, LEDs a switch, jacks,
 encoder, how much of a label its screen shows: 0, none, and whether it has a
 battery); or `{"key": "none"}`.
 The drawing follows it: the switches by its rows (a gap where a row is short),
-a dot for one LED a switch, its jacks and encoder if it has them, its screen or
-"has no screen", its name over it ("Pedal" for the STD10). The simulator runs as
+a dot for one LED a switch, its jacks and encoder if it has them, its screen if it
+has one, its name over it ("Pedal" for the STD10). Where a board's screen and encoder
+are is known for the STD10 (`device.hardware_layout`): between its switch columns as
+on it, the screen between 2 and 3 (and 7 and 8), the encoder between 3 and 4 (8 and
+9), across both rows, the expression pedals side by side under them. Anywhere else
+(the DIY boards, one described in full) it's drawn as before: the switches, then the
+jacks stacked beside the encoder, and a screen, if it has one, small at that row's end.
+A board with no screen shows none on its drawing, but the Pedal's panel still has the
+simulator's, with its buttons (saying the board has none: the simulator, running as that
+board, draws little or nothing there, as its firmware draws no screen). The simulator runs as
 that board (the host engine's `board`: a shipped one's key, one described in full
 its description, `board_io.board_from_description`; none, the STD10), and the label
 checks, the knob layouts and the Screen settings go by it (`check.drawn`).
@@ -871,11 +881,27 @@ connected to leave each from the side facing the other, at the nearest point of 
   (`PEDAL-CONNECT.md`, "Kept in step"). On the Nim emulator an edit of the band
   rig (13 KB) takes about 0.53 s to upload; on the host engine about 5 ms.
 - **The pedal's screen** is never taken over: it shows what the pedal shows.
-  Under it: a button that does what holding the encoder's push does, at once
+  It's in the drawing (2026-12-30), small (in a narrow window, a plugin's or a
+  phone's, smaller still: the pedal is fitted as before), and a click on it is
+  one on the pedal's body: in Select it selects the Pedal; in Play nothing
+  (⌘-click selects), as the body. The Pedal's panel has it at its top, larger
+  (240 px at most; the simulator's for a board with none): scrolling it turns
+  the encoder, a click pushes it, a hold opens setup or goes back. Under it: a
+  button that does what holding the encoder's push does, at once
   (no hold ring, no wait): at home a gear (Settings) that opens setup,
   anywhere else an arrow (Back) that goes back, or cancels the keyboard or a
   confirm (the pedal's stream says which: SysEx INPUT 5 and EVENT 13); then
   ↺, ● (push; hold for setup) and ↻. MIDI Teach steps through its list there.
+  Scrolling over the drawing's screen turns the encoder too.
+- **Picking on the screen:** while gear is picked for a step or a condition (a
+  part at once), the screen stands for what the pedal shows on it: the Pedal's
+  Tuner, still a part of the Pedal underneath. It shows the tuner (as the
+  firmware draws a reading: E2 four cents flat, `screen.nim`), marked as the
+  switches are, and a click picks the Tuner. Picking only gear (no part), or
+  something the tuner can't be, it's the pedal's body. What the screen stands
+  for is a list (`SCREEN_BINDS`): with more than the tuner, a pick shows each it
+  takes in turn and a click picks the one shown. **Built**
+  (`node sim/editor_onemode_selftest.mjs`, `node sim/editor_device_selftest.mjs`).
 
 Still to come: the steps that ran flash and the lines pulse; compile errors on
 the step that caused them, in plain words.

@@ -367,7 +367,7 @@ async function scenario(engine, base) {
     // title bar, all of it a button; kept across a reload.
     const labFold = `document.querySelector('#left .padrow .bandhead')`, pedFold = `document.querySelector('#left .pedalhead')`;
     const bands = `[...document.querySelectorAll('#left .band')].map((b) => b.classList.contains('alt') ? 1 : 0).join('')`;
-    check('the left\'s sections shaded in turn: groups, gear, the pedal, its screen, the MiniLab', (await ev(bands)) === '01010', await ev(bands));
+    check('the left\'s sections shaded in turn: groups, gear, the pedal (its screen in it), the MiniLab', (await ev(bands)) === '1010', await ev(bands));
     const gearFold = `[...document.querySelectorAll('#left .bandhead')].find((h) => h.querySelector('h6')?.textContent === 'Gear')`;
     await ev(`${gearFold}.click(); 1`);
     check('the gear folded: its chips gone, its title bar saying how many', await until(`!document.querySelector('#left .chips') &&

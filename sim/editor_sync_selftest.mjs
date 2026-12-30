@@ -200,12 +200,15 @@ async function bothAtOnce(b, { who, P, link, which }) {
     for (let k = 0; k < 3; k++) { await ev(`${P}.encoderDown(); setTimeout(() => ${P}.encoderUp(), 1800); 1`); await sleep(2300); }
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(800);
-    // (Back with the screen's hold button till it offers Settings: home.)
+    // (Back with the screen's hold button, in the Pedal's panel, till it offers Settings: home.)
+    await ev(`document.querySelector('#left .scr').click(); 1`);
+    await until(`!!document.querySelector('[data-hold]')`, 3000);
     for (let k = 0; k < 6 && (await ev(`document.querySelector('[data-hold]').title`)) !== 'Settings'; k++) {
       await ev(`document.querySelector('[data-hold]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); 1`);
       await ev(`window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1`);
       await sleep(500);
     }
+    await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(800);
     const sw0 = await ev(`__t.doc().display?.switches ?? true`);
     const nUp2 = await ev(`(window.__simUploads || 0)`);

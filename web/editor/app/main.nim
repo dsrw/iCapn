@@ -14,7 +14,7 @@
 import std/[json, strutils, tables, sequtils, math]
 from std/unicode import rune_len
 import karax/[karax, karaxdsl, vdom, kdom]
-import ./[model, check, connect, gear_picker, gear_change]
+import ./[model, check, connect, gear_picker, gear_change, screen]
 from ../../../src/icaptain/rules/document import standard_switch
 from ../../../src/icaptain/rules/program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../../../src/icaptain/rules/knob_edit import KnobLayout, KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
@@ -207,13 +207,16 @@ proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
 proc upload(s: JsSim, program: seq[int], config: seq[int], done: proc (status: int)) {.
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new Uint8Array(c)}).then((r) => d(r.ok ? 1 : r.busy ? 2 : 0), () => d(0)))(#, #, #, #)".}
   ## `status`: 1 taken, 2 someone's using its menus (send it again later), 0 failed
-proc image_data(id: cstring): JsImage {.
-  importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(icapById(#))".}
+proc new_image(): JsImage {.importjs: "document.createElement('canvas').getContext('2d').createImageData(240, 240)".}
+  ## The pedal's screen, 240 x 240, that the simulator (or a connected pedal's mirror) draws
+  ## into; every canvas showing it (`canvas.lcd`: the drawing's, the Pedal panel's) is painted from it.
 proc has_element(id: cstring): bool {.importjs: "(icapById(#) != null)".}
-proc paint(img: JsImage, id: cstring) {.
-  importjs: "((i, c) => c && i && c.getContext('2d').putImageData(i, 0, 0))(#, icapById(#))".}
-proc clear_screen(id: cstring) {.
-  importjs: "((c) => c && c.getContext('2d').clearRect(0, 0, 240, 240))(icapById(#))".}
+proc paint_screens(img: JsImage, all: bool, filter: cstring) {.
+  importjs: "((i, a, f) => { if (!i) return; for (const c of icapQAll('canvas.lcd')) { if (a || c.__icapImg !== i) { c.getContext('2d').putImageData(i, 0, 0); c.__icapImg = i; } if (c.style.filter !== f) c.style.filter = f; } })(#, #, #)".}
+  ## The screen into each canvas showing it: all of them (`all`: it changed), else those not yet
+  ## painted (just drawn); dimmed as a connected pedal's backlight is (`filter`).
+proc clear_screens() {.
+  importjs: "icapQAll('canvas.lcd').forEach((c) => { c.getContext('2d').clearRect(0, 0, 240, 240); c.__icapImg = null; })".}
 proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
 
 # --- a real pedal (pedal.js, PEDAL-CONNECT.md): the simulator's calls, over Web MIDI -------------------
@@ -231,6 +234,7 @@ proc thru_ports_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.thru
 proc set_thru(p: JsSim, names: seq[cstring]) {.importjs: "((p, n) => p.setThru && p.setThru(n))(#, #)".}
 proc set_interval(cb: proc (), ms: int): int {.importjs: "setInterval(#, #)".}
 proc has_mirror(p: JsSim): bool {.importjs: "!!#.hasScreen".}
+proc screen_filter(p: JsSim): cstring {.importjs: "((p) => p.screenFilter ? p.screenFilter() : '')(#)".}
 proc pedal_home_of(p: JsSim): bool {.importjs: "(#.home !== false)".}
   ## A real pedal's screen is home, as its stream last said (not yet said: home).
   ## A pedal whose screen the editor shows live (its mirror: MIRROR.md).
@@ -317,6 +321,8 @@ var
   click_use = CLICK_EDIT    ## what a click on a switch does: Select at every load
   mac = false               ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
   picking: Pick
+  bind_was = ""             ## what the pedal's screen showed last, picking (`screen_bind`)
+  sim_frames = 0            ## the simulator's frames drawn (now and then every screen painted again)
   lab_bank: Table[string, int]  ## per MiniLab: its pads' bank drawn (0: A, pads 1-8; 1: B, 9-16)
   group_edit = ""           ## a group while choosing its gear
   short_tab = ""            ## a short window (a plugin's, a phone on its side): the left's section shown
@@ -869,7 +875,7 @@ proc stop_sim() =
   if sim != nil and sim != pedal: sim.halt()
   sim = nil
   for i in 0 ..< MAX_SWITCHES: leds[i] = ""
-  clear_screen("screen")
+  clear_screens()
 
 proc sim_board_of(dv: Device): string =
   ## The board the simulator runs as for a rig drawn for this device: a shipped
@@ -891,10 +897,7 @@ proc restart_sim() =
     let cols = pedal.pedal_leds
     for i in 0 ..< min(drawn.switches, cols.len): leds[i] = $cols[i]
     if pedal.has_mirror:          # its screen, live, where the simulator's was
-      sim_image = image_data("screen")
-      if sim_image == nil:
-        discard set_timeout(proc () = (if pedal != nil and sim == pedal: restart_sim(); redraw()), 50)
-        return
+      sim_image = new_image()
       pedal.attach_screen(sim_image, "screen")
     return
   page = if doc.paged: doc.page_ids[0] else: ""
@@ -912,10 +915,10 @@ proc restart_sim() =
         if error == "" and sim == nil and pedal == nil: restart_sim()
         redraw())
     return
-  sim_image = image_data("screen")
-  if sim_image == nil:
-    discard set_timeout(proc () = restart_sim(); redraw(), 50)    # the canvas isn't drawn yet
+  if not has_element("left"):     # (the page not drawn yet: its first LEDs would redraw it)
+    discard set_timeout(proc () = restart_sim(); redraw(), 50)
     return
+  sim_image = new_image()
   var bytes: seq[int]
   for b in up.program: bytes.add int(b)
   sim = new_sim(sim_image, proc (cols: seq[cstring]) =
@@ -1310,15 +1313,22 @@ proc heard(bytes: seq[int]) =
   follow_one_at_a_time()
   if midi_log.len > 80: midi_log = midi_log[^80 .. ^1]
 
+proc screen_binds(): seq[string]
+
 proc sim_frame(t: float) =
   if sim != nil:
-    if sim.lcd_dirty:
-      paint(sim_image, "screen")
-      sim.clear_dirty
+    let dirty = sim.lcd_dirty
+    sim_frames += 1                       # (now and then all of them: a canvas Karax set again is blank)
+    paint_screens(sim_image, dirty or sim_frames mod 30 == 0,
+                  if pedal != nil and sim == pedal: pedal.screen_filter else: "")
+    if dirty: sim.clear_dirty
     let bytes = sim.take_midi
     if bytes.len > 0:
       heard(bytes)
       redraw()
+  if has_element("tunerpv"): paint_tuner("tunerpv")
+  if picking != nil and screen_binds().len > 1 and bind_shown(screen_binds(), now_ms()) != bind_was:
+    redraw()                              # (picking: the screen shows the next it can be)
   raf(sim_frame)
 
 proc follow_page(steps: JsonNode) =
@@ -1774,11 +1784,24 @@ proc pedal_pickable(): bool =
   ## The pedal's body picks the Pedal (then which of its parts).
   picking != nil and pick_ok("gear", PEDAL_ID)
 
+proc screen_binds(): seq[string] =
+  ## What the pedal's screen stands for in this pick (`SCREEN_BINDS`: the Pedal's parts it
+  ## shows; today its tuner): those the pick takes, a part at once.
+  if picking == nil or picking.part_done == nil or picking.ctl_ok != nil or picking.want == W_GROUP or
+     picking.no_memory or not drawn.screen: return
+  for pid in SCREEN_BINDS:
+    if pid notin lacking and doc.part_fits(PEDAL_ID, pid, picking.want, picking.use): result.add pid
+
+proc screen_bind(): string =
+  ## The one the screen shows and a click on it picks now ("": none: the screen is the pedal's body).
+  result = bind_shown(screen_binds(), now_ms())
+  bind_was = result
+
 proc drawing_offers(): bool =
   ## The pedal drawing has something the picker takes: the Pedal, or a switch.
   if picking == nil or picking.want == W_GROUP: return false
   if picking.ctl_ok != nil: return true
-  if pedal_pickable(): return true
+  if pedal_pickable() or screen_binds().len > 0: return true
   for c in doc{"controls"}.get_elems:
     if c{"page"} != nil and c["page"].get_str != cur_page(c.owner_of): continue
     let (t, id) = drawn_at(c)
@@ -1829,6 +1852,11 @@ proc click_item(t, id: string) =
         picking = nil
         p.part_done(g, pid)
         return
+    elif t == "screen" and screen_bind() != "":     # the screen: what it shows (the tuner)
+      let (p, pid) = (picking, screen_bind())
+      picking = nil
+      p.part_done(PEDAL_ID, pid)
+      return
     elif t == "rig" and pedal_pickable():
       let p = picking
       picking = nil
@@ -2414,16 +2442,64 @@ proc device_menu(): VNode =
                else: device_of_json(%*{"key": v})
       edit(proc (d: JsonNode) = d.set_device(dv)))
 
+proc enc_button(rel: seq[(string, string)]): VNode
+
+proc screen_cell(): VNode =
+  ## The pedal's screen on its drawing, small, as it is (the Pedal's panel has it larger, with
+  ## its buttons). A click is one on the pedal's body (it selects the Pedal; in Play, ⌘-clicked);
+  ## picking, it shows what it stands for (`screen_bind`: the tuner) and a click picks that.
+  let bound = if picking != nil: screen_bind() else: ""
+  let cls = if bound == "": ""
+            elif picking.part == bound and ("gear", PEDAL_ID) in picking.current: " target current"
+            else: " target"
+  build_html(tdiv(class = "scr" & cls,
+                  title = (if bound != "": "The pedal's tuner, on its screen: click to pick it"
+                           elif quiet(): "The pedal's screen: " & select_words() & "-click for the pedal's panel, the screen larger with its buttons"
+                           else: "The pedal's screen: click for the pedal's panel, the screen larger with its buttons"))):
+    # (Its canvases' attributes never change: Karax sets a changed node's attributes afresh,
+    # and a canvas's width set again clears it.)
+    if bound == PEDAL_TUNER:
+      canvas(id = "tunerpv", width = "240", height = "240")
+    elif pedal != nil and not pedal.has_mirror:
+      tdiv(class = "lcdnote"):
+        text "On the pedal"
+    else:
+      canvas(id = "screen", class = "lcd", width = "240", height = "240")
+    proc onclick(ev: Event, n: VNode) =
+      if picking != nil and screen_bind() != "":
+        stop_click(ev)
+        click_item("screen", "0")
+      # (else on to the pedal's body)
+
 proc switch_grid(rel: seq[(string, string)]): VNode =
-  ## The device's switches by row, as it has them (the furthest row first).
+  ## The device's switches by row, as it has them (the furthest row first); on a board whose
+  ## screen and encoder places are known (`hardware_layout`: the STD10), those between its
+  ## switch columns, spanning the rows, as on it.
   var cols = 1
   for r in drawn.rows: cols = max(cols, r.len)
-  result = build_html(tdiv(class = "sws" & (if drawn.leds == 1: " dots" else: ""))):
-    for r in drawn.rows:
-      for k in 0 ..< cols:
-        if k < r.len and r[k] in 0 ..< drawn.switches: switch_cell(r[k] + 1, rel)
-        else: span(class = "swgap")
-  discard result.styled("--cols:" & $cols)
+  let hw = drawn.hardware_layout
+  if hw.screen == 0:
+    result = build_html(tdiv(class = "sws" & (if drawn.leds == 1: " dots" else: ""))):
+      for r in drawn.rows:
+        for k in 0 ..< cols:
+          if k < r.len and r[k] in 0 ..< drawn.switches: switch_cell(r[k] + 1, rel)
+          else: span(class = "swgap")
+    discard result.styled("--cols:" & $cols)
+    return
+  let track = proc (k: int): int = k + 1 + ord(k >= hw.screen) + ord(drawn.encoder and k >= hw.encoder)
+  let screen_at = hw.screen + 1 + ord(drawn.encoder and hw.encoder < hw.screen)
+  let enc_at = hw.encoder + 1 + ord(hw.screen <= hw.encoder)
+  var tracks: seq[string]
+  for t in 1 .. cols + 1 + ord(drawn.encoder):
+    tracks.add(if t == screen_at: "minmax(0,1.6fr)" elif drawn.encoder and t == enc_at: "minmax(0,1.15fr)" else: "minmax(0,1fr)")
+  let span_rows = "/span " & $max(1, drawn.rows.len)
+  result = build_html(tdiv(class = "sws hw" & (if drawn.leds == 1: " dots" else: ""))):
+    for ri, r in drawn.rows:
+      for k in 0 ..< r.len:
+        if r[k] in 0 ..< drawn.switches: styled(switch_cell(r[k] + 1, rel), "grid-area:" & $(ri + 1) & "/" & $track(k))
+    styled(screen_cell(), "grid-area:1/" & $screen_at & span_rows & "/auto")
+    if drawn.encoder: styled(enc_button(rel), "grid-area:1/" & $enc_at & span_rows & "/auto")
+  discard result.styled("grid-template-columns:" & tracks.join(" "))
 
 proc bank_button(gid: string, b, now: int, off = false): VNode =
   ## Bank A or B of a MiniLab's pads: the one the drawing shows (`off`: picking, and no pad picks).
@@ -2441,7 +2517,6 @@ proc band_empty(id: string): bool =
   case id
   of "groups": doc.group_ids.len == 0
   of "gear": doc.own_gear_ids.len == 0 and drawn.present
-  of "screen": not drawn.screen
   else: false
 
 proc set_folded_ids(ids: seq[string]) =
@@ -2449,7 +2524,7 @@ proc set_folded_ids(ids: seq[string]) =
   else: storage_set(cstring(FOLDED_KEY & doc.rig_id), cstring(ids.join(",")))
 
 proc folded(id: string): bool =
-  ## A section of the left folded to its title bar ("groups", "gear", "pedal", "screen", or a controller's
+  ## A section of the left folded to its title bar ("groups", "gear", "pedal", or a controller's
   ## gear id), kept per rig ("+id": one with nothing in it, opened). Empty, folded unless opened.
   ## Open while something is being picked or a group's gear chosen (the left is where those are).
   if picking != nil or group_edit != "" or short_window(): false   # (short: one section at a time)
@@ -2604,7 +2679,7 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
     for k, gid in ctls:
       let g = doc.gear(gid)
       let arturia = g.dialect == "minilab3"
-      # The left's sections shaded in turn: the screen, groups, gear, the pedal, then each controller.
+      # The left's sections shaded in turn: groups, gear, the pedal, then each controller.
       tdiv(class = "sec band padrow" & (if arturia or g.dials.len + g.faders.len > 0: " wide" else: "") &
                    (if k mod 2 == 1: " alt" else: "") & band_cls(gid)):
         band_head(gid, g.name_of(gid), pad_link(gid, arturia))
@@ -3376,7 +3451,7 @@ proc pedal_head(dname: string): VNode =
 
 proc short_tabs_of(): seq[(string, string)] =
   let dname = "Pedal"
-  result = @[("screen", "Screen"), ("groups", "Groups"), ("gear", "Gear"), ("pedal", dname)]
+  result = @[("groups", "Groups"), ("gear", "Gear"), ("pedal", dname)]
   for gid in doc.own_gear_ids:
     if doc.gear(gid).is_controller: result.add (gid, doc.gear(gid).name_of(gid))
 
@@ -3398,11 +3473,10 @@ proc tab_offers(id: string): bool =
   ## Picking (or choosing a group's gear): a short window's section with something it takes.
   if not choosing(): return false
   case id
-  of "screen": false
   of "groups": doc.group_ids.any_it(offers(item_class("group", it, @[])))
   of "gear": doc.own_gear_ids.any_it(offers(item_class("gear", it, @[])))
   of "pedal":
-    pedal_pickable() or (group_edit != "" and drawn.present) or
+    pedal_pickable() or screen_binds().len > 0 or (group_edit != "" and drawn.present) or
       (1 .. drawn.switches).to_seq.any_it(offers(item_class("switch", $it, @[]))) or
       (1 .. drawn.jacks).to_seq.any_it(offers(item_class("exp", $it, @[]))) or
       (drawn.encoder and offers(item_class("enc", "0", @[])))
@@ -3446,40 +3520,37 @@ proc banner(): VNode =
       button_to("Done", proc () = group_edit = "", "btn primary")
   build_html(tdiv(class = "nobanner"))
 
-proc screen_band(): VNode =
-  ## The pedal's screen (the simulator's, or a connected pedal's mirrored) and its encoder's
-  ## buttons under it: the first section of the left. Folded, its canvas
-  ## stays, hidden (the simulator draws into it from the start).
-  let shut = folded("screen")
-  build_html(tdiv(class = "sec band screenband" & band_cls("screen"))):
-    band_head("screen", "Screen", cls = "screenhead")
-    tdiv(class = "sim fit" & (if shut: " closed" else: "")):
-      tdiv(class = (if drawn.screen: "" else: "noscreen")):    # (no screen: its canvas kept, hidden)
-        if not drawn.screen:
-          tdiv(class = "pedalscreen"):
-            text(if drawn.present: "The " & drawn.short_name & " has no screen." else: "No pedal: the rig runs on the simulator, unseen.")
-        if pedal != nil and not pedal.has_mirror:
-          if drawn.screen: tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
-        else:
-          # (Its attributes never change: Karax sets a changed node's attributes afresh, and
-          # a canvas's width set again clears it, blank till the pedal draws again.)
-          canvas(id = "screen", width = "240", height = "240",
-                 title = "The pedal's screen: scroll to turn, click to press, hold for setup (or to go back)")
-        tdiv(class = "enc"):
-          button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
-            verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)
-          button(title = "Turn left", `data-turn` = "-1"): text "↺"
-          button(title = "Press (hold " & (if pedal_home: "for setup)" else: "to go back)"), `data-push` = "1"): text "●"
-          button(title = "Turn right", `data-turn` = "1"): text "↻"
-        tdiv(class = "simnote"):
-          if up.error != "" and sim == nil: text "Can't run this yet"
-          elif sim == nil and pedal == nil and sim_load_error != "":
-            text "Couldn't load the pedal (" & sim_load_error & ") · "
-            a(class = "go", title = "Fetch it again"):
-              text "Try again"
-              proc onclick(ev: Event, n: VNode) = restart_sim()
-          elif sim == nil and pedal == nil and sim_loading: text "Loading the pedal…"
-          elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
+proc sim_note(): VNode =
+  ## Under the pedal's drawing: the simulator loading, failing to, or running the last version
+  ## of the rig that could.
+  build_html(tdiv(class = "simnote")):
+    if up.error != "" and sim == nil: text "Can't run this yet"
+    elif sim == nil and pedal == nil and sim_load_error != "":
+      text "Couldn't load the pedal (" & sim_load_error & ") · "
+      a(class = "go", title = "Fetch it again"):
+        text "Try again"
+        proc onclick(ev: Event, n: VNode) = restart_sim()
+    elif sim == nil and pedal == nil and sim_loading: text "Loading the pedal…"
+    elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
+
+proc screen_view(): VNode =
+  ## The top of the Pedal's panel: its screen, larger than on the drawing (the simulator's, or a
+  ## connected pedal's mirrored; a board with none, the simulator's all the same), and under it
+  ## the encoder's buttons.
+  build_html(tdiv(class = "sim bigscreen")):
+    if pedal != nil and not pedal.has_mirror:
+      tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
+    else:
+      canvas(id = "screenbig", class = "lcd", width = "240", height = "240",
+             title = "The pedal's screen: scroll to turn, click to press, hold for setup (or to go back)")
+    tdiv(class = "enc"):
+      button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
+        verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)
+      button(title = "Turn left", `data-turn` = "-1"): text "↺"
+      button(title = "Press (hold " & (if pedal_home: "for setup)" else: "to go back)"), `data-push` = "1"): text "●"
+      button(title = "Turn right", `data-turn` = "1"): text "↻"
+    if not drawn.screen:
+      p(class = "hint"): text "The " & drawn.short_name & " has no screen: the simulator, running as one, draws little or nothing here."
 
 proc left(): VNode =
   unfold_added()
@@ -3530,7 +3601,6 @@ proc left(): VNode =
           proc onclick(ev: Event, n: VNode) = add_gear_clicked()
       if short_was: short_tabs()
       banner()                                       # (picking: under the bar, where it stays in sight)
-    screen_band()
     tdiv(class = "sec band alt" & band_cls("groups")):
       let ng = doc.group_ids.len
       band_head("groups", "Groups", said = (if ng == 0: "none" else: $ng))
@@ -3556,7 +3626,8 @@ proc left(): VNode =
       if not folded("pedal"):
         tdiv(class = "fit"):                       # (a short window: scaled to fit)
           if drawn.present:
-            tdiv(class = "pedal" & body_class(rel),
+            let hw = drawn.hardware_layout
+            tdiv(class = "pedal" & (if hw.screen > 0: " hw" else: "") & body_class(rel),
                  title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
                           else: "The pedal: click around the switches for its own steps and memories")):
               proc onclick(ev: Event, n: VNode) =
@@ -3565,13 +3636,17 @@ proc left(): VNode =
                 # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
                 if picking == nil and group_edit == "" and not rig_click(ev).select: return
                 click_item("rig", "0")
-              switch_grid(rel)
-              if drawn.jacks > 0 or drawn.encoder:
+              switch_grid(rel)                     # (the STD10's: its screen and encoder among them)
+              let enc_here = drawn.encoder and hw.screen == 0
+              let screen_here = drawn.screen and hw.screen == 0
+              if drawn.jacks > 0 or enc_here or screen_here:
                 tdiv(class = "ctlrow"):
-                  tdiv(class = "exps"):
+                  tdiv(class = "exps"):              # (side by side on the STD10's, stacked otherwise)
                     for j in 1 .. drawn.jacks: exp_row(j, rel)
-                  if drawn.encoder: enc_button(rel)
+                  if enc_here: enc_button(rel)
+                  if screen_here: screen_cell()
           elif empty_rig(): start_card()
+          sim_note()
           page_tabs(PEDAL_ID)
     pad_rows(rel)
 
@@ -7208,6 +7283,7 @@ proc rig_panel(): VNode =
   ## states, memories), live in Play.
   build_html(tdiv(class = "form")):
     tdiv(class = "title"): text(if drawn.present: "The pedal" else: "This rig")
+    if drawn.present: screen_view()
     hint("What the rig does on its own, not when a particular switch is pressed; and what the pedal keeps: " &
          "steps set its page, brightness and memories, and If, lights and groups read them as they read any gear's. " &
          "A picker takes them here on the drawing: a switch with states, or the pedal around the switches.")
@@ -7538,7 +7614,7 @@ proc start() =
     if ev.inside("#left .encctl") and ev.click_of.press and not choosing(): enc_down("pedal", ev.client_y)
     let toe_j = ev.closest_data("[data-toe]", "toe")
     if toe_j != "": toe(parse_int($toe_j), true)
-    if ev.closest_data("[data-push]", "push") != "" or ev.inside("#screen"): push(true)
+    if ev.closest_data("[data-push]", "push") != "" or ev.inside("#screenbig"): push(true)
     if ev.closest_data("[data-hold]", "hold") != "": sim_hold()
     let dir = ev.closest_data("[data-turn]", "turn")
     if dir != "": turn(parse_int($dir)))
@@ -7596,7 +7672,7 @@ proc start() =
     elif ev.inside(".encctl"):
       ev.prevent_default()
       turn(if ev.delta_y > 0: -1 else: 1)
-    elif ev.inside("#screen"):            # the screen turns the encoder: down the list is clockwise
+    elif ev.inside("canvas.lcd"):         # the screen (either) turns the encoder: down the list is clockwise
       ev.prevent_default()
       screen_scrolled(ev.delta_y))
   listen("keydown", proc (ev: Event) =

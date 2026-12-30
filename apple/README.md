@@ -9,7 +9,7 @@ simulator); what's around them is UIKit:
   Undo and Redo, Connect (a menu once connected: Update, Disconnect), Select or Play (a
   segmented control), + (Group, Gear), what keeps a rig from the pedal (a menu of problems),
   and the panel. On an iPhone, Undo, Redo, Select/Play and + go in a bottom toolbar.
-- **The panel** (what's selected; the pedal's screen is on the left, under the pedal) is a web view of its own in a native
+- **The panel** (what's selected; the pedal's screen is on the left, in the pedal's drawing, and larger at the top of the Pedal's panel) is a web view of its own in a native
   container: a column that springs in and out at the right on an iPad or a Mac, a sheet on an
   iPhone (half height with the pedal still usable above it, or full; its bar is what's selected,
   and Done), up when something's selected, as the page's own panel did over the pedal.
