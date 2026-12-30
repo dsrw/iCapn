@@ -5,13 +5,14 @@
 #                   with wasi-sdk), the simulator page and the editor; packed as
 #                   one artifact for the test jobs
 #   firmware-extra  the firmware dfu_selftest updates from and to: the 704 KB
-#                   slots' build, and two earlier commits' (sim/old_firmware.sh,
-#                   cached by commit)
+#                   slots' build, and three earlier commits' (sim/old_firmware.sh,
+#                   cached by commit; with their upload and examples, for the
+#                   rigs saved on them)
 #   sim             node sim/run_tests.mjs --fast --match: the simulator's
 #                   self-tests on both engines (two emulated cores and one),
 #                   and the emulator against stock rp2040js
-#   sim-slow, dfu   --slow, on three runners: firmware updates (dfu_selftest,
-#                   in two), the heap at the biggest rigs, the mirror in
+#   sim-slow, dfu   --slow, on four runners: firmware updates (dfu_selftest,
+#                   in three), the heap at the biggest rigs, the mirror in
 #                   lockstep with the uf2
 #   editor          --chrome: the editor's self-tests in headless Chrome
 # sim/run_tests.mjs holds the list (people run the same). Not run here:
@@ -43,6 +44,8 @@ env:
   # dfu_selftest's pedal on the first flash layout (sim/old_firmware.sh's default
   # commit is the other one it updates from).
   FIRST_LAYOUT_REV: d64af7e
+  # ...and the last firmware with 640 KB slots, which it shrinks.
+  SLOTS_640_REV: 7bd4f49
 
 jobs:
   host-tests:
@@ -125,14 +128,22 @@ jobs:
         with:
           path: |
             build/old-firmware.uf2
+            build/old-firmware-bridge.js
+            build/old-firmware-examples
             build/first-layout.uf2
-          key: old-firmware-${{ hashFiles('sim/old_firmware.sh') }}-${{ env.FIRST_LAYOUT_REV }}-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}
+            build/slots-640.uf2
+            build/slots-640-b.bin
+            build/slots-640-updater.bin
+            build/slots-640-bridge.js
+            build/slots-640-examples
+          key: old-firmware-${{ hashFiles('sim/old_firmware.sh') }}-${{ env.FIRST_LAYOUT_REV }}-${{ env.SLOTS_640_REV }}-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}
 
       - name: Build the earlier firmware
         if: steps.old.outputs.cache-hit != 'true'
         run: |
           sim/old_firmware.sh
           sim/old_firmware.sh "$FIRST_LAYOUT_REV" first-layout
+          sim/old_firmware.sh "$SLOTS_640_REV" slots-640
 
       - name: Build the 704 KB slots' firmware
         env:
@@ -144,7 +155,9 @@ jobs:
 
       - name: Pack the outputs
         run: |
-          tar czf /tmp/firmware-extra.tgz build/old-firmware.uf2 build/first-layout.uf2 \
+          tar czf /tmp/firmware-extra.tgz build/old-firmware.uf2 build/old-firmware-bridge.js \
+            build/old-firmware-examples build/first-layout.uf2 build/slots-640.uf2 build/slots-640-b.bin \
+            build/slots-640-updater.bin build/slots-640-bridge.js build/slots-640-examples \
             csource/build-704/icaptain.uf2 csource/build-704/icaptain_a.bin \
             csource/build-704/icaptain_b.bin csource/build-704/icap_updater.bin
 
@@ -221,7 +234,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [dfu_selftest-cuts, dfu_selftest-rest]
+        part: [dfu_selftest-cuts, dfu_selftest-shrink, dfu_selftest-rest]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/toolchains

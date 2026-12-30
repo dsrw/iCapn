@@ -91,23 +91,37 @@ const bigFiles = existsSync(join(BIG_DIR, 'icaptain.uf2')) ? {
 const big = bigFiles && ship(bigFiles.uf2, bigFiles.extra).fw;
 const bigImage = bigFiles && readFirmware(bigFiles.uf2, bigFiles.extra);
 const SLOT_A = 0x10000;
-// Rigs to save (sim/connect_bridge.nim: a document as the editor uploads it).
-let C = null;
-function bridge() {
-  if (C) return C;
-  mkdirSync(join(ROOT, 'build'), { recursive: true });
-  const out = join(ROOT, 'build/connect_bridge.js');
-  execFileSync('nim', ['js', '-d:nodejs', '-d:release', '--hints:off', '--warnings:off', `-o:${out}`,
-                       join(HERE, 'connect_bridge.nim')], { stdio: ['ignore', 'ignore', 'inherit'] });
+// Rigs to save (sim/connect_bridge.nim: a document as the editor uploads it):
+// this checkout's, or an earlier firmware's own (`bridge(name)`: its upload and
+// its example rigs, built beside its uf2 by sim/old_firmware.sh), so a rig saved
+// on that firmware is in its config's layout, as its editor would have sent it.
+const bridges = new Map();
+function bridge(name = null) {
+  if (bridges.has(name)) return bridges.get(name);
+  let out = join(ROOT, 'build/connect_bridge.js'), examples = join(ROOT, 'dsl/examples');
+  if (name) {
+    out = join(ROOT, `build/${name}-bridge.js`);
+    examples = join(ROOT, `build/${name}-examples`);
+    if (!existsSync(out) || !existsSync(examples)) return null;
+  } else {
+    mkdirSync(join(ROOT, 'build'), { recursive: true });
+    execFileSync('nim', ['js', '-d:nodejs', '-d:release', '--hints:off', '--warnings:off', `-o:${out}`,
+                         join(HERE, 'connect_bridge.nim')], { stdio: ['ignore', 'ignore', 'inherit'] });
+  }
   require(out);
-  return C = { upload: (doc) => JSON.parse(globalThis.icapConnect.upload(JSON.stringify(doc))) };
+  const upload = globalThis.icapConnect.upload;     // (each bridge sets the global: its own kept)
+  const b = {
+    upload: (doc) => JSON.parse(upload(JSON.stringify(doc))),
+    doc: (rigName, id, example) => {
+      const d = JSON.parse(readFileSync(join(examples, `${example}.json`), 'utf8'));
+      d.name = rigName;
+      d.editor = { id };
+      return d;
+    },
+  };
+  bridges.set(name, b);
+  return b;
 }
-const rigDoc = (name, id, example) => {
-  const d = JSON.parse(readFileSync(join(ROOT, `dsl/examples/${example}.json`), 'utf8'));
-  d.name = name;
-  d.editor = { id };
-  return d;
-};
 
 const timers = watchTimers();
 let failed = 0;
@@ -551,12 +565,12 @@ function rigsLow(flash, low = RIGS_LOW) {
 // Rigs saved over SysEx, and what each reads back as. `programs: false`: their
 // configs alone, for a firmware that takes only programs of an older format
 // (the previous protocol's runs format 15; this one's are 16).
-async function saveRigs(p, { programs = true } = {}) {
-  const B = bridge();
+// Five rigs saved on the pedal, made by `B` (the firmware's own: `bridge(name)`).
+async function saveRigs(p, { programs = true, B = bridge() } = {}) {
   const rigs = [['Band', 'rig-band', 'snapshot-groups'], ['Solo set', 'rig-solo', 'band-rig'], ['Loops', 'rig-loops', 'loop-modes'],
                 ['Band 2', 'rig-band-2', 'snapshot-groups'], ['Solo 2', 'rig-solo-2', 'band-rig']];
   for (const [name, id, ex] of rigs) {
-    const up = B.upload(rigDoc(name, id, ex));
+    const up = B.upload(B.doc(name, id, ex));
     await p._raw.saveRig({ config: Uint8Array.from(up.config), program: Uint8Array.from(programs ? up.program : []) });
   }
   return rigsNow(p);
@@ -584,6 +598,8 @@ async function fromPrevious() {
     return;
   }
   if (!big) { failed++; console.log(`FAIL no ${BIG_DIR}: ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704 ./build_pico.sh`); return; }
+  const oldB = bridge(process.env.ICAP_OLD_UF2 ? null : 'old-firmware');
+  if (!oldB) { failed++; console.log('FAIL no build/old-firmware-bridge.js and -examples/: sim/old_firmware.sh'); return; }
   const OLD = readFileSync(path);
   core = newCore({ uf2: OLD, lcd: { push() {} }, flashWrites: true }, 'nemu');
   core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
@@ -594,7 +610,7 @@ async function fromPrevious() {
         p.state === 'firmware' && p.info.protocol === 14 && p.firmware.pedal.resize && p.firmware.pedal.bootOld &&
         !p.firmware.pedal.canUpdate && p.info.firmware.bootVersion === 1 && p.info.firmware.b.at === 0xB0000,
         JSON.stringify({ state: p.state, fw: p.info.firmware, firmware: p.firmware }));
-  const kept = await saveRigs(p, { programs: false });
+  const kept = await saveRigs(p, { programs: false, B: oldB });   // (in its config's layout)
   check('...five rigs saved on it', kept.length === 5, JSON.stringify(kept.map((r) => r.name)));
   const sent = usb.data;                                                     // (the rigs' saves)
   let no = await p.update({ log: quiet });
@@ -719,7 +735,8 @@ async function resizeFromB(snaps = null) {
 // The last firmware with 640 KB slots (what a pedal updated before this has), carried the same way.
 const OLD640 = (() => {
   const f = (n) => join(ROOT, 'build', n);
-  if (!['slots-640.uf2', 'slots-640-b.bin', 'slots-640-updater.bin'].every((n) => existsSync(f(n)))) return null;
+  if (!['slots-640.uf2', 'slots-640-b.bin', 'slots-640-updater.bin', 'slots-640-bridge.js', 'slots-640-examples']
+    .every((n) => existsSync(f(n)))) return null;
   const uf2 = readFileSync(f('slots-640.uf2')), extra = { b: readFileSync(f('slots-640-b.bin')), updater: readFileSync(f('slots-640-updater.bin')) };
   return { uf2, fw: ship(uf2, extra).fw, image: readFirmware(uf2, extra) };
 })();
@@ -730,7 +747,11 @@ const NEW_B = SLOT_A + carried.slotSize, NEW_FLOOR = NEW_B + carried.slotSize;
 // slots; then this editor updates it. Its steps' flash kept (`snaps`) for power cuts.
 async function shrink(from, snaps = null) {
   console.log(`-- smaller slots from ${from ? 'B: the updater' : 'A'} (the 640 KB firmware updated to this build's)`);
-  if (!OLD640) { failed++; console.log('FAIL no build/slots-640.uf2, -b.bin, -updater.bin: sim/old_firmware.sh 7bd4f49 slots-640'); return null; }
+  if (!OLD640) {
+    failed++;
+    console.log('FAIL no build/slots-640.uf2, -b.bin, -updater.bin, -bridge.js, -examples/: sim/old_firmware.sh 7bd4f49 slots-640');
+    return null;
+  }
   core = newCore({ uf2: OLD640.uf2, lcd: { push() {} }, flashWrites: true }, 'nemu');
   core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
   let access = fakeAccess();
@@ -741,7 +762,7 @@ async function shrink(from, snaps = null) {
   check(`the 640 KB firmware, B placed at 0x0B0000, running from ${from ? 'B' : 'A'}`, r.ok && p.info.firmware.slot === from &&
         p.info.firmware.b.at === 0xB0000 && p.info.firmware.b.size === 0xA0000 && p.info.firmware.floor === OLD_RIGS_LOW,
         JSON.stringify({ r, fw: p.info.firmware }));
-  const kept = await saveRigs(p);
+  const kept = await saveRigs(p, { B: bridge('slots-640') });   // (in its config's layout)
   await p.close();
   core = bootFlash(rigsLow(core._flash().slice(), OLD_RIGS_LOW));
   access = fakeAccess();

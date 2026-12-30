@@ -176,7 +176,8 @@ Two layers (see memory `icaptain-binding-layers`):
   grown from A and from B with power cuts at each step, and a pedal on the first flash layout
   (`build/first-layout.uf2`: `sim/old_firmware.sh d64af7e first-layout`), and the slots shrunk from
   640 KB from A and from B with power cuts (`build/slots-640.uf2`: `sim/old_firmware.sh 7bd4f49
-  slots-640`); `--only=update,cuts,...`
+  slots-640`; each with that commit's upload and example rigs, `build/<name>-bridge.js` and
+  `-examples/`, so the rigs saved on it are in its config's layout); `--only=update,cuts,...`
   runs some, `--bench` times them raw and deflated. The host engine and stock
   rp2040js can't update. `build/icapn-upload icap info` asks a real pedal what it runs (the
   port is a MIDI name, not a `/dev` path). Node tools end with `exitWhenIdle`

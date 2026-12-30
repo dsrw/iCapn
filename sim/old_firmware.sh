@@ -8,7 +8,11 @@
 # last build with 640 KB slots (the layout a pedal updated before 576 KB slots
 # has), which the editor shrinks. Where the build makes them, slot B's image and
 # the updater come too (build/<name>-b.bin, build/<name>-updater.bin), so a
-# test can put that firmware in slot B as an update would.
+# test can put that firmware in slot B as an update would. Where the commit has
+# them, its upload (sim/connect_bridge.nim, as its editor uploads a document:
+# build/<name>-bridge.js) and its example rigs (build/<name>-examples/) come
+# too, so a test saves rigs on that firmware as its own editor made them (in its
+# config's layout, whatever this checkout's is).
 #
 #   sim/old_firmware.sh [rev [name]]   -> build/<name>.uf2 (and build/<name>-<rev>.uf2)
 #   sim/old_firmware.sh                -> build/old-firmware.uf2, from 0d6e962
@@ -35,4 +39,10 @@ cp "$TMP/src/csource/build/icaptain.uf2" "$OUT/$NAME-$REV.uf2"
 cp "$TMP/src/csource/build/icaptain.uf2" "$OUT/$NAME.uf2"
 [[ -f "$TMP/src/csource/build/icaptain_b.bin" ]] && cp "$TMP/src/csource/build/icaptain_b.bin" "$OUT/$NAME-b.bin"
 [[ -f "$TMP/src/csource/build/icap_updater.bin" ]] && cp "$TMP/src/csource/build/icap_updater.bin" "$OUT/$NAME-updater.bin"
+if [[ -f "$TMP/src/sim/connect_bridge.nim" ]]; then
+  (cd "$TMP/src" && nim js -d:nodejs -d:release --hints:off --warnings:off -o:"$OUT/$NAME-bridge.js" \
+    sim/connect_bridge.nim > "$TMP/bridge.log" 2>&1) || { tail -30 "$TMP/bridge.log"; exit 1; }
+  rm -rf "$OUT/$NAME-examples"
+  cp -R "$TMP/src/dsl/examples" "$OUT/$NAME-examples"
+fi
 echo ">> built: build/$NAME.uf2 (from $REV)"
