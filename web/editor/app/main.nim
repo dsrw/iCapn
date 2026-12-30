@@ -8008,7 +8008,8 @@ proc native_state(): string =
     else: ("", "", "")
   $(%*{"type": "state", "rig": doc.rig_name, "rigId": doc.rig_id, "rigs": rigs, "examples": examples,
        "canUndo": past.len > 0, "canRedo": future.len > 0,
-       "mode": (if click_use == CLICK_PLAY: "play" else: "select"), "panelOpen": panel_open,
+       "mode": (if click_use == CLICK_PLAY: "play" else: "select"),
+       "panelOpen": panel_open and picking == nil and group_edit == "",   # (picking, the sheet down: back after)
        "title": (if sel.t == "": "" else: sel_label(sel)), "problems": problems,
        "pedal": ped, "unavailable": why,
        "busy": picking != nil or group_edit != "" or sync_open or fw_dlg != nil or learn_gear != "" or making != nil,
