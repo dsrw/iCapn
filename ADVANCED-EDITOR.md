@@ -831,6 +831,23 @@ connected to leave each from the side facing the other, at the nearest point of 
   rename, move or delete come back with the rig. The pedal has at most 8
   pages: a rig with more can't go (the ⚠ says so). These are the pedal's
   alone: there are no pages of the rig's.
+- **What's each page's own** (the owner's rule, 2026-12-30, the pedal and
+  controllers alike: `model.paged_by_default`): only what has a state of its
+  own that software can't change is the same on every page as it starts, the
+  pedal's expression pedals and a controller's faders. The rest is each page's
+  own: the footswitches, the encoder, a controller's pads, knobs and encoder.
+  The first page added makes what there is the first page's, and a new page's
+  do nothing till they're set up (a pad dark, a knob turning nothing). A
+  control's **Same on every page** (a footswitch's, the encoder's, a pad's, a
+  knob's, a fader's) changes it: on, every page takes this page's (each page's
+  own kept meanwhile); off, each page its own, from what it had before, else a
+  copy of this one (as the pedal's menu does). Two stay the same on every page
+  whatever: the encoder doing one of the pedal's own jobs (scrolling the log,
+  the brightness, changing the page: `pedal_wide`; choosing one makes it so),
+  and a mirror of whatever page (CONTROLLERS.md, "Mirroring"; choosing that
+  makes it so). An expression pedal has no Same on every page: it's always so.
+  The encoder its own on each page is the program's (the config's records have
+  no page for it: UNIFIED-CONFIG.md, "Pages"), so a rig with one has a program.
 - **A controller's pages** are its own (CONTROLLERS.md, "Pages"), handled as
   the pedal's: tabs on its drawing (the one it's on lit; + adds one and goes
   there; a click takes it there, on the pedal too: SysEx DO `<gear>.page=<page>`,
@@ -841,13 +858,9 @@ connected to leave each from the side facing the other, at the nearest point of 
   the pedal's own (`page_tabs`, `page_panel`, given whose pages), and in a short
   window they shrink with its drawing as the pedal's do. Its gear panel has
   nothing of pages, as the pedal's own hasn't. Steps change its page as the
-  pedal's: Choose its Page, or Next / Previous. Its pads, knobs, faders and
-  encoder are the same on every page as they start (adding a page leaves them
-  so); a panel's "Same on every page" turned off gives each page its own,
-  each starting as a copy of the one shown (as a footswitch's, and as the
-  pedal's menu does), or as what it had before it was made the same, kept
-  meanwhile; a page added later has none there (a pad dark, a knob turning
-  nothing).
+  pedal's: Pick an option on its Page, or Next / Previous option. What's each
+  page's own is as on the pedal (below): its pads, knobs and encoder are, its
+  faders the same on every page.
 - **Mirroring one that's its own on each page**: picked, the mirror is that
   page's (the one shown), whatever page shows; its panel's "Which page's" picks
   another page or "On whatever page … is on". What it mirrors made the same

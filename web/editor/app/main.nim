@@ -1426,14 +1426,14 @@ proc push(down: bool) =
   push_down = down
   enc_light("pedal", down)
   if down:
-    follow_page(doc.control(ENC_SLOT){"on"}{"press"})
+    follow_page(doc.control(ENC_SLOT, page_of(ENC_SLOT)){"on"}{"press"})
     sim.encoder_down()
   else: sim.encoder_up()
   redraw()
 
 proc turn(dir: int) =
   if sim == nil: return
-  let e = doc.control(ENC_SLOT)
+  let e = doc.control(ENC_SLOT, page_of(ENC_SLOT))
   if e{"turn"}.get_str == "page" and doc.paged:
     let ids = doc.page_ids
     page = ids[clamp(ids.find(cur_page()) + dir, 0, ids.len - 1)]
@@ -1738,7 +1738,7 @@ proc links(s: Sel): seq[(string, string)] =
     for i in 1 .. drawn.switches:
       let c = doc.control(sw_slot(i), page_of(sw_slot(i)))
       if c != nil and (s.t, s.id) in c.control_targets: result.add ("switch", $i)
-    let e = doc.control(ENC_SLOT)
+    let e = doc.control(ENC_SLOT, page_of(ENC_SLOT))
     if e != nil and (s.t, s.id) in e.control_targets: result.add ("enc", "0")
     for j in 1 .. drawn.jacks:
       let c = doc.control(exp_slot(j))
@@ -1762,7 +1762,7 @@ proc control_at(t, id: string): JsonNode =
   case t
   of "switch": doc.control(sw_slot(parse_int(id)), page_of(sw_slot(parse_int(id))))
   of "exp": doc.control(exp_slot(parse_int(id)))
-  of "enc": doc.control(ENC_SLOT)
+  of "enc": doc.control(ENC_SLOT, page_of(ENC_SLOT))
   of "pad": doc.control(Slot(kind: "pad", pad: id), page_of(Slot(kind: "pad", pad: id)))
   else: nil
 
@@ -2588,9 +2588,9 @@ proc page_tabs(owner: string): VNode =
   result = build_html(tdiv(class = if pedal: "pages" else: "pages ctlpages")):
     span(class = "plabel"): text "Pages"
     for k in 0 ..< doc.pages(owner).len: page_tab(owner, k)
-    button(class = "ptab add", title = (if pedal: "Another page: a different set of switch assignments, switched with a “Go to page” step"
+    button(class = "ptab add", title = (if pedal: "Another page: a different set of jobs for the footswitches and the encoder, switched with a “Go to page” step"
                                          else: "Another page: a different set of jobs for the " & doc.gear(owner).name_of(owner) &
-                                               "'s pads and knobs, switched with a step choosing its Page")):
+                                               "'s pads, knobs and encoder, switched with a step choosing its Page")):
       text "+"
       proc onclick(ev: Event, n: VNode) =
         var id = ""
@@ -2683,7 +2683,7 @@ proc enc_use(e: JsonNode): string =
   if result == "": result = (if e{"knob"} != nil: "midi" else: "scroll")
 
 proc enc_button(rel: seq[(string, string)]): VNode =
-  let e = doc.control(ENC_SLOT)
+  let e = doc.control(ENC_SLOT, page_of(ENC_SLOT))
   let use = enc_use(e)
   var what = "nothing yet"
   if use == "midi" and e{"knob"} != nil:
@@ -6954,23 +6954,41 @@ proc enc_use_button(u, title, words: string, on: bool): VNode =
     proc onclick(ev: Event, v: VNode) =
       if on: return
       picking = nil
-      edit_ctl(ENC_SLOT, proc (d, c: JsonNode) =
+      let pg = page_of(ENC_SLOT)
+      edit(proc (d: JsonNode) =
+        let c = d.ensure_control(ENC_SLOT, pg)
         c.drop "same_as"
         c["turn"] = %u
         if u != "midi":
           c.drop "knob"
-          c.drop "range")
+          c.drop "range"
+        if c.pedal_wide and c{"page"} != nil: d.set_shared(ENC_SLOT, pg, true))   # (the pedal's own job: every page's)
 
 proc enc_panel(): VNode =
-  let c = doc.control(ENC_SLOT)
-  let use = enc_use(c)
+  let c = doc.control(ENC_SLOT, page_of(ENC_SLOT))
+  # (its own on each page, and another page's set up: nothing here; none at all: it scrolls the log)
+  let use = if c == nil and doc.own_on_pages(ENC_SLOT) and doc.has_control(ENC_SLOT): "" else: enc_use(c)
   var uses = @[("midi", "Sends MIDI", "Turns a knob on your gear"),
                ("scroll", "Scrolls the log", "Turning scrolls the MIDI log"),
                ("brightness", "Brightness", "Turning sets the screen")]
   if doc.paged or use == "page": uses.add ("page", "Changes the page", "Turning goes to the next or previous page")
   let mirrored = c.same_as != nil
+  let pg = page_of(ENC_SLOT)
+  let own = doc.own_on_pages(ENC_SLOT)
   build_html(tdiv(class = "form")):
+    if doc.paged:
+      tdiv(class = "kind"): text(if own: doc.pages[doc.page_index(pg)].name_of("?") else: "Every page")
     tdiv(class = "title"): text "Encoder"
+    if doc.paged:
+      label(class = "field"):
+        input(`type` = "checkbox", checked = not own, disabled = c.pedal_wide):
+          proc onchange(ev: Event, v: VNode) =
+            let on = ev.checked_of
+            edit(proc (d: JsonNode) = d.set_shared(ENC_SLOT, pg, on))
+        text "Same on every page"
+      if c.pedal_wide: hint("Scrolling the log, the brightness and changing the page are the pedal's own: the same on every page.")
+      elif not own: hint("Turn this off to give each page its own encoder, each starting as this one.")
+      elif c == nil: hint("Nothing on this page: it does nothing here.")
     h4: text "Turning it"
     tdiv(class = "modes"):
       for (u, t, words) in uses: enc_use_button(u, t, words, use == u and not mirrored and not picking_mirror(ENC_SLOT))
@@ -7027,6 +7045,7 @@ proc page_slots(owner: string): seq[Slot] =
   ## What a page has: the pedal's footswitches, or a controller's pads, knobs, faders and encoder.
   if owner == PEDAL_ID:
     for i in 1 .. drawn.switches: result.add sw_slot(i)
+    if drawn.encoder: result.add ENC_SLOT
   else:
     let g = doc.gear(owner)
     for p in g.pads: result.add pad_slot(owner, p.part_id)
@@ -7034,9 +7053,9 @@ proc page_slots(owner: string): seq[Slot] =
 
 proc page_item(owner, id: string, s: Slot, c: JsonNode): VNode =
   let pedal = owner == PEDAL_ID
-  let name = if pedal: "Footswitch " & $s.index
+  let name = if s == ENC_SLOT: "Encoder" elif pedal: "Footswitch " & $s.index
              else: (let pid = s.pad[s.pad.find('/') + 1 .. ^1]; doc.gear(owner).find_part(pid).name_of(pid))
-  let (t, sid) = if pedal: ("switch", $s.index) elif s.kind == "pad": ("pad", s.pad) else: ("dial", s.pad)
+  let (t, sid) = if s == ENC_SLOT: ("enc", "0") elif pedal: ("switch", $s.index) elif s.kind == "pad": ("pad", s.pad) else: ("dial", s.pad)
   build_html(li):
     a(class = "go"):
       text name & (if label_text(c) != "": " · " & label_text(c) else: "")
@@ -7060,24 +7079,26 @@ proc page_panel(owner, id: string): VNode =
       if v != "": edit(proc (d: JsonNode) = d.ensure_pages(owner)[k]["name"] = %v), "in name", "Page " & $(k + 1))
     if pedal and not doc.goes_elsewhere(id):
       p(class = "warn-box"): text "No switch on this page goes to another page: once the pedal is here, it stays here. Give a switch a “Go to page” or “Next page” step, or make one the same on every page."
-    h4: text(if pedal: "Footswitches" else: "Pads and knobs")
+    h4: text(if pedal: "Footswitches and encoder" else: "Pads and knobs")
     ul(class = "used"):
       var any = false
       for s in page_slots(owner):
         let c = doc.control(s, id)
-        if c != nil and (not pedal or c{"label"} != nil or c{"on"} != nil):
+        if c != nil and (not pedal or c{"label"} != nil or c{"on"} != nil or s == ENC_SLOT):
           any = true
           page_item(owner, id, s, c)
       if not any: li(class = "hint"): text "None set up yet."
     if not paged:
-      hint(if pedal: "It's the only page. Add another with + under the pedal to give the switches a second set of jobs."
-           else: "It's the only page. Add another with + under the " & who & " to give its pads and knobs a second " &
+      hint(if pedal: "It's the only page. Add another with + under the pedal to give the footswitches and the encoder a second set of jobs."
+           else: "It's the only page. Add another with + under the " & who & " to give its pads, knobs and encoder a second " &
                  "set of jobs. Its pages are its own: the pedal's, and other controllers', are separate.")
     else:
-      if pedal: hint("The expression pedals and the encoder are the same on every page.")
+      if pedal: hint("The footswitches and the encoder are each page's own (a new page's do nothing till they're set up); " &
+                     "the expression pedals are the same on every page. A control's “Same on every page” changes that.")
       else:
-        hint("A pad or knob is the same on every page until its panel says otherwise. A step choosing the " & who &
-             "'s Page (Go to, Next, Previous) changes it, from any control; several such steps change several controllers' pages at once.")
+        hint("Its pads, knobs and encoder are each page's own (a new page's do nothing till they're set up); its faders " &
+             "are the same on every page. A control's “Same on every page” changes that. A step on the " & who &
+             "'s Page (Pick an option, Next option, Previous option) changes it, from any control; several such steps change several controllers' pages at once.")
       h4: text "When the " & who & " goes to it"
       let root = "page:" & page_key(owner, id)
       if has_part_steps(root): steps_editor(doc_steps_of(root), root)

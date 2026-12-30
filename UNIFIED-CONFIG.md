@@ -421,6 +421,14 @@ the page's name.
   has "Same on every page" (on: every page takes this page's record; off: each
   page starts with a copy). Deleting down to one page leaves a rig with no
   pages.
+- **What's each page's own** (the owner's rule, 2026-12-30, ADVANCED-EDITOR.md):
+  as a page is added, only what has a state of its own that software can't
+  change is the same on every page, the expression pedals (and a controller's
+  faders); the rest is each page's own: the footswitches, the encoder (but one
+  doing the pedal's own job, the log, the brightness or the page), a
+  controller's pads, knobs and encoder. The pedal's Add page makes its
+  footswitches so; its encoder has no per-page record, so it stays the same on
+  every page there, and the editor's encoder of each page is the program's.
 
 ## Exclusive groups
 
