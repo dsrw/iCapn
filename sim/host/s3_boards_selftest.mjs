@@ -3,7 +3,7 @@
 // each S3 board's descriptor. Boots each, then: its board as the editor reads
 // it (headless, BLE MIDI as the wireless port), the first-run rig's lights, a
 // footswitch's press lighting it or sending its MIDI, and settings written over
-// SysEx kept across a restart. (The ESP32-S3's own binary runs on QEMU:
+// SysEx kept across a restart; and given a screen ('+screen', the editor's). (The ESP32-S3's own binary runs on QEMU:
 // sim/esp32_qemu_selftest.mjs.)
 //   node sim/host/s3_boards_selftest.mjs         (needs ../build/host.wasm: sim/host/build.sh)
 import { hostModule } from '../engine.mjs';
@@ -13,8 +13,8 @@ import { exitWhenIdle } from '../exit-when-idle.mjs';
 let failed = 0;
 const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
 
-function boot(board, store) {
-  const core = new HostCore({ host: hostModule(), board, store, onLeds: () => {} });
+function boot(board, store, lcdDirect = false) {
+  const core = new HostCore({ host: hostModule(), board, store, lcdDirect, onLeds: () => {} });
   core.runFor({ untilNs: 3000e6 });
   return core;
 }
@@ -83,6 +83,24 @@ for (const want of BOARDS) {
   check('...its switches lit by the first-run rig', core.leds.length === 7, JSON.stringify(core.leds));
   const screen = boot(JSON.stringify({ ...desc, label_chars: 4, battery: true }));
   check('...with label_chars, a screen; with a battery, its pin', screen.board.display.present, JSON.stringify(screen.board));
+}
+
+// "+screen": a board with no screen given the STD10's, as the editor draws a headless board's (its MIDI
+// log and menus: ADVANCED-EDITOR.md, "Layout"); the rest of the board its own.
+{
+  console.log('-- +screen');
+  const core = boot('s3_supermini+screen', undefined, true);
+  check('the SuperMini given a screen: still itself (6 switches, its name), 240 x 240', core.board.name === "iCap'n DIY ESP32-S3 SuperMini" &&
+        core.board.switches === 6 && core.board.display.present && core.board.display.width === 240 && core.board.display.height === 240,
+        JSON.stringify(core.board));
+  const px = core.lcdFrame();
+  check('...it draws', !!px && px.some((v, i) => i % 4 !== 3 && v !== 0), px ? `${px.length} bytes` : 'no frame');
+  const b = await settle(core, core.link.readBoard());
+  check('...BLE MIDI still its wireless port', b.radio_kind === 'ble', JSON.stringify(b));
+  const own = boot(JSON.stringify({ name: 'My pedal', switches: 3, label_chars: 0 }) + '+screen');
+  check('...a described board too', own.board.name === 'My pedal' && own.board.switches === 3 && own.board.display.present, JSON.stringify(own.board));
+  const std = boot('std10+screen');
+  check('...one with a screen keeps its own', std.board.display.present && /STD10/.test(std.board.name), JSON.stringify(std.board));
 }
 
 console.log(failed ? `${failed} FAILED` : 'all ok');

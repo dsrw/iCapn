@@ -92,9 +92,9 @@ async function scenario(base) {
     // A new user: an empty rig, on no device, and the card.
     await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
     await ready();
-    check('the first launch: an empty rig on no device, no drawing, and Start a rig',
+    check('the first launch: an empty rig on App (no device: the screen alone, no switches), and Start a rig',
           await until(`!!document.querySelector('#left .startcard')`) && (await ev(`__t.gear()`)) === 0 &&
-          await ev(`__t.doc().editor.board.key === 'none' && !document.querySelector('#left .sw')`),
+          await ev(`__t.doc().editor.board.key === 'none' && !document.querySelector('#left .sw') && !!document.querySelector('#left .pedal.cpu .scr')`),
           JSON.stringify(await ev(`[__t.gear(), __t.doc().editor?.board, __t.text('#left .startcard')]`)));
     check('...Connect, Add an iCap\'n, Open an example', /Connect.*Add an iCap'n.*Open an example/.test(await ev(`__t.text('#left .startcard')`)));
     await ev(`__t.click('#left .startcard .choice', "Add an iCap'n")`);

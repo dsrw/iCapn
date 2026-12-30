@@ -39,6 +39,7 @@ const
     ("loop-modes", "Loop modes", "if and else if", static_read("../../../dsl/examples/loop-modes.json"))]
   PEDAL_OFF_KEY = "icapn-pedal-off" ## "1": Disconnect was pressed, so loading doesn't connect
   LAB_POPUP_MS = 2000               ## a MiniLab's popup shows about this long, then its text (CONTROLLERS.md)
+  CAPN = "Cap'n"                    ## the pedal's section and its panel (whatever the device: App's too)
 
 # --- browser bits ------------------------------------------------------------------------
 
@@ -577,10 +578,20 @@ proc find_problems() =
   probs_drawn = drawn
   lacking = lacking_parts(drawn)
 
+proc sim_doc(d: JsonNode): JsonNode =
+  ## The rig as the simulator runs it: on a device with no screen of its own (a headless
+  ## board, App), the screen it's drawn with shows the MIDI log and the menus, Status when
+  ## something changes and no footswitches (Screen's panel offers only the log).
+  if drawn.screen: return d
+  result = d.copy
+  if result{"display"} == nil or result["display"].kind != JObject: result["display"] = new_j_object()
+  result["display"]["switches"] = %false
+  result["display"]["status"] = %"changes"
+
 proc changed() =
   drawn = rig_device(doc)
   find_problems()
-  up = upload(doc)
+  up = upload(sim_doc(doc))
   storage_set(cstring(RIG_KEY & doc.rig_id), cstring(doc.pretty))
   valid_sel()
   update_sim()
@@ -927,13 +938,16 @@ proc stop_sim() =
 proc sim_board_of(dv: Device): string =
   ## The board the simulator runs as for a rig drawn for this device: a shipped
   ## one's own key; one described in full, its description (the host engine builds
-  ## the board from it: `board_from_description`); none, the STD10.
-  if dv.key == "": $device_json(dv) elif dv.key != NO_DEVICE: dv.key else: ""
+  ## the board from it: `board_from_description`); App, the STD10. One with no screen
+  ## of its own is given one ("+screen"), so the editor draws what it would show.
+  if not dv.present: ""
+  else: (if dv.key == "": $device_json(dv) else: dv.key) & (if dv.screen: "" else: "+screen")
 
 proc restart_sim() =
   ## Boot with what an upload stores: a fresh pedal with the document on it,
   ## on its first page.
   drawn = rig_device(doc)
+  up = upload(sim_doc(doc))       # (as drawn now: `sim_doc`)
   stop_sim()
   reset_state()
   midi_log = @[]
@@ -1651,7 +1665,7 @@ proc same(a, b: Sel): bool = a.t == b.t and a.id == b.id
 
 proc select(t, id: string, push_history: bool) =
   inc selects
-  let s = if t == "gear" and id == PEDAL_ID: Sel(t: "rig", id: "0")   # the Pedal: This rig's panel (its parts)
+  let s = if t == "gear" and id == PEDAL_ID: Sel(t: "rig", id: "0")   # the Pedal: Cap'n's panel (its parts)
           else: Sel(t: t, id: id)
   if s.t != "": panel_open = true          # (a narrow window: over the pedal; again when it's selected already)
   if same(sel, s): return
@@ -1708,8 +1722,7 @@ proc sel_label(s: Sel): string =
     (if owner == PEDAL_ID: "" else: doc.gear(owner).name_of(owner) & " ") &
       "Page: " & (if k >= 0: doc.pages(owner)[k].name_of(id) else: "?")
   of "settings": "Settings"
-  of "rig": "This rig"
-  of "device": "The pedal"
+  of "rig": CAPN
   of "screen": "Screen"
   of "gear": doc.gear(s.id).name_of(s.id)
   of "group": doc.group(s.id).name_of(s.id)
@@ -1961,7 +1974,7 @@ proc item_class(t, id: string, rel: seq[(string, string)]): string =
       return if (t, id) in picking.current: "target current" else: "target"
     return "dimmed"
   if picking != nil:
-    if t == "rig":                                   # This rig's chip: the Pedal, as the drawing's body
+    if t == "rig":                                   # the drawing's body (or App's box): the Pedal
       if not pedal_pickable(): return "dimmed"
       return if ("gear", PEDAL_ID) in picking.current: "target current" else: "target"
     if is_control(t):
@@ -2514,9 +2527,9 @@ proc device_menu(): VNode =
   if cur == "own": opts.add ("own", drawn.short_name)
   elif pedal != nil and pedal_device_known and pedal_device.key == "":
     opts.add ("own", pedal_device.short_name & " (connected)")
-  opts.add (NO_DEVICE, "No pedal")
+  opts.add (NO_DEVICE, APP)
   build_html(tdiv(class = "devmenu", title = "The pedal this rig is for: its footswitches, expression pedals, encoder and screen")):
-    choice(cur, opts, "Pedal", proc (v: string) =
+    choice(cur, opts, "Device", proc (v: string) =
       if v == cur: return
       let dv = if v == NO_DEVICE: no_device()
                elif v == "own": (if pedal_device_known: pedal_device else: drawn)
@@ -2595,11 +2608,10 @@ proc folded_ids(): seq[string] =
     if s != "": result.add s
 
 proc band_empty(id: string): bool =
-  ## A section with nothing in it: the groups with none, the gear with none (a rig with no
-  ## device has its own chip there).
+  ## A section with nothing in it: the groups with none, the gear with none.
   case id
   of "groups": doc.group_ids.len == 0
-  of "gear": doc.own_gear_ids.len == 0 and drawn.present
+  of "gear": doc.own_gear_ids.len == 0
   else: false
 
 proc set_folded_ids(ids: seq[string]) =
@@ -3678,7 +3690,7 @@ proc body_class(rel: seq[(string, string)]): string =
   if picking != nil: return (if pedal_pickable(): " target" else: "")
   if group_edit != "":
     return if doc.group(group_edit){"sets"}{PEDAL_ID} != nil: " member" else: ""
-  if sel.t == "device": return " picked"
+  if sel.t == "rig": return " picked"
   if not quiet() and ("rig", "0") in rel: return " rel"
   ""
 
@@ -3714,16 +3726,18 @@ proc pedal_head(dname: string): VNode =
 # the window's height (`icapFitShort`). A pick shows where its targets are; something added, its section.
 
 proc short_tabs_of(): seq[(string, string)] =
-  let dname = "Pedal"
-  result = @[("groups", "Groups"), ("gear", "Gear"), ("pedal", dname)]
+  result = @[("groups", "Groups"), ("gear", "Gear"), ("pedal", CAPN)]
   for gid in doc.own_gear_ids:
     if doc.gear(gid).is_controller: result.add (gid, doc.gear(gid).name_of(gid))
+
+proc tab_offers(id: string): bool
 
 proc short_follow() =
   ## The tab shown: a pick's targets' (the pedal's controls, the groups, else the gear), a group
   ## choosing its gear's, else the one chosen (kept), else the pedal.
   if picking != nil and picking != tab_pick:
-    short_tab = if picking.ctl_ok != nil: "pedal" elif picking.want == W_GROUP: "groups" else: "gear"
+    short_tab = if picking.ctl_ok != nil: "pedal" elif picking.want == W_GROUP: "groups"
+                elif not tab_offers("gear") and tab_offers("pedal"): "pedal" else: "gear"   # (only the Pedal: its body)
   tab_pick = picking
   if group_edit != "" and group_edit != tab_group: short_tab = "gear"
   tab_group = group_edit
@@ -3738,9 +3752,9 @@ proc tab_offers(id: string): bool =
   if not choosing(): return false
   case id
   of "groups": doc.group_ids.any_it(offers(item_class("group", it, @[])))
-  of "gear": doc.own_gear_ids.any_it(offers(item_class("gear", it, @[]))) or offers(item_class("rig", "0", @[]))
+  of "gear": doc.own_gear_ids.any_it(offers(item_class("gear", it, @[])))
   of "pedal":
-    pedal_pickable() or screen_binds().len > 0 or (group_edit != "" and drawn.present) or
+    pedal_pickable() or screen_binds().len > 0 or group_edit != "" or
       (1 .. drawn.switches).to_seq.any_it(offers(item_class("switch", $it, @[]))) or
       (1 .. drawn.jacks).to_seq.any_it(offers(item_class("exp", $it, @[]))) or
       (drawn.encoder and offers(item_class("enc", "0", @[])))
@@ -3798,9 +3812,9 @@ proc sim_note(): VNode =
     elif cant_run(): text CANT_RUN & ": the pedal runs the last version that could (⚠)"
 
 proc screen_view(): VNode =
-  ## The top of the Pedal's panel: its screen, larger than on the drawing (the simulator's, or a
-  ## connected pedal's mirrored; a board with none, the simulator's all the same), and under it
-  ## the encoder's buttons.
+  ## The top of Screen's panel: the screen, larger than on the drawing (the simulator's, or a
+  ## connected pedal's mirrored; a device with none, the simulator's as if it had one), and under
+  ## it the encoder's buttons.
   build_html(tdiv(class = "sim bigscreen")):
     if pedal != nil and not pedal.has_mirror:
       tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
@@ -3814,33 +3828,43 @@ proc screen_view(): VNode =
       button(title = "Press (hold " & (if pedal_home: "for setup)" else: "to go back)"), `data-push` = "1"): text "●"
       button(title = "Turn right", `data-turn` = "1"): text "↻"
     if not drawn.screen:
-      p(class = "hint"): text "The " & drawn.short_name & " has no screen: the simulator, running as one, draws little or nothing here."
+      p(class = "hint"):
+        text (if drawn.present: "The " & drawn.short_name & " has no screen" else: "In the app there's no screen") &
+             ": this is what one would show, its menus and the MIDI log."
 
-proc rig_steps_count(): string =
-  ## How much the rig does and keeps on its own, in a few words ("2 steps, 1 timer"; "None yet").
-  var n = 0
-  for k in ["start", "touched", "power_changed"]: n += doc{k}.get_elems.len
-  let hears = doc{"on_midi"}.get_elems.len
-  let timers = doc.timers.len
-  var mems = 0
-  for kind in [TOGGLES, LISTS, KNOBS]:
-    mems += doc.gear(PEDAL_ID).use_parts(kind, PU_OWN).filter_it(not it.is_states).len
-  if n + hears + timers + mems == 0: return "None yet"
-  var parts: seq[string]
-  if n > 0: parts.add $n & (if n == 1: " step" else: " steps")
-  if hears > 0: parts.add $hears & " MIDI " & (if hears == 1: "listener" else: "listeners")
-  if timers > 0: parts.add $timers & (if timers == 1: " timer" else: " timers")
-  if mems > 0: parts.add $mems & (if mems == 1: " memory" else: " memories")
-  parts.join(", ")
+proc body_clicked(ev: Event) =
+  ## The pedal's body clicked (or the screen's box), not a switch, a jack or the encoder: Cap'n's
+  ## panel; picking, the Pedal; a group's gear chosen, the Pedal in it or out.
+  if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
+  # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
+  if picking == nil and group_edit == "" and not rig_click(ev).select: return
+  click_item("rig", "0")
 
-proc this_rig_chip(rel: seq[(string, string)]): VNode =
-  ## This rig: its own steps (when the pedal starts, when it hears MIDI, …), memories and
-  ## timers, first in the Gear row. Picking, it's the Pedal (as the drawing's body is).
-  build_html(button(class = "chip thisrig " & item_class("rig", "0", rel), `data-t` = "rig", `data-id` = "0",
-                    title = "The rig's own steps, memories and timers")):
-    span(class = "ct"): bold: text "This rig"
-    small: text rig_steps_count()
-    proc onclick(ev: Event, n: VNode) = click_item("rig", "0")
+proc pedal_body(rel: seq[(string, string)]): VNode =
+  ## The pedal drawn: its switches by row, its jacks and encoder (the STD10's: its screen and
+  ## encoder among the switches, as on it).
+  let hw = drawn.hardware_layout
+  build_html(tdiv(class = "pedal" & (if hw.screen > 0: " hw" else: "") & body_class(rel),
+                  title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
+                           else: "The pedal: click around the switches for its panel"))):
+    proc onclick(ev: Event, n: VNode) = body_clicked(ev)
+    switch_grid(rel)
+    let enc_here = drawn.encoder and hw.screen == 0
+    if drawn.jacks > 0 or enc_here:
+      tdiv(class = "ctlrow"):
+        tdiv(class = "exps"):              # (side by side on the STD10's, stacked otherwise)
+          for j in 1 .. drawn.jacks: exp_row(j, rel)
+        if enc_here: enc_button(rel)
+
+proc screen_box(rel: seq[(string, string)]): VNode =
+  ## The screen in a box of its own, beside a board's switches (where it is on the board isn't
+  ## known; on a headless one, the screen it would have), or App's alone: where the rig runs.
+  ## The box is the pedal's body as much as the pedal is.
+  build_html(tdiv(class = "pedal cpu" & body_class(rel),
+                  title = (if pedal_pickable(): "The pedal itself: click around its screen to pick it"
+                           else: "Where the rig runs: click around its screen for its panel"))):
+    proc onclick(ev: Event, n: VNode) = body_clicked(ev)
+    screen_cell()
 
 proc left(): VNode =
   unfold_added()
@@ -3905,35 +3929,21 @@ proc left(): VNode =
       band_head("gear", "Gear", said = (if ngear == 0: "none" else: $ngear))
       if not folded("gear"):
         tdiv(class = "chips"):
-          this_rig_chip(rel)                               # (always first: the rig's own steps, memories, timers)
           for id in doc.own_gear_ids: gear_chip(id, rel)   # (the Pedal's controls are the drawing below)
           if doc.own_gear_ids.len == 0: span(class = "empty"): text "No gear yet"
     tdiv(class = "sec band alt" & band_cls("pedal")):
-      let dname = "Pedal"
-      pedal_head(dname)
+      pedal_head(CAPN)
       if not folded("pedal"):
         tdiv(class = "fit"):                       # (a short window: scaled to fit)
           if drawn.present:
-            let hw = drawn.hardware_layout
-            tdiv(class = "pedal" & (if hw.screen > 0: " hw" else: "") & body_class(rel),
-                 title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
-                          else: "The pedal: click around the switches for its panel")):
-              proc onclick(ev: Event, n: VNode) =
-                # Its body, not a switch, a jack or the encoder.
-                if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
-                # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
-                if picking == nil and group_edit == "" and not rig_click(ev).select: return
-                click_item((if picking == nil and group_edit == "": "device" else: "rig"), "0")
-              switch_grid(rel)                     # (the STD10's: its screen and encoder among them)
-              let enc_here = drawn.encoder and hw.screen == 0
-              let screen_here = drawn.screen and hw.screen == 0
-              if drawn.jacks > 0 or enc_here or screen_here:
-                tdiv(class = "ctlrow"):
-                  tdiv(class = "exps"):              # (side by side on the STD10's, stacked otherwise)
-                    for j in 1 .. drawn.jacks: exp_row(j, rel)
-                  if enc_here: enc_button(rel)
-                  if screen_here: screen_cell()
-          elif empty_rig(): start_card()
+            if drawn.hardware_layout.screen > 0: pedal_body(rel)
+            else:
+              tdiv(class = "capn"):                # (its screen to its right: where it is isn't known)
+                pedal_body(rel)
+                screen_box(rel)
+          else:
+            screen_box(rel)                        # App: the screen alone, where the rig runs
+            if empty_rig(): start_card()
           sim_note()
           page_tabs(PEDAL_ID)
     pad_rows(rel)
@@ -5160,7 +5170,7 @@ proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
       var id = ""
       edit(proc (d: JsonNode) = id = d.add_timer())
       pick(id)
-      say("Made a timer: its steps and time are in This rig (the first chip under Gear).")
+      say("Made a timer: its steps and time are in Cap'n's panel (click the pedal around its switches).")
     else: pick(v))
 
 proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
@@ -7023,7 +7033,7 @@ proc builtin_row(name, words: string, read_only: bool): VNode =
     td: text(if read_only: "Only read" else: "")
 
 proc states_row(c: JsonNode): VNode =
-  ## A control's states, on the Pedal's panel: its name, its states, open.
+  ## A control's states, on Cap'n's panel: its name, its states, open.
   let s = c.slot_of
   let pg = c{"page"}.get_str("")
   build_html(tr):
@@ -7075,16 +7085,20 @@ proc pedal_parts(): VNode =
         builtin_row("Page", "One of its pages: Pick, Next and Previous option change it (Next and Previous go round)", false)
       if PEDAL_BRIGHTNESS notin lacking:
         builtin_row("Brightness", "0–100%, its lights and screen, for now: its own setting changing, or a restart, ends it", false)
-      builtin_row("Tuner", "Its tuner, on its screen while on: the app's tuner, or gear, sends it the pitch. " &
-                  "What opening and closing it do: Screen", false)
+      if PEDAL_TUNER notin lacking:
+        builtin_row("Tuner", "Its tuner, on its screen while on: the app's tuner, or gear, sends it the pitch. " &
+                    "What opening and closing it do: Screen", false)
       if PEDAL_BATTERY notin lacking:
         builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
         builtin_row("On power", "Yes on power (USB), no on its battery", true)
         builtin_row("Has a battery", "Yes when it has one", true)
     if not doc.paged: hint("With two pages or more it has a page too.")
     if PEDAL_BATTERY in lacking:
-      hint((if drawn.present: "The " & drawn.short_name & " has no battery" else: "With no pedal there's no battery") &
+      hint((if drawn.present: "The " & drawn.short_name & " has no battery" else: "In the app there's no battery") &
            ": its charge, On power and Has a battery aren't offered (read anyway, they say 100, yes and no).")
+    if PEDAL_TUNER in lacking:
+      hint((if drawn.present: "The " & drawn.short_name & " has no screen" else: "In the app there's no screen") &
+           " to show the tuner on: it isn't offered.")
     let stated = doc.states_with
     if stated.len > 0:
       h4: text "Footswitches with states"
@@ -7702,29 +7716,26 @@ proc timer_block(id: string): VNode =
           deleted("Deleted " & name & ".", proc (d: JsonNode) = d.delete_timer(id))
     steps_editor(doc_steps_of("timer:" & id), "timer:" & id)
 
-proc pedal_panel(): VNode =
-  ## The pedal drawn (its body clicked): the device's. The rig's own steps, memories and
-  ## timers are This rig's (`rig_panel`).
+proc rig_panel(): VNode =
+  ## Cap'n (the pedal's body clicked, or App's screen box): the device the rig is drawn for, then
+  ## the rig's own steps, not a control's, and its parts (the Pedal as gear: built in, switches'
+  ## states, memories), live in Play.
   build_html(tdiv(class = "form")):
     tdiv(class = "kind"): text drawn.name
-    tdiv(class = "title"): text "The pedal"
-    hint("The " & drawn.short_name & " this rig is drawn for: click one of its footswitches" &
-         (if drawn.jacks > 0: ", expression pedals" else: "") & (if drawn.encoder: " or its encoder" else: "") &
-         " to set it up. Its Device menu draws the rig for another.")
-    hint("What the rig does on its own (when the pedal starts, when it hears MIDI, its timers) and keeps (its memories, " &
-         "the page, the brightness) is This rig's, the first chip under Gear.")
+    tdiv(class = "title"): text CAPN
+    if drawn.present:
+      hint("The " & drawn.short_name & " this rig is drawn for: click one of its footswitches" &
+           (if drawn.jacks > 0: ", expression pedals" else: "") & (if drawn.encoder: " or its encoder" else: "") &
+           " to set it up. The Device menu (Cap'n's heading) draws the rig for another.")
+    else:
+      hint("The rig isn't drawn for a pedal: it runs in the app (the iCap'n app or plugin, or this editor's simulator), " &
+         "with no footswitches of its own. " &
+           "The Device menu (Cap'n's heading) draws it for one.")
     tdiv(class = "adds"):
       button_to("Screen →", proc () = select("screen", "0", push_history = true), "btn")
-      button_to("This rig →", proc () = select("rig", "0", push_history = true), "btn")
-
-proc rig_panel(): VNode =
-  ## This rig (its chip): the rig's own steps, not a control's, and its parts (the Pedal
-  ## as gear: built in, switches' states, memories), live in Play.
-  build_html(tdiv(class = "form")):
-    tdiv(class = "title"): text "This rig"
-    hint("What the rig does on its own, not when a particular switch is pressed; and what the pedal keeps: " &
+    hint("Here: what the rig does on its own, not when a particular switch is pressed; and what the pedal keeps: " &
          "steps set its page, brightness and memories, and If, lights and groups read them as they read any gear's. " &
-         "A picker takes them from this chip, or on the drawing: a switch with states, or the pedal around the switches.")
+         "A picker takes them on the drawing: the pedal around its switches (or its screen's box), or a switch with states.")
     if quiet(): pedal_now()
     h3: text "Rig steps"
     h4: text "When the pedal starts"
@@ -7749,9 +7760,16 @@ proc rig_panel(): VNode =
 
 proc tuner_steps_section(): VNode =
   ## The Pedal's tuner's own steps (`gear.pedal.tuner`, TUNER.md): what opening and
-  ## closing it do, however it's done. (On a pedal with no screen too: the program has it.)
+  ## closing it do, however it's done. (On a device with no screen of its own, none, unless
+  ## the rig has some: they're kept, and said to do nothing there.)
+  let tun = tuner_steps_home(doc)
+  let has_steps = tun{"do_on"}.get_elems.len + tun{"do_off"}.get_elems.len > 0
+  if PEDAL_TUNER in lacking and not has_steps: return build_html(tdiv())
   build_html(tdiv(class = "tunersteps")):
     h4: text "Tuner"
+    if PEDAL_TUNER in lacking:
+      hint((if drawn.present: "The " & drawn.short_name & " has no screen" else: "In the app there's no screen") &
+           " to show the tuner on: these steps are kept for a pedal that has one.")
     hint("These run each time the tuner opens or closes, whatever does it: a switch, a step, a click on the encoder, " &
          "the pedal's menus. To mute while tuning: mute when it opens, unmute when it closes.")
     part_steps_block("do_on:" & PEDAL_ID & "/" & PEDAL_TUNER, "When it opens")
@@ -7760,7 +7778,7 @@ proc tuner_steps_section(): VNode =
 const SCREEN_SETTINGS = ["show_battery"]   ## the pedal's own settings that are the screen's (Screen's panel)
 
 proc screen_panel(): VNode =
-  ## The pedal's screen (a click on it in the drawing, or the Pedal's Screen →): it larger, with
+  ## The pedal's screen (a click on it in the drawing, or Cap'n's Screen →): it larger, with
   ## the encoder's buttons, and what it shows: the rig's choices, and the pedal's own.
   let d = doc{"display"}
   let switches = d{"switches"}.get_bool(true)
@@ -7778,9 +7796,10 @@ proc screen_panel(): VNode =
       h4: text "On this pedal"
       hint("The pedal’s own: it stays with it whatever rig it has (on the pedal: Display).")
       for r in mine: pedal_setting(r)
+    h4: text "This rig's"
+    hint("These go with this rig (on the pedal: Rig)." &
+         (if has_screen(): "" else: " With no screen of its own, Status shows when something changes, and no footswitches."))
     if has_screen():
-      h4: text "This rig's"
-      hint("These go with this rig (on the pedal: Rig).")
       label(class = "field"):
         input(`type` = "checkbox", checked = switches):
           proc onchange(ev: Event, v: VNode) =
@@ -7793,11 +7812,11 @@ proc screen_panel(): VNode =
         choice(status, @[("always", "Always"), ("changes", "When something changes"), ("off", "Off")], "Status", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["status"] = %v))
       hint("At rest: the page, and the group the rig is in (if it shows on the pedal). Editing a knob and changing page always show; a knob moving shows briefly.")
-      label(class = "field"):
-        text "MIDI log"
-        choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
-               "MIDI log", proc (v: string) =
-          edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
+    label(class = "field"):
+      text "MIDI log"
+      choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
+             "MIDI log", proc (v: string) =
+        edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
     tuner_steps_section()
 
 proc settings_panel(): VNode =
@@ -7863,7 +7882,6 @@ proc detail_panel(): VNode =
     let (owner, id) = page_split(sel.id)
     page_panel(owner, id)
   of "rig": rig_panel()
-  of "device": pedal_panel()
   of "screen": screen_panel()
   else: settings_panel()
 

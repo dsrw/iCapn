@@ -620,9 +620,10 @@ async function scenario(engine, base) {
                        ${encBox}?.checked === true && ${encBox}?.disabled === true`, 3000));
     await ev(undoKey);
     await ev(undoKey);
-    await ev(`document.querySelector('#left .thisrig').click(); 1`);
-    await until(`__t.sel() === 'This rig'`, 3000);
-    await b.shot(`${engine}-this-rig`);
+    await ev(`(() => { const p = document.querySelector('#left .pedal'); const r = p.getBoundingClientRect();
+      p.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + 3, clientY: r.top + 3 })); return 1; })()`);
+    check("the pedal's body: Cap'n's panel (the rig's own steps)", await until(`__t.sel() === "Cap'n"`, 3000), await ev(`__t.sel()`));
+    await b.shot(`${engine}-capn`);
     check('...Undo, Undo: as it was', await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 1 &&
           __t.doc().controls.find((c) => c.kind === 'encoder').turn === 'midi'`, 3000));
     await ev(`__t.setting('play')`);
@@ -840,17 +841,17 @@ async function short(base) {
     await ev(H);
     const tabs = await ev(`[...document.querySelectorAll('.bar .shorttabs .tab')].map((x) => x.textContent).join(',')`);
     check('a short window: a row of tabs under the top bar, the pedal\'s at first, no title bars',
-          tabs === 'Groups,Gear,Pedal,MiniLab 3' && (await ev(`document.querySelector('.shorttabs .tab.on').textContent`)) === 'Pedal' &&
+          tabs === "Groups,Gear,Cap'n,MiniLab 3" && (await ev(`document.querySelector('.shorttabs .tab.on').textContent`)) === "Cap'n" &&
           !(await ev(`[...document.querySelectorAll('#left .bandhead')].some((h) => h.offsetParent)`)), tabs);
     const fits = `(() => { const l = document.getElementById('left'); return l.scrollHeight <= l.clientHeight + 1; })()`;
-    for (const tab of ['Pedal', 'MiniLab 3', 'Groups', 'Gear']) {
-      await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === '${tab}').click(); 1`);
+    for (const tab of ["Cap'n", 'MiniLab 3', 'Groups', 'Gear']) {
+      await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === ${JSON.stringify(tab)}).click(); 1`);
       check(`...${tab}: its section alone, fitting the window`, await until(`document.querySelectorAll('#left .band.on').length === 1 &&
-            document.querySelector('.shorttabs .tab.on').textContent === '${tab}' && ${fits}`, 3000),
+            document.querySelector('.shorttabs .tab.on').textContent === ${JSON.stringify(tab)} && ${fits}`, 3000),
             await ev(`(() => { const l = document.getElementById('left'); return l.scrollHeight + ' > ' + l.clientHeight; })()`));
     }
     check('...drawings scaled to fit (the MiniLab\'s), not below half', await ev(`[...document.querySelectorAll('#left .band.on .fit')].every((f) => { const z = Number(f.dataset.z || 1); return z >= .5 && z < 1; })`));
-    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Pedal').click(); 1`);
+    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === "Cap'n").click(); 1`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('.shorttabs')`, 15000);
     await ev(H);
@@ -865,7 +866,7 @@ async function short(base) {
             const s = getComputedStyle(m); return m.getBoundingClientRect().bottom <= innerHeight && s.overflowY === 'auto' && s.overscrollBehaviorY === 'contain' && m.scrollHeight > m.clientHeight; })()`, 3000));
     await ev(`document.querySelector('.docname').click(); 1`);
     // A pick: its targets' tab, the banner in the bar (Cancel in sight), the panel out of the way.
-    await ev(`__t.setting('edit'); [...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Pedal').click(); 1`);
+    await ev(`__t.setting('edit'); [...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === "Cap'n").click(); 1`);
     await until(`!!document.querySelector('#left .band.on .sw')`, 3000);
     await ev(`document.querySelector('#left .sw').click(); 1`);
     await until(`!!document.querySelector('.right.open .rbody .step .pickbtn')`, 3000);
@@ -876,7 +877,7 @@ async function short(base) {
           ${inSight('.bar>.banner .btn')}`, 3000), await ev(`document.querySelector('.shorttabs .tab.on')?.textContent`));
     const marks = await ev(`[...document.querySelectorAll('.shorttabs .tab')].map((x) => x.textContent + ':' + ['on', 'offers', 'none'].filter((c) => x.classList.contains(c)).join('+')).join(',')`);
     check('...the tabs: the one shown solid, those with something to pick marked (the pedal: its switches), the rest dimmed',
-          marks === 'Groups:none,Gear:on+offers,Pedal:offers,MiniLab 3:none', marks);
+          marks === "Groups:none,Gear:on+offers,Cap'n:offers,MiniLab 3:none", marks);
     check('...the panel\'s button at the top row\'s right end', await ev(`(() => { const p = document.querySelector('.bar>.panelbtn').getBoundingClientRect(),
           d = document.querySelector('.docname').getBoundingClientRect(); return Math.abs(p.top + p.height / 2 - (d.top + d.height / 2)) < 4 && innerWidth - p.right <= 14; })()`));
     // A first row too long for the rest beside it (connected, a ⚠): the rest wraps, never the panel's button.

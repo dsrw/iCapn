@@ -2,7 +2,7 @@
 ## simulator boots with), or why it can't be one (`rules/upload`), and the
 ## checks the editor makes of it on the device it's drawn for.
 
-import std/json
+import std/[json, strutils]
 import ../../../src/icaptain/rules/[document, program, upload]
 export upload
 import ../../../src/icaptain/[config_json, boards, rig]
@@ -48,16 +48,31 @@ proc knob_layout_for*(sw, knobs: int, arrows = (-1, -1), places: seq[int] = @[])
   arranged(board_rows(), sw - 1, knobs, arrows, places)
 
 proc has_screen*(): bool =
-  ## The device has a screen (a home-built pedal may have only LEDs; no device, none).
+  ## The device has a screen of its own (a home-built pedal may have only LEDs; App, none): what the Screen settings and the tuner go by.
   drawn.screen
 
 proc check_doc*(doc: JsonNode): string = upload(doc).error
 
 proc device_problems*(d: JsonNode, dv: Device): seq[Problem] =
   ## The rig's controls the device it's drawn for hasn't (a switch past its count, a
-  ## jack, the encoder; with no device, all of the pedal's own): they go to it, and do
-  ## nothing there (none of it blocks: the rig may be for another device too).
-  let name = if dv.present: "The " & dv.short_name else: "With no pedal, the rig"
+  ## jack, the encoder; App, no device: all of the pedal's own), and, on one with no
+  ## screen of its own, what opens or reads the tuner: they go to it, and do nothing
+  ## there (none of it blocks: the rig may be for another device too).
+  let name = if dv.present: "The " & dv.short_name else: "In the app, the rig"
+  if not dv.screen:
+    let no_tuner = name & " has no screen: its tuner shows nowhere there."
+    var at: seq[string]
+    for (root, xs) in d.part_lists:
+      let what = d.part_steps_words(root)[0]
+      if (root.is_tuner_steps and xs.len > 0 or PEDAL_TUNER in pedal_refs(xs)) and what notin at: at.add what
+    for (key, xs) in d.doc_lists:
+      let what = key.split(':')[0]
+      if PEDAL_TUNER in pedal_refs(xs) and what notin at: at.add what
+    for gid in d.group_ids:
+      if d.group(gid){"sets"}{PEDAL_ID}{PEDAL_TUNER} != nil: at.add "group " & gid
+    for c in d{"controls"}.get_elems:
+      if PEDAL_TUNER in pedal_refs(c): at.add d.describe(c)
+    for what in at: result.add Problem(what: what, text: no_tuner)
   for c in d{"controls"}.get_elems:
     let s = c.slot_of
     if s.pad != "": continue                              # (a controller's)

@@ -166,7 +166,7 @@ a:hover{text-decoration:underline}
 .pedal.rel{box-shadow:0 0 0 1px var(--accent)}
 .pedal.hw{max-width:680px}
 .sws.hw{align-items:center}
-/* its screen, small (the Pedal's panel has it larger): in a bezel; picking, what it stands for */
+/* its screen, small (Screen's panel has it larger): in a bezel; picking, what it stands for */
 .scr{justify-self:center;align-self:center;width:100%;max-width:150px;padding:6px;border:1px dashed transparent;border-radius:9px;cursor:pointer;position:relative}
 .scr canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57}
 .scr .lcdnote{aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#8b9098;padding:4px}
@@ -176,7 +176,12 @@ a:hover{text-decoration:underline}
    (.target:hover); in Play, none (a click there plays) */
 .app:not(.play):not(.picking) #left :is(.sw,.encctl,.exp,.dialc,.padc,.chip,.pill,.ptab):not(.sel):not(.target):hover{border-color:var(--accent-fill)}
 .scr.sel{border-style:solid}   /* selected (its panel, Screen): the one outline every selected thing has (.sel), solid */
-.ctlrow .scr{width:clamp(48px,16cqw,96px)}
+/* a board's screen (where it is on it isn't known; a headless one's, the screen it would have) in a box of its
+   own at the pedal's right, or App's alone: the pedal's body as much as the pedal is */
+.capn{display:flex;align-items:stretch;gap:10px;width:100%;max-width:640px}
+.capn>.pedal:not(.cpu){flex:1 1 auto;min-width:0}
+.pedal.cpu{flex:0 0 auto;width:max-content;container-type:normal;justify-content:center;padding:8px}
+.pedal.cpu .scr{width:clamp(76px,22vw,132px)}
 .sws.hw .encctl{flex-direction:column;gap:3px;max-width:100%;justify-self:center;text-align:center;padding:4px 2px;min-width:0}
 .sws.hw .enct{align-items:center;max-width:100%}
 .sws.hw .enct small{max-width:100%}
@@ -274,7 +279,7 @@ svg.lines circle{fill:var(--accent-fill)}
 .sim canvas{width:170px;height:170px;border-radius:8px;background:#000;display:block}
 .sim canvas#screenbig{cursor:pointer;touch-action:none;overscroll-behavior:contain}
 .sim canvas#screenbig:hover{box-shadow:0 0 0 2px var(--accent)}
-/* the Pedal's panel, at its top: the screen larger, its buttons under it */
+/* Screen's panel, at its top: the screen larger, its buttons under it */
 .sim.bigscreen{flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px}
 .sim.bigscreen canvas{width:min(240px,100%,max(120px,100vh - 190px));height:auto;aspect-ratio:1}   /* (a short window: its buttons in sight) */
 .sim.bigscreen .hint{text-align:center;margin-top:4px}
@@ -696,7 +701,6 @@ html.panel-doc .panelhead{display:none}
 @media (max-width:820px){.scrim:has(.picker){padding:0;align-items:stretch}.dialog.picker{max-width:none;max-height:none;height:100%;border-radius:0}.picker .prow{min-height:44px}}
 .devmenu select.in{font-size:12px;padding:2px 4px;min-height:0;width:auto;max-width:180px}
 .pedalhead .devmenu{margin-left:6px}
-.chip.thisrig{border-style:dashed}
 /* A drawing folded to its heading (the pedal's, a controller's): the caret turned */
 /* the left's sections: full width, shaded in turn; each under a title bar that folds it (all of the bar
    a button, but its own buttons and menus), saying what's in it when folded */

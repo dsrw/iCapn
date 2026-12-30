@@ -84,7 +84,10 @@ Two layers (see memory `icaptain-binding-layers`):
   From the gear list, Change…, Update to the list's map, `gear_change.nim`) and the empty first launch (Start a rig;
   `?example` opens one for the tests): `node sim/editor_gear_change_selftest.mjs` (Chrome).
   The device a rig is drawn for (`web/editor/app/device.nim`, the rig's `editor.board`, never sent:
-  ADVANCED-EDITOR.md, "The device"): `node sim/editor_device_selftest.mjs` (Chrome).
+  ADVANCED-EDITOR.md, "The device"; the section headed Cap'n, its screen always drawn: a DIY board's in a
+  box at its right, App's (no device) alone, one with no screen of its own the simulator's as if it had one
+  (the host engine's `+screen`), no Tuner offered there; the body or that box opens Cap'n, the rig's own
+  steps and parts): `node sim/editor_device_selftest.mjs` (Chrome).
   The editor and a pedal (or the simulator) both changing the rig at once:
   `node sim/editor_sync_selftest.mjs` (Chrome; PEDAL-CONNECT.md, "Kept in step").
   The editor's one mode (the pedal always live; Select or Play: their buttons, V, H, Esc, and their

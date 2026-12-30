@@ -3165,9 +3165,10 @@ suite "the device a rig is drawn for":
     check ps.map_it(it.what) == @["switch 8", "exp 1", "encoder"] and ps.all_it(not it.blocks)
     check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there."
     check device_problems(d, no_device()).len == 4 and
-          device_problems(d, no_device())[0].text.starts_with("With no pedal, the rig has no footswitches")
-    check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery"] and
-          "brightness" in lacking_parts(no_device())
+          device_problems(d, no_device())[0].text.starts_with("In the app, the rig has no footswitches")
+    check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery", "tuner"] and
+          "brightness" in lacking_parts(no_device()) and "tuner" in lacking_parts(no_device())
+    check no_device().short_name == "App" and no_device().name == "App"
     let pg = d.gear(PEDAL_ID)
     check pg.use_parts(KNOBS, PU_READ).any_it(it.part_id == "battery")
     lacking = lacking_parts(sm)
@@ -3179,6 +3180,24 @@ suite "the device a rig is drawn for":
     own["name"] = %"Mine"
     own["battery_adc"] = %26
     check device_of_json(own).battery and device_of_json(device_json(device_of_json(own))).battery
+
+  test "the tuner needs a screen: on a device with none it isn't offered, and what the rig has of it is a note":
+    let d = parse_json(read_file("dsl/v1/evals/tuner-steps.doc.json"))
+    let g = d.add_group()
+    d.set_member_part(g, PEDAL_ID, "tuner", %true)
+    let sm = device_of_json(%*{"key": "s3_supermini"})
+    check device_problems(d, d.device).len == 0                 # (the STD10: a screen)
+    let ps = device_problems(d, sm)
+    check ps.map_it(it.what) == @["screen", "group " & g, "switch 1", "switch 2", "switch 3"] and ps.all_it(not it.blocks)
+    check ps[0].text == "The ESP32-S3 SuperMini has no screen: its tuner shows nowhere there."
+    check device_problems(d, no_device()).any_it(it.what == "screen" and
+          it.text == "In the app, the rig has no screen: its tuner shows nowhere there.")
+    let pg = d.gear(PEDAL_ID)
+    check pg.use_parts(TOGGLES, PU_SET).any_it(it.part_id == "tuner")
+    lacking = lacking_parts(sm)
+    check not pg.use_parts(TOGGLES, PU_SET).any_it(it.part_id == "tuner") and
+          not pg.use_parts(TOGGLES, PU_READ).any_it(it.part_id == "tuner")
+    lacking = @[]
 
 suite "Add gear: the gear list searched":
   proc first(q: string): string =

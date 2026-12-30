@@ -108,7 +108,7 @@ try {
   check('Play (the app’s)', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].mode === 'play'; })()`));
   await app('select_mode');
 
-  // The pedal's screen draws on the left, in the pedal's drawing; a click on it, the Pedal's panel
+  // The pedal's screen draws on the left, in the pedal's drawing; a click on it, Screen's panel
   // (in the app's own panel) with the screen larger at its top, drawn there too.
   const drawnIn = (d, id) => `(() => { const c = ${d}.getElementById('${id}'); if (!c) return false;
     const x = c.getContext('2d').getImageData(0, 0, 240, 240).data; for (let k = 0; k < x.length; k += 4) if (x[k] + x[k + 1] + x[k + 2] > 0) return true; return false; })()`;

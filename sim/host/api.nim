@@ -82,11 +82,19 @@ proc pass() =
   except Exception as e:
     fault = $e.name & ": " & e.msg
 
+const WITH_SCREEN = "+screen"
+  ## After a board's name: one with no screen given the STD10's, as if it had one (the
+  ## editor's, for a headless board: its menus and MIDI log drawn; ADVANCED-EDITOR.md, "The device").
+
 proc board_named(name: string): Board =
   ## (boards.nim's keys: "std10", "diy", "s3_devkitc", "s3_supermini", a full name, or
-  ## a board described as JSON: the editor's for one of the owner's own, `board_from_description`)
-  if name.len > 0 and name[0] == '{': board_from_description(name, board_by_key("std10"))
-  else: board_by_key(name)
+  ## a board described as JSON: the editor's for one of the owner's own, `board_from_description`;
+  ## any of them + WITH_SCREEN)
+  if name.len > WITH_SCREEN.len and name[^WITH_SCREEN.len .. ^1] == WITH_SCREEN:
+    result = board_named(name[0 ..< ^WITH_SCREEN.len])
+    if result.is_headless: result.display = STD10.display
+  elif name.len > 0 and name[0] == '{': result = board_from_description(name, board_by_key("std10"))
+  else: result = board_by_key(name)
 
 # --- setup --------------------------------------------------------------------------
 
@@ -122,7 +130,8 @@ proc icap_boot*(n: int32): int32 {.api.} =
   ## Boot on the board named by the scratch buffer's first `n` bytes ("" or
   ## "std10": the STD10, "diy": the headless DIY demo, "s3_devkitc" and
   ## "s3_supermini": the ESP32-S3 boards (ESP32-S3.md), a board described as
-  ## JSON (`board_named`), else a board's full name). Returns the switch count.
+  ## JSON (`board_named`), else a board's full name; any + "+screen", one with no
+  ## screen given one). Returns the switch count.
   icap_init()
   var name = new_string(int(n))
   for i in 0 ..< int(n): name[i] = char(buf[i])
