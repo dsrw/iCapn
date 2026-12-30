@@ -25,7 +25,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     private let rigs = RigFolder()
     private var baseScripts: [WKUserScript] = []
     private let modeControl = UISegmentedControl(items: [
-        UIImage(systemName: "cursorarrow")!, UIImage(systemName: "hand.raised")!,
+        UIImage(systemName: "cursorarrow")!, UIImage(systemName: "hand.point.up.left")!,   // (Select, Play: the web toolbar's pointing finger; hand.raised read as "stop")
     ])
 
     private var compact: Bool { traitCollection.horizontalSizeClass == .compact }

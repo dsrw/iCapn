@@ -156,7 +156,9 @@ a:hover{text-decoration:underline}
 .sws.hw .enct{align-items:center;max-width:100%}
 .sws.hw .enct small{max-width:100%}
 .sws.hw .enct em.midi{align-self:center}
-.sws.hw .encknob{width:clamp(24px,8cqw,36px);height:clamp(24px,8cqw,36px)}
+.sws.hw .encknob{width:clamp(34px,11.5cqw,76px);height:clamp(34px,11.5cqw,76px);border-width:3px}   /* the STD10's: big, as on it (its column has the room, both rows' height) */
+.sws.hw .encknob::after{background:repeating-conic-gradient(from -3deg,#0b0d10 0deg 5deg,rgba(255,255,255,.42) 5deg 7deg,rgba(255,255,255,.1) 7deg 10deg,transparent 10deg 22.5deg);   /* 16 ridges, as the simulator's */
+  -webkit-mask:radial-gradient(circle closest-side,transparent 70%,#000 75%);mask:radial-gradient(circle closest-side,transparent 70%,#000 75%)}
 .pedal.hw .exps{flex-direction:row;gap:10px}
 .pedal.hw .exp{flex:1 1 0;min-width:0;grid-template-columns:minmax(0,max-content) minmax(40px,1fr) 22px}
 @container (max-width:440px){.pedal.hw .exp{grid-template-columns:minmax(0,1fr) 22px;row-gap:0}.pedal.hw .exp>span{grid-column:1/-1}}
@@ -584,10 +586,10 @@ html.panel-doc .panelhead{display:none}
 .labtop .fadercells{flex:1 1 0;min-width:0;max-width:206px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px 6px}
 .dialc,.padc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:1px solid transparent;border-radius:8px;padding:5px 0 4px;color:inherit;min-width:0;max-width:100%}
 .dialc{touch-action:manipulation;cursor:ns-resize}
-/* A touch drag scrolls the page, but in Play from the knob or fader itself (or the encoder's knob),
+/* A touch drag scrolls the page, but in Play from the knob or fader itself (or an encoder's knob, the pedal's or a controller's),
    where it turns it: its name and value under it still scroll, and a MiniLab's many controls don't
    leave only the gaps between them to scroll by */
-.app.play .dialc .dialk,.app.play .labenc .encknob{touch-action:none}
+.app.play .dialc .dialk,.app.play .labenc .encknob,.app.play .encctl .encknob{touch-action:none}
 .dialc.fader span{letter-spacing:0}
 /* a cell's name: as big as fits its width (a monospace character is .61em with its spacing; --n its
    characters), from the value's size under it (8.5px) to 10px; past that, two lines, then cut short */

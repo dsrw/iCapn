@@ -43,25 +43,37 @@ export function server(root) {
 }
 
 // Chrome, headless, with its own `profile` (deleted when Chrome exits); the WebSocket of its one page.
-// `extra`: more of Chrome's flags.
+// `extra`: more of Chrome's flags. A cold machine (a CI runner, several Chromes starting at once) can
+// take a while: up to 30 s a try, and a Chrome that exits or never answers is started again (3 tries),
+// its last words said if it fails.
 export async function chrome(path, profile, extra = []) {
-  const proc = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--no-first-run', '--no-default-browser-check', ...extra, 'about:blank'], { stdio: 'ignore' });
-  // The profile goes with Chrome: ~170 MB each, and the tests run often.
-  // Its helpers can still be writing as it exits (ENOTEMPTY): retry, and never fail a test over it.
-  proc.on('exit', () => { try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });
-  for (let i = 0; i < 100; i++) {
-    await sleep(100);
-    let port;
-    try { port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]); } catch { continue; }
-    try {
-      const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
-      if (!page) continue;
-      const ws = new WebSocket(page.webSocketDebuggerUrl);
-      await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
-      return { proc, ws };
-    } catch {}
+  let said = '';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const proc = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+      '--no-first-run', '--no-default-browser-check', ...extra, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let exited = false;
+    said = '';
+    proc.stderr.on('data', (d) => { said = (said + d).slice(-2000); });
+    // The profile goes with Chrome: ~170 MB each, and the tests run often.
+    // Its helpers can still be writing as it exits (ENOTEMPTY): retry, and never fail a test over it.
+    proc.on('exit', () => { exited = true; try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });
+    for (let i = 0; i < 300 && !exited; i++) {
+      await sleep(100);
+      let port;
+      try { port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]); } catch { continue; }
+      try {
+        const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
+        if (!page) continue;
+        const ws = new WebSocket(page.webSocketDebuggerUrl);
+        await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
+        proc.stderr.removeAllListeners('data');
+        proc.stderr.resume();
+        return { proc, ws };
+      } catch {}
+    }
+    proc.kill();
+    await new Promise((r) => (exited ? r() : proc.once('exit', r)));
+    console.log(`  (Chrome didn't start, try ${attempt} of 3${exited ? ', it exited' : ''})`);
   }
-  proc.kill();
-  throw new Error('Chrome did not start');
+  throw new Error('Chrome did not start' + (said ? ': ' + said.trim().split('\n').slice(-5).join(' | ') : ''));
 }
