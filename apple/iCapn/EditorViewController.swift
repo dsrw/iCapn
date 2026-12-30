@@ -39,6 +39,8 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor.black   // the editor's --bg
+        NotificationCenter.default.addObserver(self, selector: #selector(tellTextSize),
+                                               name: UIContentSizeCategory.didChangeNotification, object: nil)
         overrideUserInterfaceStyle = .dark
 
         let config = WKWebViewConfiguration()
@@ -288,9 +290,24 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         webView.evaluateJavaScript("window.icapNative && (icapNative.compact = \(compact)); window.icap_app_redraw && icap_app_redraw()")
     }
 
+    /// The page's text: a size up from the web's (`baseTextSize`), following iOS's text size (Settings >
+    /// Display & Brightness > Text Size, and Control Center's), kept between `textSizes`. The text only:
+    /// the layout reflows round it (native.js `icapTextSize`). (A Mac's as the page has it.)
+    static let baseTextSize: CGFloat = 115
+    static let textSizes: ClosedRange<CGFloat> = 85...200
+
+    @objc private func tellTextSize() {
+        #if !targetEnvironment(macCatalyst)
+        let scaled = UIFontMetrics(forTextStyle: .body).scaledValue(for: Self.baseTextSize).rounded()
+        let pct = min(max(scaled, Self.textSizes.lowerBound), Self.textSizes.upperBound)
+        webView.evaluateJavaScript("window.icapTextSize && icapTextSize(\(Int(pct))); 1")
+        #endif
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard webView === self.webView else { return }
         tellCompact()
+        tellTextSize()
         below = -1
         tellBelow()
         #if DEBUG

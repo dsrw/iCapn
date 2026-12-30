@@ -94,6 +94,15 @@
     if (window.icapPanelWin) window.icapPanelWin.addEventListener(kind, fn, opts);
   };
   window.icapForDocs = (fn) => docs().forEach(fn);
+  // The text's size in the app (its base, times iOS's text size: EditorViewController.tellTextSize),
+  // in both documents: the text only, the layout reflowing round it.
+  let textSize = '';
+  window.icapTextSize = (pct) => {
+    textSize = `${pct}%`;
+    docs().forEach((d) => { d.documentElement.style.webkitTextSizeAdjust = textSize; });
+    if (window.icap_app_redraw) window.icap_app_redraw();
+  };
+  window.icapTextSizeOn = (d) => { if (textSize) d.documentElement.style.webkitTextSizeAdjust = textSize; };
   // The panel's over the pedal: a narrow window, or in the app, a sheet (the app says).
   window.icapNarrow = () => (window.icapNative ? !!window.icapNative.compact
     : window.matchMedia('(max-width: 820px)').matches);
@@ -249,6 +258,7 @@
       window.icapPanelWin = win;
       window.icapPanelDoc = win.document;
       win.document.documentElement.className = document.documentElement.className + ' panel-doc';
+      window.icapTextSizeOn(win.document);
       for (const [kind, fn, opts] of listeners) win.addEventListener(kind, fn, opts);
       win.addEventListener('pagehide', () => { window.icapPanelWin = null; window.icapPanelDoc = null; });
       opening = false;
