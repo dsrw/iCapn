@@ -537,7 +537,7 @@ proc find_problems() =
 proc changed() =
   drawn = rig_device(doc)
   find_problems()
-  up = pedal_upload(doc)
+  up = upload(doc)
   storage_set(cstring(RIG_KEY & doc.rig_id), cstring(doc.pretty))
   valid_sel()
   update_sim()
@@ -945,7 +945,7 @@ proc live_upload(l: Live): Upload =
   ## the one taken from it.
   if l.key != "" and rig_key(doc) == l.key: l.held
   elif l.is_sim: up
-  else: pedal_upload(doc)
+  else: upload(doc)
 
 proc live_send(l: Live) =
   ## The rig as it is now, to the pedal. Changes made while one is on its way
@@ -1009,7 +1009,7 @@ proc took_other(l: Live, pd: JsonNode, blob: string, prog: seq[uint8], fp: strin
   let mine = stored_rig(id)
   var t: JsonNode
   var kept = ""
-  if mine != nil and fp_hex(pedal_upload(mine).fingerprint) == fp:
+  if mine != nil and fp_hex(upload(mine).fingerprint) == fp:
     t = mine
   else:
     t = taken_rig(pd, mine, fp, id)
@@ -2749,7 +2749,7 @@ proc open_saved(serial: int, name: string) =
       let fp = fp_hex(blob_fingerprint(blob))
       let id = r.doc.rig_id
       let mine = if id != "": stored_rig(id) else: nil
-      if mine != nil and fp_hex(pedal_upload(mine).fingerprint) == fp: open_rig(id)
+      if mine != nil and fp_hex(upload(mine).fingerprint) == fp: open_rig(id)
       else:
         let t = taken_rig(r.doc, nil, fp, $fresh_id())
         if mine != nil or id == "": t.set_rig_id($fresh_id())   # (another version: a rig of its own)
@@ -2760,7 +2760,7 @@ proc open_saved(serial: int, name: string) =
 proc save_on_pedal() =
   ## This rig, kept on the pedal under its name (one of that name there: replaced).
   let p = pedal
-  let pu = pedal_upload(doc)
+  let pu = upload(doc)
   open_menu = ""
   if pu.error != "":
     say("The pedal can't keep this rig yet: " & pu.error)
@@ -3692,7 +3692,7 @@ proc pedal_sync(connecting = false) =
     syncing = true
     open_rig(pr.id)               # the pedal's rig is one of these: decide against it
     syncing = false
-  let pu = pedal_upload(doc)
+  let pu = upload(doc)
   let held = doc.held_fp                      # taken from it, unchanged since: what it holds
   let kind = doc.sync_case(if held != "": held else: fp_hex(pu.fingerprint), pr)
   pedal_live = Live(to: pedal, sent: pr.fingerprint, seen: pr.fingerprint)   # (nothing to take)

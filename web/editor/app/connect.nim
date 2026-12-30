@@ -98,7 +98,7 @@ proc record_sync*(doc: JsonNode, fingerprint: string) =
 
 proc sync_case*(editor_id, editor_fp: string, history: open_array[string], pedal: PedalRig): SyncCase =
   ## Which rig is newer (PEDAL-CONNECT.md "Syncing the rig"). `editor_fp` is
-  ## this rig's fingerprint now, as the editor computes it (`pedal_upload`).
+  ## this rig's fingerprint now, as the editor computes it (`upload`).
   let never = pedal.version == "" or pedal.version == "00000000"
   if pedal.id == "" and never and not pedal.edited: return SC_FACTORY
   if pedal.id == "" or editor_id == "" or pedal.id != editor_id: return SC_DIFFERENT

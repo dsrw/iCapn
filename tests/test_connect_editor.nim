@@ -22,7 +22,7 @@ proc pedal(id, version, fp: string, edited = false): PedalRig =
   PedalRig(id: id, version: version, fingerprint: fp, edited: edited)
 
 proc fp_of(d: JsonNode): string =
-  let up = pedal_upload(d)
+  let up = upload(d)
   do_assert up.error == "", up.error
   fp_hex(up.fingerprint)
 
@@ -82,7 +82,7 @@ suite "fingerprints: the editor's way and the pedal's":
       own.expression[0].cal_max = 101
     var n = 0
     for f in walk_files(ROOT / "dsl/examples/*.json"):
-      let up = pedal_upload(parse_file(f))
+      let up = upload(parse_file(f))
       if up.error != "": continue
       check pedal_fingerprint(up.config) == fp_hex(up.fingerprint)
       check pedal_fingerprint(up.config, own) == fp_hex(up.fingerprint)
@@ -90,9 +90,9 @@ suite "fingerprints: the editor's way and the pedal's":
     check n > 3
   test "a pedal that held another rig computes the same":
     var held = default_config()
-    load_config_blob(pedal_upload(example("snapshot-groups")).config, held)
+    load_config_blob(upload(example("snapshot-groups")).config, held)
     for f in walk_files(ROOT / "dsl/examples/*.json"):
-      let up = pedal_upload(parse_file(f))
+      let up = upload(parse_file(f))
       if up.error == "": check pedal_fingerprint(up.config, held) == fp_hex(up.fingerprint)
   test "the rig's id isn't in the fingerprint; the name is":
     let d = example("snapshot-groups")
@@ -117,9 +117,9 @@ suite "the history":
   test "it stays out of the pedal: the same program, config and fingerprint":
     let d = example("snapshot-groups")
     d.set_rig_id "r"
-    let before = pedal_upload(d)
+    let before = upload(d)
     for i in 1 .. 3: d.record_sync to_hex(i, 8)
-    let after = pedal_upload(d)
+    let after = upload(d)
     check after.program == before.program
     check after.config == before.config
     check after.fingerprint == before.fingerprint
@@ -216,17 +216,17 @@ suite "a pedal's config as a document":
     for f in walk_files(ROOT / "dsl/examples/*.json"):
       let d = parse_file(f)
       d.set_rig_id "r-" & f.split_file.name
-      let up = pedal_upload(d)
+      let up = upload(d)
       if up.error != "": continue
       let back = doc_from_pedal(up.config)
       check back.error == ""
       if back.error != "": continue
       check back.doc.rig_id == d.rig_id
       check back.doc.rig_name == d.rig_name
-      let again = pedal_upload(back.doc)
+      let again = upload(back.doc)
       check again.error == ""
       check again.advanced.sorted == up.advanced.sorted   # (read back in the pedal's order)
-      let twice = pedal_upload(doc_from_pedal(again.config).doc)
+      let twice = upload(doc_from_pedal(again.config).doc)
       check twice.fingerprint == again.fingerprint
       check twice.config == again.config
       inc n
@@ -241,7 +241,7 @@ suite "a pedal's config as a document":
     let back = doc_from_pedal(blob)
     check back.error == ""
     check back.doc{"gear"}.len > 0                      # spelled out as gear
-    let again = pedal_upload(back.doc)
+    let again = upload(back.doc)
     check again.error == ""
     check blob_parts(again.config).len == 3
     check fp_hex(again.fingerprint) == pedal_fingerprint(blob)
@@ -249,14 +249,14 @@ suite "a pedal's config as a document":
     var d = new_doc("Named")
     d["gear"] = %*{"drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}}
     d["controls"] = %*[{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]}}]
-    let back = doc_from_pedal(pedal_upload(d).config).doc
+    let back = doc_from_pedal(upload(d).config).doc
     for id in back["gear"].keys: back["gear"][id]["name"] = %"Renamed"
-    check blob_parts(pedal_upload(back).config).len == 4
+    check blob_parts(upload(back).config).len == 4
   test "not a config":
     check doc_from_pedal("").error != ""
     check doc_from_pedal("zz").error != ""
   test "a pedal's rig saved in another version of the format is refused, saying so":
-    let parts = blob_parts(pedal_upload(new_doc("Plain")).config)
+    let parts = blob_parts(upload(new_doc("Plain")).config)
     let old = %*{"icapn": 0, "name": "Old", "gear": {}, "controls": []}
     let r = doc_from_pedal(build_blob(parts[0], parts[1], parts[2], SOURCE_JSON & $old))
     check r.doc == nil
@@ -266,7 +266,7 @@ suite "the config's binary form (config_io)":
   test "every example: JSON to binary and back to the same JSON, and the same binary again":
     var n = 0
     for f in walk_files(ROOT / "dsl/examples/*.json"):
-      let up = pedal_upload(parse_file(f))
+      let up = upload(parse_file(f))
       check up.error == ""
       check config_blob_valid(up.config)
       check up.config[0 .. 2] == "ICB" and uint8(ord(up.config[3])) == CONFIG_FORMAT
@@ -283,7 +283,7 @@ suite "the config's binary form (config_io)":
       inc n
     check n >= 4
   test "broken or foreign: refused whole, nothing read":
-    let blob = pedal_upload(example("band-rig")).config
+    let blob = upload(example("band-rig")).config
     var c = default_config()
     let before = c
     for k in [0, 3, 5, 12, blob.len div 2, blob.len - 1]:
@@ -297,7 +297,7 @@ suite "the config's binary form (config_io)":
   test "an edit in the pedal's menus comes back to the editor and goes out the same":
     # The pedal: the rig it took, a switch changed in its menus, and what it
     # sends when the editor reads it (READ: config_blob).
-    let up = pedal_upload(example("snapshot-groups"))
+    let up = upload(example("snapshot-groups"))
     var pedal = default_config()
     check load_config_blob(up.config, pedal)
     var k = -1
@@ -311,14 +311,14 @@ suite "the config's binary form (config_io)":
     # The editor: the pedal's rig as a document, then that document uploaded.
     let back = doc_from_pedal(read)
     check back.error == ""
-    let again = pedal_upload(back.doc)
+    let again = upload(back.doc)
     check again.error == ""
     var c = default_config()
     check load_config_blob(again.config, c)
     check c.switches[k].label == "EDIT" and c.switches[k].cc == 99
     # (Taking it spells its standard switches out as gear, so the first trip
     # can add to the source; from then on it's the same rig both ways.)
-    let twice = pedal_upload(doc_from_pedal(again.config).doc)
+    let twice = upload(doc_from_pedal(again.config).doc)
     check twice.config == again.config and twice.fingerprint == again.fingerprint
     var p2 = default_config()
     check load_config_blob(again.config, p2)
@@ -346,22 +346,22 @@ suite "kept in step: both sides changed it":
   test "a rig read back is the same rig in another form: its key and what it holds":
     let d = parse_file(ROOT / "dsl/examples/band-rig.json")
     d.set_rig_id "r-band"
-    let up = pedal_upload(d)
+    let up = upload(d)
     let back = doc_from_pedal(up.config).doc
     check rig_key(back) != rig_key(d)                 # (merge spells out the records)
-    check pedal_upload(back).fingerprint != up.fingerprint   # so the editor sends what it holds, not this
+    check upload(back).fingerprint != up.fingerprint   # so the editor sends what it holds, not this
     let e = d.copy
     e.record_sync "aaaaaaaa"
     check rig_key(e) == rig_key(d)                    # its history isn't the rig
   test "merged setting by setting; one both changed is the pedal's":
     let d = parse_file(ROOT / "dsl/examples/band-rig.json")
     d.set_rig_id "r-band"
-    let base = pedal_upload(d).config
+    let base = upload(d).config
     let mine_doc = d.copy
     if mine_doc{"display"} == nil: mine_doc["display"] = new_j_object()
     mine_doc["display"]["switches"] = %false
     mine_doc["display"]["unlit"] = %30
-    let mine = pedal_upload(mine_doc).config
+    let mine = upload(mine_doc).config
     var t = default_config()
     check load_config_blob(base, t)
     t.system.unlit_level = 60                          # the pedal changed the same setting
@@ -380,7 +380,7 @@ suite "kept in step: both sides changed it":
   test "a rig taken from a pedal knows what the pedal holds for it, till it's changed here":
     let d = parse_file(ROOT / "dsl/examples/band-rig.json")
     d.set_rig_id "r-band"
-    let blob = pedal_upload(d).config
+    let blob = upload(d).config
     let t = taken_rig(doc_from_pedal(blob).doc, d, "11111111", "r-band")
     check t.held_fp == ""
     t.note_held "22222222"

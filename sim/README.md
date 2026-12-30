@@ -205,7 +205,7 @@ boots) was taken whatever its size, and nothing runs out of heap. So a rig that
 couldn't run on the pedal isn't left for the engine to find out:
 
 - the editor refuses one whose config or program is bigger than the pedal's
-  flash regions (16 KB less the header, `web/editor/app/check.nim`: "The rig is
+  flash regions (16 KB less the header, `src/icaptain/rules/upload.nim`: "The rig is
   too big for the pedal"), as one it can't run, on either engine
   (`editor_onemode_selftest.mjs` checks it on both), and `HostCore` refuses
   such a store as the emulator's flash does;

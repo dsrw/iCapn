@@ -140,7 +140,7 @@ Two layers (see memory `icaptain-binding-layers`):
   boards on other chips, and the editor's. `?engine=host` on the sim page (the editor's default),
   `ICAP_SIM_ENGINE=host` for node tools; `node sim/host/compare.mjs` checks it against the
   emulator. It has no heap or stack limits of the pedal's: the editor refuses a rig bigger than
-  the pedal's flash regions (`web/editor/app/check.nim`), and `upload_heap_selftest` checks on
+  the pedal's flash regions (`src/icaptain/rules/upload.nim`), and `upload_heap_selftest` checks on
   the emulator that rigs that size fit the pedal's heap.
   Mirror mode (`MIRROR.md`: core1 alone, replaying a recorded pedal) is checked by
   `node sim/host/mirror_selftest.mjs`. It doesn't model
