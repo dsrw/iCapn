@@ -333,7 +333,9 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         ]))
         add.accessibilityLabel = "Add"
         add.isEnabled = !state.busy
-        let panelButton = UIBarButtonItem(image: UIImage(systemName: "sidebar.right"), style: .plain,
+        // The panel's icon is where it comes from: a column at the right, or (a phone) a sheet from below.
+        let panelIcon = compact ? "rectangle.bottomhalf.inset.filled" : "sidebar.right"
+        let panelButton = UIBarButtonItem(image: UIImage(systemName: panelIcon), style: .plain,
                                           target: self, action: #selector(panelTapped))
         panelButton.accessibilityLabel = "Panel"
         let connect = connectItem()

@@ -504,6 +504,10 @@ h4.sech .btn.link{margin-left:auto;margin-right:4px;font-weight:500}
    of its own) holds the right side ---- */
 .app.native{grid-template-columns:minmax(0,1fr)}
 .app.native>.left>.bar{display:none}
+/* A phone on its side (short): the left one section at a time, so of its bar the app keeps the
+   tabs that choose it (the rest is the app's toolbar's) */
+.app.native.short>.left>.bar{display:flex}
+.app.native.short>.left>.bar>:not(.shorttabs){display:none}
 .app.native>.right{display:none}   /* (until it's in the panel's window) */
 html.panel-doc,html.panel-doc body{height:100%;margin:0;background:var(--panel);overflow:hidden}
 html.panel-doc .right{position:static;display:flex;width:auto;height:100vh;height:100dvh;transform:none;visibility:visible;

@@ -133,6 +133,19 @@ try {
   await app('panel', '0');
   check('...the sheet swiped away: closed', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return !s[s.length - 1].panelOpen; })()`));
 
+  // A phone on its side: a short window, one section at a time; of the page's bar only its tabs.
+  await send('Emulation.setDeviceMetricsOverride', { width: 852, height: 393, deviceScaleFactor: 1, mobile: false });
+  check('on its side: the short layout', await until(`document.querySelector('.app').classList.contains('short')`));
+  check('...its tabs shown', await until(`(() => { const t = document.querySelector('#left .bar .shorttabs');
+    return !!t && t.getBoundingClientRect().height > 0 && t.querySelectorAll('.tab').length >= 4; })()`));
+  check('...and nothing else of the bar', await ev(`[...document.querySelector('#left .bar').children]
+    .filter((c) => !c.classList.contains('shorttabs')).every((c) => getComputedStyle(c).display === 'none')`));
+  await ev(`__hit([...document.querySelectorAll('#left .shorttabs .tab')].find((t) => /gear/i.test(t.textContent)))`);
+  check('...a tab chooses the section', await until(`!!document.querySelector('#left .band.on') &&
+    /gear/i.test(document.querySelector('#left .band.on').textContent)`));
+  await send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 800, deviceScaleFactor: 1, mobile: false });
+  check('upright again: the bar gone', await until(`getComputedStyle(document.querySelector('#left .bar')).display === 'none'`));
+
   if (SHOTS) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(SHOTS, 'app-main.png'), Buffer.from(shot.result.data, 'base64'));
