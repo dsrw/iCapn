@@ -116,7 +116,8 @@ proc draw_lines(pairs: seq[cstring]) {.importjs: """((ps) => {
   let svg = document.getElementById('lines');
   if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'lines'; svg.setAttribute('class', 'lines'); left.appendChild(svg); }
   svg.setAttribute('width', 0); svg.setAttribute('height', 0);    // (not its own size from before: what's under it)
-  svg.setAttribute('width', left.scrollWidth); svg.setAttribute('height', left.scrollHeight);
+  svg.setAttribute('width', left.clientWidth); svg.setAttribute('height', left.scrollHeight);   // (as wide as it shows: WebKit's
+  // scrollWidth counts the bands, edge to edge, and the padding again, and the lines' width would widen it)
   const r0 = left.getBoundingClientRect();
   const box = (e) => { const r = e.getBoundingClientRect(); return {x: r.left - r0.left + left.scrollLeft, y: r.top - r0.top + left.scrollTop, w: r.width, h: r.height}; };
   let out = '';

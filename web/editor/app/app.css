@@ -67,7 +67,7 @@ a:hover{text-decoration:underline}
    corners), its sections' bands still reaching the edges (native.js: viewport-fit=cover) */
 .left{--gut-l:20px;--gut-r:20px}
 .app.native>.left{--gut-l:max(20px,env(safe-area-inset-left));--gut-r:max(20px,env(safe-area-inset-right))}
-.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:0;padding:12px var(--gut-r) 20px var(--gut-l);container-type:inline-size}
+.left{position:relative;overflow:hidden auto;display:flex;flex-direction:column;gap:0;padding:12px var(--gut-r) 20px var(--gut-l);container-type:inline-size}
 .bar{display:flex;align-items:center;gap:10px}
 /* the left's top bar stays at the top as the rest scrolls (Select / Play, Connect at hand): drawn over
    the padding above it, so at the top it's as it was; scrolled, a line and a shadow under it */
