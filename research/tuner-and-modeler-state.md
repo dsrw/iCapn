@@ -1,6 +1,6 @@
 # Tuner sources and modelers that report their state (2026-12-18)
 
-Research for TODO.md's "A tuner, and modelers that report their state". The pedal
+Research for a tuner and modeler profiles (a TODO.md item, dropped 2026-12-29). The pedal
 has no audio in: a tuner screen draws what something sends it over MIDI.
 
 ## Overloud TH-U (the owner's main plugin): sends nothing

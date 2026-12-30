@@ -134,7 +134,7 @@ is the reference if it matters.
    into iCap'n, and iCap'n's MIDI output ("Tuner") to the pedal (or neither, with the bridge on).
 3. As in AUM: open the tuner from the pedal and play.
 
-Neither has been tried on a real iPad with the pedal yet (TODO.md).
+Neither has been tried on a real iPad with the pedal yet.
 
 ### Cubasis
 

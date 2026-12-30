@@ -81,7 +81,7 @@ with no advanced controls.
 The document's `device` block isn't stored. The pedal has no default
 channel: every message and every control record says its own.
 
-The new standard modes from `TODO.md` (cycle, program change, step,
+New standard modes (cycle, program change, step,
 exclusive groups, …) are added to the standard shape as the pedal editor
 learns them. Each one widens what stays standard.
 
