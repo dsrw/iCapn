@@ -1492,6 +1492,10 @@ proc doc_lists*(d: JsonNode): seq[(string, JsonNode)] =
 
 
 
+proc is_tuner_steps*(root: string): bool =
+  ## The Pedal's tuner's own steps: When it opens, When it closes (`gear.pedal.tuner`).
+  root in ["do_on:" & PEDAL_ID & "/" & PEDAL_TUNER, "do_off:" & PEDAL_ID & "/" & PEDAL_TUNER]
+
 proc is_part_steps*(root: string): bool =
   root.starts_with("do:") or root.starts_with("do_on:") or root.starts_with("do_off:") or root.starts_with("page:") or
     root.starts_with("pad:")
@@ -1500,6 +1504,7 @@ proc doc_steps*(d: JsonNode, root: string): JsonNode =
   ## A document list by key (made if missing).
   if root.is_part_steps:
     let (o, key) = d.part_steps_at(root)
+    if o == nil and root.is_tuner_steps: return tuner_steps_home(d, make = true).arr(key)
     return (if o == nil: new_j_array() else: o.arr(key))
   if root.starts_with("timer:"):
     let t = d.timer(root[6 .. ^1])
@@ -1532,6 +1537,8 @@ proc part_steps_words*(d: JsonNode, root: string): (string, string) =
     if path.len == 2:                     # a controller's page
       return ("gear " & path[0], "When the " & d.gear(path[0]).name_of(path[0]) & " goes to " & p.name_of(path[1]))
     return ("page " & path[0], "When the pedal goes to " & p.name_of(path[0]))
+  if root.is_tuner_steps:                 # (the Screen panel's)
+    return ("screen", "When the tuner " & (if kind == "do_on": "opens" else: "closes"))
   let g = d.gear(path[0])
   let what = "gear " & path[0]
   let p = g.find_part(path[1])
@@ -1548,6 +1555,9 @@ proc tidy_part_steps*(d: JsonNode, root: string) =
   ## A part's steps, all gone: not written down.
   let (o, key) = d.part_steps_at(root)
   if o != nil and o{key}.get_elems.len == 0: o.drop key
+  if root.is_tuner_steps and o != nil and o.len == 0:   # (none of the tuner's: not written down)
+    d["gear"][PEDAL_ID].delete PEDAL_TUNER
+    d.tidy_pedal
 
 proc add_hears*(d: JsonNode, event = "note"): int =
   ## When the pedal hears a message: any number, on any channel.

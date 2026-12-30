@@ -25,7 +25,7 @@ from ../tools/gear_library import OUT_FILE, library_source, records, check_recor
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
 from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing, take_routed
 from ../src/icaptain/rules/program import H_HOLD_MS, hdr
-from ../src/icaptain/rules/runtime import Runtime, led, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed, set_page
+from ../src/icaptain/rules/runtime import Runtime, led, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed, set_page, tuner_changed
 
 const ROOT = current_source_path.parent_dir.parent_dir
 
@@ -1559,6 +1559,44 @@ suite "the Pedal, the rig's events, and patterns":
     check d.problems.any_it(it.text == "When the power changes, step 2 has no timer picked." and it.what == "power_changed")
     check playable(d)["power_changed"].len == 1
     uploads(d)
+
+  test "the tuner's own steps: When it opens and When it closes (Screen's Tuner, `gear.pedal.tuner`)":
+    var d = new_doc("Tune")
+    let on_root = "do_on:" & PEDAL_ID & "/" & PEDAL_TUNER
+    let off_root = "do_off:" & PEDAL_ID & "/" & PEDAL_TUNER
+    check on_root.is_tuner_steps and off_root.is_part_steps
+    check d.read_doc_steps(on_root) == nil and d{"gear"}{PEDAL_ID} == nil   # nothing written till a step is
+    d.doc_steps(on_root).add %*{"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 0}]}
+    d.doc_steps(off_root).add %*{"op": "send", "channel": 1, "midi": [{"cc": 7, "value": 100}]}
+    check d["gear"][PEDAL_ID][PEDAL_TUNER]["do_on"].len == 1 and d["gear"][PEDAL_ID][PEDAL_TUNER]["do_off"].len == 1
+    check d.gear(PEDAL_ID).toggle_part(PEDAL_TUNER)["do_on"] == d["gear"][PEDAL_ID][PEDAL_TUNER]["do_on"]
+    check d.part_lists.any_it(it[0] == on_root) and d.part_lists.any_it(it[0] == off_root)
+    check d.part_steps_words(on_root) == ("screen", "When the tuner opens") and
+          d.part_steps_words(off_root)[1] == "When the tuner closes"
+    let c = d.ensure_control(sw(1))                              # opens it (and sends: in the program)
+    c.steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": PEDAL_TUNER}
+    c.steps.add %*{"op": "send", "channel": 2, "midi": [{"cc": 20, "value": 1}]}
+    check d.problems.len == 0
+    proc ccs(rt: var Runtime): seq[(int, int)] =
+      for m in rt.sent: result.add (m.number, m.value)
+      rt.sent.set_len(0)
+    var rt = run(d)
+    discard rt.ccs
+    rt.press(1)
+    check rt.tuner and rt.ccs == @[(7, 0), (20, 1)]
+    rt.tuner_changed(false)                                      # closed on the pedal (the encoder): unmuted
+    check rt.ccs == @[(7, 100)]
+    # An unfinished step is a problem, named for its list, found in Screen.
+    d.doc_steps(on_root).add %*{"op": "start", "timer": ""}
+    check d.problems.any_it(it.text == "When the tuner opens, step 2 has no timer picked." and it.what == "screen")
+    uploads(d)
+    # All gone: nothing written down (nor the Pedal, with nothing else of its own).
+    d.doc_steps(on_root).elems.set_len(0)
+    d.tidy_part_steps(on_root)
+    check d["gear"][PEDAL_ID][PEDAL_TUNER]{"do_on"} == nil and d["gear"][PEDAL_ID][PEDAL_TUNER]{"do_off"} != nil
+    d.doc_steps(off_root).elems.set_len(0)
+    d.tidy_part_steps(off_root)
+    check d{"gear"}{PEDAL_ID} == nil
 
 suite "MIDI learn: the list a rig carries (rules/learn_table)":
   proc gear_doc(gear: JsonNode): JsonNode =

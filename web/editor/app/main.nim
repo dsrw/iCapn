@@ -3201,6 +3201,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "gear": (Sel(t: "gear", id: parts[1]), pg)
   of "group": (Sel(t: "group", id: parts[1]), pg)
   of "rig", "start", "touched", "power_changed", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
+  of "screen": (Sel(t: "screen", id: "0"), pg)     # (the tuner's own steps)
   else: (Sel(), pg)
 
 proc problem_item(pr: Problem): VNode =
@@ -7074,7 +7075,8 @@ proc pedal_parts(): VNode =
         builtin_row("Page", "One of its pages: Pick, Next and Previous option change it (Next and Previous go round)", false)
       if PEDAL_BRIGHTNESS notin lacking:
         builtin_row("Brightness", "0–100%, its lights and screen, for now: its own setting changing, or a restart, ends it", false)
-      builtin_row("Tuner", "Its tuner, on its screen while on: the app's tuner, or gear, sends it the pitch", false)
+      builtin_row("Tuner", "Its tuner, on its screen while on: the app's tuner, or gear, sends it the pitch. " &
+                  "What opening and closing it do: Screen", false)
       if PEDAL_BATTERY notin lacking:
         builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
         builtin_row("On power", "Yes on power (USB), no on its battery", true)
@@ -7745,6 +7747,16 @@ proc rig_panel(): VNode =
     h3: text "Its parts"
     pedal_parts()
 
+proc tuner_steps_section(): VNode =
+  ## The Pedal's tuner's own steps (`gear.pedal.tuner`, TUNER.md): what opening and
+  ## closing it do, however it's done. (On a pedal with no screen too: the program has it.)
+  build_html(tdiv(class = "tunersteps")):
+    h4: text "Tuner"
+    hint("These run each time the tuner opens or closes, whatever does it: a switch, a step, a click on the encoder, " &
+         "the pedal's menus. To mute while tuning: mute when it opens, unmute when it closes.")
+    part_steps_block("do_on:" & PEDAL_ID & "/" & PEDAL_TUNER, "When it opens")
+    part_steps_block("do_off:" & PEDAL_ID & "/" & PEDAL_TUNER, "When it closes")
+
 const SCREEN_SETTINGS = ["show_battery"]   ## the pedal's own settings that are the screen's (Screen's panel)
 
 proc screen_panel(): VNode =
@@ -7786,6 +7798,7 @@ proc screen_panel(): VNode =
         choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
                "MIDI log", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
+    tuner_steps_section()
 
 proc settings_panel(): VNode =
   build_html(tdiv(class = "form")):

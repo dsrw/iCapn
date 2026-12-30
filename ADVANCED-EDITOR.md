@@ -55,7 +55,9 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   or a connected pedal's mirrored), small: the pedal isn't made bigger to read it. A click on it,
   in Select or Play (it's hard to read there), opens its own panel, Screen (the owner,
   2026-12-31): the screen larger, the encoder's buttons under it, then what it shows: the rig's
-  choices (Footswitches, Status, MIDI log) and, connected, the pedal's own (the battery meter).
+  choices (Footswitches, Status, MIDI log) and, connected, the pedal's own (the battery meter);
+  last, its Tuner: When it opens and When it closes, the tuner's own steps (TUNER.md, "Its own
+  steps"; `gear.pedal.tuner`), there on a board with no screen too (the program has the tuner).
   The Pedal's panel has a Screen → to it (a board with no screen shows none on its drawing).
 - **Picking** (a step's gear, a group's gear, a control): its banner is in the left's top bar,
   under its buttons, so it's in sight as the left scrolls: a line on what to do ("Pick gear to

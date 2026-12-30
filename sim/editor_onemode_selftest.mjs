@@ -160,6 +160,21 @@ async function scenario(engine, base) {
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
     check('?example: the band rig (the first example) is open, not an empty rig', /Band rig/.test(await ev(`__t.doc().name`)), await ev(`__t.doc().name`));
+    // The tuner's own steps are Screen's: When it opens, When it closes; a step added there is the rig's
+    // (`gear.pedal.tuner`), and Undo takes it out again.
+    await ev(`document.querySelector('#left .scr').click(); 1`);
+    check('Screen: its Tuner, with When it opens and When it closes',
+          await until(`(() => { const t = document.querySelector('.rbody .tunersteps'); return !!t && t.querySelector('h4')?.textContent === 'Tuner' &&
+            [...t.querySelectorAll('.partsteps .evhead h4')].map((h) => h.textContent).join('|') === 'When it opens|When it closes'; })()`, 3000),
+          await ev(`document.querySelector('.rbody .tunersteps')?.textContent.slice(0, 200) ?? 'none'`));
+    const tunerOn = `(__t.doc().gear?.pedal?.tuner?.do_on || []).length`;
+    await ev(`[...document.querySelectorAll('.rbody .tunersteps .partsteps')][0].querySelector('.btn').click(); 1`);
+    check('...+ Add a step in When it opens: in the rig, under the Pedal\'s tuner',
+          await until(`${tunerOn} === 1 && !__t.doc().gear?.pedal?.tuner?.do_off && document.querySelectorAll('.rbody .tunersteps .partsteps')[0].querySelectorAll('[data-drag="step"]').length === 1`, 3000),
+          await ev(`JSON.stringify(__t.doc().gear?.pedal ?? null)`));
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: !__t.mac, bubbles: true })); 1`);
+    check('...Undo: it goes, and nothing of the tuner\'s is left', await until(`!__t.doc().gear?.pedal?.tuner`, 3000),
+          await ev(`JSON.stringify(__t.doc().gear?.pedal ?? null)`));
     // The simulator: its switches' presses counted; its pages, as it says them.
     await ev(`window.__esim = __sims.at(-1); window.__downs = [];
       const d = __esim.switchDown.bind(__esim); __esim.switchDown = (i) => { __downs.push(i + 1); return d(i); };

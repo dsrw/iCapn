@@ -381,6 +381,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .menu .field .in{flex:1}
 .sim .enc button:disabled{opacity:.4}
 .form{display:flex;flex-direction:column;gap:12px}
+.tunersteps{display:flex;flex-direction:column;gap:12px}
 .notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:30;font-size:13.5px}
 .notice .btn.link{color:var(--accent);font-weight:600}
 /* (above what covers the page's bottom, as its content is: --below; wrapped, never cut off) */
