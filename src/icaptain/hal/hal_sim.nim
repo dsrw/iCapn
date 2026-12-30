@@ -14,6 +14,7 @@ type
     pixels*: seq[Color]           ## per-pixel color, len = switches*per_switch
     adc*: seq[int]                ## last raw ADC per expression channel (0..127)
     enc_delta*: int               ## encoder detents turned since the last read (tests)
+    enc_pushed*: bool             ## the encoder's button held down (tests)
     battery_pct*: int
     on_usb*: bool                 ## USB power present (tests set it)
     usb_mounted*: bool            ## a computer mounted it, or gear's ready (tests set it; true at first)
@@ -75,8 +76,8 @@ proc ticks_ms*(self: Hal): uint32 =
 proc read_switches*(self: Hal): seq[bool] = self.sw_down
 
 proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int] =
-  ## Host stub: tests set `enc_delta` (or drive the engine directly).
-  result = (self.enc_delta, false, 0)
+  ## Host stub: tests set `enc_delta` and `enc_pushed` (or drive the engine directly).
+  result = (self.enc_delta, self.enc_pushed, 0)
   self.enc_delta = 0
 
 proc set_pixel*(self: var Hal, index: int, color: Color) =
