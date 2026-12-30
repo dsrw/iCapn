@@ -11,6 +11,8 @@ struct EditorState: Decodable, Equatable {
     struct Problem: Decodable, Equatable {
         let label: String
         let text: String
+        /// It stops the rig running (errors come first; the rest are notes).
+        let blocks: Bool?
     }
 
     var rig = ""

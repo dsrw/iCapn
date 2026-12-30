@@ -530,7 +530,9 @@ proc rig_device(d: JsonNode): Device =
 var probs_drawn: Device                ## the device the problems were found for (`device_problems`)
 
 proc find_problems() =
-  probs = problems(doc, label_chars()) & device_problems(doc, drawn)
+  ## The rig's problems, what stops it running first (the ⚠ list's order, the app's too).
+  let all = problems(doc, label_chars()) & device_problems(doc, drawn)
+  probs = all.filter_it(it.blocks) & all.filter_it(not it.blocks)
   probs_drawn = drawn
   lacking = lacking_parts(drawn)
 
@@ -2848,6 +2850,13 @@ proc err_shown(): bool =
   ## The compiler's reason the rig can't run, unless a problem says it plainly.
   up.error != "" and not probs.any_it(it.blocks)
 
+proc cant_run(): bool =
+  ## The rig can't go to the pedal (an error: the compiler's, or a problem that blocks it);
+  ## the pedal runs the last version that could.
+  up.error != "" or probs.any_it(it.blocks)
+
+const CANT_RUN = "This rig can't run"
+
 proc deleted(what: string, f: proc (d: JsonNode)) =
   ## Something deleted (Undo brings it back): what used it has its pick
   ## empty, and the toast says so when that made problems.
@@ -2878,7 +2887,7 @@ proc problem_sel(p: Problem): (Sel, string) =
 
 proc problem_item(pr: Problem): VNode =
   let (s, pg) = problem_sel(pr)
-  build_html(button(class = "item")):
+  build_html(button(class = if pr.blocks: "item bad" else: "item")):
     bold: text(if s.t != "": sel_label(s) else: pr.what)
     text " " & pr.text
     proc onclick(ev: Event, n: VNode) =
@@ -2888,10 +2897,20 @@ proc problem_item(pr: Problem): VNode =
       if s.t != "": select(s.t, s.id)
 
 proc problems_menu(): VNode =
-  build_html(tdiv(class = "menu wide")):
-    if err_shown():
-      p(class = "warn-box"): text "The pedal can't run this yet: " & up.error
-    for pr in probs: problem_item(pr)
+  ## Errors first, in red, under what they mean (the rig can't run); then the notes:
+  ## parts left out, labels cut short, what the device hasn't (the rest runs).
+  let notes = probs.filter_it(not it.blocks)
+  build_html(tdiv(class = "menu wide probsmenu")):
+    if cant_run():
+      p(class = "warn-box"):
+        bold: text CANT_RUN & ": "
+        text(if err_shown(): up.error & ". "
+             else: "fix what's in red. ")
+        text "Till then the pedal runs the last version that could."
+    for pr in probs:
+      if pr.blocks: problem_item(pr)
+    if notes.len > 0 and cant_run(): h6: text "Notes"
+    for pr in notes: problem_item(pr)
 
 proc add_gear_clicked() =
   ## New gear: picked for the step asking, if one is, with a part of the kind
@@ -3472,15 +3491,15 @@ proc screen_band(): VNode =
           button(title = "Turn left", `data-turn` = "-1"): text "↺"
           button(title = "Press (hold " & (if pedal_home: "for setup)" else: "to go back)"), `data-push` = "1"): text "●"
           button(title = "Turn right", `data-turn` = "1"): text "↻"
-        tdiv(class = "simnote"):
-          if up.error != "" and sim == nil: text "Can't run this yet"
+        tdiv(class = "simnote" & (if cant_run(): " bad" else: "")):
+          if cant_run() and sim == nil: text CANT_RUN & " (⚠)"
           elif sim == nil and pedal == nil and sim_load_error != "":
             text "Couldn't load the pedal (" & sim_load_error & ") · "
             a(class = "go", title = "Fetch it again"):
               text "Try again"
               proc onclick(ev: Event, n: VNode) = restart_sim()
           elif sim == nil and pedal == nil and sim_loading: text "Loading the pedal…"
-          elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
+          elif cant_run(): text CANT_RUN & ": the pedal runs the last version that could (⚠)"
 
 proc left(): VNode =
   unfold_added()
@@ -3511,7 +3530,9 @@ proc left(): VNode =
         pedal_controls()
         if n_probs > 0:
           tdiv(class = "menuwrap"):
-            button(class = "btn probs", title = "What keeps parts of this from reaching the pedal"):
+            button(class = "btn probs" & (if cant_run(): " bad" else: ""),
+                   title = (if cant_run(): CANT_RUN & ": the pedal runs the last version that could. What stops it is in red."
+                            else: "What keeps parts of this from reaching the pedal")):
               text "⚠ " & $n_probs
               proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "problems": "" else: "problems")
             if open_menu == "problems": problems_menu()
@@ -7337,10 +7358,10 @@ proc native_state(): string =
   var examples = new_j_array()
   for e in EXAMPLE_DOCS: examples.add %e[1]
   var problems = new_j_array()
-  if err_shown(): problems.add %*{"label": "The pedal can't run this yet", "text": up.error}
+  if err_shown(): problems.add %*{"label": CANT_RUN, "text": up.error, "blocks": true}
   for pr in probs:
     let (s, _) = problem_sel(pr)
-    problems.add %*{"label": (if s.t != "": sel_label(s) else: pr.what), "text": pr.text}
+    problems.add %*{"label": (if s.t != "": sel_label(s) else: pr.what), "text": pr.text, "blocks": pr.blocks}
   let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
   let ped = if pedal == nil and fw_pedal == nil: (if pedal_state == "connecting": "connecting" else: "none")
             elif pedal_state == "": "connected" else: pedal_state

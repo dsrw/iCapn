@@ -227,6 +227,7 @@ svg.lines circle{fill:var(--accent)}
 .log .lines{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:1px}
 .log .lines>div:last-child{color:var(--ink)}
 .simnote{font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
+.simnote.bad{color:var(--bad)}
 .sim canvas{width:170px;height:170px;border-radius:8px;background:#000;display:block}
 .sim canvas#screen{cursor:pointer;touch-action:none;overscroll-behavior:contain}
 .sim canvas#screen:hover{box-shadow:0 0 0 2px var(--accent)}
@@ -328,7 +329,10 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) its own size, not a line of text */
 .btn.icon svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn:disabled{opacity:.4}
-.btn.probs{color:var(--bad);border-color:var(--bad);background:none}
+.btn.probs{color:var(--dim);border-color:var(--line);background:none}
+.btn.probs.bad{color:#fff;border-color:var(--bad);background:var(--bad);font-weight:600}
+.probsmenu .item.bad{color:var(--bad)}
+.probsmenu .warn-box{margin:2px 2px 6px}
 .docname{border:0;background:none;color:var(--dim);padding:4px 6px;border-radius:6px;font-size:14px}
 .docname:hover{background:var(--raise);color:var(--ink)}
 .menuwrap{position:relative}

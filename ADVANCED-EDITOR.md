@@ -864,8 +864,15 @@ connected to leave each from the side facing the other, at the nearest point of 
   N bytes, X over the 8192 the pedal gives them": `rules/upload.nim`, the
   same on either engine; a document with a key nothing reads, opened from a
   file: the compiler's message naming where, SCHEMA-V1 §1) isn't sent: the pedal keeps
-  running the last one that could ("Runs the last version that could" under
-  its screen), and the next edit that fixes it goes.
+  running the last one that could, and the next edit that fixes it goes. It says
+  so the same way everywhere (2026-12-30): the ⚠ button solid red, the list
+  headed "This rig can't run: …" (the compiler's reason, unless a problem says it
+  plainly; "Till then the pedal runs the last version that could"), its errors
+  (`Problem.blocks`) first and in red, then under **Notes** what doesn't stop it
+  (a step with nothing picked left out, a label cut short, what the device hasn't);
+  under the pedal's screen, in red, "This rig can't run: the pedal runs the last
+  version that could (⚠)". With only notes the button is quiet (gray) and the list
+  has no heading. The app's ⚠ menu lists them in the same order, its errors red.
 - **Sending:** "Sending…" in the Pedal bar while an upload is on its way (after a
   quarter of a second, so the simulator's quick ones don't flicker), or
   "Waiting for the pedal's menus…" while someone's using them
