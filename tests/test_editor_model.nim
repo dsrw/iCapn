@@ -189,6 +189,39 @@ suite "examples":
     check d.shared(sw(10)) and not d.shared(sw(1))
     check d.control(sw(10), "fx")["label"].get_str == "PAGE"
 
+  test "a draw's controls by place (freeze_controls): the same as found one by one, the controls gone through once":
+    for f in walk_files(ROOT / "dsl/examples/*.json"):
+      let d = parse_file(f)
+      # Every place a control of the example is in, and some none is, on each page.
+      var places = @[sw(1), sw(4), sw(10), Slot(kind: "encoder"), Slot(kind: "expression", index: 1),
+                     Slot(kind: "pad", pad: "nobody/p1")]
+      for c in d{"controls"}.get_elems: places.add c.slot_of
+      let pages = d.page_ids & d.own_gear_ids.map_it(d.page_ids(it)).concat & @[""]
+      proc look(): (seq[JsonNode], seq[bool]) =
+        for s in places:
+          result[1].add d.has_control(s)
+          result[1].add d.shared(s)
+          for p in pages: result[0].add d.control(s, p)
+      let (one, one_b) = look()
+      let n = control_scans
+      freeze_controls(true)
+      let (frozen, frozen_b) = look()
+      check control_scans - n == 1
+      freeze_controls(false)
+      check frozen_b == one_b and frozen.len == one.len
+      for k in 0 ..< one.len: check system.`==`(frozen[k], one[k])
+    # Another document, or a control added, while frozen: indexed again.
+    let a = example("band-rig")
+    let b = example("clovis-comet")
+    let pad = Slot(kind: "pad", pad: "gear_5/nothing")
+    freeze_controls(true)
+    check a.control(sw(1), "main")["label"].get_str == "DRV" and b.control(sw(1)) != nil
+    check not b.has_control(pad)
+    b["controls"].add %*{"kind": "pad", "gear": "gear_5", "part": "nothing"}
+    check b.has_control(pad)
+    check a.control(sw(1), "main")["label"].get_str == "DRV"
+    freeze_controls(false)
+
 suite "gear":
   test "an option can turn on gear's toggles one at a time, its own listed first (the demo's amp list)":
     let d = example("demo-pedal")

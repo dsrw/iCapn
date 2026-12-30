@@ -7897,6 +7897,8 @@ proc render(): VNode =
   steppers.set_len 0
   drag_lists.set_len 0
   valid_sel()
+  freeze_controls(true)                        # (the document stays as it is while it's drawn)
+  defer: freeze_controls(false)
   build_html(tdiv(class = "app" & (if click_use == CLICK_PLAY: " play" else: "") & (if native_app(): " native" else: "") &
                   (if short_window(): " short" else: "") & (if picking != nil or group_edit != "": " picking" else: ""))):
     left()

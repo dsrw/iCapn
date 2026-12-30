@@ -659,7 +659,10 @@ proc ensure_pages*(d: JsonNode, owner = PEDAL_ID): JsonNode =
   if h{"pages"}.get_elems.len == 0: h["pages"] = %*[parse_json(FIRST_PAGE)]
   h["pages"]
 
-proc paged*(d: JsonNode, owner = PEDAL_ID): bool = d.pages(owner).len >= 2
+proc paged*(d: JsonNode, owner = PEDAL_ID): bool =
+  ## Two pages or more (none written down is one: `pages`, without making it).
+  let p = d.page_home(owner){"pages"}
+  p != nil and p.kind == JArray and p.len >= 2
 
 proc page_ids*(d: JsonNode, owner = PEDAL_ID): seq[string] =
   for p in d.pages(owner): result.add p{"id"}.get_str
@@ -744,25 +747,59 @@ proc dials_moving*(d: JsonNode, gid: string): seq[(string, string)] =
         result.add ("dial", c{"gear"}.get_str & "/" & c{"part"}.get_str)
         break
 
+# A draw asks for the controls in a place many times (each cell, several times over): while
+# one's under way (`freeze_controls`: nothing changes the document meanwhile) they're found in
+# an index of the controls by place, made once, not by going through them all each time.
+var
+  frozen = false
+  index_of: JsonNode              ## the controls indexed (a document's `controls`), and how many
+  index_len = -1
+  by_slot: Table[string, seq[JsonNode]]
+  control_scans* {.exportc.}: int ## the times the controls were gone through for a place (the tests')
+
+proc slot_key(s: Slot): string = s.kind & "#" & $s.index & "#" & s.pad
+
+proc freeze_controls*(on: bool) =
+  ## A draw starting (true: the document stays as it is till it's done) or done.
+  frozen = on
+  index_of = nil
+  index_len = -1
+  by_slot.clear()
+
+proc in_slot*(d: JsonNode, s: Slot): seq[JsonNode] =
+  ## The controls in a slot, on every page, in the document's order.
+  let cs = d{"controls"}
+  if cs == nil or cs.kind != JArray: return
+  if not frozen:
+    inc control_scans
+    for c in cs.elems:
+      if c.slot_of == s: result.add c
+    return
+  if not system.`==`(cs, index_of) or cs.len != index_len:
+    inc control_scans
+    by_slot.clear()
+    for c in cs.elems: by_slot.mget_or_put(c.slot_of.slot_key, @[]).add c
+    index_of = cs
+    index_len = cs.len
+  by_slot.get_or_default(s.slot_key)
+
 proc control*(d: JsonNode, s: Slot, page = ""): JsonNode =
   ## The control in a slot as it is on `page`, its owner's (with one page: the only one).
   ## nil when there's none.
   let paged = d.paged(s.owner_of)
-  for c in d{"controls"}.get_elems:
-    if c.slot_of != s: continue
+  for c in d.in_slot(s):
     if not paged or c{"page"} == nil or c["page"].get_str == page: return c
 
 proc shared*(d: JsonNode, s: Slot): bool =
   ## The same on every page (with several pages).
   if not d.paged(s.owner_of): return false
-  for c in d{"controls"}.get_elems:
-    if c.slot_of == s and c{"page"} == nil: return true
+  for c in d.in_slot(s):
+    if c{"page"} == nil: return true
 
 proc has_control*(d: JsonNode, s: Slot): bool =
   ## A control in a slot on some page (a controller's pad the pedal plays on every page,
   ## dark where it has none).
-  for c in d{"controls"}.get_elems:
-    if c.slot_of == s: return true
+  d.in_slot(s).len > 0
 
 proc pedal_wide*(c: JsonNode): bool =
   ## The pedal's encoder doing one of the pedal's own jobs (scrolling the log, the

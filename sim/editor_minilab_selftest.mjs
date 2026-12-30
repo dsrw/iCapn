@@ -3,7 +3,8 @@
 // moves the Muff's Level, its pad 2 a control (its pads on channel 10, its knobs on 1).
 // Its knobs, faders and pads are cells under the pedal; knob 1 shows the Level at the
 // value the pedal says; Play turns it (a drag up, the wheel: relative CCs to the pedal,
-// the Level following); the pedal's popup, then (after it) its text, and Pad 2's RGB
+// the Level following; a long drag a CC a move and nothing else, a draw meanwhile going through
+// the rig's controls once); the pedal's popup, then (after it) its text, and Pad 2's RGB
 // color reach the editor; a footswitch's step on the Level shows as the MiniLab's text;
 // Pad 2 pressed sends on channel 10; the gear's panel shows the pads' channel, and
 // sets it; Select opens a knob's panel, where Moving it turns adds a gear knob; a pad's
@@ -183,6 +184,20 @@ async function scenario(engine, base) {
     await ev(`__in.length = 0; __t.wheel(__t.dial('k1'), false)`);
     check('...the wheel down: one turn down (63)', await until(`__in.join() === '176,86,63'`, 3000), await ev(`__in.join()`));
     check('...66', await until(`/Muff Level 66/.test(__t.dtext('k1'))`, 5000));
+    // A turn is a CC, and nothing more: no feedback (what the pedal says back sends nothing), no upload.
+    await ev(`__in.length = 0; (() => { const el = __t.dial('k1'), r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      const o = (y) => ({ bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
+      el.dispatchEvent(new PointerEvent('pointerdown', o(y)));
+      for (let k = 1; k <= 30; k++) window.dispatchEvent(new PointerEvent('pointermove', o(y - 3 * k)));
+      window.dispatchEvent(new PointerEvent('pointerup', o(y - 90))); })(); 1`);
+    check('...dragged up 90 px a move at a time (3 px): 30 turns up, and nothing else sent', await until(`__in.join() === Array(30).fill('176,86,65').join()`, 3000) &&
+          (await sleep(1500), (await ev(`__in.join()`)) === Array(30).fill('176,86,65').join()), await ev(`__in.join()`));
+    check('...the Level 96', await until(`/Muff Level 96/.test(__t.dtext('k1'))`, 5000), await ev(`__t.dtext('k1')`));
+    // What a draw costs while a knob turns (a draw a frame): the rig's controls gone through once
+    // for every place drawn (model.nim's freeze_controls), not once for each look at a place.
+    const scans = await ev(`new Promise((done) => { const n = window.control_scans; icap_app_redraw();
+      requestAnimationFrame(() => requestAnimationFrame(() => done(window.control_scans - n))); })`);
+    check('...a draw goes through the controls once, not for every cell', typeof scans === 'number' && scans >= 1 && scans <= 4, `${scans}`);
     await ev(`__esim.switchDown(8); setTimeout(() => __esim.switchUp(8), 100); 1`);
     check('a footswitch\'s step on the Level: the MiniLab\'s text (no popup: it\'d show none)',
           await until(`${said} === 'Muff Level 100'`, 5000), await ev(said));
