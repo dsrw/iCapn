@@ -577,7 +577,7 @@ and its light again; other states' second state's steps become the press's.
   The owner's case: switch 5 is Clear / Orange / Blue, Orange and Blue naming
   groups; switch 10 is Off / On, On applying "the group COLR names", Off
   clearing it.
-- **Swap its job with** (the switch panel's Move): the job goes to another
+- **Swap with** (the switch panel's Move): the job goes to another
   switch, and that one's comes here; what names their states follows. Pages
   added or deleted, and a switch made the same on every page (or not), carry
   references to its states the same way.

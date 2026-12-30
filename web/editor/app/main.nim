@@ -5830,8 +5830,8 @@ proc switch_panel(i: int): VNode =
     if c != nil:
       h4: text "Move"
       tdiv(class = "field"):
-        text "Swap its job with"
-        choice("", swap_choices(i, pg), "Swap its job with", proc (v: string) =
+        text "Swap with"
+        choice("", swap_choices(i, pg), "Swap with", proc (v: string) =
           if v == "": return
           let to = parse_int(v)
           var ok = false
