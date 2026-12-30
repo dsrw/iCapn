@@ -13,8 +13,8 @@
   };
   const seed = window.icapRigSeed;
   if (!seed || !window.webkit || !window.webkit.messageHandlers.icapRigs) { window.icapStore = local; return; }
-  const RIG = 'icapn-rig:', INDEX = 'icapn-rigs', DRAFT = 'icapn-draft';
-  const owns = (k) => k === INDEX || k === DRAFT || k.startsWith(RIG);
+  const RIG = 'icapn-rig:', INDEX = 'icapn-rigs';
+  const owns = (k) => k === INDEX || k.startsWith(RIG);
   const rigs = new Map(Object.entries(seed.rigs || {}));
   let index = seed.index || '';
   const post = (m) => window.webkit.messageHandlers.icapRigs.postMessage(m);
@@ -23,12 +23,10 @@
     get: (k) => {
       if (!owns(k)) return local.get(k);
       if (k === INDEX) return index;
-      if (k === DRAFT) return '';
       return rigs.get(k.slice(RIG.length)) || '';
     },
     set: (k, v) => {
       if (!owns(k)) return local.set(k, v);
-      if (k === DRAFT) return;
       if (k === INDEX) { if (v !== index) { index = v; post({ op: 'index', text: v }); } return; }
       const id = k.slice(RIG.length);
       if (rigs.get(id) === v) return;

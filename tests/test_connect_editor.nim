@@ -255,10 +255,9 @@ suite "a pedal's config as a document":
   test "not a config":
     check doc_from_pedal("").error != ""
     check doc_from_pedal("zz").error != ""
-  test "a pedal's rig saved in an older format is refused, saying so":
+  test "a pedal's rig saved in another version of the format is refused, saying so":
     let parts = blob_parts(pedal_upload(new_doc("Plain")).config)
-    let old = %*{"icapn": 1, "name": "Old", "gear": {"drive": {"name": "Drive", "channel": 1, "on_off": {"cc": 20}}},
-                 "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive"}]}}]}
+    let old = %*{"icapn": 0, "name": "Old", "gear": {}, "controls": []}
     let r = doc_from_pedal(build_blob(parts[0], parts[1], parts[2], SOURCE_JSON & $old))
     check r.doc == nil
     check OLD_FORMAT in r.error

@@ -25,7 +25,6 @@ from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLIN
   pad_behavior
 
 const
-  OLD_DRAFT = "icapn-draft"         ## the one document, before there were rigs
   RIGS_KEY = "icapn-rigs"           ## {"current": id, "order": [ids, last opened first]}
   RIG_KEY = "icapn-rig:"            ## & id: a rig
   CHIPS_KEY = "icapn-chips:"        ## & rig id: its gear whose chips are opened, "id,id"
@@ -607,16 +606,6 @@ proc redo() =
   doc.keep_synced(past[^1])
   changed()
 
-proc relabel(d: JsonNode) =
-  ## Drafts from before controls lost their names: the short name is the label.
-  for c in d{"controls"}.get_elems & d{"editor"}{"kept"}.get_elems:
-    if c{"short"} != nil and c{"label"} == nil: c["label"] = c["short"]
-    c.drop "short"
-    c.drop "name"
-  if d{"display"}{"show_state"} != nil:                 # before the home screen had parts
-    d["display"]["switches"] = d["display"]["show_state"]
-    d["display"].drop "show_state"
-
 proc save_rigs() =
   storage_set(RIGS_KEY, cstring($(%*{"current": doc.rig_id, "order": rig_order})))
 
@@ -625,7 +614,7 @@ proc stored_rig(id: string): JsonNode =
   if t == "": return nil
   try:
     result = parse_json(t)
-    if result.kind != JObject or result{"icapn"}.get_int(0) != 1: result = nil
+    if version_error(result) != "": result = nil
   except: result = nil
 
 proc rig_names(): seq[string] =
@@ -635,8 +624,6 @@ proc rig_names(): seq[string] =
 
 proc show(d: JsonNode) =
   ## Open a rig: its own undo history starts empty.
-  d.relabel
-  d.upgrade                     # (forms that are gone, as they're written now)
   doc = d
   past = @[]
   future = @[]
@@ -675,7 +662,7 @@ proc first_rig(): JsonNode =
 proc add_rig(d: JsonNode, name = "") =
   ## A new rig, opened. (Its id is new even when the file it came from had one.)
   var x = d
-  if x == nil or x.kind != JObject or x{"icapn"}.get_int(0) != 1: x = parse_json(EXAMPLE_DOCS[0][2])
+  if version_error(x) != "": x = parse_json(EXAMPLE_DOCS[0][2])
   x = x.copy
   x.set_rig_id($fresh_id())
   x["name"] = %unused_name(if name != "": name else: x.rig_name, rig_names())
@@ -715,45 +702,21 @@ proc storage_changed(key: string) =
           else: "This rig was changed in another tab; it's shown as it is now.")
   redraw()
 
-const OLD_RIG_GONE = "A rig saved in an older format was removed"
-
-proc drop_old_rigs(): bool =
-  ## Rigs saved before gear had parts go (there's no converting them); true if any did.
-  var keep: seq[string]
-  for id in rig_order:
-    let d = stored_rig(id)
-    if d != nil and old_keys(d) != "":
-      storage_drop(cstring(RIG_KEY & id))
-      result = true
-    else: keep.add id
-  rig_order = keep
-
 proc start_rigs() =
-  ## The rigs as stored; the one draft from before there were rigs becomes the first.
+  ## The rigs as stored (one of another version of the format isn't read: `stored_rig`).
   let t = $storage_get(RIGS_KEY)
   if t != "":
     try:
       for x in parse_json(t){"order"}.get_elems: rig_order.add x.get_str
     except: discard           # (in the browser a bad parse is a JS error, not a CatchableError)
-  var dropped = drop_old_rigs()
   var d: JsonNode = nil
   if rig_order.len == 0:
-    let t = $storage_get(OLD_DRAFT)
-    if t != "":
-      try: d = parse_json(t)
-      except: discard
-      if d != nil and (d.kind != JObject or d{"icapn"}.get_int(0) != 1): d = nil
-      if d != nil and old_keys(d) != "":
-        d = nil
-        dropped = true
-    if d == nil:
-      let ex = $url_example()
-      for (id, _, text) in EXAMPLE_DOCS:
-        if d == nil and (id == ex or ex == "*"): d = parse_json(text)
+    let ex = $url_example()
+    for (id, _, text) in EXAMPLE_DOCS:
+      if d == nil and (id == ex or ex == "*"): d = parse_json(text)
     if d == nil: d = first_rig()              # (a new user: an empty rig, and Start a rig)
     d.set_rig_id($fresh_id())
     show(d)
-    storage_drop(OLD_DRAFT)
   else:
     while rig_order.len > 0:
       d = stored_rig(rig_order[0])
@@ -763,9 +726,6 @@ proc start_rigs() =
     else:
       if d.rig_id != rig_order[0]: d.set_rig_id(rig_order[0])
       show(d)
-  if dropped:
-    save_rigs()
-    say(OLD_RIG_GONE & ".")
 
 # --- the simulator -----------------------------------------------------------------------------
 
@@ -832,6 +792,7 @@ const PEDAL_RIG_OLD = "The pedal's rig was saved in an older format, so it can't
                     "Sending this rig replaces it."
 
 proc pedal_rig(p: JsSim): PedalRig
+proc open_text(t: string)
 proc live_take(l: Live)
 proc page_in_step()
 proc pedal_do(toggle: bool, id: string)
@@ -2878,14 +2839,7 @@ proc name_menu(): VNode =
     h6: text "File"
     button_to("Open a file…", proc () =
       open_menu = ""
-      choose_file(proc (t: cstring) =
-        try:
-          let d = parse_json($t)
-          if d{"icapn"}.get_int(0) != 1: say("That file isn't an iCap'n document.")
-          elif old_keys(d) != "": say("That rig was saved in an older format, which this editor can't open.")
-          else: add_rig(d)
-        except: say("That file isn't JSON.")
-        redraw()), "item", "Opens as a new rig")
+      choose_file(proc (t: cstring) = (open_text($t); redraw())), "item", "Opens as a new rig")
     button_to("Save as a file", proc () =
       open_menu = ""
       download(cstring(slug_file(doc.rig_name) & ".json"), cstring(doc.pretty)), "item")
@@ -7470,9 +7424,10 @@ proc open_text(t: string) =
   ## A rig from a file's text, as a new rig (Open a file).
   try:
     let d = parse_json(t)
-    if d{"icapn"}.get_int(0) != 1: say("That file isn't an iCap'n document.")
-    elif old_keys(d) != "": say("That rig was saved in an older format, which this editor can't open.")
-    else: add_rig(d)
+    let bad = version_error(d)
+    if bad == "": add_rig(d)
+    elif OLD_FORMAT in bad: say("That rig was saved in another version of the format, which this editor can't open.")
+    else: say("That file isn't an iCap'n document.")
   except: say("That file isn't JSON.")
 
 proc icap_app_do(action, arg: cstring) {.exportc.} =

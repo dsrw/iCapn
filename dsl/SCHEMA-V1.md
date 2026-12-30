@@ -1002,6 +1002,14 @@ states each applying a group), and lists and knobs on gear that send nothing
 it now. A toggle with no CC stays (the pedal's CC "disabled"), as do a list
 sending a CC per option and a toggle's own messages.
 
+Decided 2026-12-30: no document is converted before v1. A document is read
+only when its `"icapn"` is this version's (1); one of another version is
+refused with one message, "saved in another version of the format" (the
+lowering, `split`, `merge`, and the editor, which opens no such file and
+skips such a stored rig). The old forms above aren't looked for any more: a
+document saying `"icapn": 1` with one is refused as any unknown key or step
+is, and the bump of `"icapn"` is what marks a format change.
+
 ## 11. The coverage gate
 
 `python3 dsl/v1/gate.py <dsl/fm> [--runs 'runs/*/*.json']`, with `<dsl/fm>`

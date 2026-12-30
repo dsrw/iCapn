@@ -1819,9 +1819,8 @@ proc lower*(doc: JsonNode, every: JsonNode = nil): JsonNode =
     fail("a value of the wrong kind (" & e.msg & "): a list where a list goes, an object where an object goes")
 
 proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
-  if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
-  let old = old_keys(doc)
-  if old != "": fail(OLD_FORMAT & " (" & old & ")")
+  let bad = version_error(doc)
+  if bad != "": fail(bad)
   check_document(doc)
   var l = Lowering(doc: doc, every: every, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc),
                    hold_ms: doc{"hold_ms"}.get_int(DEFAULT_HOLD_MS))

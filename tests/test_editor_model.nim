@@ -1853,14 +1853,6 @@ suite "Send MIDI steps":
     c.steps[1]["midi"] = %[]
     check d.problems.any_it(it.text == "Step 2 sends nothing.")
 
-  test "a rig kept from before: a toggle's messages become Send MIDI steps":
-    var d = fx()
-    d["gear"]["fx"]["toggles"][0]["send_on"] = %*[{"pc": 4}]
-    d.upgrade
-    check d["gear"]["fx"]["toggles"][0]{"send_on"} == nil
-    check d.doc_steps("do_on:fx/rotary") == %*[{"op": "send", "midi": [{"pc": 4}]}]
-    check pedal_upload(d).error == ""
-
 suite "If with Else ifs":
   proc fx(): JsonNode =
     result = new_doc()

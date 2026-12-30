@@ -779,9 +779,7 @@ suite "radio settings":
     check found
 
 suite "encoder scrolls setting":
-  test "legacy bool loads; new key round-trips":
-    check load_system("""{"encoder_sets_brightness": false}""").encoder_use == EU_MIDI
-    check load_system("""{"encoder_sets_brightness": true}""").encoder_use == EU_BRIGHTNESS
+  test "the setting round-trips":
     var s = default_system()
     s.encoder_use = EU_LOG
     check load_system(system_to_json(s)).encoder_use == EU_LOG
@@ -875,9 +873,7 @@ suite "log MIDI setting":
     check STD10.din_shares_radio
     check not DIY_DEMO.din_shares_radio
 
-  test "legacy show_event_log=false loads as none; new key round-trips":
-    check load_system("""{"show_event_log": false}""").log_midi == LM_NONE
-    check load_system("""{"show_event_log": true}""").log_midi == LM_BOTH
+  test "the MIDI log setting round-trips":
     var s = default_system()
     s.log_midi = LM_IN
     check load_system(system_to_json(s)).log_midi == LM_IN

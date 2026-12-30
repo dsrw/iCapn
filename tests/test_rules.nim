@@ -1409,27 +1409,6 @@ suite "documents":
     bad["gear"]["amp"]["toggles"][0]["send_on"] = %*[{"pc": 3}]
     check "`send_on`, which is gone" in refusal(bad)
 
-  test "a document from before Send MIDI and If's Else if reads as it's written now":
-    var old = %*{"icapn": 1,
-      "gear": {"amp": {"channel": 2, "toggles": [{"id": "on", "cc": 21,
-                 "send_on": [{"pc": 5}, {"cc": 7, "value": 1, "channel": 5}], "send_off": [{"pc": 6}],
-                 "do_off": [{"op": "pick", "gear": "amp", "part": "l", "option": "y"}]}],
-                       "lists": [{"id": "l", "options": [{"id": "x", "send": [{"cc": 1}]}, {"id": "y", "send": [{"cc": 2}]}]}]}},
-      "controls": [{"kind": "switch", "index": 1, "on": {"press": [
-        {"op": "match", "value": {"option": "amp", "part": "l"},
-         "cases": {"x": [{"op": "toggle", "gear": "amp", "part": "on"}], "y": []},
-         "else": [{"op": "pick", "gear": "amp", "part": "l", "option": "x"}]}]}}]}
-    upgrade(old)
-    let t = old["gear"]["amp"]["toggles"][0]
-    check t{"send_on"} == nil and t["do_on"] == %*[{"op": "send", "midi": [{"pc": 5}]},
-                                                   {"op": "send", "midi": [{"cc": 7, "value": 1}], "channel": 5}]
-    check t["do_off"] == %*[{"op": "send", "midi": [{"pc": 6}]}, {"op": "pick", "gear": "amp", "part": "l", "option": "y"}]
-    check old["controls"][0]["on"]["press"][0] == %*{"op": "if", "cond": {"eq": [{"option": "amp", "part": "l"}, "x"]},
-      "then": [{"op": "toggle", "gear": "amp", "part": "on"}],
-      "else": [{"op": "if", "cond": {"eq": [{"option": "amp", "part": "l"}, "y"]}, "then": [],
-                "else": [{"op": "pick", "gear": "amp", "part": "l", "option": "x"}]}]}
-    check refusal(old) == ""
-
   test "records say nothing of where they send; an old record's `output` is ignored":
     var doc = rig()
     doc["controls"][1]["on"]["press"].elems.set_len(1)     # switch 3 toggles the boost alone
@@ -1528,22 +1507,23 @@ suite "documents":
     for _, g in doc["gear"].pairs: check g["toggles"][0]["id"].get_str == "on"
     check doc["controls"][0]["states"][1]["do"][0]["part"].get_str == "on"
 
-  test "old documents and the pedal's own names are refused, saying why":
-    let old = %*{"icapn": 1, "gear": {"drive": {"channel": 1, "on_off": {"cc": 20}}},
-                 "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive"}]}}]}
-    check old_keys(old) == "gear 'drive' has `on_off`"
-    try:
-      discard lower(old)
-      check false
-    except LowerError as e: check OLD_FORMAT in e.msg
-    check old_keys(%*{"icapn": 1, "state": []}) != ""
-    check old_keys(%*{"icapn": 1, "controls": [{"on": {"press": [{"op": "set", "target": "x", "value": 1}]}}]}) != ""
-    check old_keys(%*{"icapn": 1, "controls": [{"light": {"when": {"on": "drive"}}}]}) != ""
-    check old_keys(rig()) == ""
-    try:
-      discard merge($base_controls(), old)
-      check false
-    except ValueError as e: check OLD_FORMAT in e.msg
+  test "a document of another version, and the pedal's own names, are refused, saying why":
+    for v in [%0, %2, %"1"]:
+      var old = rig()
+      old["icapn"] = v
+      check OLD_FORMAT in version_error(old)
+      try:
+        discard lower(old)
+        check false
+      except LowerError as e: check OLD_FORMAT in e.msg
+      try:
+        discard merge($base_controls(), old)
+        check false
+      except ValueError as e: check OLD_FORMAT in e.msg
+    var none = rig()
+    none.delete "icapn"
+    check "not an iCap'n document" in version_error(none)
+    check version_error(rig()) == ""
     var mine = rig()
     mine["gear"]["pedal"] = %*{"name": "Pedal", "channel": 1, "toggles": [{"id": "on", "cc": 30}]}
     expect LowerError: discard lower(mine)                       # `pedal.page` is the pedal's
@@ -2302,7 +2282,6 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
   test "every gear but the Pedal has a channel; the Pedal's own send nothing and aren't its built-in ones":
     var d = paged()
     d["gear"]["flags"] = %*{"toggles": [{"id": "armed"}]}         # a Memory, as it was
-    check old_keys(d) != ""
     expect LowerError: discard lower(d)
     for bad in [%*{"channel": 1, "toggles": [{"id": "armed"}]},
                 %*{"toggles": [{"id": "armed", "cc": 20}]},
@@ -2322,18 +2301,14 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
     check "pedal.armed" in ids and "pedal.n" in ids and "pedal.page" in ids
     check "pedal.brightness" notin ids and "pedal.power" notin ids
 
-  test "the old forms are refused as an older format":
+  test "the old forms are refused":
     for n in [%*{"op": "page", "to": "next"}, %*{"op": "set", "pedal": "brightness", "value": 0},
               %*{"op": "if", "cond": {"pedal": "power"}, "then": []},
               %*{"op": "if", "cond": {"on_page": "a"}, "then": []},
               %*{"op": "match", "value": {"page": true}, "cases": {}}]:
       var d = paged()
       d["controls"][0]["on"] = %*{"press": [n]}
-      check old_keys(d) != ""
-      try:
-        discard lower(d)
-        check false
-      except LowerError as e: check OLD_FORMAT in e.msg
+      expect LowerError: discard lower(d)
 
 suite "chosen steps: what choosing an option does, stored once":
   proc runtime_of(doc: JsonNode): (Runtime, Symbols, seq[uint8]) =
