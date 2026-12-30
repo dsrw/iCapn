@@ -18,7 +18,7 @@ if(EXISTS "${Imports}")
 
   # Nim-generated C (produced by build_pico.sh into <build>/nimcache).
   file(GLOB NimSources ${CMAKE_BINARY_DIR}/nimcache/*.c)
-  set_source_files_properties(${NimSources} PROPERTIES COMPILE_OPTIONS "-w")
+  set_source_files_properties(${NimSources} PROPERTIES COMPILE_OPTIONS "-w;-flto")
 
   # Vendored LVGL 8.3.11 (SPEC §14) — only built when useLvgl is defined on the
   # Nim side. We compile the whole src/ tree (unused widgets/fonts gate out via
@@ -26,7 +26,7 @@ if(EXISTS "${Imports}")
   set(LVGL_DIR ${CMAKE_CURRENT_LIST_DIR}/../vendor/lvgl)
   set(LV_CONF_DIR ${CMAKE_CURRENT_LIST_DIR}/../vendor)
   file(GLOB_RECURSE LvglSources ${LVGL_DIR}/src/*.c)
-  set_source_files_properties(${LvglSources} PROPERTIES COMPILE_OPTIONS "-w")
+  set_source_files_properties(${LvglSources} PROPERTIES COMPILE_OPTIONS "-w;-flto")
 
   # The flash map (SYSEX-DFU.md, src/icaptain/dfu/layout.nim): boot2 and the
   # bootloader in the first 64 KB, then two slots of ICAP_SLOT_KB, each holding
@@ -67,7 +67,7 @@ if(EXISTS "${Imports}")
   set(HotSdk                       # the panel's SPI, the timer, malloc, USB's FIFOs
     ${SDK}/hardware_spi/spi.c ${SDK}/hardware_timer/timer.c ${SDK}/pico_malloc/malloc.c
     ${PICO_SDK_PATH}/lib/tinyusb/src/common/tusb_fifo.c)
-  set_source_files_properties(${HotNim} ${HotLvgl} PROPERTIES COMPILE_OPTIONS "-w;-O3")
+  set_source_files_properties(${HotNim} ${HotLvgl} PROPERTIES COMPILE_OPTIONS "-w;-O3;-flto")
   set_source_files_properties(${HotSdk} PROPERTIES COMPILE_OPTIONS "-O3")
   # Nim's runtime writes its panics and echoes to stderr with fwrite/fflush, which bring in
   # newlib's stdio (7.7 KB). Nothing reads it on the pedal: icap_stdio.c has stubs in their place.
@@ -92,6 +92,12 @@ if(EXISTS "${Imports}")
     )
 
     target_compile_options(${name} PRIVATE -Os)      # for size; the hot files above keep -O3
+    # Link-time optimization: the Nim and LVGL sources are compiled -flto (above), and
+    # optimized across modules at the link, for size (the hot files keep their -O3: GCC
+    # carries each function's level through). Not the SDK's sources: LTO there breaks its
+    # --wrap of puts and the like. -flto=auto: the link's LTO jobs in parallel; -w: Nim's C
+    # warns at the link as its files would (they're compiled -w), false positives.
+    target_link_options(${name} PRIVATE -flto=auto -Os -w)
 
     # LVGL finds our lv_conf.h via LV_CONF_INCLUDE_SIMPLE on the include path.
     target_compile_definitions(${name} PUBLIC LV_CONF_INCLUDE_SIMPLE)

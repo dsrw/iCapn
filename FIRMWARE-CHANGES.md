@@ -1994,3 +1994,13 @@ toe (11) and the boot message (31).
      the USB host's one `snprintf` is done by hand (7.7 KB).
    Link-time optimization (17.6 KB more) waits for a dual-core run and the real pedal (TODO.md).
 
+102. **Link-time optimization** (the owner, 2026-12-29: "commit lto"). The Nim and LVGL sources are
+   compiled `-flto` and optimized across files at the link (`-flto=auto -Os`; the hot files keep their
+   `-O3`), not the SDK's (LTO there breaks its `--wrap` of `puts` and the like). The app is 554,444 B:
+   98 KB to spare, 17.9 KB less than 101's, and about 5 to 7% fewer instructions on both cores
+   (`emu_bench`). The code the cores share keeps its barriers: its rings and seqlocks are volatile with
+   full fences, the config mailbox the SDK's spin lock, the flags volatile; inlined, each copy keeps
+   its `dmb`. Checked on the emulator (every selftest, dual-core, as the build without) and on the
+   owner's pedal (16 minutes of CC and PITCH floods, screens cycled, uploads and saved rigs under
+   load: no fault, no reply missed); the owner's own check by hand is still to come.
+

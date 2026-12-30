@@ -3,18 +3,6 @@
 Larger items still to do. Small gaps in finished work are listed in the docs
 for that work (e.g. `OVERNIGHT.md`, `CLAUDE.md`).
 
-## Flash: link-time optimization (later)
-
-17.6 KB more off the app (measured 2026-12-29, after FIRMWARE-CHANGES 101's 75 KB):
-`-flto` on the Nim and LVGL sources and `-flto -Os` at the link. Not the SDK's
-sources: LTO there breaks the SDK's `--wrap` of `puts` and the like. GCC keeps the
-per-file `-O3` (`csource/CMakeLists.txt`'s hot files) through LTO. It passed the
-pages, live state, saved rigs, tuner and MiniLab selftests on the emulator, and
-`emu_bench`'s MIDI counts matched, with about 6% fewer instructions. Before it ships: inlining across modules
-can reorder accesses to memory the two cores share, where a call used to be a
-barrier, so it needs every selftest dual-core (the default) and a session on the
-real pedal.
-
 ## Labels and the feedback area
 
 - Switch labels on the main screen show only 4 characters, so programs need
