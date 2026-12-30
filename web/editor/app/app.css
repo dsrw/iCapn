@@ -6,17 +6,18 @@
      (not IR_Black's); the pedal and a controller the sidebar's purple.
      Light: IR_White, the same family on paper. The page a lilac-tinted white (IR_Black's purple washed out),
      what's on it (cards, buttons, the right side) white with purple-gray edges, the ink a purple-black; the
-     selection's purple a lavender wash; the green deepened for text and edges (#357408: IR_Black's hue,
-     AA on white and on the lavender), its neon kept as a fill under dark text (--accent-fill); crimson a
-     shade deeper. The pedal and a controller stay dark hardware, lighter than at night (--metal*), drawn
+     selection's purple a lavender wash; the green deepened for what's selected or linked and for text
+     (#357408: AA), its neon under the mouse and as a fill under dark text (--accent-fill); crimson a
+     shade deeper. The pedal and a controller stay dark hardware, dark mode's raised purple (--metal*), drawn
      with the neon (.pedal>*). The bar along the top is the page's, as at night. */
   --bg:light-dark(#f7f4fa,#000000);--panel:light-dark(#ffffff,#14031d);--raise:light-dark(#f1ecf6,#200b2e);
   --line:light-dark(#cdc2db,#34204a);--field-line:light-dark(#9486a8,#34204a);--band:light-dark(#efeaf5,#0a0210);--ink:light-dark(#1e1228,#ededed);--dim:light-dark(#635a70,#a39cab);
   --on-bg:light-dark(#1e1228,#ededed);--on-bg-dim:light-dark(#635a70,#a39cab);   /* text right on the page */
-  --accent:light-dark(#357408,#a8ff60);--accent-fill:#a8ff60;--accent-soft:light-dark(#ece0f6,#350052);--blue:light-dark(#2a6cc4,#96cbfe);
+  --accent:light-dark(#357408,#a8ff60);--accent-ink:var(--accent);--accent-fill:#a8ff60;   /* by day the green deepened for what's selected or linked and green text; the neon a fill and under the mouse */
+  --accent-soft:light-dark(#ece0f6,#350052);--blue:light-dark(#2a6cc4,#96cbfe);
   --bad:light-dark(#c0113a,#dc143c);--bad-deep:light-dark(#fde8ed,#4a0716);--good:light-dark(#357408,#a8ff60);
-  --metal:light-dark(#423850,#14031d);--metal-line:light-dark(#5d5169,#34204a);--metal-ink:light-dark(#ece6f2,#ddd6e3);
-  --metal-sel:light-dark(#574c68,#2b2f35);--metal-dim:light-dark(#aaa3b5,#8b9098);   /* (under what's selected in a drawing; its small print) */
+  --metal:light-dark(#200b2e,#14031d);--metal-line:light-dark(#3c2450,#34204a);--metal-ink:light-dark(#ece6f2,#ddd6e3);
+  --metal-sel:light-dark(#34204a,#2b2f35);--metal-dim:light-dark(#aaa3b5,#8b9098);   /* (under what's selected in a drawing; its small print) */
   --hover:light-dark(#f1ecf6,rgba(127,127,127,.12))}
 /* In the drawings (the pedal, a controller), the night's green and selection: hardware, lit as it is
    (on their children: their own ring on the page takes the page's) */
@@ -33,7 +34,7 @@ button{cursor:pointer}
 #left button{-webkit-tap-highlight-color:transparent}  /* a tap plays (Play): no flash like a selection */
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 html.mouse :focus-visible:not(input,textarea,select,[contenteditable]){outline:none}  /* see mouse_focus */
-a{color:var(--accent);text-decoration:none;cursor:pointer}
+a{color:var(--accent-ink);text-decoration:none;cursor:pointer}
 a:hover{text-decoration:underline}
 .mono{font-family:"IBM Plex Mono",monospace}
 
@@ -55,7 +56,7 @@ a:hover{text-decoration:underline}
   /* (its button where the left's bar has its own: the same padding, so one is over the other) */
   .panelhead{display:flex;align-items:center;gap:10px;padding:12px 20px 8px;border-bottom:1px solid var(--line)}
 }
-.btn.icon.panelbtn.on{border-color:var(--accent);color:var(--accent)}
+.btn.icon.panelbtn.on{border-color:var(--accent);color:var(--accent-ink)}
 
 /* ---- left: inventory + picker ---- */
 .left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:0;padding:12px 20px 20px;container-type:inline-size}
@@ -103,7 +104,7 @@ a:hover{text-decoration:underline}
 .btn:hover{border-color:var(--dim)}
 .btn.primary{background:var(--accent-fill);border-color:var(--accent);color:#1a0019;font-weight:600}
 .btn.danger{color:var(--bad);background:none}
-.btn.link{background:none;border:0;color:var(--accent);padding:3px 4px}
+.btn.link{background:none;border:0;color:var(--accent-ink);padding:3px 4px}
 .sec h6{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
 .pills,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px 5px 10px;min-height:32px;color:var(--ink)}
@@ -145,7 +146,7 @@ a:hover{text-decoration:underline}
 .member{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent);background:var(--accent-soft)!important}
 .target.current{border-style:solid!important;background:var(--accent-fill)!important;color:#1a0019;position:relative}
 .target.current small,.target.current .ic{color:#1a0019}
-.target.current::after{content:"now";position:absolute;top:-8px;right:8px;font:600 10px Jost,sans-serif;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px;line-height:15px}
+.target.current::after{content:"now";position:absolute;top:-8px;right:8px;font:600 10px Jost,sans-serif;background:var(--panel);color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:0 5px;line-height:15px}
 .sw.target{border:1px dashed var(--accent)}.sw.target.current{background:var(--accent-fill)!important}
 .sw.target,.encctl.target,.exp.target{color:light-dark(#1a0019,var(--metal-ink))}   /* on the lavender (light mode), the pedal's light gray vanishes */
 .sw.target .all,.encctl.target small,.exp.target small{color:inherit}
@@ -165,7 +166,11 @@ a:hover{text-decoration:underline}
 .scr{justify-self:center;align-self:center;width:100%;max-width:150px;padding:6px;border:1px dashed transparent;border-radius:9px;cursor:pointer;position:relative}
 .scr canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57}
 .scr .lcdnote{aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#8b9098;padding:4px}
-.scr:hover canvas,.scr.sel canvas,.scr.sel .lcdnote{box-shadow:0 0 0 3px #16181b,0 0 0 4px var(--accent)}   /* (selected: its panel, Screen) */
+.scr:hover:not(.sel) canvas{box-shadow:0 0 0 3px #16181b,0 0 0 4px var(--accent-fill)}
+/* Anything a click takes (a control, gear, a group, a page) gets a thin outline under the mouse, as the
+   screen does; selected, the thick one (.sel). Picking, the targets have their own (.target:hover) */
+.app:not(.picking) #left :is(.sw,.encctl,.exp,.dialc,.padc,.chip,.pill,.ptab):not(.sel):not(.target):hover{border-color:var(--accent-fill)}
+.scr.sel{border-style:solid}   /* selected (its panel, Screen): the one outline every selected thing has (.sel), solid */
 .ctlrow .scr{width:clamp(48px,16cqw,96px)}
 .sws.hw .encctl{flex-direction:column;gap:3px;max-width:100%;justify-self:center;text-align:center;padding:4px 2px;min-width:0}
 .sws.hw .enct{align-items:center;max-width:100%}
@@ -188,7 +193,7 @@ a:hover{text-decoration:underline}
 .ptab.add{background:none;border-style:dashed}
 .ptab .pedit{margin-left:6px;padding:0 2px;font-weight:400;opacity:.75;display:none}
 .ptab.on .pedit,.ptab:hover .pedit,.ptab.sel .pedit{display:inline}
-.ptab .pedit:hover{opacity:1;color:var(--accent)}
+.ptab .pedit:hover{opacity:1;color:var(--accent-ink)}
 /* the pedal's own screen, small: what its status line says */
 .sw .all{font:600 8px Jost,sans-serif;letter-spacing:.04em;color:var(--metal-dim);margin-top:-3px}
 .sws{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:8px 4px}
@@ -306,7 +311,7 @@ h4{margin:8px 0 -4px;font-size:13px}
 .cond{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .lit-when{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
 .pickbtn{min-height:32px;border:1px solid var(--accent);background:none;color:var(--ink);border-radius:6px;padding:3px 10px;font-weight:600}
-.pickbtn.empty{border-style:dashed;color:var(--accent);font-weight:400}
+.pickbtn.empty{border-style:dashed;color:var(--accent-ink);font-weight:400}
 .pickbtn.active{background:var(--accent-fill);color:#1a0019}
 .x{border:0;background:none;color:var(--dim);width:28px;height:28px;border-radius:6px;margin-left:auto}
 .x:hover{background:var(--raise);color:var(--bad)}
@@ -423,7 +428,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 #left [data-t]{cursor:default}
 .app.play #left [data-t]{cursor:pointer}
 .btn.small{font-size:12px;padding:2px 8px;min-height:24px}
-.btn.small.on{border-color:var(--accent);color:var(--accent)}
+.btn.small.on{border-color:var(--accent);color:var(--accent-ink)}
 .palette{display:flex;flex-direction:column;gap:4px}
 .prow{display:flex;align-items:center;gap:8px}
 .prow .pnum{width:2.2em;text-align:right;font:12px "IBM Plex Mono",monospace;color:var(--dim)}
@@ -451,7 +456,7 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .klrow{display:flex;gap:4px}
 .klsw{flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--dim);overflow:hidden;white-space:nowrap}
 .klsw.arrow{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.klsw.knob{border-color:var(--accent);color:var(--accent)}
+.klsw.knob{border-color:var(--accent);color:var(--accent-ink)}
 .klsw.held{border:1px dashed var(--accent);color:var(--ink)}
 /* Drag to reorder (drag.js draws it): gear, groups, page tabs, and steps by their grip. */
 [data-drag]:not([data-drag="step"]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -528,7 +533,7 @@ table.t td.s{width:3.4em}
 table.t.kinds>tbody.kindrow>tr>td{vertical-align:middle}
 table.t.kinds>tbody.kindrow+tbody.kindrow>tr:first-child>td{border-top:1px solid var(--line);padding-top:4px}
 table.t.kinds .btn.more{min-width:30px;white-space:nowrap}
-table.t.kinds .btn.more.on{border-color:var(--accent);color:var(--accent)}
+table.t.kinds .btn.more.on{border-color:var(--accent);color:var(--accent-ink)}
 table.t.kinds .btn.more:disabled{opacity:1;cursor:default}
 table.t.kinds tr.more>td{padding:2px 0 8px 10px}
 table.t.kinds .extras{border-left:2px solid var(--line);padding-left:10px;display:flex;flex-direction:column;gap:6px}
@@ -606,7 +611,7 @@ html.panel-doc .panelhead{display:none}
 .labenc.dialc{flex-direction:row;cursor:ns-resize;padding:3px 4px}
 .labenc.dialc.unset .encknob{opacity:.45;border-style:dashed}
 /* a cell the same as a pedal control: a small link mark, what it's the same as, top right */
-.samemark{position:absolute;top:1px;right:2px;font:600 7.5px/1 "IBM Plex Mono",monospace;color:var(--accent);
+.samemark{position:absolute;top:1px;right:2px;font:600 7.5px/1 "IBM Plex Mono",monospace;color:var(--accent-ink);
   background:rgba(20,22,25,.85);border-radius:3px;padding:1px 3px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 /* knobs: two rows of four; a knob as the pedal's encoder, its pointer where it is, on a scale filled to it */
 .labtop .dialcells{flex:1 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 6px;align-content:start}
@@ -697,7 +702,7 @@ html.panel-doc .panelhead{display:none}
   cursor:pointer;user-select:none;-webkit-user-select:none}
 /* hovered: the wash a pick's targets get (--accent-soft), lighter, its caret and title the accent */
 .bandhead:hover{background:color-mix(in srgb,var(--accent-soft) 65%,transparent)}
-.bandhead:hover h6,.bandhead:hover .fold{color:var(--accent)}
+.bandhead:hover h6,.bandhead:hover .fold{color:var(--accent-ink)}
 .bandhead:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .bandhead h6,.sec .bandhead h6{margin:0}
 .bandhead .fold{width:16px;margin-left:-4px;text-align:center;color:var(--dim);font-size:20px;line-height:1;transition:transform .12s}
@@ -720,7 +725,7 @@ html.panel-doc .panelhead{display:none}
 .fromlist p.notes{font-size:12.5px;line-height:1.45;color:var(--dim);margin:0 0 8px}
 .fromlist .row{display:flex;flex-wrap:wrap;gap:6px}
 .fromlist p.hint{margin:0}
-.fromlist a.find{cursor:pointer;color:var(--accent)}
+.fromlist a.find{cursor:pointer;color:var(--accent-ink)}
 .dialog.change{max-width:520px;max-height:min(80vh,720px);overflow:auto}
 .dialog .choices.row{flex-direction:row;justify-content:flex-end;gap:8px;margin-top:6px}
 .dialog ul.unpicked{margin:-8px 0 14px;padding-left:18px;font-size:13px;color:var(--dim)}
@@ -747,10 +752,10 @@ html.panel-doc .panelhead{display:none}
 .shorttabs .tab{flex:none;border:0;background:none;padding:4px 10px;border-radius:6px;font:600 11px Jost,sans-serif;letter-spacing:.08em;
   text-transform:uppercase;color:var(--dim);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
 .shorttabs .tab:hover{color:var(--ink);background:var(--raise)}
-.shorttabs .tab.on{background:var(--accent-soft);color:var(--accent)}
+.shorttabs .tab.on{background:var(--accent-soft);color:var(--accent-ink)}
 /* picking: the tab shown solid (as what's "now"), those with something to pick washed and dashed (as
    the targets on the left), the rest dimmed */
-.shorttabs .tab.offers{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent);padding:3px 9px}
+.shorttabs .tab.offers{background:var(--accent-soft);color:var(--accent-ink);border:1px dashed var(--accent);padding:3px 9px}
 .shorttabs .tab.on.offers,.shorttabs .tab.on.none{background:var(--accent-fill);color:#1a0019;border:1px solid var(--accent);padding:3px 9px}
 .shorttabs .tab.none:not(.on){opacity:.45}
 .app.short .bar>.banner{margin:2px -12px -4px;padding:5px 12px;font-size:12px}

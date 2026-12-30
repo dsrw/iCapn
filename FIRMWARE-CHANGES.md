@@ -2186,3 +2186,13 @@ toe (11) and the boot message (31).
    and a step, closed by a click of the encoder, its hold and the switch) and
    `sim/editor_onemode_selftest.mjs` (Screen's Tuner, a step added). The app is 264 B bigger
    (541228 B, now 541492 B of the 589824 B slot).
+
+112. **The screen in the owner's IR_Black, its text in Jost** (the owner, 2026-12-30: the editor and
+   the pedal after their VS Code theme; "Toggles on the pedal should use the ir_black neon green").
+   `ui/render.nim` and `ui/scene.nim`: the grays a little purple (the header `#1e0b2b`), a purple
+   (`#7b1fa8`) under white text for what's selected, IR_Black's neon green (`#a8ff60`) for rings,
+   arcs, a toggle on, the battery good and in tune, crimson (`#dc143c`) for warnings. The fonts
+   (`csource/icap_font_*.c`, now `jost_*`) are Jost Medium and Bold with FontAwesome's symbols,
+   made by `tools/make_fonts.sh` (was LVGL's Montserrat); the bold 28 and 40 compressed as before.
+   No format change. Tests: `sim/tuner_selftest.mjs` and `sim/usb_role_selftest.mjs` look for the
+   new colors. The app is about 6 KB smaller than with Montserrat (534948 B before the tuner's steps).
