@@ -232,11 +232,11 @@ proc light(b: var Builder, cfg: Config, k, i: int) =
   ## Pushes its color now (`palette.look`).
   let s = cfg.on_page(k, i)
   let pal = cfg.palette
-  let lit = pal.look(s.lit_shade)
-  let unlit = pal.look(s.unlit_shade(cfg.system.unlit_level))
+  let lit = pal.look(s.on_shade)
+  let off = pal.look(s.off_shade(cfg.system.off_level))
   template pick(b: var Builder) =
-    # (the condition on the stack: unlit, else lit)
-    b.op(OP_MAP_WIDE, 2, (unlit shr 16) and 0xFFFF, unlit and 0xFFFF, (lit shr 16) and 0xFFFF, lit and 0xFFFF)
+    # (the condition on the stack: off, else lit)
+    b.op(OP_MAP_WIDE, 2, (off shr 16) and 0xFFFF, off and 0xFFFF, (lit shr 16) and 0xFFFF, lit and 0xFFFF)
   case s.send_mode
   of SEND_PAD:
     b.op(OP_PUSH, -2); b.op(OP_GET, b.pad_mem[i]); b.op(OP_SUB)   # (`pad.pad_code`)

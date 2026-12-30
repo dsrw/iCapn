@@ -279,7 +279,7 @@ async function scenario(engine, base) {
     // An edit here reaches the pedal: the home screen's switches (a rig setting).
     const fp0 = await ev(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint)`);
     await ev(`window.__sendingSeen = false; window.__sendingLook = setInterval(() => { if (document.querySelector('.sending')) __sendingSeen = true; }, 10); 1`);
-    await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Switches'); l.querySelector('input').click(); return 1; })()`);
+    await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Footswitches'); l.querySelector('input').click(); return 1; })()`);
     const moved = await until(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint !== ${JSON.stringify(fp0)})`, 30000);
     check('an edit here goes to the pedal', moved);
     check('..."Sending…" while it goes, then not', await ev(`__sendingSeen`) && await until(`!document.querySelector('.sending')`, 5000));

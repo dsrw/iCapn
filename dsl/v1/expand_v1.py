@@ -17,10 +17,10 @@ LOOPER_STATES = ["empty", "recording", "playing", "overdubbing", "stopped"]
 # (The model's fills, outside the repo, spell it "colour": read as written.)
 # Color words the model writes -> default palette numbers (models/config.nim default_palette):
 # 1..8 red, orange, yellow, green, teal, blue, purple, white. A palette color is a hue at full
-# brightness; "dim" is the same color at the rig's unlit brightness (10% by default).
+# brightness; "dim" is the same color at the rig's off brightness (10% by default).
 HUES = {"red": 1, "orange": 2, "amber": 2, "brown": 2, "yellow": 3, "dark_yellow": 3,
         "green": 4, "cyan": 5, "blue": 6, "purple": 7, "pink": 7, "white": 8, "gray": 8, "grey": 8}
-UNLIT = 10
+OFF_LEVEL = 10
 
 
 def col(name, dim=False):
@@ -30,11 +30,11 @@ def col(name, dim=False):
     if name in ("off", "dark", "black", "none"):
         return "off"
     n = HUES.get(name, 8)
-    return {"color": n, "level": UNLIT} if dim else n
+    return {"color": n, "level": OFF_LEVEL} if dim else n
 
 
 def lit(color, **kw):
-    """A light lit while something holds: the color, unlit the same at the rig's brightness."""
+    """A light lit while something holds: the color, off the same at the rig's brightness."""
     c = col(color)
     return "off" if c == "off" else {**kw, "color": c}
 

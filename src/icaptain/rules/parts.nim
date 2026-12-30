@@ -128,11 +128,11 @@ proc same_as*(c: JsonNode): JsonNode =
   else: nil
 
 proc same_text*(t: JsonNode): string =
-  ## What `same_as` names, as the pedal calls it: "Footswitch 3", "Expression 1", "the encoder",
+  ## What `same_as` names, as the pedal calls it: "Footswitch 3", "Expression pedal 1", "the encoder",
   ## "pad lab/p5", "dial lab/k2".
   case t{"kind"}.get_str
   of "switch": "Footswitch " & $t{"index"}.get_int(0)
-  of "expression": "Expression " & $t{"index"}.get_int(0)
+  of "expression": "Expression pedal " & $t{"index"}.get_int(0)
   of "encoder": (if t{"gear"} == nil: "the encoder" else: "encoder " & t{"gear"}.get_str & "/" & t{"part"}.get_str)
   of "pad", "dial", "fader": t{"kind"}.get_str & " " & t{"gear"}.get_str & "/" & t{"part"}.get_str
   else: "?"
@@ -165,17 +165,17 @@ proc is_states_id*(id: string): bool =
 proc has_states*(c: JsonNode): bool = c{"states"}.get_elems.len > 0
   ## A control with states: a list on the Pedal its press steps through.
 
-proc state_unlit*(x: JsonNode): bool =
-  ## A state its switch shows unlit: dark, dim, or below full brightness.
+proc state_shown_off*(x: JsonNode): bool =
+  ## A state its switch shows off: dark, dim, or below full brightness.
   x{"color"}.get_int(0) <= 0 or x{"dim"}.get_bool(false) or x{"level"}.get_int(100) < 100
 
-proc unlit_state*(c: JsonNode): int =
-  ## The one state of a control shown unlit (-1: none, or more than one).
+proc off_state*(c: JsonNode): int =
+  ## The one state of a control shown off (-1: none, or more than one).
   ## Of two states both lit at their own brightness, the dimmer.
   result = -1
   let st = c{"states"}.get_elems
   for k, x in st:
-    if x.state_unlit:
+    if x.state_shown_off:
       if result >= 0: return -1
       result = k
   if result < 0 and st.len == 2 and st[0]{"color"}.get_int(0) > 0 and st[1]{"color"}.get_int(0) > 0:
@@ -184,30 +184,30 @@ proc unlit_state*(c: JsonNode): int =
 
 proc start_state*(c: JsonNode): string =
   ## The state a control starts in at power-on (shown, its steps not run):
-  ## its `start`, else the one state shown unlit, else the first.
+  ## its `start`, else the one state shown off, else the first.
   let st = c{"states"}.get_elems
   if st.len == 0: return ""
   let s = c{"start"}
   if s != nil and s.kind == JString:
     for x in st:
       if x{"id"}.get_str == s.get_str: return s.get_str
-  let u = c.unlit_state
+  let u = c.off_state
   st[if u >= 0: u else: 0]{"id"}.get_str
 
 proc states_list_name*(doc, c: JsonNode): string =
-  ## What a control's states list is called: its label, else "Switch 5"
-  ## ("Exp 1", "Encoder push"), on a page of its own "Switch 5 on FX".
+  ## What a control's states list is called: its label, else "Footswitch 5"
+  ## ("EXP 1", "Encoder press"), on a page of its own "Footswitch 5 on FX".
   let lab = c{"label"}
   if lab != nil and lab.kind == JString and lab.get_str != "": return lab.get_str
   result = case c{"kind"}.get_str
-    of "switch": "Switch " & $c{"index"}.get_int(0)
-    of "expression": "Exp " & $c{"index"}.get_int(0)
+    of "switch": "Footswitch " & $c{"index"}.get_int(0)
+    of "expression": "EXP " & $c{"index"}.get_int(0)
     of "pad":
       var name = c{"part"}.get_str
       for p in doc{"gear"}{c{"gear"}.get_str}{"pads"}.get_elems:
         if p{"id"}.get_str == name: name = p{"name"}.get_str(name)
       "Pad " & name
-    else: "Encoder push"
+    else: "Encoder press"
   let pg = c{"page"}.get_str("")
   if pg != "":
     var name = pg

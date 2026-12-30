@@ -101,8 +101,8 @@ const color = (place, r, g, b) => [...HEADER, 0x02, 0x02, 0x16, [0x34, 0x35][pla
 const isMiniLab = (m) => m.length > 6 && HEADER.every((b, k) => m[k] === b);
 const INQUIRY = [0xf0, 0x7e, 0x7f, 0x06, 0x01, 0xf7];
 const ARTURIA_REPLY = [0xf0, 0x7e, 0x7f, 0x06, 0x02, 0x00, 0x20, 0x6b, 0x02, 0x00, 0x04, 0x04, 0x45, 0x00, 0x02, 0x01, 0xf7];
-// Pad 2's red (palette 1, 0xFF2B2B) as 7-bit RGB: at 100%, and at the rig's unlit 10%
-const P2_LIT = color(1, 0x7f, 0x15, 0x15), P2_UNLIT = color(1, 0x0d, 0x02, 0x02);
+// Pad 2's red (palette 1, 0xFF2B2B) as 7-bit RGB: at 100%, and at the rig's off 10%
+const P2_LIT = color(1, 0x7f, 0x15, 0x15), P2_OFF = color(1, 0x0d, 0x02, 0x02);
 
 function lines(m, k) {
   let l1 = '', l2 = '';
@@ -212,7 +212,7 @@ function differs(lcd, before) {
   lab.run(1000);
   check('boots', !core.faulted, core.faulted || '');
   let out = lab.took();
-  check('at boot: Pad 2\'s color (7-bit RGB, 10%) and the MiniLab\'s init, once', has(out, P2_UNLIT) && count(out, INIT) === 1,
+  check('at boot: Pad 2\'s color (7-bit RGB, 10%) and the MiniLab\'s init, once', has(out, P2_OFF) && count(out, INIT) === 1,
         JSON.stringify(out.filter(isMiniLab)));
   check('...only the pad with a control', !out.some((m) => isMiniLab(m) && m[6] === 0x02 && m[9] === 0x34));
   check('...and a Device Inquiry', has(out, INQUIRY));
@@ -394,20 +394,20 @@ function differs(lcd, before) {
     { kind: 'fader', gear: 'lab', part: 'f1', same_as: { kind: 'expression', index: 1 } },
     { kind: 'encoder', gear: 'lab', part: 'enc', same_as: { kind: 'encoder' } }];
   const { core, lcd, lab } = boot(doc);
-  const P1_LIT = color(0, 0x7f, 0x15, 0x15), P1_UNLIT = color(0, 0x0d, 0x02, 0x02);
+  const P1_LIT = color(0, 0x7f, 0x15, 0x15), P1_OFF = color(0, 0x0d, 0x02, 0x02);
   const screens = [];
   const sub = core.link.subscribe((e) => { if (e.type === 'screen') screens.push(e.home); });
   lab.run(3000);
   await sub;
   let out = lab.took();
-  check('same as: boots; Pad 1 as footswitch 3\'s LED, unlit', !core.faulted && has(out, P1_UNLIT), JSON.stringify(out.filter(isMiniLab)));
+  check('same as: boots; Pad 1 as footswitch 3\'s LED, off', !core.faulted && has(out, P1_OFF), JSON.stringify(out.filter(isMiniLab)));
   lab.pad(0, true); lab.run(60); lab.pad(0, false); lab.run(100);
   out = lab.took();
   check('Pad 1 pressed: footswitch 3\'s step (Record on), and the pad lit as its LED', has(out, cc(3, 30, 127)) && has(out, P1_LIT),
         JSON.stringify(out));
   core.switchDown(2); lab.run(60); core.switchUp(2); lab.run(100);
   out = lab.took();
-  check('...footswitch 3 itself: Record off, the pad unlit again', has(out, cc(3, 30, 0)) && has(out, P1_UNLIT), JSON.stringify(out));
+  check('...footswitch 3 itself: Record off, the pad off again', has(out, cc(3, 30, 0)) && has(out, P1_OFF), JSON.stringify(out));
 
   lab.pad(1, true); lab.run(1300);                      // Pad 2 held: footswitch 1's knob editing
   out = lab.took();

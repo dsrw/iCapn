@@ -68,13 +68,13 @@
       "kind": "switch",
       "index": 2,
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "amp", "option": "b"}]},
-      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "b"]}, "color": 4, "unlit": "off"}
+      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "b"]}, "color": 4, "off": "off"}
     },
     {
       "kind": "switch",
       "index": 3,
       "on": {"press": [{"op": "trigger", "gear": "delay", "part": "tap"}]},
-      "light": {"while": "down", "color": 3, "unlit": "off"}
+      "light": {"while": "down", "color": 3, "off": "off"}
     },
     {
       "kind": "switch",
@@ -85,7 +85,7 @@
       ],
       "start": "solo",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw4"}]},
-      "light": {"when": {"or": [{"group": "verse"}, {"group": "solo"}]}, "color": 2, "unlit": "off"}
+      "light": {"when": {"or": [{"group": "verse"}, {"group": "solo"}]}, "color": 2, "off": "off"}
     },
     {
       "kind": "switch",
@@ -101,7 +101,7 @@
       "kind": "switch",
       "index": 6,
       "on": {"press": [{"op": "apply", "group": "solo"}]},
-      "light": {"when": {"group": "solo"}, "color": 5, "unlit": "off"}
+      "light": {"when": {"group": "solo"}, "color": 5, "off": "off"}
     },
     {
       "kind": "expression",

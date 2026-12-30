@@ -323,6 +323,13 @@ format); there is no compatibility across formats. A blob whose CRC, framing
 or values don't hold is refused whole; values out of range are brought in
 range, and an advanced control keeps only its label, as before.
 
+The system settings end with `group_names` (after `boot_message`): the exclusive groups'
+names, Group 1's first, at most 8 (the pedal's keyboard makes up to 12 characters, as a page
+name's); "" (or none past the list's end)
+is "Group n", a name equal to that is kept as "", and empty ones at the end are dropped.
+`split` sends each numbered group's name and `merge` brings a renamed one back (UNIFIED-CONFIG.md,
+"Exclusive groups").
+
 The config carries which rig it is, in its system settings: `rig_id` (the
 document's `editor.id`), `rig_version` (8 hex digits) and `rig_edited`. The
 pedal keeps them: an upload sets the version to the fingerprint of what came,
@@ -331,7 +338,8 @@ it edited. INFO has all three and the fingerprint now.
 
 The **fingerprint** is `rig.rig_fingerprint`: FNV-1a (32-bit) over the binary
 form of the rig's part of the config: the system settings with only the
-rig's fields (name, switches, status, log_midi, encoder_use, boot_message;
+rig's fields (name, switches, off_level, status, log_midi, encoder_use, boot_message,
+group_names;
 the rest at their defaults), the controls with each jack's calibration at its
 default and no trailing default switches, the palette, the learn list and
 the advanced source. The editor computes it
@@ -360,7 +368,7 @@ Each event is a type byte and a fixed length:
 | 2 | the encoder turned | detents + 64, flags |
 | 3 | the encoder's push | flags |
 | 4 | a jack | index, position 0..127 (as read, before calibration) |
-| 5 | an LED | index, color 0xRRGGBB `num4`: the switch's color at its own lit or unlit level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
+| 5 | an LED | index, color 0xRRGGBB `num4`: the switch's color at its own lit or off level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
 | 6 | MIDI | route (bit 3 sent, else heard; bits 0..2 USB, radio, DIN: on a pedal whose DIN jacks are the radio's UART, the STD10, what's heard there is both), status & 0x7F, data1, data2 (0 if none) |
 | 7 | the page | `num2` (0x3FFF none) |
 | 8 | the config changed on the pedal | flags (bit 0 the rig, bit 1 its own settings), the rig's fingerprint `num5` |

@@ -42,7 +42,7 @@
         "when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]},
         "color": 2,
         "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "color": 6}],
-        "unlit": "off"
+        "off": "off"
       }
     },
     {
@@ -83,7 +83,7 @@
         "when": {"group": "orange_on"},
         "color": 2,
         "elif": [{"when": {"group": "blue_on"}, "color": 6}],
-        "unlit": "off"
+        "off": "off"
       }
     }
   ]

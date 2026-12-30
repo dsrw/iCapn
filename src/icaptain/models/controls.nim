@@ -77,10 +77,10 @@ type
                                   ## MAX_EXTRA_MESSAGES: what the pedal's menus edit)
     off_messages*: seq[MidiMsg]
     feedback_mode*: FeedbackMode  ## auto|midi|disabled (LED control)
-    color*: int                   ## palette index lit, and unlit unless `unlit_color` (0 = none: dark)
-    lit_level*: int               ## brightness lit, 0..100 (def 100; CC value 127 shows this)
-    unlit_color*: int             ## palette index unlit (0 = `color`)
-    unlit_level*: int             ## brightness unlit, 0..100 (-1 = the rig's; 0 = dark; CC value 0 shows this)
+    color*: int                   ## palette index lit, and off unless `off_color` (0 = none: dark)
+    on_level*: int               ## brightness lit, 0..100 (def 100; CC value 127 shows this)
+    off_color*: int             ## palette index off (0 = `color`)
+    off_level*: int             ## brightness off, 0..100 (-1 = the rig's; 0 = dark; CC value 0 shows this)
     pad*: PadAddr                 ## valid when send_mode == SEND_PAD
     to_page*: int                 ## SEND_GO_PAGE: the page it goes to (0-based)
     group*: int                   ## an exclusive group (1..MAX_SWITCH_GROUPS; 0: none): turned

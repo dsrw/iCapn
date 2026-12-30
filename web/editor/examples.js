@@ -347,7 +347,7 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 3,
-     "unlit": {
+     "off": {
       "color": 2
      }
     },
@@ -382,7 +382,7 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 2,
-     "unlit": {
+     "off": {
       "color": 1
      }
     }
@@ -467,7 +467,7 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 8,
-     "unlit": "off"
+     "off": "off"
     },
     "edit_knobs": [
      {
@@ -494,7 +494,7 @@ window.ICAPN_EXAMPLES = {
       "group": "verse"
      },
      "color": 4,
-     "unlit": "off"
+     "off": "off"
     }
    },
    {
@@ -515,7 +515,7 @@ window.ICAPN_EXAMPLES = {
       "group": "bridge"
      },
      "color": 4,
-     "unlit": "off"
+     "off": "off"
     }
    },
    {
@@ -536,7 +536,7 @@ window.ICAPN_EXAMPLES = {
       "group": "solo"
      },
      "color": 1,
-     "unlit": "off"
+     "off": "off"
     }
    },
    {
@@ -735,7 +735,7 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 8,
-     "unlit": "off"
+     "off": "off"
     },
     "edit_knobs": [
      {
@@ -2248,7 +2248,7 @@ window.ICAPN_EXAMPLES = {
    "switches": true,
    "status": "changes",
    "log_midi": "both",
-   "unlit": 2
+   "off_level": 2
   }
  },
  "demo-pedal": {
@@ -2556,7 +2556,7 @@ window.ICAPN_EXAMPLES = {
       "part": "reverb"
      },
      "color": 8,
-     "unlit": "off"
+     "off": "off"
     },
     "edit_knobs": [
      {
@@ -2809,7 +2809,7 @@ window.ICAPN_EXAMPLES = {
       "part": "big_muff"
      },
      "color": 8,
-     "unlit": "off"
+     "off": "off"
     },
     "edit_knobs": [
      {
@@ -2913,7 +2913,7 @@ window.ICAPN_EXAMPLES = {
       "group": "clear"
      },
      "color": 8,
-     "unlit": "off"
+     "off": "off"
     }
    },
    {
@@ -3143,7 +3143,7 @@ window.ICAPN_EXAMPLES = {
        "color": 6
       }
      ],
-     "unlit": "off"
+     "off": "off"
     }
    },
    {
@@ -3233,7 +3233,7 @@ window.ICAPN_EXAMPLES = {
        "color": 6
       }
      ],
-     "unlit": "off"
+     "off": "off"
     }
    }
   ]

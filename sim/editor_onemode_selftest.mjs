@@ -312,7 +312,7 @@ async function scenario(engine, base) {
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(300);
     const n0 = await ev(`__simUps.length`);
-    await ev(`[...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Switches').querySelector('input').click(); 1`);
+    await ev(`[...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Footswitches').querySelector('input').click(); 1`);
     await until(`__simUps.length > ${n0}`, 5000);
     await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: !__t.mac, bubbles: true })); 1`);
     const undone = await until(`__simUps.length > ${n0 + 1}`, 5000);

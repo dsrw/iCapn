@@ -361,11 +361,11 @@ suite "kept in step: both sides changed it":
     let mine_doc = d.copy
     if mine_doc{"display"} == nil: mine_doc["display"] = new_j_object()
     mine_doc["display"]["switches"] = %false
-    mine_doc["display"]["unlit"] = %30
+    mine_doc["display"]["off_level"] = %30
     let mine = pedal_upload(mine_doc).config
     var t = default_config()
     check load_config_blob(base, t)
-    t.system.unlit_level = 60                          # the pedal changed the same setting
+    t.system.off_level = 60                          # the pedal changed the same setting
     t.system.status = SS_CHANGES                       # and another
     t.system.brightness = 25                           # (and its own)
     t.system.rig_id = "r-band"
@@ -374,7 +374,7 @@ suite "kept in step: both sides changed it":
     check load_config_blob(merge_configs(base, mine, theirs), m)
     check m.system.switches == false                   # this editor's
     check m.system.status == SS_CHANGES                # the pedal's
-    check m.system.unlit_level == 60                   # both: the pedal's
+    check m.system.off_level == 60                   # both: the pedal's
     check m.system.brightness == 25                    # its own: the pedal's
     check m.system.rig_id == "r-band"
     check m.advanced_src == source_of(mine)            # (the source is the editor's to change)

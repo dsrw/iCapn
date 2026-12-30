@@ -166,7 +166,7 @@ suite "what USB connects to: the pedal's menus (core1)":
     var its = ui.items(cfg)
     check its[1].label == "Gear" and its[1].value == "none"
     check its[0].toggle_on
-    check its[2].label == "Off" and its[2].value == "hold 1 at power-on"
+    check its[2].label == "Off" and its[2].value == "hold FS1 at power-on"
     ui.gear_on = true; ui.gear_midi = true; ui.gear_name = "Pocket Master"
     its = ui.items(cfg)
     check its[1].value == "Pocket Master"

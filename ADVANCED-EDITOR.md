@@ -368,7 +368,7 @@ ordinary steps, which can then be seen and edited like any others.
   - around the switches, the Pedal, then which of its parts as for any gear;
   - the page tabs still change the page, to reach a page's switches.
   A two-state switch (one state lit, one not) is something to turn on and
-  off too: Turn on picks its lit state, Turn off its unlit one, Turn on and
+  off too: Turn on picks its lit state, Turn off its off one, Turn on and
   off is Next, and those steps show so (written as `pick` / `next` on its
   list). Choosing a state runs its steps. Choosing a group's gear, a switch
   with states adds its list to the group, the body the Pedal's other parts.
@@ -541,7 +541,7 @@ state" adds one. Each press goes to the next. Momentary is two states:
 pressed into the second, let go back to the first. Each state's color is
 the switch's light. Turning a toggle switch (its press turning gear on and
 off, its light following) into States gives Off and On turning the gear off
-and on, in its colors (lit: On, unlit: Off); the pedal still runs that one
+and on, in its colors (lit: On, off: Off); the pedal still runs that one
 by itself (UNIFIED-CONFIG.md). Back to Steps, the two become the toggle step
 and its light again; other states' second state's steps become the press's.
 - The expression jacks (as switches) and the encoder's push have Steps,
@@ -562,10 +562,10 @@ and its light again; other states' second state's steps become the press's.
   states (it's still the two states, pressed into the second, let go into
   the first). **Starts at** (without Back to… when let go) picks the state
   it's in at power-on, shown without running its steps: by default the one
-  state shown unlit, else the first; for two states turning a toggle, where
+  state shown off, else the first; for two states turning a toggle, where
   the toggle starts (its "On when the pedal starts"). The jacks and the
   push have Acts on gear and Remembers its own state too.
-- The pedal's panel lists **Switches with states** (the list, its states,
+- The pedal's panel lists **Footswitches with states** (the list, its states,
   "open" to the switch). Anything reads and sets them as it does any list:
   Pick, Next, If, lights, groups.
 - **Apply group**, **Clear group** and **Store in group** take "a group" or
@@ -577,7 +577,7 @@ and its light again; other states' second state's steps become the press's.
   The owner's case: switch 5 is Clear / Orange / Blue, Orange and Blue naming
   groups; switch 10 is Off / On, On applying "the group COLR names", Off
   clearing it.
-- **Swap its job with** (the switch panel's Move): the job goes to another
+- **Swap with** (the switch panel's Move): the job goes to another
   switch, and that one's comes here; what names their states follows. Pages
   added or deleted, and a switch made the same on every page (or not), carry
   references to its states the same way.
@@ -776,7 +776,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   level; not itself). Mirroring, the panel says what (a link to it, **Pick
   another…**) and how it behaves; another mode makes it its own again, empty.
   Its own steps, states, light, knob editing and knobs go. A pad's cell is named as
-  the control it mirrors ("CHO", "FS 3"), a knob's or fader's as the gear knob that
+  the control it mirrors ("CHO", "FS3"), a knob's or fader's as the gear knob that
   control turns ("Muff Level", its value under it; turning none, as the control:
   "EXP 1"; a cell's name shrinks to fit, from 10px to the value's 8.5px, then takes two lines), with a bare link mark in its top right corner (its own name in its title;
   a footswitch's mark says what it mirrors: "⇄ Pad 2"; a jack's row and the encoder
@@ -838,7 +838,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   nothing of pages, as the pedal's own hasn't. Steps change its page as the
   pedal's: Choose its Page, or Next / Previous. Its pads, knobs, faders and
   encoder are the same on every page as they start (adding a page leaves them
-  so); a panel's "The same on every page" turned off gives each page its own,
+  so); a panel's "Same on every page" turned off gives each page its own,
   each starting as a copy of the one shown (as a footswitch's, and as the
   pedal's menu does), or as what it had before it was made the same, kept
   meanwhile; a page added later has none there (a pad dark, a knob turning
@@ -848,14 +848,15 @@ connected to leave each from the side facing the other, at the nearest point of 
   another page or "On whatever page … is on". What it mirrors made the same
   on every page, it mirrors that; made its own on each again, the page that
   was shown's. A page deleted takes the mirrors of its controls with it.
-- **One at a time with** (a switch's panel, under its label, for a switch
+- **Group** (a switch's panel, under its label, for a switch
   turning something on and off): Nothing, the rig's groups that are one at a
   time, or Group 1..8 for each number none has (made when picked; one left
   with nothing goes). It puts the toggle the switch turns into that group
   (2026-12-29: no groups of the pedal's own; UNIFIED-CONFIG.md, "Exclusive
   groups"). Any group can be: its panel's **One at a time** (its number the
   lowest free; with all 8 taken, its switches the program's). A switch with
-  steps in one is fine: the program does it.
+  steps in one is fine: the program does it. The pedal calls a group by its name (Setup >
+  Rig > Groups renames it there, and the editor's group takes the new one).
 - **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's
   flash, or a program needing more working memory than the pedal gives one:
   "The rig needs too much memory on the pedal: its memories and timers take

@@ -225,7 +225,7 @@ proc nearest_pad_index*(rgb: int): int =
 
 proc nearest_pad_level*(level: int): int =
   ## The solid channel (0-based, 0..6) nearest a brightness (%): 100 is
-  ## channel 7, the rig's unlit 10% channel 1.
+  ## channel 7, the rig's off 10% channel 1.
   var best = high(int)
   for k, l in PAD_LEVELS:
     if abs(l - level) < best:

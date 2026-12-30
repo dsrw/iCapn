@@ -32,7 +32,7 @@ writeFileSync(join(dir, 'mpk.json'), JSON.stringify({
           daw: { name: 'DAW', channel: 1, toggles: [{ id: 'rec', cc: 20 }] } },
   hold_ms: 1000,
   controls: [
-    // A1: Record on and off, lit red while it's on (unlit: 10%); held, a CC of its own
+    // A1: Record on and off, lit red while it's on (off: 10%); held, a CC of its own
     { kind: 'pad', gear: 'mpk', part: 'a1', label: 'REC',
       on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }],
             hold: [{ op: 'send', channel: 2, midi: [{ cc: 5, value: 1 }] }] },
@@ -43,7 +43,7 @@ writeFileSync(join(dir, 'mpk.json'), JSON.stringify({
       on: { press: [{ op: 'next', gear: 'pedal', part: 'pad_mpk_a2' }],
             doubletap: [{ op: 'send', channel: 3, midi: [{ cc: 9, value: 9 }] }] } },
     // A3: lit white while it's down
-    { kind: 'pad', gear: 'mpk', part: 'a3', light: { while: 'down', color: 8, unlit: 'off' } },
+    { kind: 'pad', gear: 'mpk', part: 'a3', light: { while: 'down', color: 8, off: 'off' } },
     // Footswitch 1: Record too (the pad's light follows)
     { kind: 'switch', index: 1, on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }] },
       light: { when: { on: 'daw', part: 'rec' }, color: 1 } }],
@@ -85,7 +85,7 @@ const akaiReply = [0xf0, 0x7e, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0x19, 0x00, 1
 const rolandReply = [0xf0, 0x7e, 0x10, 0x06, 0x02, 0x41, 0x10, 0x01, 0x00, 0x00, 1, 0, 0, 0, 0xf7];
 // The lights: A1 red (palette 4) at 10% (channel 1) / 100% (channel 7); A2 green
 // (29) at 10% / blue (40) at 100%; A3 dark / white (3) at 100%.
-const A1_UNLIT = [0x90, 36, 4], A1_LIT = [0x96, 36, 4];
+const A1_OFF = [0x90, 36, 4], A1_LIT = [0x96, 36, 4];
 const A2_X = [0x90, 37, 29], A2_Y = [0x96, 37, 40];
 const A3_DARK = [0x90, 38, 0], A3_LIT = [0x96, 38, 3];
 
@@ -93,7 +93,7 @@ run(3000);
 check('boots', !core.faulted, core.faulted || '');
 let out = took();
 check('the lights go with the rig\'s state: A1 red 10%, A2 green 10%, A3 dark',
-      has(out, A1_UNLIT) && has(out, A2_X) && has(out, A3_DARK), JSON.stringify(out));
+      has(out, A1_OFF) && has(out, A2_X) && has(out, A3_DARK), JSON.stringify(out));
 check('...one message a pad (only the pads with controls)', out.filter((m) => (m[0] & 0xf0) === 0x90 && m[1] >= 39).length === 0);
 check('a Device Inquiry went out', has(out, INQUIRY), JSON.stringify(out));
 
@@ -106,7 +106,7 @@ core.sendMidi([0x89, 36, 0]); run(60);
 check('let go (Note Off): nothing more', took().filter((m) => m[0] !== 0xf0).length === 0);
 core.sendMidi([0x99, 36, 90]); run(60); core.sendMidi([0x99, 36, 0]); run(60);
 out = took();
-check('pressed again, let go by velocity 0: Record off, A1 back to 10%', has(out, [0xb0, 20, 0]) && has(out, A1_UNLIT),
+check('pressed again, let go by velocity 0: Record off, A1 back to 10%', has(out, [0xb0, 20, 0]) && has(out, A1_OFF),
       JSON.stringify(out));
 core.sendMidi([0x9a, 36, 100, 0x8a, 36, 0]); run(60);
 check('the note on another channel: nothing', took().filter((m) => m[0] !== 0xf0).length === 0);
@@ -205,7 +205,7 @@ check('...and the refresh again (every 2 s once 7 s from the last reply have gon
     controls: [
       { kind: 'pad', gear: 'mpk', part: 'a1', on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }] },
         light: { when: { on: 'daw', part: 'rec' }, color: 1 } },
-      { kind: 'pad', gear: 'mpk', part: 'a2', light: { while: 'down', color: 8, unlit: 'off' } }],
+      { kind: 'pad', gear: 'mpk', part: 'a2', light: { while: 'down', color: 8, off: 'off' } }],
   }));
   execFileSync(join(ROOT, 'build/rulesc'), ['upload', join(d2, 'echo.json'), join(d2, 'out')]);
   const c2 = newCore({

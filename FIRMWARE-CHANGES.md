@@ -2018,3 +2018,26 @@ toe (11) and the boot message (31).
    entries a second coming in, and `sim/mirror_lockstep.mjs` asks for a new stream in a flood on
    the emulator (3000 CCs a second there: its tap takes the pedal's MIDI as fast as it's made)
    and checks the mirror the same, during it and after.
+
+104. **Group names on the pedal, and its menus' names** (the owner, 2026-12-30: one name per
+   thing, "Unlit means 0 brightness", and the groups named on the pedal as in the editor).
+   - The config's system settings gain `group_names` (a list of strings, Group 1's first, at most 8;
+     the pedal's keyboard makes up to 12 characters, as a page name's: SYSEX.md, "The config's binary form"): what the pedal
+     calls each exclusive group. None or "" is "Group n"; a name that is the default goes as none,
+     and empty ones at the end are dropped. They're the rig's (in the fingerprint, edited on the
+     pedal a rig edit). `split` sends each numbered group's name; `merge` puts a name the pedal
+     has that isn't the one sent back in the document's group (cleared: "Group n").
+   - Setup > Rig > **Groups** (after Pages): each group a switch is in, by name; one opened has
+     its Name (the keyboard, as a page's: empty is "Group n") and its footswitches ("FS1, FS2, FS3";
+     more than three "FS1, FS2 +k"). A switch's Group row shows the group's name.
+   - The brightness settings without "unlit": the system's `unlit_level` is `off_level`, a
+     switch's `lit_level` / `unlit_level` / `unlit_color` are `on_level` / `off_level` /
+     `off_color` (the document's `display.unlit` is `display.off_level`, a light's `unlit` is its
+     `off`). The menus: a switch's On brightness, Off brightness and Off color, the rig's Off
+     brightness; a level of 0 reads "0%", never "off", and a switch's own default "rig's 10%".
+   - One name per thing in the menus: Footswitch n (FSn where it's short), Expression pedal n
+     (EXP n), the Encoder and the Encoder press, the Pedal; "Follows the gear" (yes, no, no LED),
+     "Starts at", "Same on every page", "Thru: USB to USB" / "Thru: DIN and USB", Rig > Footswitches.
+   The config's layout changes (its field names): a rig from an earlier build is refused and sent
+   again. `tests/test_group_names.nim` (in `test_all`) checks the names both ways, the menus and
+   the binary and JSON forms; `tests/test_editor_model.nim` an editor's group named and renamed.

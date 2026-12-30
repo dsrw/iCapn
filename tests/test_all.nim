@@ -38,6 +38,7 @@ include ./test_style   # the naming convention (CLAUDE.md, "Code style")
 include ./test_pads    # pads (PADS.md)
 include ./test_rig_store # saved rigs (rig_store.nim)
 include ./test_pages     # pages on the pedal (UNIFIED-CONFIG.md, "Pages")
+include ./test_group_names # the exclusive groups' names on the pedal
 include ./test_both_ways # a control run as a record and as the program, the same
 include ./test_tuner     # the tuner (TUNER.md)
 include ./test_live_store # the state the pedal keeps of each rig (live_store.nim)
@@ -153,16 +154,16 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     let p2 = load_palette(txt)
     check p2 == c.palette
 
-  test "a switch unlit: the rig's brightness, off, its own, or another color":
+  test "a switch off: the rig's brightness, off, its own, or another color":
     var s = default_switch(1)
     s.color = 3
-    check s.lit_shade == shade(3, 100)
-    check s.unlit_shade(10) == shade(3, 10)       # the rig's
-    check s.unlit_shade(25) == shade(3, 25)
-    s.unlit_level = 0
-    check s.unlit_shade(10).dark                  # off
-    s.unlit_level = 40; s.unlit_color = 6; s.lit_level = 70
-    check s.unlit_shade(10) == shade(6, 40) and s.lit_shade == shade(3, 70)
+    check s.on_shade == shade(3, 100)
+    check s.off_shade(10) == shade(3, 10)       # the rig's
+    check s.off_shade(25) == shade(3, 25)
+    s.off_level = 0
+    check s.off_shade(10).dark                  # off
+    s.off_level = 40; s.off_color = 6; s.on_level = 70
+    check s.off_shade(10) == shade(6, 40) and s.on_shade == shade(3, 70)
 
   test "swatches show the hue; the screen keeps a faint color visibly colored":
     let red = Color(r: 0xff, g: 0, b: 0)
@@ -276,7 +277,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     let its = ui.items(cfg)
     let sw = ui.item_row(cfg, AC_RIG_SWITCHES)
     let st = ui.item_row(cfg, AC_RIG_STATUS)
-    check its[sw].label == "Switches" and its[st].label == "Status" and its[st + 1].label == "MIDI log"
+    check its[sw].label == "Footswitches" and its[st].label == "Status" and its[st + 1].label == "MIDI log"
     ui.sel = sw                              # Switches: a toggle
     let before = cfg.system.switches
     ui.click(cfg)
@@ -577,10 +578,10 @@ suite "config persistence (SPEC §3)":
     c.switches[0].cc = 99
     c.switches[2].label = "ZAP"
     c.palette.colors[3] = parse_hex("123456")
-    c.system.unlit_level = 25
-    c.switches[1].unlit_level = 0
-    c.switches[2].unlit_color = 5
-    c.switches[2].lit_level = 60
+    c.system.off_level = 25
+    c.switches[1].off_level = 0
+    c.switches[2].off_color = 5
+    c.switches[2].on_level = 60
     var back = default_config()
     load_config_blob(config_blob(c), back)
     check back.system.brightness == 35
@@ -590,8 +591,8 @@ suite "config persistence (SPEC §3)":
     check back.switches[0].cc == 99
     check back.switches[2].label == "ZAP"
     check back.palette == c.palette
-    check back.system.unlit_level == 25
-    check back.switches == c.switches               # colors, lit and unlit
+    check back.system.off_level == 25
+    check back.switches == c.switches               # colors, lit and off
 
   test "advanced controls, labels and the advanced source round-trip":
     var c = default_config()
@@ -974,7 +975,7 @@ suite "New rig is the factory rig; the pedal's own settings stay":
     check cfg.switches[0].label == "" and cfg.switches[0].cc == 20    # the rig changed: the plain one
     check cfg.system.name == FACTORY_RIG_NAME
     check cfg.system.boot_message.len == 0
-    check cfg.system.unlit_level == default_system().unlit_level
+    check cfg.system.off_level == default_system().off_level
     check cfg.system.encoder_use == default_system().encoder_use
     check cfg.system.log_midi == LM_BOTH and cfg.system.status == default_system().status and cfg.system.switches
     check same_rig(cfg, factory_rig())
@@ -1053,7 +1054,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     back.system = load_system(std_json.`$`(document.system_for(sys, doc, sp)))
     result = controls_to_json(back) == ctl and sp.advanced.len == 0 and
              back.system.boot_message == load_system(system_to_json(cfg.system)).boot_message and
-             back.system.unlit_level == cfg.system.unlit_level
+             back.system.off_level == cfg.system.off_level
     for k in doc.pedal_keys:
       if k notin allowed: result = false
     if not result:
@@ -1100,9 +1101,9 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     cfg.switches[1].color = 6
     check round_trips(cfg)
 
-  test "a switch's color, lit and unlit":
+  test "a switch's color, lit and off":
     ui.open_switch_editor(0)
-    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) >= 0
+    check ui.row_of(cfg, AC_SW_OFF_COLOR) >= 0
     ui.sel = ui.row_of(cfg, AC_SW_COLOR)
     ui.click(cfg)
     check ui.screen == SC_COLOR_PICK
@@ -1110,47 +1111,47 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     ui.click(cfg)
     check cfg.switches[0].color == 6                # VERB was 3
     check round_trips(cfg)
-    ui.set_row(cfg, AC_SW_LIT, -2)
-    check cfg.switches[0].lit_level == 80
+    ui.set_row(cfg, AC_SW_ON_LEVEL, -2)
+    check cfg.switches[0].on_level == 80
     check round_trips(cfg)
-    check cfg.switches[0].unlit_level == -1          # the rig's
-    ui.set_row(cfg, AC_SW_UNLIT, 1)
-    check cfg.switches[0].unlit_level == 0           # off
-    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) < 0      # (no color when it's off)
+    check cfg.switches[0].off_level == -1          # the rig's
+    ui.set_row(cfg, AC_SW_OFF_LEVEL, 1)
+    check cfg.switches[0].off_level == 0           # off
+    check ui.row_of(cfg, AC_SW_OFF_COLOR) < 0      # (no color when it's off)
     check round_trips(cfg)
-    ui.set_row(cfg, AC_SW_UNLIT, 6)
-    check cfg.switches[0].unlit_level == 15
+    ui.set_row(cfg, AC_SW_OFF_LEVEL, 6)
+    check cfg.switches[0].off_level == 15
     check round_trips(cfg)
-    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)
+    ui.sel = ui.row_of(cfg, AC_SW_OFF_COLOR)
     ui.click(cfg)
     ui.rotate(cfg, -2)
     ui.click(cfg)
-    check cfg.switches[0].unlit_color == 4
+    check cfg.switches[0].off_color == 4
     check round_trips(cfg)
-    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)      # picking its own color: the same again
+    ui.sel = ui.row_of(cfg, AC_SW_OFF_COLOR)      # picking its own color: the same again
     ui.click(cfg)
     ui.rotate(cfg, 2)
     ui.click(cfg)
-    check cfg.switches[0].unlit_color == 0
+    check cfg.switches[0].off_color == 0
     check round_trips(cfg)
-    ui.set_row(cfg, AC_SW_UNLIT, -7)                 # back down past off: the rig's
-    check cfg.switches[0].unlit_level == -1
+    ui.set_row(cfg, AC_SW_OFF_LEVEL, -7)                 # back down past off: the rig's
+    check cfg.switches[0].off_level == -1
     check round_trips(cfg)
-    ui.open_switch_editor(4)                         # SEL: orange lit, blue unlit
-    check cfg.switches[4].unlit_color == 2 and cfg.switches[4].unlit_level == 100
+    ui.open_switch_editor(4)                         # SEL: orange lit, blue off
+    check cfg.switches[4].off_color == 2 and cfg.switches[4].off_level == 100
     check round_trips(cfg)
 
-  test "the rig's unlit brightness (Rig)":
-    check cfg.system.unlit_level == 1                # the Clovis's faint tell-tales
+  test "the rig's off brightness (Rig)":
+    check cfg.system.off_level == 1                # the Clovis's faint tell-tales
     ui.push(SC_RIG)
-    ui.set_row(cfg, AC_RIG_UNLIT, -1)
-    check cfg.system.unlit_level == 0
+    ui.set_row(cfg, AC_RIG_OFF_LEVEL, -1)
+    check cfg.system.off_level == 0
     check round_trips(cfg)
-    ui.set_row(cfg, AC_RIG_UNLIT, 5)
-    check cfg.system.unlit_level == 10
+    ui.set_row(cfg, AC_RIG_OFF_LEVEL, 5)
+    check cfg.system.off_level == 10
     check round_trips(cfg)
-    ui.set_row(cfg, AC_RIG_UNLIT, 3)
-    check cfg.system.unlit_level == 25
+    ui.set_row(cfg, AC_RIG_OFF_LEVEL, 3)
+    check cfg.system.off_level == 25
     check round_trips(cfg)
     check round_trips(default_config())
 
@@ -1314,7 +1315,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     else: discard
     if ui.screen == SC_CONFIRM: (ui.confirm_sel = 0; ui.click(cfg))   # Yes
 
-  const RIG_SYSTEM = ["name", "switches", "unlit_level", "status", "log_midi", "encoder_use",
+  const RIG_SYSTEM = ["name", "switches", "off_level", "status", "log_midi", "encoder_use",
                       "boot_message"]
     ## The rig's part of `system.json` (`rig.same_rig_system`, `rig_part`).
 
@@ -1322,8 +1323,8 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_SETUP)
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System", "Tuner"]
     ui.on(SC_RIG)
-    check ui.labels(cfg) == @["Controls", "Pages", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
-                              "Unlit switches", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)
+    check ui.labels(cfg) == @["Controls", "Pages", "Groups", "MIDI Teach", "Palette", "Footswitches", "Status", "MIDI log",
+                              "Off brightness", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)
     ui.keeps_rigs = true                               # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
     check screen_title(ui, cfg) == FACTORY_RIG_NAME   # the rig's name is its title
@@ -1331,7 +1332,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     nameless.system.name = ""
     check screen_title(ui, nameless) == "Rig"
     ui.on(SC_MIDI)
-    check ui.labels(cfg) == @["USB host mode", "Thru: USB->USB", "Thru: DIN<->USB", "Wireless", "Wireless ID"]
+    check ui.labels(cfg) == @["USB host mode", "Thru: USB to USB", "Thru: DIN and USB", "Wireless", "Wireless ID"]
     ui.on(SC_DISPLAY)
     check ui.labels(cfg) == @["Brightness", "Battery meter"]
     ui.on(SC_SYSTEM)
@@ -1361,7 +1362,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
       case k
       of "name": c.system.name = "X"
       of "switches": c.system.switches = not c.system.switches
-      of "unlit_level": c.system.unlit_level = 55
+      of "off_level": c.system.off_level = 55
       of "status": c.system.status = SS_OFF
       of "log_midi": c.system.log_midi = LM_IN
       of "encoder_use": c.system.encoder_use = EU_PAGE

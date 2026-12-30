@@ -111,7 +111,7 @@ const RIG = {
     { kind: 'switch', index: 2, label: 'REV', on: { press: [{ op: 'toggle', gear: 'rev', part: 'on' }] },
       light: { when: { on: 'rev', part: 'on' }, color: 4 } },
     { kind: 'switch', index: 9, label: 'FX', on: { press: [{ op: 'pick', gear: 'pedal', part: 'page', option: 'fx' }] },
-      light: { when: { eq: [{ option: 'pedal', part: 'page' }, 'fx'] }, color: 5, unlit: 'off' } },
+      light: { when: { eq: [{ option: 'pedal', part: 'page' }, 'fx'] }, color: 5, off: 'off' } },
     { kind: 'switch', index: 10, label: 'PAGE', on: { press: [{ op: 'next', gear: 'pedal', part: 'page' }] }, light: 8 },
     { kind: 'encoder', turn: 'page' }],
 };
@@ -226,7 +226,7 @@ async function scenario(engine) {
   m = await press(0);
   check('switch 1 on', same(m, [0xb0, 41, 127]), JSON.stringify(m));
   m = await press(1);
-  check('switch 2 on: switch 1 off first, its light unlit', same(m, [0xb0, 41, 0, 0xb0, 42, 127]) && core.getLeds()[0] !== core.getLeds()[1],
+  check('switch 2 on: switch 1 off first, its light off', same(m, [0xb0, 41, 0, 0xb0, 42, 127]) && core.getLeds()[0] !== core.getLeds()[1],
         JSON.stringify({ m, leds: core.getLeds().slice(0, 3) }));
   m = await press(1);
   check('switch 2 off: nothing else', same(m, [0xb0, 42, 0]), JSON.stringify(m));
@@ -241,7 +241,7 @@ async function scenario(engine) {
       edit_knobs: [{ gear: 'dly', part: 'mix' }, { gear: 'dly', part: 'time' }] },
     { kind: 'switch', index: 3, page: 'fx', label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drv', part: 'on' }] } });
   const uk = C.upload(knobbed);
-  check('a rig with knobs to edit on a page: switch 3 advanced', !uk.error && uk.advanced.includes('switch 3'),
+  check('a rig with knobs to edit on a page: footswitch 3 advanced', !uk.error && uk.advanced.includes('footswitch 3'),
         JSON.stringify({ e: uk.error, advanced: uk.advanced }));
   await p.upload({ program: Uint8Array.from(uk.program), config: uk.config });
   await wait(800);

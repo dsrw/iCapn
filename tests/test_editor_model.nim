@@ -10,7 +10,7 @@ from ../src/icaptain/rules/document import palette_for, merge, source_json, blob
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
 from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
-from ../src/icaptain/models/config import default_config, advanced_src
+from ../src/icaptain/models/config import default_config, advanced_src, group_name, set_group_name
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
@@ -497,16 +497,16 @@ suite "switches":
     d.set_step_target(c.steps[0], g)
     d.auto_light(c)
     check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": DEFAULT_LIT}
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_RIG))
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_RIG))
     check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1} and d.lit_text(c) == "while Drive is on"
-    d.recolor(c, Look(color: 1, level: 70, unlit: UL_OFF))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "level": 70, "unlit": "off"}
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_OTHER, unlit_color: 6, unlit_level: -1))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"color": 6}}
-    check d.unlit_shade(light_colors(c)) == (6, 10)
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_LEVEL, unlit_level: 30))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"level": 30}}
-    check light_colors(c) == look_of(c["light"]) and light_colors(c).unlit == UL_LEVEL
+    d.recolor(c, Look(color: 1, level: 70, off_look: OL_ZERO))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "level": 70, "off": "off"}
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_OTHER, off_color: 6, off_level: -1))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "off": {"color": 6}}
+    check d.off_shade(light_colors(c)) == (6, 10)
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_LEVEL, off_level: 30))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "off": {"level": 30}}
+    check light_colors(c) == look_of(c["light"]) and light_colors(c).off_look == OL_LEVEL
     check d.follows(c)
     check problems(d).len == 0
     uploads(d)
@@ -699,7 +699,7 @@ suite "toggle and momentary":
     check c["states"][0]["do"] == %*[{"op": "turn", "gear": "boost", "part": "on", "on": false}]
     uploads(d)
     let up = pedal_upload(d)
-    check up.error == "" and "switch 5" notin up.advanced.join(" ")
+    check up.error == "" and "footswitch 5" notin up.advanced.join(" ")
     d.from_states(c)
     check c{"states"} == nil and c["on"]{"release"} == nil and
           c["on"]["press"] == %*[{"op": "toggle", "gear": "boost", "part": "on"}]
@@ -748,7 +748,7 @@ suite "conditions":
     check d.problems.len == 0
     let u = pedal_upload(d)
     check u.error == ""
-    check "switch 10" in u.advanced
+    check "footswitch 10" in u.advanced
     check d.controls_using("gear", "pedal").len == 2     # switch 5 picks, switch 10 checks
     check d.controls_using("group", "orange_on").len == 1
 
@@ -795,10 +795,10 @@ suite "conditions":
   test "a light can be lit while a condition holds, and keeps it through new colors":
     var d = example("loop-modes")
     let c = d.sw(10)
-    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "color": 4, "unlit": "off"}
+    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "color": 4, "off": "off"}
     check d.light_mode(c) == "cond"
     check d.derived_light(c, light_colors(c)) == nil   # a conditional switch has no step to follow
-    d.recolor(c, Look(color: 3, level: 100, unlit: UL_OFF))
+    d.recolor(c, Look(color: 3, level: 100, off_look: OL_ZERO))
     check c["light"]["color"].get_int == 3 and c["light"]{"when"}{"or"} != nil
     d.set_light_mode(c, "cond")
     check c["light"]["when"] == %*{"on": "", "part": ""}
@@ -815,7 +815,7 @@ suite "conditions":
        "colors": {"orange": {"when": {"group": "orange_on"}, "color": 2},
                    "blue": {"when": {"group": "blue_on"}, "color": 6}}}
 
-  test "a light's If…: Else ifs, each its own color; Otherwise unlit; Depending on… becomes one":
+  test "a light's If…: Else ifs, each its own color; Otherwise off; Depending on… becomes one":
     var d = example("band-rig")
     let c = d.sw(1)                                   # the drive's: following its toggle
     check d.light_mode(c) == "first"
@@ -843,7 +843,7 @@ suite "conditions":
                     "colors": {"orange": 2, "blue": {"color": 6, "level": 50}}, "else": 4}
     e.set_light_mode(l, "cond")
     check l["light"] == %*{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]}, "color": 2,
-                           "unlit": {"color": 4, "level": 100},
+                           "off": {"color": 4, "level": 100},
                            "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "color": 6, "level": 50}]}
     check e.light_mode(l) == "cond" and e.problems.len == 0 and pedal_upload(e).error == ""
     var f = example("loop-modes")                     # an option lit while a condition holds: no If… says that,
@@ -979,7 +979,7 @@ suite "the palette goes with the rig":
     check d.add_color() == 9 and d.remove_last_color() and d.colors == 8
     d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "color": 40}
     check problems(d).any_it("color 40" in it.text)
-    d.control(sw(9))["light"] = %*{"while": "down", "color": 1, "unlit": {"color": 30}}
+    d.control(sw(9))["light"] = %*{"while": "down", "color": 1, "off": {"color": 30}}
     check problems(d).any_it("color 30" in it.text)
     d.reset_palette
     check d{"palette"} == nil
@@ -999,23 +999,23 @@ suite "the pedal's own settings":
           "\"log_midi\":\"none\"" in sys
     d["display"]["log_midi"] = %"in"
     check "\"log_midi\":\"in\"" in system_of(pedal_upload(d).config)
-    check "\"unlit_level\":10" in system_of(pedal_upload(d).config)       # the default
+    check "\"off_level\":10" in system_of(pedal_upload(d).config)       # the default
 
-  test "the rig's unlit brightness: to the pedal, in its fingerprint, and back":
+  test "the rig's off brightness: to the pedal, in its fingerprint, and back":
     var d = example("snapshot-groups")
-    check d.rig_unlit == 10
+    check d.rig_off_level == 10
     let before = pedal_upload(d)
-    d.set_rig_unlit(25)
-    check d["display"]["unlit"].get_int == 25
+    d.set_rig_off_level(25)
+    check d["display"]["off_level"].get_int == 25
     let up = pedal_upload(d)
-    check "\"unlit_level\":25" in system_of(up.config) and up.fingerprint != before.fingerprint
+    check "\"off_level\":25" in system_of(up.config) and up.fingerprint != before.fingerprint
     var c = default_config()
     load_config_blob(up.config, c)
-    check c.system.unlit_level == 25 and rig_fingerprint(c) == up.fingerprint
+    check c.system.off_level == 25 and rig_fingerprint(c) == up.fingerprint
     let back = merge(controls_to_json(c), source_json(c.advanced_src), parse_json(system_to_json(c.system))).doc
-    check back["display"]["unlit"].get_int == 25
-    d.set_rig_unlit(10)
-    check d{"display"}{"unlit"} == nil
+    check back["display"]["off_level"].get_int == 25
+    d.set_rig_off_level(10)
+    check d{"display"}{"off_level"} == nil
 
 suite "which rig the pedal holds":
   test "the rig's id goes to the config, not the program; its fingerprint is the pedal's":
@@ -1706,7 +1706,7 @@ suite "switch states":
     let c = d.ensure_control(sw(3))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "drive"}
     d.auto_light(c)
-    d.recolor(c, Look(color: 4, level: 100, unlit: UL_RIG, unlit_level: -1))
+    d.recolor(c, Look(color: 4, level: 100, off_look: OL_RIG, off_level: -1))
     check d.pedal_upload.advanced.len == 0
     d.to_states(c, false)
     check c{"light"} == nil and c["on"]["press"] == %*[{"op": "next", "gear": "pedal", "part": "sw3"}]
@@ -1849,7 +1849,7 @@ suite "Send MIDI steps":
     check playable(d).control(Slot(kind: "switch", index: 1))["on"]["press"].len == 1
     c.steps[1]["channel"] = %5
     check d.problems.len == 0
-    check pedal_upload(d).advanced == @["switch 1"]
+    check pedal_upload(d).advanced == @["footswitch 1"]
     c.steps[1]["midi"] = %[]
     check d.problems.any_it(it.text == "Step 2 sends nothing.")
 
@@ -1967,7 +1967,7 @@ suite "picking on the pedal drawing":
     # links: what reads or sets a switch's states, and the switches whose states a control names
     check pedal_refs(x) == @["sw5"]
 
-  test "Turn on / off / on and off a two-state switch: its lit state, its unlit one, the next; shown so":
+  test "Turn on / off / on and off a two-state switch: its lit state, its off one, the next; shown so":
     var d = fx()
     let five = d.ensure_control(sw(5))
     d.to_states(five, false)
@@ -2041,7 +2041,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     result = rt.sent.map_it((int(it.number), int(it.value)))
     rt.sent.set_len 0
 
-  test "it starts at the one state shown unlit, else the first, or where it says; shown, its steps not run":
+  test "it starts at the one state shown off, else the first, or where it says; shown, its steps not run":
     var d = fx()
     let c = d.ensure_control(sw(1))
     d.to_states(c, false)
@@ -2101,7 +2101,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     e.steps.add %*{"op": "toggle", "gear": "fx", "part": "shimmer"}
     d.to_states(e, false)
     e["start"] = %"on"
-    check "switch 3" in d.pedal_upload.advanced
+    check "footswitch 3" in d.pedal_upload.advanced
 
   test "two states written On then Off: the same toggle switch, started and shown by which turns it on":
     var d = fx()
@@ -2118,7 +2118,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     d.set_starts_at(c, "off")
     check d.gear("fx").toggle_part("rotary"){"start"} == nil
     check d.pedal_upload.error == ""
-    check "switch 2" in d.pedal_upload.advanced           # the program's: a record is Off, On
+    check "footswitch 2" in d.pedal_upload.advanced           # the program's: a record is Off, On
     let on_color = c["states"][0]{"color"}
     d.from_states(c)                                      # back to plain steps: lit in On's color
     check c["on"]["press"] == %*[{"op": "toggle", "gear": "fx", "part": "rotary"}]
@@ -2448,7 +2448,7 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     six.steps.add %*{"op": "pick", "gear": "pedal", "part": "sw5_" & p2, "option": "on"}
     let kept_before = b.copy
     d.set_shared(sw(5), "main", true)
-    check d.problems.any_it(it.what == "switch 6@" & p2 and "put aside while switch 5 is the same on every page" in it.text)
+    check d.problems.any_it(it.what == "switch 6@" & p2 and "put aside while footswitch 5 is the same on every page" in it.text)
     d.delete_gear(d.add_gear("Tmp"))                        # any edit that prunes
     check d["editor"]["kept"][0] == kept_before             # its press still steps through its own states
     check six["on"]["press"][0]["part"].get_str == "sw5_" & p2
@@ -2799,7 +2799,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
   test "its pads drawn as the color the pedal sends them looks on an LED (as the pedal's own are)":
     check minilab_led_hex(0x7F0000) == "#FF0000" and minilab_led_hex(0x7F7F7F) == "#FFFFFF"
     check minilab_led_hex(0x7F1515) == "#FF7373"          # the palette's red, lit: its lesser channels lifted
-    check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...unlit (10%: 13, 2, 2), still red
+    check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...off_look (10%: 13, 2, 2), still red
     check minilab_led_hex(0) == "#000000"
 
   test "a knob turns gear knobs: a dial control, as an expression pedal; the pedal gets it; one that's gone goes":
@@ -2863,7 +2863,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.same_refusal(k8, exp1) == "" and d.same_refusal(f1, exp1) == ""
     check d.same_refusal(pad1, exp2) == ""                # a pad, a jack that's a switch
     check "it's pressed, and a knob is turned" in d.same_refusal(k8, exp2)
-    check "set the jack up as a switch" in d.same_refusal(pad1, exp1)
+    check "set the expression pedal up as a switch" in d.same_refusal(pad1, exp1)
     check "it's pressed, and a knob is turned" in d.same_refusal(k8, sw2)
     check "only a controller's encoder" in d.same_refusal(k8, Slot(kind: "encoder"))
     check d.same_refusal(enc, exp1) == ""                 # a controller's encoder, a jack
@@ -2902,7 +2902,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.same_of(exp2) == k1 and d.followers(k1).len == 2
     check "one level" in d.same_refusal(d.dial_slot(id, "f1"), k8)
     let up = pedal_upload(d)
-    check up.error == "" and "expression 2" in up.advanced
+    check up.error == "" and "expression pedal 2" in up.advanced
     d.set_dial_knob(id, "k1", 0, "", "")                  # Knob 1 turns nothing: gone, and its mirrors their own
     d.prune
     check d.dial_control(id, "k8") == nil and d.control(exp2){"same_as"} == nil
@@ -2926,10 +2926,10 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check "one level" in d.same_refusal(pad1, Slot(kind: "switch", index: 6))   # (it's followed itself)
     check d.problems.len == 0
     let up = pedal_upload(d)
-    check up.error == "" and "switch 6" in up.advanced
+    check up.error == "" and "footswitch 6" in up.advanced
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
-  test "a switch's One at a time with: a group like any other, Group n made on use, the pedal's own and back":
+  test "a switch's Group: a group like any other, Group n made on use, the pedal's own and back":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
       "toggles": [{"id": "clean", "name": "Clean", "cc": 20}, {"id": "crunch", "name": "Crunch", "cc": 21},
@@ -2951,9 +2951,20 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     var cfg = default_config()
     load_config_blob(up.config, cfg)
     check cfg.switches[0].group == 3 and cfg.switches[1].group == 3 and cfg.switches[2].group == 3
+    check cfg.system.group_names.len == 0 and cfg.group_name(3) == "Group 3"   # (named as the pedal names it)
     let back = merge(controls_to_json(cfg), nil, parse_json(system_to_json(cfg.system))).doc
     check back["groups"].len == 1 and back["groups"]["group_3"]["exclusive"] == %3 and   # (gear of its own: no source)
           back["groups"]["group_3"]["sets"].len == 3
+    # Named in the editor: the pedal's Group 3 has the name; renamed on the pedal, the editor's has that.
+    d.group(gid)["name"] = %"Amp channel"
+    var named = default_config()
+    load_config_blob(pedal_upload(d).config, named)
+    check named.system.group_names == @["", "", "Amp channel"] and named.group_name(3) == "Amp channel"
+    named.set_group_name(3, "Amps")
+    let renamed = merge(controls_to_json(named), source_json(named.advanced_src),
+                        parse_json(system_to_json(named.system))).doc
+    check renamed["groups"][gid]["name"] == %"Amps"
+    d.group(gid)["name"] = %"Group 3"
     # Taken out: a group made for switches, left with nothing, goes.
     for c in cs: d.set_exclusive_group(c, "")
     check d{"groups"}.get_fields.len == 0
@@ -2966,7 +2977,7 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "clean"}
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "lead"}
     up = pedal_upload(d)
-    check up.error == "" and "switch 1" in up.advanced and "switch 3" in up.advanced and "switch 2" notin up.advanced
+    check up.error == "" and "footswitch 1" in up.advanced and "footswitch 3" in up.advanced and "footswitch 2" notin up.advanced
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
     rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_PRESS)     # lead on
     rt.sent.set_len 0
@@ -3026,7 +3037,7 @@ suite "the device a rig is drawn for":
     check ps.map_it(it.what) == @["switch 8", "exp 1", "encoder"] and ps.all_it(not it.blocks)
     check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there."
     check device_problems(d, no_device()).len == 4 and
-          device_problems(d, no_device())[0].text.starts_with("With no device, the rig has no footswitches")
+          device_problems(d, no_device())[0].text.starts_with("With no pedal, the rig has no footswitches")
     check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery"] and
           "brightness" in lacking_parts(no_device())
     let pg = d.gear(PEDAL_ID)

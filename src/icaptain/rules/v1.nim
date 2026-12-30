@@ -39,7 +39,7 @@ type
     release_extra: seq[JsonNode]   ## release actions the control's press asked for
     hidden: int                    ## counter for states made per control
     palette: Palette               ## the rig's (or the default)
-    unlit: int                     ## the rig's unlit brightness
+    off_level: int                 ## the rig's off brightness
     hold_ms: int                   ## the rig's hold time (`hold_ms`): "held" without a time
     held: seq[tuple[ms: int, timer: string, body: JsonNode]]  ## the control's held timers
     press_late: int                ## how late the switch's press comes (its double-tap
@@ -89,8 +89,8 @@ proc look(p: Palette, color, level: int): string =
   if color <= 0 or level <= 0 or not p.valid_index(color): return "000000"
   look_text(p.look(shade(color, level)))
 
-proc rig_unlit(doc: JsonNode): int =
-  doc{"display"}{"unlit"}.get_int(DEFAULT_UNLIT_LEVEL).clamp(0, 100)
+proc rig_off_level(doc: JsonNode): int =
+  doc{"display"}{"off_level"}.get_int(DEFAULT_OFF_LEVEL).clamp(0, 100)
 
 # --- names the lowered tree uses ----------------------------------------------
 
@@ -657,15 +657,15 @@ proc control_id(c: JsonNode): string =
   of "dial", "fader": dial_control_id(c)
   else: fail("unknown control kind '" & c["kind"].get_str & "'")
 
-proc lit_unlit(l: var Lowering, when_expr, x: JsonNode, id: string): JsonNode =
-  ## Lit while `when_expr`: `x`'s color at its `level` (full), else unlit
-  ## as its `unlit` says (the same color at the rig's unlit brightness).
-  if x{"lit"} != nil or (x{"unlit"} != nil and x["unlit"].kind == JInt):
-    fail(id & ": a light has a color (and level, unlit), not lit/unlit numbers")
+proc when_look(l: var Lowering, when_expr, x: JsonNode, id: string): JsonNode =
+  ## On while `when_expr`: `x`'s color at its `level` (full), else as its
+  ## `off` says (the same color at the rig's off brightness).
+  if x{"off"} != nil and x["off"].kind == JInt:
+    fail(id & ": a light's off is \"off\" or {color, level}, not a number")
   let color = x{"color"}.get_int(0)
   let lit = l.palette.look(color, x{"level"}.get_int(FULL_LEVEL))
-  let unlit = l.shade_text(x{"unlit"}, color, l.unlit)
-  %*{"cond": [{"when": when_expr, "then": lit}], "else": unlit}
+  let off = l.shade_text(x{"off"}, color, l.off_level)
+  %*{"cond": [{"when": when_expr, "then": lit}], "else": off}
 
 proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, JsonNode) =
   ## The light as a v0.2 color expression, and a label expression if it has labels.
@@ -673,10 +673,10 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
     return (%l.shade_text(light, 0, FULL_LEVEL), nil)
   if light.kind != JObject: fail(id & ": a light is a color or an object")
   if light{"while"}.get_str == "down":
-    return (l.lit_unlit(%*{"ctl": id, "prop": "down"}, light, id), nil)
+    return (l.when_look(%*{"ctl": id, "prop": "down"}, light, id), nil)
   if light{"when"} != nil:
-    var x = l.lit_unlit(l.lower_expr(light["when"]), light, id)
-    for e in light{"elif"}.get_elems:          # Else if: each its own color, in turn; else unlit
+    var x = l.when_look(l.lower_expr(light["when"]), light, id)
+    for e in light{"elif"}.get_elems:          # Else if: each its own color, in turn; else off
       if e.kind != JObject or e{"when"} == nil: fail(id & ": each of a light's elif has a when")
       x["cond"].add %*{"when": l.lower_expr(e["when"]), "then": l.shade_text(e, 0, FULL_LEVEL)}
     return (x, nil)
@@ -685,7 +685,7 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
     let m = memory_name(gid, list.part_id)
     var cs = new_jobject()
     for k, v in light{"colors"}.get_fields:    # a color, lit while a condition holds, a pad's
-      cs[k] = if v.kind == JObject and v{"when"} != nil: l.lit_unlit(l.lower_expr(v["when"]), v, id)
+      cs[k] = if v.kind == JObject and v{"when"} != nil: l.when_look(l.lower_expr(v["when"]), v, id)
               elif v.kind == JObject and v{"pad"} != nil: l.pad_light(v, id & "/light")
               else: %l.shade_text(v, 0, FULL_LEVEL)
     let other = if light{"else"} == nil: %"000000" else: %l.shade_text(light["else"], 0, FULL_LEVEL)
@@ -704,7 +704,7 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
 
 proc states_light(l: Lowering, c: JsonNode): JsonNode =
   ## A switch's light from its states' colors: each state's color while
-  ## it's the current one (`dim`: at the rig's unlit brightness); nil when
+  ## it's the current one (`dim`: at the rig's off brightness); nil when
   ## none has a color.
   var cs = new_jobject()
   var any = false
@@ -714,7 +714,7 @@ proc states_light(l: Lowering, c: JsonNode): JsonNode =
       cs[x["id"].get_str] = %"off"
       continue
     any = true
-    let lv = if x{"dim"}.get_bool(false): l.unlit else: x{"level"}.get_int(FULL_LEVEL)
+    let lv = if x{"dim"}.get_bool(false): l.off_level else: x{"level"}.get_int(FULL_LEVEL)
     cs[x["id"].get_str] = (if lv == FULL_LEVEL: %col else: %*{"color": col, "level": lv})
   if not any: return nil
   %*{"by": {"option": PEDAL_ID, "part": states_list_id(c)}, "colors": cs}
@@ -994,7 +994,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       let own = e{"label"}.get_str.strip
       let place = e{"switch"}.get_int(0)
       if e{"switch"} != nil and (place < 1 or place > 16):
-        fail(id & "/edit_knobs: switch " & $e["switch"] & " isn't a footswitch")
+        fail(id & "/edit_knobs: footswitch " & $e["switch"] & " isn't one the pedal has")
       if e{"color"} != nil and e["color"].get_int(0) < 1:
         fail(id & "/edit_knobs: color " & $e["color"] & " isn't one of the palette's")
       ps.add %*{"id": kn["id"], "label": names[k], "short": (if own != "": own else: shorts[k]), "switch": place,
@@ -1368,7 +1368,7 @@ proc lower_states(l: var Lowering) =
     let st = c{"start"}
     if st != nil and (st.kind != JString or st.get_str notin ids):
       fail(id & ": it starts at a state it hasn't (`start`: one of its states' ids)")
-    var def = c.start_state                 # its `start`, else the one state unlit, else the first
+    var def = c.start_state                 # its `start`, else the one state off, else the first
     let (tg, tp, on) = c.toggle_states        # (written Off, On or On, Off: either follows)
     if tg != "":
       let gd = l.gear_of(tg, id)
@@ -1823,7 +1823,7 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   let old = old_keys(doc)
   if old != "": fail(OLD_FORMAT & " (" & old & ")")
   check_document(doc)
-  var l = Lowering(doc: doc, every: every, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc),
+  var l = Lowering(doc: doc, every: every, bindings: new_jobject(), palette: doc_palette(doc), off_level: rig_off_level(doc),
                    hold_ms: doc{"hold_ms"}.get_int(DEFAULT_HOLD_MS))
   for p in doc{"pages"}.get_elems:
     let pid = p["id"].get_str

@@ -474,8 +474,8 @@ suite "the rig's fingerprint: the editor's and the pedal's agree":
       of 1: e.system.encoder_use = EU_MIDI
       of 2: e.switches[4].color = 3
       of 3: e.palette.colors.set_len(5)
-      of 4: e.system.unlit_level = 20                          # the rig's unlit brightness
-      of 5: e.switches[4].unlit_level = 0
+      of 4: e.system.off_level = 20                          # the rig's off brightness
+      of 5: e.switches[4].off_level = 0
       else: e.advanced_src = "\0{}"
       check rig_fingerprint(e) != fp and not same_rig(c, e)
 

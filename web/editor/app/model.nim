@@ -99,7 +99,7 @@ proc hex_of*(d: JsonNode, index: int): string =
 
 proc shade_hex*(d: JsonNode, index, level: int): string =
   ## A color at a brightness as the pedal draws it (palette.shown_of: an
-  ## unlit switch stays visibly colored), "#rrggbb".
+  ## off switch stays visibly colored), "#rrggbb".
   "#" & d.palette_of.shown_of(shade(index, level)).to_hex
 
 proc led_hex*(led: string): string =
@@ -125,16 +125,16 @@ proc minilab_led_hex*(rgb7: int): string =
 proc base_hex*(d: JsonNode, index: int): string = "#" & d.palette_of.hue(index).to_hex
 proc colors*(d: JsonNode): int = d.palette_of.count
 
-proc rig_unlit*(d: JsonNode): int =
-  ## How bright a switch's color is unlit, unless it says (Settings).
-  d{"display"}{"unlit"}.get_int(DEFAULT_UNLIT_LEVEL)
+proc rig_off_level*(d: JsonNode): int =
+  ## How bright a switch's color is off, unless it says (Settings).
+  d{"display"}{"off_level"}.get_int(DEFAULT_OFF_LEVEL)
 
-proc set_rig_unlit*(d: JsonNode, level: int) =
+proc set_rig_off_level*(d: JsonNode, level: int) =
   let display = if d{"display"} != nil and d["display"].kind == JObject: d["display"]
                 else: (d["display"] = new_j_object(); d["display"])
   let v = clamp(level, 0, 100)
-  if v != DEFAULT_UNLIT_LEVEL: display["unlit"] = %v
-  elif display{"unlit"} != nil: display.delete "unlit"
+  if v != DEFAULT_OFF_LEVEL: display["off_level"] = %v
+  elif display{"off_level"} != nil: display.delete "off_level"
   if display.len == 0: d.delete "display"
 
 proc set_color*(d: JsonNode, index: int, hex: string) =
@@ -160,7 +160,7 @@ proc light_numbers(n: JsonNode, acc: var seq[int]) =
   of JObject:
     for k, v in n.pairs:
       if k in ["color", "else"] and v.kind == JInt: acc.add v.get_int
-      elif k in ["unlit", "else"] and v.kind == JObject: light_numbers(v, acc)
+      elif k in ["off", "else"] and v.kind == JObject: light_numbers(v, acc)
       elif k == "colors":
         for _, e in v.pairs: light_numbers(e, acc)
       elif k == "elif": light_numbers(v, acc)
@@ -968,13 +968,13 @@ proc same_refusal*(d: JsonNode, me, t: Slot): string =
   if t == me: return "it's itself"
   if t.kind == "encoder" and t.pad == "":
     if not (me.kind == "encoder" and me.pad != ""):
-      return "only a controller's encoder mirrors the pedal's (its push and hold open the menus)"
+      return "only a controller's encoder mirrors the pedal's (its press and hold open the menus)"
   else:
     let pressed = d.pressed_slot(t)
     let mine = me.kind_word
     if pressed and me.kind notin ["pad", "switch", "expression"]: return "it's pressed, and " & mine & " is turned"
     if not pressed and me.kind in ["pad", "switch"]:
-      return "it's turned, and " & mine & " is pressed" & (if t.kind == "expression": " (set the jack up as a switch to mirror it)" else: "")
+      return "it's turned, and " & mine & " is pressed" & (if t.kind == "expression": " (set the expression pedal up as a switch to mirror it)" else: "")
     if t.pad != "" and not d.has_control(t):
       return (if t.kind == "pad": "the rig doesn't play that pad yet: give it steps first"
               else: "it turns nothing yet: give it a knob first")
@@ -1776,7 +1776,7 @@ proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
     if p == nil and gid == PEDAL_ID:
       for c in d.kept_controls:
         if c.has_states and states_list_id(c) == pid:
-          return "uses " & states_list_name(d, c) & "'s states, put aside while switch " &
+          return "uses " & states_list_name(d, c) & "'s states, put aside while footswitch " &
                  $c{"index"}.get_int & " is the same on every page"
     if not g.can(want(k)): return "uses gear that can't do that"
     if p == nil: return "has " & PART_WORDS[kind]
@@ -1961,24 +1961,24 @@ proc hears_text*(h: JsonNode): string =
 # --- lights --------------------------------------------------------------------------------
 
 type
-  Unlit* = enum
-    UL_RIG     ## the same color at the rig's unlit brightness
-    UL_OFF     ## dark
-    UL_LEVEL   ## the same color at its own brightness
-    UL_OTHER   ## another color (at a brightness)
+  OffLook* = enum
+    OL_RIG     ## the same color at the rig's off brightness
+    OL_ZERO     ## dark
+    OL_LEVEL   ## the same color at its own brightness
+    OL_OTHER   ## another color (at a brightness)
 
   Look* = object
-    ## How a light looks lit, and unlit.
+    ## How a light looks lit, and off.
     color*: int          ## palette number lit (0: dark)
     level*: int           ## brightness lit, %
-    unlit*: Unlit
-    unlit_color*: int    ## UL_OTHER
-    unlit_level*: int     ## UL_LEVEL, UL_OTHER: % (-1 with UL_OTHER: the rig's)
+    off_look*: OffLook
+    off_color*: int    ## OL_OTHER
+    off_level*: int     ## OL_LEVEL, OL_OTHER: % (-1 with OL_OTHER: the rig's)
 
 proc look_of*(x: JsonNode): Look =
   ## A light (or one option's entry) as a Look: a palette number, "off", or
-  ## an object with color, level and unlit. Anything else: the default.
-  result = Look(color: DEFAULT_LIT, level: FULL_LEVEL, unlit_level: -1)
+  ## an object with color, level and off. Anything else: the default.
+  result = Look(color: DEFAULT_LIT, level: FULL_LEVEL, off_level: -1)
   if x == nil: return
   case x.kind
   of JInt: result.color = x.get_int
@@ -1987,30 +1987,30 @@ proc look_of*(x: JsonNode): Look =
     if x{"by"} != nil: return
     result.color = x{"color"}.get_int(DEFAULT_LIT)
     result.level = x{"level"}.get_int(FULL_LEVEL)
-    let u = x{"unlit"}
+    let u = x{"off"}
     if u == nil: discard
-    elif u.kind == JString and u.get_str == "off": result.unlit = UL_OFF
+    elif u.kind == JString and u.get_str == "off": result.off_look = OL_ZERO
     elif u.kind == JObject:
       let uc = u{"color"}.get_int(0)
-      result.unlit_level = u{"level"}.get_int(-1)
+      result.off_level = u{"level"}.get_int(-1)
       if uc > 0 and uc != result.color:
-        result.unlit = UL_OTHER
-        result.unlit_color = uc
-      elif result.unlit_level >= 0: result.unlit = UL_LEVEL
+        result.off_look = OL_OTHER
+        result.off_color = uc
+      elif result.off_level >= 0: result.off_look = OL_LEVEL
   else: discard
 
 proc put_look*(o: JsonNode, k: Look) =
-  ## A Look's color, level and unlit onto a light object.
-  for key in ["color", "level", "unlit"]: o.drop key
+  ## A Look's color, level and off onto a light object.
+  for key in ["color", "level", "off"]: o.drop key
   o["color"] = %k.color
   if k.level != FULL_LEVEL: o["level"] = %k.level
-  case k.unlit
-  of UL_RIG: discard
-  of UL_OFF: o["unlit"] = %"off"
-  of UL_LEVEL: o["unlit"] = %*{"level": max(k.unlit_level, 0)}
-  of UL_OTHER:
-    o["unlit"] = %*{"color": k.unlit_color}
-    if k.unlit_level >= 0: o["unlit"]["level"] = %k.unlit_level
+  case k.off_look
+  of OL_RIG: discard
+  of OL_ZERO: o["off"] = %"off"
+  of OL_LEVEL: o["off"] = %*{"level": max(k.off_level, 0)}
+  of OL_OTHER:
+    o["off"] = %*{"color": k.off_color}
+    if k.off_level >= 0: o["off"]["level"] = %k.off_level
 
 proc shade_json*(k: Look): JsonNode =
   ## A color that's only ever lit (a fixed light, an option's): a palette
@@ -2019,13 +2019,13 @@ proc shade_json*(k: Look): JsonNode =
   elif k.level == FULL_LEVEL: %k.color
   else: %*{"color": k.color, "level": k.level}
 
-proc unlit_shade*(d: JsonNode, k: Look): (int, int) =
-  ## The color and brightness a Look shows unlit.
-  case k.unlit
-  of UL_RIG: (k.color, d.rig_unlit)
-  of UL_OFF: (0, 0)
-  of UL_LEVEL: (k.color, k.unlit_level)
-  of UL_OTHER: (k.unlit_color, if k.unlit_level < 0: d.rig_unlit else: k.unlit_level)
+proc off_shade*(d: JsonNode, k: Look): (int, int) =
+  ## The color and brightness a Look shows off.
+  case k.off_look
+  of OL_RIG: (k.color, d.rig_off_level)
+  of OL_ZERO: (0, 0)
+  of OL_LEVEL: (k.color, k.off_level)
+  of OL_OTHER: (k.off_color, if k.off_level < 0: d.rig_off_level else: k.off_level)
 
 proc light_colors*(c: JsonNode): Look =
   ## How the switch's light looks (for `by` an option: its first color).
@@ -2136,7 +2136,7 @@ proc recolor*(d: JsonNode, c: JsonNode, k: Look) =
     c["light"] = if x != nil: x else: lit_while(%"down", k)
 
 # An If… light: lit (its color) while its `when`; else if (`elif`, each its own color)
-# while each in turn; Otherwise its `unlit`.
+# while each in turn; Otherwise its `off`.
 
 proc light_elifs*(c: JsonNode): seq[JsonNode] =
   ## An If… light's Else ifs.
@@ -2158,7 +2158,7 @@ proc remove_light_elif*(c: JsonNode, n: int) =
   if l["elif"].len == 0: l.delete "elif"
 
 proc set_elif_look*(c: JsonNode, n: int, k: Look) =
-  ## An Else if's color and brightness (it has no unlit: that's the Otherwise).
+  ## An Else if's color and brightness (it has no off: that's the Otherwise).
   let e = c{"light"}{"elif"}{n}
   if e == nil: return
   for key in ["color", "level"]: e.drop key
@@ -2185,11 +2185,11 @@ proc light_if_of_by*(d: JsonNode, c: JsonNode): bool =
   if branches.len == 0: return false
   var x = branches[0]
   let els = l{"else"}
-  if els == nil or (els.kind == JString and els.get_str == "off"): x["unlit"] = %"off"
+  if els == nil or (els.kind == JString and els.get_str == "off"): x["off"] = %"off"
   else:
     let k = look_of(els)
-    x["unlit"] = %*{"color": k.color}
-    x["unlit"]["level"] = %k.level
+    x["off"] = %*{"color": k.color}
+    x["off"]["level"] = %k.level
   if branches.len > 1: x["elif"] = %branches[1 .. ^1]
   c["light"] = x
   true
@@ -2245,7 +2245,7 @@ proc set_by_entry*(d: JsonNode, c: JsonNode, option, kind: string) =
   case kind
   of "color":
     var lit = k
-    lit.unlit = UL_RIG
+    lit.off_look = OL_RIG
     cs[option] = shade_json(lit)
   of "cond":
     cs[option] = lit_while(%*{"on": "", "part": ""}, k)
@@ -2330,7 +2330,7 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
 
 # --- states: a control's own list (the Pedal's `sw5`), its press stepping through it -----------
 # Each state has a name, a color (its light while it's the one: `level`, or
-# `dim` at the rig's unlit brightness; none: dark) and When chosen steps. A
+# `dim` at the rig's off brightness; none: dark) and When chosen steps. A
 # press goes to the next state ("states"), or, momentary, to the second while
 # held and back to the first when let go. Two states that turn one toggle
 # off and on are the old toggle switch, which the pedal can run by itself.
@@ -2352,12 +2352,12 @@ proc states_mode*(c: JsonNode): string =
   else: "states"
 
 proc state_look*(x: JsonNode): Look =
-  ## A state's color as a Look (lit; its brightness, or the rig's unlit).
-  result = Look(color: x{"color"}.get_int(0), level: x{"level"}.get_int(FULL_LEVEL), unlit_level: -1)
-  if x{"dim"}.get_bool(false): result.unlit = UL_RIG
+  ## A state's color as a Look (lit; its brightness, or the rig's off).
+  result = Look(color: x{"color"}.get_int(0), level: x{"level"}.get_int(FULL_LEVEL), off_level: -1)
+  if x{"dim"}.get_bool(false): result.off_look = OL_RIG
 
 proc set_state_look*(x: JsonNode, color, level: int, dim: bool) =
-  ## A state's color: `color` (0: dark) at `level`%, or dim (the rig's unlit).
+  ## A state's color: `color` (0: dark) at `level`%, or dim (the rig's off).
   for k in ["color", "level", "dim"]: x.drop k
   if color <= 0: return
   x["color"] = %color
@@ -2368,7 +2368,7 @@ proc state_shade*(d: JsonNode, x: JsonNode): (int, int) =
   ## The color and brightness a state shows (0, 0: dark).
   let c = x{"color"}.get_int(0)
   if c <= 0: (0, 0)
-  elif x{"dim"}.get_bool(false): (c, d.rig_unlit)
+  elif x{"dim"}.get_bool(false): (c, d.rig_off_level)
   else: (c, x{"level"}.get_int(FULL_LEVEL))
 
 proc rename_list_refs*(d: JsonNode, gid, old, new: string) =
@@ -2405,7 +2405,7 @@ proc state_steps_from_press(c: JsonNode): (string, string) =
 proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
   ## A control with states: from steps, two (Off, On). A press turning a
   ## toggle on and off becomes the states turning it off and on, in its
-  ## light's colors (lit: On, unlit: Off), its other steps in both (each
+  ## light's colors (lit: On, off: Off), its other steps in both (each
   ## press still does them); any other press's steps become On's. When let
   ## go stays (momentary: it's Off's, the state letting go chooses). Already
   ## with states: just how a press steps through them.
@@ -2417,8 +2417,8 @@ proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
     var on = %*{"id": "on", "name": "On"}
     if lit or c.switch_like:
       on.set_state_look(k.color, k.level, false)
-      let (uc, ul) = d.unlit_shade(k)
-      if ul > 0: off.set_state_look(uc, ul, k.unlit == UL_RIG or (k.unlit == UL_OTHER and k.unlit_level < 0))
+      let (uc, ul) = d.off_shade(k)
+      if ul > 0: off.set_state_look(uc, ul, k.off_look == OL_RIG or (k.off_look == OL_OTHER and k.off_level < 0))
     if g != "":
       off["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": false}]
       on["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": true}]
@@ -2466,20 +2466,20 @@ proc from_states*(d: JsonNode, c: JsonNode) =
     k.color = on_look["color"].get_int
     k.level = on_look{"level"}.get_int(FULL_LEVEL)
     let uc = off_look{"color"}.get_int(0)
-    if uc <= 0: k.unlit = UL_OFF
+    if uc <= 0: k.off_look = OL_ZERO
     elif off_look{"dim"}.get_bool(false):
-      if uc != k.color: (k.unlit = UL_OTHER; k.unlit_color = uc)
+      if uc != k.color: (k.off_look = OL_OTHER; k.off_color = uc)
     else:
-      k.unlit = (if uc != k.color: UL_OTHER else: UL_LEVEL)
-      k.unlit_color = uc
-      k.unlit_level = off_look{"level"}.get_int(FULL_LEVEL)
+      k.off_look = (if uc != k.color: OL_OTHER else: OL_LEVEL)
+      k.off_color = uc
+      k.off_level = off_look{"level"}.get_int(FULL_LEVEL)
     let x = d.derived_light(c, k)
     if x != nil: c["light"] = x
   d.prune
 
 proc starts_at*(d: JsonNode, c: JsonNode): string =
   ## The state a control starts in at power-on (its `start`, else the one
-  ## state shown unlit, else the first; two states turning a toggle off and
+  ## state shown off, else the first; two states turning a toggle off and
   ## on: where the toggle starts).
   let (g, p, on) = c.toggle_states
   if g != "" and c{"start"} == nil:
@@ -2686,24 +2686,24 @@ proc states_control*(d: JsonNode, pid: string): JsonNode =
   for c in d.states_with:
     if states_list_id(c) == pid: return c
 
-proc two_states*(d: JsonNode, pid: string): tuple[lit, unlit: string] =
-  ## A switch with two states, one lit and one not (`unlit_state`): their
+proc two_states*(d: JsonNode, pid: string): tuple[on, off: string] =
+  ## A switch with two states, one lit and one not (`off_state`): their
   ## ids (the Pedal's list `pid`); ("", "") for any other.
   let c = d.states_control(pid)
   if c == nil or c["states"].len != 2: return
-  let u = c.unlit_state
+  let u = c.off_state
   if u < 0: return
   (c["states"][1 - u]["id"].get_str, c["states"][u]["id"].get_str)
 
 proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
   ## Turn on / Turn off / Toggle a two-state switch (one lit, one
-  ## not): pick its lit state, its unlit one, the next one. Nil if `pid`
+  ## not): pick its lit state, its off one, the next one. Nil if `pid`
   ## isn't such a switch's.
-  let (lit, unlit) = d.two_states(pid)
-  if lit == "": return nil
+  let (on, off) = d.two_states(pid)
+  if on == "": return nil
   case kind
-  of "on": %*{"op": "pick", "gear": PEDAL_ID, "part": pid, "option": lit}
-  of "off": %*{"op": "pick", "gear": PEDAL_ID, "part": pid, "option": unlit}
+  of "on": %*{"op": "pick", "gear": PEDAL_ID, "part": pid, "option": on}
+  of "off": %*{"op": "pick", "gear": PEDAL_ID, "part": pid, "option": off}
   of "toggle": %*{"op": "next", "gear": PEDAL_ID, "part": pid}
   else: nil
 
@@ -2723,13 +2723,13 @@ proc shown_kind*(d: JsonNode, a: JsonNode): string =
       if k == result: return shown
   if result == "prev": return
   if g != PEDAL_ID: return
-  let (lit, unlit) = d.two_states(p)
-  if lit == "": return
+  let (on, off) = d.two_states(p)
+  if on == "": return
   if result == "next": return "toggle"
   let o = a{"option"}
   if o != nil and o.kind == JString:
-    if o.get_str == lit: return "on"
-    if o.get_str == unlit: return "off"
+    if o.get_str == on: return "on"
+    if o.get_str == off: return "off"
 
 proc is_switch_toggle*(d: JsonNode, a: JsonNode): bool =
   ## A step shown as turning a two-state switch on or off.
@@ -2800,7 +2800,7 @@ proc control_pick*(d: JsonNode, c: JsonNode, w: Want, use: PartUse): (string, st
   if c.has_states:
     let pid = states_list_id(c)
     if d.part_fits(PEDAL_ID, pid, w, use): return (PEDAL_ID, pid)
-    if w == W_ONOFF and use != PU_OWN and d.two_states(pid).lit != "": return (PEDAL_ID, pid)
+    if w == W_ONOFF and use != PU_OWN and d.two_states(pid).on != "": return (PEDAL_ID, pid)
     return
   let ss = c.subjects_of
   if ss.len == 1 and d.part_fits(ss[0][0], ss[0][1], w, use): return ss[0]

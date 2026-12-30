@@ -43,6 +43,8 @@ type
     SC_PAGES         ## Rig > Pages: the rig's pages, and Add page
     SC_PAGE          ## ...one of them: its name, go to it, move it, delete it
     SC_TUNER         ## the tuner (TUNER.md): over whatever was up; closing it goes back there
+    SC_GROUPS        ## Rig > Groups: the exclusive groups a switch is in, by name
+    SC_GROUP         ## ...one of them: its name, and its switches
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -54,10 +56,12 @@ type
     AC_NAV_RIG, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_SYSTEM, AC_NAV_TUNER
     # the rig
     AC_NAV_CONTROLS, AC_NAV_LEARN, AC_NAV_PALETTE,
-    AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_UNLIT, AC_RIG_ENC_USE,
-    AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD, AC_NAV_PAGES
+    AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_OFF_LEVEL, AC_RIG_ENC_USE,
+    AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD, AC_NAV_PAGES, AC_NAV_GROUPS
     # pages (Rig > Pages, then one)
     AC_PAGE_OPEN, AC_PAGE_ADD, AC_PAGE_NAME, AC_PAGE_GO, AC_PAGE_UP, AC_PAGE_DOWN, AC_PAGE_DELETE
+    # groups (Rig > Groups, then one)
+    AC_GROUP_OPEN, AC_GROUP_NAME
     # a saved rig (Load rig's list, then one)
     AC_SAVED_OPEN, AC_SAVED_LOAD, AC_SAVED_DELETE
     # midi
@@ -70,7 +74,7 @@ type
     # switch editor
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
-    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_LIT, AC_SW_UNLIT, AC_SW_UNLIT_COLOR,
+    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_ON_LEVEL, AC_SW_OFF_LEVEL, AC_SW_OFF_COLOR,
     AC_SW_SHARED, AC_SW_TO_PAGE, AC_SW_GROUP
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
@@ -118,6 +122,7 @@ type
     label*: bool             ## editing a switch's label (up to the board's
                              ## `label_chars`, may be empty)
     page_name*: bool         ## editing a page's name (`PAGE_NAME_CHARS`)
+    group_name*: bool        ## editing a group's name (`GROUP_NAME_CHARS`)
     buffer*: string
     sel*: int
 
@@ -215,6 +220,7 @@ type
     rig_request_serial*: int   ## ...the saved rig's serial
     page*: int                 ## the page the pedal's on (core0's): Controls edits its switches
     page_pick*: int            ## the page Pages opened (SC_PAGE)
+    group_pick*: int           ## the group Groups opened (SC_GROUP: 1..MAX_SWITCH_GROUPS)
     go_page_request*: int      ## a page for core0 to go to (`ui_core` sends it, after the config; -1: none)
     fresh_request*: bool       ## Factory reset, New rig: core0 starts the rig afresh, what it kept of
                                ## its state dropped (`ui_core` sends it, after the config)
@@ -338,19 +344,34 @@ proc enc_use_str*(u: EncoderUse): string =
   of EU_MIDI: "send MIDI"
   of EU_PAGE: "page"
 
-proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
+proc follows_str(f: FeedbackMode, led = false): string =
+  ## "Follows the gear": yes (its state from what the gear sends back), no (its own), and
+  ## for a switch, no LED at all.
+  case f
+  of FB_MIDI: "yes"
+  of FB_AUTO: "no"
+  of FB_DISABLED: (if led: "no LED" else: "no")
 
-proc level_str*(level: int): string = (if level <= 0: "off" else: $level & "%")
+proc level_str*(level: int): string = $max(level, 0) & "%"
+  ## A brightness: 0% too (never "off": Off brightness reads "0%").
 
-proc unlit_str*(level, rig: int): string =
-  ## A switch's unlit brightness: the rig's, off, or its own.
-  if level < 0: "rig (" & level_str(rig) & ")" else: level_str(level)
+proc off_level_str*(level, rig: int): string =
+  ## A switch's off brightness: the rig's, 0%, or its own.
+  if level < 0: "rig's " & level_str(rig) else: level_str(level)
 proc send_str*(s: SendMode): string =
   case s
   of SEND_NEXT_PAGE: "next page"
   of SEND_PREV_PAGE: "prev page"
   of SEND_GO_PAGE: "go to page"
   else: ($s)[5 .. ^1].to_lower_ascii
+
+proc members_str*(ms: seq[int]): string =
+  ## A group's switches as a note says them: "FS1, FS4"; more than three, "FS1, FS2 +3".
+  var names: seq[string]
+  for i in ms: names.add "FS" & $(i + 1)
+  if names.len == 0: "none"
+  elif names.len <= 3: names.join(", ")
+  else: names[0 .. 1].join(", ") & " +" & $(names.len - 2)
 
 proc page_str*(cfg: Config, p: int): string =
   ## A page as the menus name it.
@@ -368,7 +389,7 @@ proc link_names*(cfg: Config, mask: uint32): string =
         let s = cfg.switches[b]
         names.add(if s.label.len > 0: s.label else: "Footswitch " & $(b + 1))
     elif b == LINK_ENCODER: names.add "Encoder"
-    elif b - LINK_PEDAL < cfg.expression.len: names.add "Expression " & $(b - LINK_PEDAL + 1)
+    elif b - LINK_PEDAL < cfg.expression.len: names.add "Expression pedal " & $(b - LINK_PEDAL + 1)
   names.join(", ")
 
 proc advanced_items(result: var seq[MenuItem]) =
@@ -392,16 +413,16 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
   if s.send_mode in QUIET_MODES:
     # A page or tuner switch sends nothing: which page, and its colors (Go to
-    # page: lit on its page, unlit elsewhere; the tuner's lit while it's up).
+    # page: lit on its page, off elsewhere; the tuner's lit while it's up).
     if s.send_mode == SEND_GO_PAGE:
       result.add value_item(AC_SW_TO_PAGE, "Page", cfg.page_str(s.to_page))
     result.add color_item(AC_SW_COLOR, "Color", s.color)
-    result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
+    result.add value_item(AC_SW_ON_LEVEL, "On brightness", level_str(s.on_level))
     if s.send_mode in {SEND_GO_PAGE, SEND_TUNER}:
-      result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
-      if s.unlit_level != 0:
-        result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",
-                              if s.unlit_color > 0: s.unlit_color else: s.color)
+      result.add value_item(AC_SW_OFF_LEVEL, "Off brightness", off_level_str(s.off_level, cfg.system.off_level))
+      if s.off_level != 0:
+        result.add color_item(AC_SW_OFF_COLOR, "Off color",
+                              if s.off_color > 0: s.off_color else: s.color)
     return
   if s.send_mode == SEND_PAD:
     # A pad (PADS.md): which pad (its note), and the channel it sends on. Its
@@ -424,15 +445,15 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
       editable = false, openable = true)
   if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}:
     # An exclusive group: turned on, it turns the others in it off.
-    result.add value_item(AC_SW_GROUP, "Group", (if s.group > 0: $s.group else: "none"))
-  result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
+    result.add value_item(AC_SW_GROUP, "Group", (if s.group > 0: cfg.group_name(s.group) else: "none"))
+  result.add value_item(AC_SW_FEEDBACK, "Follows the gear", follows_str(s.feedback_mode, led = true))
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_COLOR, "Color", s.color)
-    result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
-    result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
-    if s.unlit_level != 0:
-      result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",
-                            if s.unlit_color > 0: s.unlit_color else: s.color)
+    result.add value_item(AC_SW_ON_LEVEL, "On brightness", level_str(s.on_level))
+    result.add value_item(AC_SW_OFF_LEVEL, "Off brightness", off_level_str(s.off_level, cfg.system.off_level))
+    if s.off_level != 0:
+      result.add color_item(AC_SW_OFF_COLOR, "Off color",
+                            if s.off_color > 0: s.off_color else: s.color)
 
 proc cu_type_str(k: MidiKind): string =
   case k
@@ -480,8 +501,8 @@ proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   if e.mode == ENC_ABSOLUTE:
     result.add value_item(AC_EN_MIN, "Min", $e.min)
     result.add value_item(AC_EN_MAX, "Max", $e.max)
-    result.add value_item(AC_EN_INIT, "Init", $e.init)
-    result.add value_item(AC_EN_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+    result.add value_item(AC_EN_INIT, "Starts at", $e.init)
+    result.add value_item(AC_EN_FEEDBACK, "Follows the gear", follows_str(e.feedback_mode))
 
 proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   let p = cfg.push
@@ -497,7 +518,7 @@ proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   if p.send_mode != PUSH_DISABLED:
     result.add value_item(AC_PU_CC, "CC", $int(p.cc))
   if p.send_mode == PUSH_TOGGLE:
-    result.add value_item(AC_PU_FEEDBACK, "Feedback", fb_str(p.feedback_mode))
+    result.add value_item(AC_PU_FEEDBACK, "Follows the gear", follows_str(p.feedback_mode))
   result.add note_item("holding always enters setup")
 
 proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
@@ -518,7 +539,7 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_EX_HEEL, "Heel", $e.min)
     result.add value_item(AC_EX_TOE, "Toe", $e.max)
   if e.mode == EXP_TOGGLE:
-    result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+    result.add value_item(AC_EX_FEEDBACK, "Follows the gear", follows_str(e.feedback_mode))
 
 # --- Controls overview: static labels + row<->control mapping (SPEC §9c) ----
 
@@ -532,9 +553,9 @@ proc control_label*(kind: EditKind, index: int): string =
   ## the per-control editor title so you always know which physical control it is.
   case kind
   of EK_SWITCH:  "Footswitch " & $(index + 1)
-  of EK_ENCODER: "Encoder rotate"
+  of EK_ENCODER: "Encoder"
   of EK_PUSH:    "Encoder press"
-  of EK_EXP:     "Expression " & $(index + 1)
+  of EK_EXP:     "Expression pedal " & $(index + 1)
 
 proc control_at*(cfg: Config, i: int): (EditKind, int) =
   ## Map a SC_CONTROL_LIST row to a control (same order as its items()).
@@ -563,9 +584,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
                                     elif self.gear_name.len == 0: "..."
                                     elif not self.gear_midi: self.gear_name & " (not MIDI)"
                                     else: self.gear_name))
-      result.add note_item("Off", "hold 1 at power-on")
-    result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
-    if self.has_din: result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
+      result.add note_item("Off", "hold FS1 at power-on")
+    result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB to USB", s.thru_usb)
+    if self.has_din: result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN and USB", s.thru_din)
     if self.has_radio: result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)
     if self.radio_id: result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
   of SC_RIG:
@@ -574,12 +595,13 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     let s = cfg.system
     result.add nav_item(AC_NAV_CONTROLS, "Controls")
     result.add nav_item(AC_NAV_PAGES, "Pages")
+    result.add nav_item(AC_NAV_GROUPS, "Groups")
     result.add nav_item(AC_NAV_LEARN, "MIDI Teach")
     result.add nav_item(AC_NAV_PALETTE, "Palette")
-    result.add toggle_item(AC_RIG_SWITCHES, "Switches", s.switches)
+    result.add toggle_item(AC_RIG_SWITCHES, "Footswitches", s.switches)
     result.add value_item(AC_RIG_STATUS, "Status", status_str(s.status))
     result.add value_item(AC_RIG_LOG, "MIDI log", log_midi_str(s.log_midi))
-    result.add value_item(AC_RIG_UNLIT, "Unlit switches", level_str(s.unlit_level))
+    result.add value_item(AC_RIG_OFF_LEVEL, "Off brightness", level_str(s.off_level))
     result.add value_item(AC_RIG_ENC_USE, "Encoder", enc_use_str(s.encoder_use))
     result.add value_item(AC_RIG_BOOTMSG, "Boot message",
       (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),
@@ -616,6 +638,17 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     if p > 0: result.add action_item(AC_PAGE_UP, "Move up")
     if p < cfg.pages.len - 1: result.add action_item(AC_PAGE_DOWN, "Move down")
     result.add action_item(AC_PAGE_DELETE, "Delete page")
+  of SC_GROUPS:
+    # Row k is the k-th group a switch is in (`groups_in_use`); none: how to make one.
+    let ns = cfg.groups_in_use
+    if ns.len == 0:
+      result.add note_item("No groups yet: a switch")
+      result.add note_item("in a Group makes one")
+    for n in ns: result.add nav_item(AC_GROUP_OPEN, cfg.group_name(n))
+  of SC_GROUP:
+    let n = self.group_pick
+    result.add value_item(AC_GROUP_NAME, "Name", cfg.group_name(n), editable = false, openable = true)
+    result.add note_item("Footswitches", members_str(cfg.group_members(n)))
   of SC_SAVED_RIG:
     result.add action_item(AC_SAVED_LOAD, "Load")
     if self.saved_pick.serial < DEMO_SERIAL: result.add action_item(AC_SAVED_DELETE, "Delete")
