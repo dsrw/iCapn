@@ -617,8 +617,10 @@ html.panel-doc .panelhead{display:none}
 }
 .noscreen canvas,.noscreen .enc{display:none}
 .dialog.picker{max-width:520px;max-height:min(80vh,720px);display:flex;flex-direction:column;gap:6px;padding:14px 16px 10px}
-.picker .phead{display:flex;align-items:center;gap:8px}
-.picker .phead h3{flex:1;margin:0}
+.picker h3{margin:0}
+.picker .pfoot{display:flex;align-items:center;gap:12px}
+.picker .pfoot p.small{flex:1;margin:0}
+.picker .pfoot .choices.row{margin:0}
 .picker input.in{width:100%;font-size:15px;padding:8px 10px}
 .picker .prows{overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;padding:0 6px}
 .picker .prows h6{margin:10px 0 2px}

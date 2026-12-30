@@ -3075,11 +3075,7 @@ proc gear_picker(): VNode =
              else: "Add gear"
   build_html(tdiv(class = "scrim")):
     tdiv(class = "dialog picker", role = "dialog", `aria-modal` = "true", `aria-label` = head):
-      tdiv(class = "phead"):
-        h3: text head
-        button(class = "x", title = "Close (Esc)"):
-          text "✕"
-          proc onclick(ev: Event, n: VNode) = adding = nil
+      h3: text head
       if picking != nil: p(class = "hint"): text picking.prompt
       input(class = "in", `type` = "search", placeholder = "Search the gear list: Helix, Strymon, MiniLab…",
             value = adding.query, `aria-label` = "Search the gear list"):
@@ -3113,8 +3109,13 @@ proc gear_picker(): VNode =
           button(class = "btn link"):
             text "Show all"
             proc onclick(ev: Event, n: VNode) = adding_all = true
-      p(class = "hint small"):
-        text "The gear list: OpenMIDI's devices (Apache-2.0), with ours (“Detailed”) over them."
+      tdiv(class = "pfoot"):
+        p(class = "hint small"):
+          text "The gear list: OpenMIDI's devices (Apache-2.0), with ours (“Detailed”) over them."
+        tdiv(class = "choices row"):                 # (as the other dialogs: Esc too)
+          button(class = "btn", title = "Esc"):
+            text "Cancel"
+            proc onclick(ev: Event, n: VNode) = adding = nil
     proc onclick(ev: Event, n: VNode) =
       if ev.on_self: adding = nil
 
