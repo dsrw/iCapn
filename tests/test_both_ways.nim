@@ -337,7 +337,10 @@ proc random_config(r: var Rand): Config =
     var e = result.expression[j]
     e.mode = [EXP_CONTINUOUS, EXP_CONTINUOUS, EXP_MOMENTARY, EXP_TOGGLE, EXP_DISABLED][r.rand(4)]
     e.channel = MidiChannel(r.rand(1 .. 3))
-    e.cc = uint8(r.rand(60 .. 80))
+    e.cc = uint8(r.rand(61 + 10 * j .. 70 + 10 * j))
+    # (Each control its own CC: a document reads one CC as one knob, so two jacks on
+    # it are one knob to the program, which sends nothing when one moves it to where
+    # the other left it; each record sends its own. Not worth the pedal's code.)
     if r.rand(3) == 0: (e.min, e.max) = (r.rand(0 .. 40), r.rand(80 .. 127))
     result.expression[j] = e
   result.encoder.mode = [ENC_ABSOLUTE, ENC_RELATIVE][r.rand(1)]
@@ -346,7 +349,7 @@ proc random_config(r: var Rand): Config =
   result.system.encoder_use = [EU_LOG, EU_MIDI, EU_MIDI, EU_PAGE, EU_BRIGHTNESS][r.rand(4)]
   result.push.send_mode = [PUSH_MOMENTARY, PUSH_TOGGLE, PUSH_DISABLED][r.rand(2)]
   result.push.channel = MidiChannel(r.rand(1 .. 3))
-  result.push.cc = uint8(r.rand(100 .. 110))
+  result.push.cc = uint8(r.rand(101 .. 110))
   result.push.feedback_mode = if result.push.send_mode == PUSH_TOGGLE and r.rand(1) == 0: FB_MIDI else: FB_DISABLED
 
 proc doc_of(cfg: Config): std_json.JsonNode =
