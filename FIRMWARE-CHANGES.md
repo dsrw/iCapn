@@ -2018,3 +2018,24 @@ toe (11) and the boot message (31).
    entries a second coming in, and `sim/mirror_lockstep.mjs` asks for a new stream in a flood on
    the emulator (3000 CCs a second there: its tap takes the pedal's MIDI as fast as it's made)
    and checks the mirror the same, during it and after.
+
+106. **8 KB off the app** (the owner, 2026-12-30: "the cheap size savings first", from 101's size
+   review). The app is 546,292 B, 8,184 B less than 102's 554,476, the updater 58,588 B (944 less),
+   the bootloader 28,372 B. Nothing on the screen changes:
+   - The regular 28 compressed (5,616 B): its bitmaps run-length coded as lv_font_conv codes them
+     (`tools/font_compress.py`: lv_font_conv's coder and LVGL's decoder ported, every glyph decoded
+     back bit for bit before anything's written, and the coder's output byte for byte lv_font_conv's
+     on a font of each size). It draws the hold ring's gear and back arrow. The 14 and 18 draw most
+     of the text, so they stay plain: compressed, they'd save 2.6 KB and cost ~4.5% more instructions
+     over `emu_bench`'s kind of session.
+   - The icons' alpha masks packed (`ui/glyphs.nim`: runs of clear and solid pixels as a value and a
+     length, the rest as they are, 2,584 B to 816; checked lossless at compile time and expanded into
+     the image as before): 1,632 B.
+   - The CRC-32 a nibble at a time (`dfu/crc32.nim`: a 16-entry table, 64 B, not 1 KB): 936 B in the
+     app, about twice the work a byte. Measured on the emulator: the mirror stream's start costs
+     core1 0.03% of a core more, a raw update sends at the same 107 KB/s (the link's pace), a deflated
+     one at 91.4 KB/s, not 93.7 (~0.1 s more an update). A normal boot reads no CRC.
+   Screens compared pixel for pixel on the emulator before and after (76 shots of a session: home, the
+   switches, Setup's menus, the hold rings, knob editing with its knob and turning arrows, with the
+   factory rig and band-rig): the same, but for what moves with time (a ring's fill, a blink, the log's
+   clock), as the instructions a pass take moved.

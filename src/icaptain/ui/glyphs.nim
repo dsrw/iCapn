@@ -1,5 +1,8 @@
 ## Small icons the fonts don't have, drawn once at compile time as 8-bit alpha
-## masks (LVGL's A8 images, colored when drawn).
+## masks (LVGL's A8 images, colored when drawn). Kept packed (`pack`): most of
+## an icon is clear or solid, so runs of those are a value and a length, the
+## edges' antialiased pixels themselves; `mask_pixels` gives them back as they
+## were (the image made from them on first use: `scene.alpha_image`).
 ##
 ## The turning arrows: knob editing's two arrow switches turn the value down
 ## (↺, counter-clockwise) and up (↻, clockwise). The stock symbol font has a
@@ -20,6 +23,34 @@ const
   SAMPLES = 8            ## per side of a pixel, for antialiasing
 
 type AlphaMask* = array[TURN_PX * TURN_PX, uint8]
+
+func pack(mask: open_array[uint8]): seq[uint8] =
+  ## A mask packed: a run of clear (0) or solid (255) pixels as that value then
+  ## the run's length (1..255); any other pixel as itself.
+  var k = 0
+  while k < mask.len:
+    let a = mask[k]
+    if a == 0'u8 or a == 255'u8:
+      var n = 1
+      while k + n < mask.len and mask[k + n] == a and n < 255: inc n
+      result.add a
+      result.add uint8(n)
+      k += n
+    else:
+      result.add a
+      inc k
+
+iterator mask_pixels*(packed: open_array[uint8]): uint8 =
+  ## A packed mask's pixels, in order (row by row).
+  var k = 0
+  while k < packed.len:
+    let a = packed[k]
+    if a == 0'u8 or a == 255'u8:
+      for _ in 1 .. int(packed[k + 1]): yield a
+      k += 2
+    else:
+      yield a
+      inc k
 
 func covered(x, y: float): bool =
   ## Is the point (pixel units, y down) on the clockwise arrow?
@@ -59,8 +90,8 @@ func turn_arrow(clockwise: bool): AlphaMask =
       result[row * TURN_PX + col] = uint8((hits * 255 + SAMPLES * SAMPLES div 2) div (SAMPLES * SAMPLES))
 
 const
-  TURN_CLOCKWISE* = turn_arrow(true)         ## ↻: the value up
-  TURN_COUNTER_CLOCKWISE* = turn_arrow(false) ## ↺: the value down
+  TURN_CLOCKWISE* = pack(turn_arrow(true))         ## ↻: the value up (packed)
+  TURN_COUNTER_CLOCKWISE* = pack(turn_arrow(false)) ## ↺: the value down (packed)
 
 # --- a knob: the ring a switch held toward knob editing shows -------------------
 # A knob seen from above: a disc with a pointer slot (at about one o'clock), and
@@ -108,4 +139,12 @@ func knob_mask(): KnobMask =
                           float(row) + (float(sy) + 0.5) / SAMPLES): inc hits
       result[row * KNOB_PX + col] = uint8((hits * 255 + SAMPLES * SAMPLES div 2) div (SAMPLES * SAMPLES))
 
-const KNOB_ICON* = knob_mask()  ## the knob, as an alpha mask
+const KNOB_ICON* = pack(knob_mask())  ## the knob, as an alpha mask (packed)
+
+static:
+  # Packed and given back, every pixel as it was.
+  for (mask, packed) in [(@(turn_arrow(true)), TURN_CLOCKWISE), (@(turn_arrow(false)), TURN_COUNTER_CLOCKWISE),
+                         (@(knob_mask()), KNOB_ICON)]:
+    var back: seq[uint8]
+    for a in mask_pixels(packed): back.add a
+    do_assert back == mask
