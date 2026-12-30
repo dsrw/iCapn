@@ -6,7 +6,7 @@ pedal to the firmware it carries. Verified on the emulator and in host tests;
 below is kept for the why; "As built" is what the code does, and supersedes
 the Milestone 1 notes after it (and `SYSEX-DFU-M1-SPEC.md`).
 Since protocol 15 (2026-12-18) the slots are where the slot record says, and
-the editor grows them ("Growing the slots"), with the same caveat: emulator
+the editor grows them ("Growing the slots") or shrinks them ("Shrinking the slots"), with the same caveat: emulator
 and host tests only.
 
 The ESP32-S3 boards take the same protocol into their OTA slots, with ESP-IDF's
@@ -152,13 +152,14 @@ ultimate backstop throughout.
 ## The flash map (2 MB, `dfu/layout.nim`)
 
 The second layout (firmware from protocol 11; INFO's firmware flags, bit 4),
-with the slots where the slot record says (protocol 15; "Growing the slots"):
+with the slots where the slot record says (protocol 15; "Growing the slots",
+"Shrinking the slots"):
 
 ```
 0x000000  boot2 + the bootloader           64 KB   never updated over SysEx
 0x010000  slot A                           S       the app (or the updater), linked to run here
 A + S     slot B                           S       the app, linked to run here
-0x150000  saved rigs                       648 KB  162 sectors of 4 KB (rig_store.nim), from
+0x130000  saved rigs                       776 KB  194 sectors of 4 KB (rig_store.nim), from
                                                    the floor (the record's) up
 0x1F2000  the kept state                   16 KB   two halves of a log (live_store.nim)
 0x1F6000  the slot record                  4 KB    a log of 256 B records
@@ -169,10 +170,14 @@ A + S     slot B                           S       the app, linked to run here
 ```
 
 S, the slot size, is one build setting (`ICAP_SLOT_KB` in `dfu/layout.nim`,
-640 by default; `ICAP_SLOT_KB=704 ./build_pico.sh` builds bigger slots): 640
-KB puts B at 0x0B0000, as protocol 14's firmware and its bootloader had them
-fixed, and the saved rigs start at 0x150000; with bigger slots B ends past
-0x150000 and the rigs start above it (their floor, raised as the slots grow).
+576 by default; `ICAP_SLOT_KB=704 ./build_pico.sh` builds the bigger slots the
+tests grow to): 576 KB puts B at 0x0A0000 and the saved rigs' floor at
+0x130000, the lowest it goes (`RIGS_OFFSET`, fixed: no build puts a rig
+below it). The floor is where the slot record says: right above B, raised
+as the slots grow, lowered once smaller slots are confirmed. Protocol 14's
+firmware and its bootloader had the slots fixed at 640 KB (B at 0x0B0000,
+the rigs from 0x150000); a pedal still on 640 KB slots keeps its floor at
+0x150000 (162 sectors) until an update brings it this build's.
 Everything but more saved rigs sits in the first 2 MB, and boards with 2 MB
 stay supported. A write past what the chip has would wrap round onto the
 bootloader, so the pedal uses flash past 2 MB only when both its chip (its
@@ -183,15 +188,15 @@ chip's answer isn't sensible (not 2-16 MB) or the board doesn't say
 answers as a 2 MB one (`flashLog2` with `flashWrites` says otherwise; without
 `flashWrites` it doesn't answer, as stock rp2040js, and the pedal takes 2 MB).
 The build declares a 16 MB part to the SDK (`PICO_FLASH_SIZE_BYTES`, whose erase
-and program refuse anything past it) and links the app to its slot. The app is ~604 KB of a
-640 KB slot (the build says how much is to spare, and the link fails if it
+and program refuse anything past it) and links the app to its slot. The app is ~538 KB of a
+576 KB slot (the build says how much is to spare, and the link fails if it
 outgrows one: `csource/CMakeLists.txt`). Rules and config don't move, so a
 pedal keeps its rig and settings through updates, and through the change of
 layout. Saved rigs are kept deflated in 4 KB sectors, any free one (from the
 top down), each a part of one rig with a 16-byte header, and a commit record
 written last (`rig_store.nim`; SYSEX.md, "Saved rigs"): a rig made in the
-editor usually takes one sector, so 162 on 2 MB (255 at most, which an 8 MB
-chip reaches).
+editor usually takes one sector, so 194 on 2 MB (255 at most, which an 8 MB
+chip reaches: its 1,536 sectors past 2 MB, filled first, from the top).
 
 The kept state is what the pedal remembers of each rig as it was left (its
 toggles, lists, knobs, page, the standard switches' and encoder's
@@ -242,7 +247,8 @@ erased before it's used.
   `csource/build` (`csource/build-704`: the 704 KB build the tests use).
 - `tools/mkimage.py` puts them together: `csource/build/icaptain.uf2` holds
   the bootloader, slot A and a first slot record (format 2: A runs, valid, in a
-  slot of S; B not placed; the rigs' floor 0x150000 or A's end), covering the
+  slot of S; B not placed; the rigs' floor 0x130000, the lowest, or A's end
+  if that's higher, so the firmware sees every rig wherever it is), covering the
   record's whole sector. Slot B's image (`icaptain_b.bin`) and the updater's
   (`icap_updater.bin`) come besides it, never flashed by hand: where B goes
   depends on the rigs (moved up for bigger slots, or not), so only an update
@@ -253,9 +259,9 @@ erased before it's used.
   nothing on trial, rules, config, saved rigs and kept state as they were.
   mkimage fails if A would reach the saved rigs, an image isn't linked for its
   slot or outgrows it, or the updater outgrows 160 KB, and prints each size.
-- Sizes (640 KB slots): the app 618,580 bytes (94%, 35 KB to spare), the
-  updater 65,120 (63 KB of its 160), the bootloader 29,308 (28 KB of 64). With
-  704 KB slots the app has 99 KB to spare.
+- Sizes (576 KB slots): the app 550,660 bytes (93%, 38 KB to spare), the
+  updater 58,620 (57 KB of its 160), the bootloader 28,372 (27 KB of 64). With
+  704 KB slots the app has 166 KB to spare.
 
 ## The slot record (`dfu/meta.nim`)
 
@@ -370,7 +376,7 @@ place (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
 
 ## Growing the slots
 
-A firmware built for bigger slots (or smaller) changes where B goes. The
+A firmware built for bigger slots (or smaller: "Shrinking the slots") changes where B goes. The
 editor knows the slot size of the firmware it carries (the record in its
 uf2) and the pedal's places (INFO), and:
 
@@ -414,14 +420,53 @@ cuts the power at each of them (and part way through the rigs' move and each
 image) and finishes the update from wherever it starts.
 
 A pedal whose bootloader came before this (version 1: protocol 14's firmware,
-or this firmware updated over SysEx onto one) can't boot from moved slots, so
+or a firmware updated over SysEx onto one) can't boot from moved slots, so
 the firmware refuses them (NAK 14) and the editor never tries
-(`firmware.pedal.bootOld`): a firmware with the slots it has (640 KB) still
-updates over SysEx as ever; one with other slots says to flash it by hand,
-once. That writes the new bootloader, slot A and a record of the second
-format, never the rigs, the kept state, the program or the config, so
-everything the pedal keeps stays; after it, the editor grows the slots over
-USB.
+(`firmware.pedal.bootOld`): a firmware with the slots it has (640 KB) would
+update over SysEx as ever, and one with other slots (this build's 576 KB
+too) says to flash it by hand, once. That writes the new bootloader, slot A
+and a record of the second format, never the rigs, the kept state, the
+program or the config, so everything the pedal keeps stays; after it, the
+editor changes the slots over USB.
+
+## Shrinking the slots
+
+A firmware built for smaller slots than the pedal has (576 KB on a pedal on
+640 KB slots, the build before FIRMWARE-CHANGES 107) needs no room: its B
+ends below the floor. The editor's update is the same as growing's without
+ROOM:
+
+1. **From slot A:** the new firmware into B at its new place (0x0A0000), as
+   an ordinary update; A's place becomes 0x010000 up to it (A's image has to
+   fit there, else NAK 15: an app bigger than the new slots never shrinks
+   them). Restarted into on trial and confirmed.
+2. **From slot B:** the updater into A, then the new B from it, as when
+   growing (B's new place overlaps the running one).
+3. **The floor.** The record written as the new firmware's confirmed (its
+   first HELLO, or 30 s) lowers the floor to just above the new B (0x130000
+   for 576 KB; `meta.lowered`), and the pedal rescans the store: what the
+   slots freed (32 sectors, 128 KB) holds rigs from then on, and nothing
+   moves (the rigs stay above the old floor, the store filling from the top).
+   Not before: on trial the firmware the bootloader would go back to has
+   the floor it knew, and never writes a rig below it. A first-format record
+   is never lowered (its places are fixed, the floor right above them).
+
+A power cut at any step leaves what growing's would: something boots (the
+old firmware; the updater, on trial or not; the new one on trial), the
+record says the floor it had until the confirm, which is one record (trial
+cleared and the floor lowered at once). Every rig stays where it was
+throughout: no image goes past the new B's end, and the slots' old sectors
+above it, a part of B's old image, are read as free sectors (no rig's
+magic) until a rig's saved over them. `sim/dfu_selftest.mjs` cuts the power
+at each step of both (`--only=shrinkA,shrinkB,shrinkCuts`).
+
+Sent a firmware with bigger slots again (640 KB), a pedal whose floor was
+lowered gets ROOM first (the rigs below the new B's end moved up), as for any
+bigger slots: the firmware running does it, knowing the floor. Accepted, not
+handled: once the floor's lowered, the firmware before (which never puts its
+floor below 0x150000) back in charge, only if the bootloader goes back to it
+after the confirm (the confirmed slot damaged), wouldn't see the rigs saved
+below 0x150000, and its next update into B (to 0x150000) would erase them.
 
 ## The editor (`web/editor/app/pedal.js` `update()`, `main.nim`)
 
@@ -519,7 +564,10 @@ each, as each saved rig's sectors are its own, among others' in use).
   in the boot region, over the record, past 16 MB, not placed, overlapping),
   an image linked elsewhere or bigger than its place, the fixed places as a
   last resort; growing the slots from A (refused until the floor's raised,
-  nothing changed), with the bootloader before (refused, 640 KB still fine),
+  nothing changed), with the bootloader before (refused, 640 KB still fine);
+  shrinking them from A and from B through the updater (no room needed, the
+  floor lowered at the confirm and not on trial, nor by a trial that fails;
+  a first-format record never lowered);
   the refusals (A left no room, past the kept state, linked elsewhere), the
   updater's steps from B with each cut point bootable, the updater left alone
   going back to B; a deflated image in pieces of every size, a damaged or short
@@ -528,7 +576,9 @@ each, as each saved rig's sectors are its own, among others' in use).
   way (each whole and loadable, the rest left), refused with no room above
   (nothing moved), a power cut at every flash operation of a move (each rig
   there once and whole, then finished), ROOM over SysEx raising the floor
-  (kept through a restart, INFO saying it).
+  (kept through a restart, INFO saying it), a full store on 640 KB slots
+  updated to smaller ones (the floor where it was on trial, lowered by the
+  HELLO that confirms it, every rig kept, the freed sectors used).
 - **The emulator** (`sim/dfu_selftest.mjs`: nemu with `flashWrites`, the real
   image): an older pedal updated from the editor's `Pedal`, restarted into B on
   trial, found again on the new build and confirmed; again back into A; a
@@ -546,15 +596,22 @@ each, as each saved rig's sectors are its own, among others' in use).
   refused at BEGIN, gone quiet, let go while it restarts) with nothing of them
   left running (`sim/timer-watch.mjs`) and no DATA sent after. Growing the
   slots: protocol 14's firmware (`build/old-firmware.uf2`, `sim/old_firmware.sh`)
-  with five saved rigs updated over SysEx (raw), running from B on its old
-  bootloader with its rigs; a 704 KB firmware not offered to it (by hand,
-  nothing sent); flashed by hand (the new bootloader, rigs kept, moved low as
+  with five saved rigs: this build's slots and a 704 KB firmware not offered
+  to it (by hand, nothing sent); flashed by hand (the new bootloader, rigs kept, moved low as
   a full store has them), then the 704 KB firmware from A (rigs moved up, each
   read back as it was; B at 0x0C0000); from B through the updater (two
   restarts); refused with no room (nothing in flash changed); a power cut
   before, during and after the rigs' move, half way through each image, and
   at each restart, each starting and finishing the update from there; the
-  updater left alone going back to B after three boots. Each update's erases
+  updater left alone going back to B after three boots. Shrinking them: the
+  last firmware on 640 KB slots (`build/slots-640.uf2`, `sim/old_firmware.sh
+  7bd4f49 slots-640`), B placed, five rigs right above its slots, running
+  from A and from B, updated to this build by the editor's update (B at
+  0x0A0000, nothing erased above it, every rig read back as it was, the
+  floor lowered to 0x130000 once confirmed, the store 194 sectors), then an
+  ordinary update into A; a power cut before each step, half way through
+  each image, and at each restart, of both, each starting and finishing the
+  update from there with the floor lowered. Each update's erases
   (nemu logs them as the ROM does them, blocks and sectors) are blocks where
   they can be, nothing outside the slot being written but the slot record's
   sector; a power cut in a block's erase ahead of its data (the block torn)

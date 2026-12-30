@@ -43,7 +43,10 @@ const NEED = {
   elf: ['csource/build/icaptain_a.elf', './build_pico.sh'],
   editor: ['web/editor/app/app.js', 'web/editor/build.sh'],
   old: ['build/old-firmware.uf2', 'sim/old_firmware.sh'],
+  oldBridge: ['build/old-firmware-bridge.js', 'sim/old_firmware.sh'],
   first: ['build/first-layout.uf2', 'sim/old_firmware.sh d64af7e first-layout'],
+  slots640: ['build/slots-640.uf2', 'sim/old_firmware.sh 7bd4f49 slots-640'],
+  slots640Bridge: ['build/slots-640-bridge.js', 'sim/old_firmware.sh 7bd4f49 slots-640'],
 };
 const ENGINES = ['uf2', 'nemu', 'host'];
 
@@ -70,11 +73,13 @@ const TESTS = [
   t('fast', 'host/mirror_selftest.mjs', ['host', 'rulesc']),
   t('fast', 'host/s3_boards_selftest.mjs', ['host']),
 
-  // (In two: the power cuts are most of it. CI runs each on its own runner.)
+  // (In three: the power cuts are most of it. CI runs each on its own runner.)
   t('slow', 'dfu_selftest.mjs', [...ENGINES, 'old', 'first'], { lane: 'bridge', name: 'dfu_selftest-cuts',
     args: ['--only=cuts'] }),
-  t('slow', 'dfu_selftest.mjs', [...ENGINES, 'old', 'first'], { lane: 'bridge', name: 'dfu_selftest-rest',
-    args: [`--only=${dfuParts().filter((p) => p !== 'cuts').join(',')}`] }),
+  t('slow', 'dfu_selftest.mjs', [...ENGINES, 'slots640', 'slots640Bridge'], { lane: 'bridge', name: 'dfu_selftest-shrink',
+    args: [`--only=${dfuParts().filter((p) => p.startsWith('shrink')).join(',')}`] }),
+  t('slow', 'dfu_selftest.mjs', [...ENGINES, 'old', 'oldBridge', 'first'], { lane: 'bridge', name: 'dfu_selftest-rest',
+    args: [`--only=${dfuParts().filter((p) => p !== 'cuts' && !p.startsWith('shrink')).join(',')}`] }),
   t('slow', 'upload_heap_selftest.mjs', [...ENGINES, 'elf'], { lane: 'bridge' }),
   t('slow', 'mirror_lockstep.mjs', [...ENGINES, 'rulesc']),
 

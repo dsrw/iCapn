@@ -4,9 +4,9 @@
 ## bootloader.
 ##
 ##   0x000000  boot2 + the bootloader (64 KB, never updated over SysEx)
-##   0x010000  slot A (SLOT_LEN: this build's, 640 KB)
-##   0x0B0000  slot B (at A + SLOT_LEN, for this build)
-##   0x150000  saved rigs, from the slot record's floor (`rig_store.nim`)
+##   0x010000  slot A (SLOT_LEN: this build's, 576 KB)
+##   0x0A0000  slot B (at A + SLOT_LEN, for this build)
+##   0x130000  saved rigs, from the slot record's floor (`rig_store.nim`)
 ##   0x1F2000  the kept state (16 KB: two halves of a log, `live_store.nim`)
 ##   0x1F6000  the slot record (4 KB: a log of 256 B records)
 ##   0x1F7000  the simulator's mark
@@ -23,18 +23,21 @@
 ## 2: each slot's start and size, and the floor below which the saved rigs
 ## don't go): the bootloader boots from there, so a firmware that needs
 ## bigger slots moves them with an ordinary update (SYSEX-DFU.md, "Growing
-## the slots"). Each image is linked to run from its slot (build_pico.sh links
+## the slots"), and once a smaller firmware's confirmed with both slots below
+## the floor, it lowers the floor to just above them ("Shrinking the slots").
+## Each image is linked to run from its slot (build_pico.sh links
 ## the app twice: A at 0x010000, B at 0x010000 + SLOT_LEN), so a slot is never
 ## moved, only written somewhere else. A record of the first format (protocol
 ## 14 and before, the bootloader before) has the slots at the fixed places
-## below (`V1_*`), which is also where the bootloader looks last of all.
+## below (`V1_*`, 640 KB each, the rigs from 0x150000), which is also where the
+## bootloader looks last of all.
 ##
 ## The flash's first layout (protocol 10 and before) had 960 KB slots (B at
 ## 0x100000) and the slot record at 0x1F0000; its firmware is target 4, never
 ## taken here.
 
 const
-  ICAP_SLOT_KB {.intdefine: "icap_slot_kb".} = 640
+  ICAP_SLOT_KB {.intdefine: "icap_slot_kb".} = 576
     ## THE build setting: a slot's size, in KB, for this build (a multiple of
     ## 4). The firmware's slots are where this says: A at 0x010000, B right
     ## after; a bigger one moves them on the next update (SYSEX-DFU.md).
@@ -52,8 +55,13 @@ const
   SLOT_B_OFFSET*  = SLOT_A_OFFSET + SLOT_LEN     ## this build's slot B
   V1_SLOT_B_OFFSET* = 0x0B0000'u32 ## where the first record format has slot B...
   V1_SLOT_LEN*    = 0x0A0000'u32   ## ...and each slot's size (640 KB)
-  RIGS_OFFSET*    = 0x150000'u32   ## the lowest the saved rigs' sectors start (`rig_store.nim`; the record's floor)...
-  RIGS_LEN*       = 0x0A2000'u32   ## ...162 of them, up to the kept state
+  V1_RIGS_OFFSET* = 0x150000'u32 ## ...and where the saved rigs start then (the first format's floor)
+  RIGS_OFFSET*    = 0x130000'u32
+    ## The lowest the saved rigs' sectors ever start (`rig_store.nim`; the record's
+    ## floor says where they do): just above two slots of 576 KB, the default
+    ## build's. Not this build's: a firmware with bigger slots still sees (and
+    ## makes room by moving) any rig a smaller one saved down here.
+  RIGS_LEN*       = 0x0C2000'u32   ## ...194 sectors, up to the kept state
   LIVE_OFFSET*    = 0x1F2000'u32   ## what the pedal keeps of each rig's state (`live_store.nim`)
   LIVE_LEN*       = 0x004000'u32   ## two halves of 8 KB, each two sectors
   SLOTS_END*      = LIVE_OFFSET    ## a slot ends here at the latest
@@ -92,7 +100,8 @@ static:
   # Everything in its place, sector-aligned, in order, inside 2 MB.
   do_assert SLOT_A_OFFSET == BOOT_REGION_LEN and SLOT_LEN mod SECTOR_LEN == 0'u32
   do_assert SLOT_LEN >= uint32(UPDATER_MAX) and SLOT_B_OFFSET + SLOT_LEN <= SLOTS_END
-  do_assert V1_SLOT_B_OFFSET == SLOT_A_OFFSET + V1_SLOT_LEN and RIGS_OFFSET == V1_SLOT_B_OFFSET + V1_SLOT_LEN
+  do_assert V1_SLOT_B_OFFSET == SLOT_A_OFFSET + V1_SLOT_LEN and V1_RIGS_OFFSET == V1_SLOT_B_OFFSET + V1_SLOT_LEN
+  do_assert RIGS_OFFSET <= V1_RIGS_OFFSET and SLOT_A_OFFSET + 2 * uint32(UPDATER_MAX) <= RIGS_OFFSET
   do_assert RIGS_OFFSET + RIGS_LEN == LIVE_OFFSET and LIVE_OFFSET + LIVE_LEN <= META_OFFSET
   do_assert META_OFFSET + META_LEN <= SIM_MARK_OFFSET
   do_assert SIM_MARK_OFFSET + SECTOR_LEN <= RULES_OFFSET

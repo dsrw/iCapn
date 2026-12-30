@@ -156,12 +156,14 @@ proc mk_img*(parent: Widget): Widget    = wrap(lv_img_create(parent.obj))
 var g_turn: array[bool, ptr LvImgDsc]   ## made on first use, kept for good (LVGL's heap)
 var g_knob: ptr LvImgDsc
 
-proc alpha_image(mask: open_array[uint8], side: int): ptr LvImgDsc =
+proc alpha_image(packed: open_array[uint8], side: int): ptr LvImgDsc =
+  ## A side x side image of a packed mask (`glyphs.pack`).
   result = lv_img_buf_alloc(int16(side), int16(side), LV_IMG_CF_ALPHA_8BIT)
   if result.is_nil: return  # the host shim, or LVGL's heap full
-  for y in 0 ..< side:
-    for x in 0 ..< side:
-      lv_img_buf_set_px_alpha(result, int16(x), int16(y), mask[y * side + x])
+  var k = 0
+  for a in mask_pixels(packed):
+    lv_img_buf_set_px_alpha(result, int16(k mod side), int16(k div side), a)
+    inc k
 
 proc turn_arrow*(clockwise: bool): pointer =
   ## The ↻ (clockwise) or ↺ arrow, an image source for `image`.

@@ -1256,6 +1256,7 @@ proc confirm_firmware(self: var IoApp) =
     self.fw_trial = false
     discard confirm(self.hal.running_slot)
     self.hal.watchdog_stop()
+    when not defined(esp32): self.rescan()       # (the floor may be lower now: `receive.confirm`)
 
 proc firmware_error(e: FwError): SysexError =
   when HAS_DFU:

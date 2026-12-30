@@ -572,8 +572,13 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
         e.cpu.wfe = true
     of OP_WFI:
       inc d
-      e.cpu.waiting = true
-      e.cpu.wfe = false
+      # An enabled interrupt already pending ends a WFI at once, PRIMASK or not
+      # (ARMv6-M). Upstream parks regardless, so one that pended while PRIMASK
+      # was set (core0's idle_wait: CPSID, the flag checked, WFI) never wakes it.
+      # Dual-core only, so one core still matches stock rp2040js.
+      if not (e.dual and (e.cpu.pending_interrupts and e.cpu.enabled_interrupts) != 0'u32):
+        e.cpu.waiting = true
+        e.cpu.wfe = false
     of OP_BL:
       e.cpu.r[14] = (o.pc + 4) or 1
       next_pc = o.imm + lsb

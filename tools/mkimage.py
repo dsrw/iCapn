@@ -17,7 +17,10 @@ Slot B isn't written by hand because where it goes depends on the slot size,
 and a pedal's saved rigs may be there (moved up for bigger slots, or not):
 only the editor's update places it, after making room (SYSEX-DFU.md,
 "Growing the slots"). Slot A always starts at 0x010000 and stays below the
-lowest the saved rigs ever start (0x150000).
+lowest the saved rigs ever start (0x130000). The record's floor is that lowest
+(or A's end, if higher), whatever the slots: so the firmware sees every saved
+rig a pedal has, wherever an earlier firmware's slots left them, and the
+editor's update moves any in the way before it places B.
 
 Nothing else is in it: the rig (config, program), the saved rigs and the kept
 state (each rig's live state, live_store.nim) are the pedal's own, never
@@ -33,11 +36,11 @@ import zlib
 FLASH = 0x10000000
 BOOT_LEN = 0x010000
 SLOT_A = 0x010000
-RIGS_LOWEST = 0x150000      # RIGS_OFFSET: the saved rigs never start below it
+RIGS_LOWEST = 0x130000      # RIGS_OFFSET: the saved rigs never start below it
 UPDATER_MAX = 160 * 1024
 META = 0x1F6000
 META_LEN = 0x1000
-PEDAL_OWN = ((0x150000, 0x1F2000), (0x1F2000, 0x1F6000), (0x1F8000, 0x200000))   # saved rigs, kept state, program + config
+PEDAL_OWN = ((RIGS_LOWEST, 0x1F2000), (0x1F2000, 0x1F6000), (0x1F8000, 0x200000))   # saved rigs, kept state, program + config
 FAMILY_RP2040 = 0xE48BFF56
 SRAM = (0x20000000, 0x20042000)
 

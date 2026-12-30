@@ -35,12 +35,13 @@
 ##   52 u32 b_at         slot B's
 ##   56 u32 b_size       (0: not placed yet: flashed by hand, nothing in B)
 ##   60 u32 floor        the lowest flash the saved rigs may use (`rig_store`): raised to
-##                       make room for bigger slots (SYSEX-DFU.md, "Growing the slots")
+##                       make room for bigger slots (SYSEX-DFU.md, "Growing the slots"),
+##                       lowered to just above smaller ones ("Shrinking the slots")
 ##   64 ..  a later format's fields (kept as they are)
 ##   40 + ext_len: u32   the extension's CRC-32, over [40, 40 + ext_len)
 ## A record whose extension doesn't check (a page torn as it was written) is
 ## no record: the one before it counts. In the first format the slots are at
-## their fixed places (`V1_*`) and the floor is RIGS_OFFSET.
+## their fixed places (`V1_*`) and the floor just above them (V1_RIGS_OFFSET).
 
 import std/options
 import ./layout
@@ -79,7 +80,7 @@ type
     trial_boots*: uint8
     format*: uint8                  ## 1: the first (written so only by tests); else FORMAT or later
     places*: array[2, SlotPlace]    ## A's and B's (the first format's: the fixed places)
-    floor*: uint32                  ## the saved rigs' lowest (the first format's: RIGS_OFFSET)
+    floor*: uint32                  ## the saved rigs' lowest (the first format's: V1_RIGS_OFFSET)
     tail_len*: uint8                ## a later format's fields...
     tail*: array[TAIL_MAX, uint8]   ## ...as they were
 
@@ -160,7 +161,7 @@ proc meta_decode*(page: open_array[uint8]): Option[MetaRecord] =
   if page[29] == 0xFF'u8:                       # the first format: the fixed places
     rec.format = 1'u8
     rec.places = v1_places()
-    rec.floor = RIGS_OFFSET
+    rec.floor = V1_RIGS_OFFSET
     return some(rec)
   let ext = int(page[EXT_AT])
   if page[29] < FORMAT or ext < EXT_V2 or ext > EXT_MAX: return none(MetaRecord)
@@ -221,7 +222,7 @@ proc meta_next*(prev: Option[MetaRecord]): MetaRecord =
     result.seq = 1'u32
     result.format = FORMAT
     result.places = v1_places()                       # (no record: where they've always been)
-    result.floor = RIGS_OFFSET
+    result.floor = V1_RIGS_OFFSET
 
 proc slot_valid*(rec: MetaRecord, slot: uint8): bool =
   (if slot == 0'u8: rec.slot_a_valid else: rec.slot_b_valid) == 1'u8
@@ -240,17 +241,34 @@ proc set_slot*(rec: var MetaRecord, slot: uint8, valid: bool, len = 0'u32, crc =
 
 proc place*(rec: MetaRecord, slot: uint8): SlotPlace = rec.places[slot and 1'u8]
 
-proc store_floor*(rec: MetaRecord): uint32 =
-  ## The lowest flash the saved rigs may use: the record's floor, never below
-  ## RIGS_OFFSET nor inside a placed slot.
-  result = max(rec.floor, RIGS_OFFSET)
+proc floor_fits*(rec: MetaRecord): uint32 =
+  ## The lowest the saved rigs' floor can be with the slots where the record
+  ## has them: just above the higher, never below RIGS_OFFSET.
+  result = RIGS_OFFSET
   for p in rec.places:
     if p.size > 0'u32 and p.ends > result and p.ends <= SLOTS_END: result = p.ends
 
+proc store_floor*(rec: MetaRecord): uint32 =
+  ## The lowest flash the saved rigs may use: the record's floor, never below
+  ## RIGS_OFFSET nor inside a placed slot.
+  max(rec.floor, rec.floor_fits)
+
 proc store_floor*(): uint32 =
-  ## ...as the newest record has it (none: RIGS_OFFSET).
+  ## ...as the newest record has it (none, a blank flash: RIGS_OFFSET).
   let m = meta_scan()
   if m.is_some: m.get.store_floor else: RIGS_OFFSET
+
+proc lowered*(rec: var MetaRecord): bool =
+  ## The floor down to just above the slots, if they've shrunk below it
+  ## (SYSEX-DFU.md, "Shrinking the slots"), so the saved rigs use what they
+  ## freed. Never in a record of the first format (its slots are fixed), nor on
+  ## trial: the firmware it would fall back to may be one whose saved rigs
+  ## never go below where they were, which would write its slot over the rigs
+  ## below. True if it changed.
+  if rec.format == 1'u8 or rec.is_trial or rec.floor <= rec.floor_fits: return false
+  rec.floor = rec.floor_fits
+  true
+
 
 proc raise_floor*(to: uint32): bool =
   ## The saved rigs keep above `to` from now (`rig_store.make_room` moved them

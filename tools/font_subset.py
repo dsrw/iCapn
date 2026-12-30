@@ -14,6 +14,11 @@ show. To regenerate them, from the repo root:
       python3 tools/font_subset.py vendor/lvgl/src/font/lv_font_montserrat_$s.c \\
         csource/icap_font_$s.c montserrat_$s "$(python3 tools/font_subset.py --keep)"
     done
+    python3 tools/font_compress.py csource/icap_font_28.c
+
+The 28 is kept compressed (tools/font_compress.py: the same pixels, 5.6 KB
+less, drawn a little slower); the 14 and 18 draw most of the screen's text,
+so they stay plain (compressed, 2.6 KB less, everything drawn ~4% slower).
 """
 import re
 import sys

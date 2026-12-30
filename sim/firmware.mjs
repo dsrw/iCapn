@@ -11,7 +11,7 @@
 //   fw.build        '1a2b3c4d' (the id a pedal reports in INFO), or null
 //   fw.version      '0.1.0'
 //   fw.slots        [{offset, length, crc}] (A, B), or [] for an image without slots
-//   fw.slotSize     the bytes each slot has, as it's built (the record's A: 640 KB unless said)
+//   fw.slotSize     the bytes each slot has, as it's built (the record's A: 576 KB unless said)
 //   fw.updater      {length, crc} of the updater, or null
 //   fw.layout       the flash map it's for (`FLASH_LAYOUT`), or 0 for one without slots
 //   fw.image(slot)  that slot's bytes (Uint8Array), to send as target 6

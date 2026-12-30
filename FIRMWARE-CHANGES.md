@@ -2055,6 +2055,55 @@ toe (11) and the boot message (31).
    built in, run when flash held none, for the simulator and benches before rigs could be sent
    to it): nothing used it any more, and the demo pedal is a demo rig (Load rig) on every build.
 
+106. **8 KB off the app** (the owner, 2026-12-30: "the cheap size savings first", from 101's size
+   review). The app is 546,292 B, 8,184 B less than 102's 554,476, the updater 58,588 B (944 less),
+   the bootloader 28,372 B. Nothing on the screen changes:
+   - The regular 28 compressed (5,616 B): its bitmaps run-length coded as lv_font_conv codes them
+     (`tools/font_compress.py`: lv_font_conv's coder and LVGL's decoder ported, every glyph decoded
+     back bit for bit before anything's written, and the coder's output byte for byte lv_font_conv's
+     on a font of each size). It draws the hold ring's gear and back arrow. The 14 and 18 draw most
+     of the text, so they stay plain: compressed, they'd save 2.6 KB and cost ~4.5% more instructions
+     over `emu_bench`'s kind of session.
+   - The icons' alpha masks packed (`ui/glyphs.nim`: runs of clear and solid pixels as a value and a
+     length, the rest as they are, 2,584 B to 816; checked lossless at compile time and expanded into
+     the image as before): 1,632 B.
+   - The CRC-32 a nibble at a time (`dfu/crc32.nim`: a 16-entry table, 64 B, not 1 KB): 936 B in the
+     app, about twice the work a byte. Measured on the emulator: the mirror stream's start costs
+     core1 0.03% of a core more, a raw update sends at the same 107 KB/s (the link's pace), a deflated
+     one at 91.4 KB/s, not 93.7 (~0.1 s more an update). A normal boot reads no CRC.
+   Screens compared pixel for pixel on the emulator before and after (76 shots of a session: home, the
+   switches, Setup's menus, the hold rings, knob editing with its knob and turning arrows, with the
+   factory rig and band-rig): the same, but for what moves with time (a ring's fill, a blink, the log's
+   clock), as the instructions a pass take moved.
+
+107. **576 KB slots, and slots that shrink** (the owner, 2026-12-30: "smaller slots, so a 2 MB board
+   has more room for saved rigs"). `ICAP_SLOT_KB` is 576: B at 0x0A0000, the saved rigs from 0x130000,
+   776 KB on 2 MB (194 sectors, 32 more than 640 KB slots left; on an 8 MB chip the 6 MB past 2 MB
+   besides, as before). The app is 546,428 B of 589,824 (42 KB to spare; 550,660 with 104 and 105 merged), the updater 58,620 B; the
+   704 KB build (`ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704`) stays the one the tests grow to.
+   `RIGS_OFFSET` (`dfu/layout.nim`) is now the lowest the floor ever goes, fixed (0x130000), not the
+   end of this build's B: a firmware reads every rig wherever its slots are, and the floor in the slot
+   record says where they start. The first format's fixed floor is `V1_RIGS_OFFSET` (0x150000).
+   - **Shrinking** (SYSEX-DFU.md, "Shrinking the slots"): a pedal on bigger slots updated to smaller ones
+     needs no room (its new B ends below the floor), so the editor's update is growing's without ROOM:
+     from A, the new B straight in; from B, the updater first. The record that confirms the new firmware
+     lowers the floor to just above its B (`meta.lowered`, in `receive.confirm`'s record: trial cleared
+     and floor lowered at once), and the pedal rescans its store, the freed sectors usable from then on.
+     Never on trial, or by a trial that fails (the firmware the bootloader goes back to has the floor it
+     knows); a first-format record never. Nothing moves: every rig stays where it was, and the old slots'
+     sectors left above the new B read as free until a rig's saved there.
+   - Accepted: after the confirm, the 640 KB firmware back in charge (only if the bootloader goes back to
+     it, the confirmed slot damaged) wouldn't see rigs saved below 0x150000, and its next update into B
+     would erase them.
+   - The owner's pedal (640 KB, bootloader 2) updates to this through the editor's normal path:
+     `sim/dfu_selftest.mjs` runs it from 7bd4f49's build (`build/slots-640.uf2`, `sim/old_firmware.sh
+     7bd4f49 slots-640`) from A and from B, with five saved rigs right above its slots, and a power cut
+     at each step of both (`--only=shrinkA,shrinkB,shrinkCuts`): every rig kept, the floor lowered once
+     confirmed. Protocol 14's firmware (bootloader 1) gets this build by hand, once, as 704 KB did.
+   `tests/test_dfu.nim` (shrinking from A and B, not lowered on trial nor by a failed trial, the first
+   format never) and `tests/test_rig_store.nim` (a full store on 640 KB slots, the floor lowered by the
+   HELLO that confirms the smaller slots, every rig kept, the freed sectors used); their fixtures place
+   the slots as this build or the first format has them, as the pedal would.
 
 108. **An encoder the program runs, its use Page, turns the pages; an encoder's knob read back
    starts where it does; a pad on a page takes its color while another shows** (found by

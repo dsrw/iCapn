@@ -209,14 +209,55 @@ proc flash_slot(slot: uint8, img: seq[uint8]) =
 proc plan(slot: uint8, watchdog = false, wrote = false): BootPlan =
   BootPlan(slot: slot, at: slot_offset(slot), watchdog: watchdog, wrote: wrote)
 
-proc flashed_by_hand(a, b: seq[uint8], format = 1'u8) =
-  ## Both slots, A active, both valid: as the image before protocol 15 had it
-  ## (a record of the first format), or (`format` 2) with the record's places.
+const
+  BIG = 0xB0000'u32              ## 704 KB slots...
+  BIG_B = SLOT_A_OFFSET + BIG    ## ...B at 0x0C0000, ending at 0x170000
+
+proc image_at(at: uint32, n: int, salt = 0, size = BIG): seq[uint8] =
+  ## An image linked to run at `at`.
+  result = pattern(n)
+  for i in 8 ..< n: result[i] = uint8((i * 41 + 3 + salt) and 0xFF)
+  let reset = XIP_BASE + at + 0x1F5'u32
+  for k in 0 .. 3:
+    result[k] = uint8((SRAM_END shr (8 * k)) and 0xFF)
+    result[4 + k] = uint8((reset shr (8 * k)) and 0xFF)
+
+proc put_at(at: uint32, img: seq[uint8]) =
+  var padded = img
+  while padded.len mod int(SECTOR_LEN) != 0: padded.add 0xFF'u8
+  region_erase(at, uint32(padded.len))
+  region_program(at, padded)
+
+proc at_plan(slot: uint8, at: uint32, watchdog = false, wrote = false): BootPlan =
+  BootPlan(slot: slot, at: at, watchdog: watchdog, wrote: wrote)
+
+proc boot_tag(version: uint8) =
+  ## The bootloader's tag in the boot region (csource/icap_boot.c).
+  var page = new_seq[uint8](256)
+  for b in page.mitems: b = 0xFF
+  for k, c in BOOT_TAG: page[0x40 + k] = uint8(ord(c))
+  page[0x48] = version
+  page[0x49] = 0; page[0x4A] = 0; page[0x4B] = 0
+  flash_sim_seed(0x3000, page)
+
+proc this_places(): array[2, SlotPlace] =
+  ## Where this build has the slots.
+  [SlotPlace(at: SLOT_A_OFFSET, size: SLOT_LEN), SlotPlace(at: SLOT_B_OFFSET, size: SLOT_LEN)]
+
+proc flashed_by_hand(a, b: seq[uint8], format = FORMAT) =
+  ## Both slots, A active, both valid, where this build has them (`a` and `b`
+  ## linked there: `image_for`); with `format` 1, the first format's record (the
+  ## image before protocol 15), the slots at its fixed places (`flashed_v1`).
   flash_sim_reset()
-  flash_slot(0, a)
-  flash_slot(1, b)
+  let places = if format == 1'u8: v1_places() else: this_places()
+  region_erase(places[0].at, places[0].size)
+  region_erase(places[1].at, places[1].size)
+  for (p, img) in [(places[0], a), (places[1], b)]:
+    var padded = img
+    while padded.len mod int(PAGE_LEN) != 0: padded.add 0xFF'u8
+    region_program(p.at, padded)
   meta_append(MetaRecord(seq: 1'u32, active_slot: 0'u8, format: format,
-                         places: v1_places(), floor: RIGS_OFFSET,
+                         places: places, floor: (if format == 1'u8: V1_RIGS_OFFSET else: RIGS_OFFSET),
                          slot_a_valid: 1'u8, slot_a_len: uint32(a.len), slot_a_crc: crc32(a),
                          slot_b_valid: 1'u8, slot_b_len: uint32(b.len), slot_b_crc: crc32(b)))
 
@@ -325,8 +366,8 @@ suite "dfu bootloader: which slot, and the trial":
   test "no record at all: A if it looks like an image, else B, else BOOTSEL":
     flash_sim_reset()
     check boot_plan() == BootPlan(bootsel: true)
-    flash_slot(1, image_for(1, 1000))
-    check boot_plan() == plan(1)
+    put_at(V1_SLOT_B_OFFSET, image_at(V1_SLOT_B_OFFSET, 1000, size = V1_SLOT_LEN))   # (B where it always was)
+    check boot_plan() == at_plan(1, V1_SLOT_B_OFFSET)
     flash_slot(0, image_for(0, 1000))
     check boot_plan() == plan(0)
 
@@ -379,6 +420,7 @@ suite "dfu over SysEx (io_core, host HAL)":
   # COMMIT's ACK then a restart; on trial until a HELLO (or 30 s), then confirmed.
   setup:
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
+    boot_tag(BOOT_VERSION)                                     # (a bootloader that boots B where the record says)
     sim_slot = 0
   teardown:
     flash_sim_reset()
@@ -506,33 +548,13 @@ suite "dfu over SysEx (io_core, host HAL)":
 
 import ../src/icaptain/deflate
 
-const
-  BIG = 0xB0000'u32              ## 704 KB slots...
-  BIG_B = SLOT_A_OFFSET + BIG    ## ...B at 0x0C0000, ending at 0x170000
 
-proc image_at(at: uint32, n: int, salt = 0, size = BIG): seq[uint8] =
-  ## An image linked to run at `at`.
-  result = pattern(n)
-  for i in 8 ..< n: result[i] = uint8((i * 41 + 3 + salt) and 0xFF)
-  let reset = XIP_BASE + at + 0x1F5'u32
-  for k in 0 .. 3:
-    result[k] = uint8((SRAM_END shr (8 * k)) and 0xFF)
-    result[4 + k] = uint8((reset shr (8 * k)) and 0xFF)
+proc flashed_v1(a = image_for(0, IMG_LEN)): seq[uint8] =
+  ## The first format's record and its fixed places (640 KB slots, B at
+  ## 0x0B0000: protocol 14's image), A running `a`, B an image linked there. B's image.
+  result = image_at(V1_SLOT_B_OFFSET, IMG_LEN, salt = 40)
+  flashed_by_hand(a, result, format = 1)
 
-proc put_at(at: uint32, img: seq[uint8]) =
-  var padded = img
-  while padded.len mod int(SECTOR_LEN) != 0: padded.add 0xFF'u8
-  region_erase(at, uint32(padded.len))
-  region_program(at, padded)
-
-proc boot_tag(version: uint8) =
-  ## The bootloader's tag in the boot region (csource/icap_boot.c).
-  var page = new_seq[uint8](256)
-  for b in page.mitems: b = 0xFF
-  for k, c in BOOT_TAG: page[0x40 + k] = uint8(ord(c))
-  page[0x48] = version
-  page[0x49] = 0; page[0x4A] = 0; page[0x4B] = 0
-  flash_sim_seed(0x3000, page)
 
 proc emit_seq(ctx: pointer, data: open_array[uint8]): bool =
   let s = cast[ptr seq[uint8]](ctx)
@@ -572,17 +594,15 @@ proc send_fw(running: uint8, img: seq[uint8], slot_size = 0'u32, deflated = fals
   if not s.stream(sent, chunk): return (RX_FAILED, s.err)
   (s.rx_finish(), s.err)
 
-proc at_plan(slot: uint8, at: uint32, watchdog = false, wrote = false): BootPlan =
-  BootPlan(slot: slot, at: at, watchdog: watchdog, wrote: wrote)
 
 suite "dfu: the slot record's second format":
   setup:
     flash_sim_reset()
 
   test "a record of the first format (protocol 14's): the fixed places, read and carried on":
-    flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
+    discard flashed_v1()
     let m = meta_scan().get
-    check m.format == 1 and m.places == v1_places() and m.floor == RIGS_OFFSET and store_floor() == RIGS_OFFSET
+    check m.format == 1 and m.places == v1_places() and m.floor == V1_RIGS_OFFSET and store_floor() == V1_RIGS_OFFSET
     check meta_encode(m)[29] == 0xFF and meta_encode(m)[40] == 0xFF    # (its 40 bytes, nothing after)
     check meta_next(meta_scan()).format == FORMAT                        # (written in the second from now)
     check boot_plan() == plan(0)
@@ -701,7 +721,7 @@ suite "dfu: growing the slots (an update, then the updater)":
   setup:
     flash_sim_reset()
     boot_tag(BOOT_VERSION)
-    flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))     # (a first-format record: 640 KB)
+    discard flashed_v1()                                               # (a first-format record: 640 KB)
     boot_tag(BOOT_VERSION)
 
   test "from A: B written at its new place once room's made; A grows up to it":
@@ -730,7 +750,7 @@ suite "dfu: growing the slots (an update, then the updater)":
     let before = meta_scan().get
     check send_fw(0, image_at(BIG_B, IMG_LEN), BIG, boot = 1) == (RX_FAILED, RE_BOOT)
     check meta_scan().get == before
-    check send_fw(0, image_for(1, IMG_LEN, salt = 9), V1_SLOT_LEN, boot = 1) == (RX_DONE, RE_NONE)
+    check send_fw(0, image_at(V1_SLOT_B_OFFSET, IMG_LEN, salt = 9), V1_SLOT_LEN, boot = 1) == (RX_DONE, RE_NONE)
 
   test "refused: A's image wouldn't fit below the new B; too big for the slot; linked elsewhere":
     discard raise_floor(0x1F0000)
@@ -776,6 +796,64 @@ suite "dfu: growing the slots (an update, then the updater)":
     check send_fw(1, image_at(SLOT_A_OFFSET, 30_000, salt = 10)) == (RX_DONE, RE_NONE)
     for i in 1 .. int(TRIAL_LIMIT): check boot_plan() == at_plan(0, SLOT_A_OFFSET, watchdog = true, wrote = true)
     check boot_plan() == at_plan(1, V1_SLOT_B_OFFSET, wrote = true)
+
+suite "dfu: shrinking the slots (SYSEX-DFU.md, \"Shrinking the slots\")":
+  # From 704 KB slots (B at 0x0C0000, the rigs' floor at 0x170000) to this build's.
+  setup:
+    flash_sim_reset()
+    boot_tag(BOOT_VERSION)
+    let a0 = image_at(SLOT_A_OFFSET, IMG_LEN, salt = 50)
+    let b0 = image_at(BIG_B, IMG_LEN, salt = 51)
+    put_at(SLOT_A_OFFSET, a0)
+    put_at(BIG_B, b0)
+    meta_append(MetaRecord(seq: 1, active_slot: 0, format: FORMAT,
+                           places: [SlotPlace(at: SLOT_A_OFFSET, size: BIG), SlotPlace(at: BIG_B, size: BIG)],
+                           floor: BIG_B + BIG,
+                           slot_a_valid: 1, slot_a_len: uint32(a0.len), slot_a_crc: crc32(a0),
+                           slot_b_valid: 1, slot_b_len: uint32(b0.len), slot_b_crc: crc32(b0)))
+
+  test "from A: B below the floor, no room needed; the floor lowered when it's confirmed, not before":
+    check store_floor() == BIG_B + BIG
+    check send_fw(0, image_for(1, IMG_LEN, salt = 52), SLOT_LEN) == (RX_DONE, RE_NONE)
+    var m = meta_scan().get
+    check m.places == this_places() and m.is_trial and m.floor == BIG_B + BIG
+    var now = m
+    check not now.lowered and store_floor() == BIG_B + BIG              # on trial: its fallback may not know
+    check boot_plan() == plan(1, watchdog = true, wrote = true)
+    check confirm(1)
+    m = meta_scan().get
+    check not m.is_trial and m.floor == SLOT_B_OFFSET + SLOT_LEN and store_floor() == SLOT_B_OFFSET + SLOT_LEN
+    check not m.lowered                                                # (once is all)
+
+  test "from B: the updater into A, then the new B from it; lowered at the new firmware's confirm":
+    var m = meta_next(meta_scan()); m.active_slot = 1; meta_append(m)
+    check send_fw(1, image_at(SLOT_A_OFFSET, 30_000, salt = 53)) == (RX_DONE, RE_NONE)   # (A: up to B)
+    check boot_plan() == at_plan(0, SLOT_A_OFFSET, watchdog = true, wrote = true)
+    check send_fw(0, image_for(1, IMG_LEN, salt = 54), SLOT_LEN, updater = true) == (RX_DONE, RE_NONE)
+    m = meta_scan().get
+    check m.places == this_places() and m.is_trial and m.floor == BIG_B + BIG     # (the updater doesn't lower it)
+    check boot_plan() == plan(1, watchdog = true, wrote = true)
+    check confirm(1) and meta_scan().get.floor == SLOT_B_OFFSET + SLOT_LEN
+
+  test "a cut before the confirm: the floor where it was; confirmed on a later boot, lowered":
+    check send_fw(0, image_for(1, IMG_LEN, salt = 55), SLOT_LEN) == (RX_DONE, RE_NONE)
+    for i in 1 .. 2: check boot_plan() == plan(1, watchdog = true, wrote = true)   # (cut: boots counted)
+    check meta_scan().get.floor == BIG_B + BIG and store_floor() == BIG_B + BIG
+    check confirm(1) and store_floor() == SLOT_B_OFFSET + SLOT_LEN
+
+  test "never back to a trial's fallback with the floor lowered: a failed trial keeps it":
+    check send_fw(0, image_for(1, IMG_LEN, salt = 56), SLOT_LEN) == (RX_DONE, RE_NONE)
+    for i in 1 .. int(TRIAL_LIMIT): check boot_plan() == plan(1, watchdog = true, wrote = true)
+    check boot_plan() == plan(0, wrote = true)                         # (never confirmed: back to A)
+    let m = meta_scan().get
+    check not m.is_trial and m.active_slot == 0 and not m.slot_valid(1) and m.floor == BIG_B + BIG
+
+  test "a first-format record is never lowered (its slots are fixed, the floor right above them)":
+    discard flashed_v1()
+    var m = meta_scan().get
+    check not m.lowered and store_floor() == V1_RIGS_OFFSET
+    m = meta_next(meta_scan())                                         # (a record of it written in the second format)
+    check not m.lowered and m.store_floor == V1_RIGS_OFFSET
 
 suite "dfu: a deflated firmware":
   setup:
@@ -863,15 +941,15 @@ suite "dfu: erased in 64 KB blocks where it can":
     check flash_sim_erases[0] == (SLOT_A_OFFSET, BLOCK_LEN) and flash_sim_erases.len == 1 + 2
 
   test "a slot that starts between blocks: sectors up to the first block, then blocks":
-    const SIZE = 0x9F000'u32                    # (B at 0x0AF000)
+    const SIZE = 0x8F000'u32                    # (B at 0x09F000)
     let at = SLOT_A_OFFSET + SIZE
     let img = image_at(at, 150_000, salt = 42, size = SIZE)
     check send_fw(0, img, SIZE, deflated = true) == (RX_DONE, RE_NONE)
     check flash_sim_peek(at, img.len) == img
     check flash_sim_erases == expected(at, img.len)
-    check flash_sim_erases == @[(0xAF000'u32, SECTOR_LEN), (0xB0000'u32, BLOCK_LEN), (0xC0000'u32, BLOCK_LEN),
-                                (0xD0000'u32, SECTOR_LEN), (0xD1000'u32, SECTOR_LEN), (0xD2000'u32, SECTOR_LEN),
-                                (0xD3000'u32, SECTOR_LEN)]
+    check flash_sim_erases == @[(0x9F000'u32, SECTOR_LEN), (0xA0000'u32, BLOCK_LEN), (0xB0000'u32, BLOCK_LEN),
+                                (0xC0000'u32, SECTOR_LEN), (0xC1000'u32, SECTOR_LEN), (0xC2000'u32, SECTOR_LEN),
+                                (0xC3000'u32, SECTOR_LEN)]
     for e in flash_sim_erases: check e.at >= at and e.at + e.len <= at + SIZE
 
   test "a block erased ahead of its data: a power cut in it (torn) leaves A running, and it's sent again":

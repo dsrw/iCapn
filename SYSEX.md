@@ -197,7 +197,9 @@ They're kept in 4 KB sectors (`rig_store.nim`, which has the format): the
 Band rig demo (14 KB) deflates to 3.9 KB sent from the editor, one sector, or
 4.6 KB saved on the pedal (its own deflate is simpler), two; a rig that
 doesn't deflate at all takes up to 9. On a 2 MB
-chip the store is the 648 KB below the kept state (162 sectors, at 0x150000);
+chip the store is the 776 KB below the kept state (194 sectors, at 0x130000;
+on a pedal still on 640 KB slots 648 KB, 162 sectors at 0x150000, until an
+update to smaller slots lowers its floor: SYSEX-DFU.md, "Shrinking the slots");
 on a bigger one, also everything from 2 MB to the chip's end
 (`flash_chip.nim`), filled from the top down; at most 255 rigs. Each rig has
 a **serial**, counting up: saved again (from the pedal or the editor), it's a

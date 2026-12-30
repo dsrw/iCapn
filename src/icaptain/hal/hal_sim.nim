@@ -256,7 +256,9 @@ var
   sim_rigs_ops_left* = -1         ## erases and programs before the power's cut (-1: never)
   sim_rigs_ops* = 0               ## erases and programs done (to cut at each in turn)
 
-const SIM_RIGS_AT* = 0x150000'u32 ## (dfu/layout.nim's RIGS_OFFSET)
+from ../dfu/layout import RIGS_OFFSET, LIVE_OFFSET
+
+const SIM_RIGS_AT* = RIGS_OFFSET ## (where the store's region starts at the lowest)
 
 proc sim_rigs_ready() =
   let want = int(sim_flash_size - SIM_RIGS_AT)
@@ -281,7 +283,7 @@ proc sim_rigs_powered(): bool =
 
 proc sim_in_areas(offset, len: uint32): bool =
   ## (flash_chip.in_rig_areas)
-  (offset >= SIM_RIGS_AT and offset + len <= 0x1F2000'u32) or
+  (offset >= SIM_RIGS_AT and offset + len <= LIVE_OFFSET) or
     (offset >= 0x200000'u32 and offset + len <= sim_flash_size)
 
 proc flash_size*(self: Hal): uint32 = sim_flash_size
