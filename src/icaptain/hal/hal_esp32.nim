@@ -28,12 +28,6 @@ const
   KEY_RULES = "rules"
 
 type
-  MidiParser = object
-    ## Running-status MIDI byte parser (as hal_pico.nim's).
-    status: uint8
-    data1: uint8
-    have_d1: bool
-
   Hal* = object
     board*: Board
     pixels*: seq[Color]
@@ -240,49 +234,6 @@ proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int]
 
 # --- MIDI in ---------------------------------------------------------------
 
-proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
-  ## One raw MIDI byte through a running-status parser (as hal_pico's).
-  if b >= 0xF8'u8:
-    # Real-time bytes (anywhere, even inside a message): the clock and Start
-    # pace pads' pulsing and blinking (PADS.md); the rest are dropped.
-    if b in [0xF8'u8, 0xFA'u8, 0xFB'u8, 0xFC'u8]:
-      self.midi_in_queue.add HalMidiIn(realtime: b, port: port)
-    return
-  if (b and 0x80'u8) != 0:
-    let hi = b and 0xF0'u8
-    if hi in [0x80'u8, 0x90'u8, 0xA0'u8, 0xB0'u8, 0xC0'u8, 0xD0'u8, 0xE0'u8]:
-      parser.status = b
-      parser.have_d1 = false
-    else:
-      parser.status = 0
-    return
-  if parser.status == 0: return
-  let hi = parser.status and 0xF0'u8
-  let ch = int(parser.status and 0x0F'u8) + 1
-  case hi
-  of 0xC0'u8:
-    self.midi_in_queue.add HalMidiIn(msg: program_change(ch, b and 0x7F'u8), port: port)
-  of 0xD0'u8: discard
-  of 0x80'u8, 0x90'u8, 0xA0'u8, 0xB0'u8, 0xE0'u8:
-    if not parser.have_d1:
-      parser.data1 = b and 0x7F'u8
-      parser.have_d1 = true
-    else:
-      let d1 = parser.data1
-      let d2 = b and 0x7F'u8
-      parser.have_d1 = false
-      case hi
-      of 0xB0'u8: self.midi_in_queue.add HalMidiIn(msg: cc(ch, d1, d2), port: port)
-      of 0x90'u8:
-        let m = (if d2 == 0: note_off(ch, d1) else: note_on(ch, d1, d2))
-        self.midi_in_queue.add HalMidiIn(msg: m, port: port)
-      of 0x80'u8: self.midi_in_queue.add HalMidiIn(msg: note_off(ch, d1, d2), port: port)
-      of 0xE0'u8:   # pitch bend: only the tuner's (TUNER.md), only while it's up
-        if self.bends:
-          self.midi_in_queue.add HalMidiIn(msg: MidiMsg(channel: ch, data1: d1, data2: d2), bend: true, port: port)
-      else: discard # poly aftertouch
-  else: discard
-
 var
   usb_sysex, air_sysex: SysexAssembler   ## static: MAX_FRAME each, off the heap
   midi_in_buf: array[MIDI_IN_BYTES, uint8]
@@ -298,7 +249,7 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
       let b = midi_in_buf[i]
       if not self.gear and usb_sysex.feed(b):
         self.sysex_in_queue.add HalSysex(bytes: usb_sysex.message, port: PORT_USB)
-      self.feed(self.usb_parser, b, PORT_USB)
+      self.midi_in_queue.midi_byte(self.usb_parser, b, PORT_USB, self.bends)
   # BLE MIDI (the wireless port): packets back to bytes, then as USB's.
   if self.ble_up:
     for _ in 0 ..< BLE_IN_PACKETS:
@@ -309,7 +260,7 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
       for b in ble_bytes:
         if air_sysex.feed(b):
           self.sysex_in_queue.add HalSysex(bytes: air_sysex.message, port: PORT_AIR)
-        self.feed(self.air_parser, b, PORT_AIR)
+        self.midi_in_queue.midi_byte(self.air_parser, b, PORT_AIR, self.bends)
   result = self.midi_in_queue
   self.midi_in_queue = @[]
 

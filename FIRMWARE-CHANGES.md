@@ -2018,3 +2018,13 @@ toe (11) and the boot message (31).
    entries a second coming in, and `sim/mirror_lockstep.mjs` asks for a new stream in a flood on
    the emulator (3000 CCs a second there: its tap takes the pedal's MIDI as fast as it's made)
    and checks the mirror the same, during it and after.
+
+105. **One MIDI byte parser** (a structural review, 2026-12-29). The running-status parser of
+   incoming MIDI was copied into the Pico's, the ESP32-S3's and the host engine's HALs; it's one
+   pure `MidiParser.feed` now (`models/midi.nim`: a byte in, what it completes out), and each HAL
+   queues what it gives through hal.nim's `midi_byte`. Its behavior is the copies' (they were
+   the same): channel messages with running status, a note on of velocity 0 a note off, pitch
+   bends only while the tuner's up, real-time bytes anywhere (the clock, Start, Continue and Stop
+   kept, the rest dropped), SysEx and system common ending the running status (whole SysEx
+   messages are the SysexAssembler's), channel pressure, poly aftertouch and stray data bytes
+   dropped. `tests/test_all.nim` tests it once. The app is 328 B smaller.

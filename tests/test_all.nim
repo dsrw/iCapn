@@ -107,6 +107,48 @@ suite "midi encoding (SPEC §4a)":
   test "data masked to 7 bits":
     check cc(1, 200, 200).to_bytes[2] == 72'u8  # 200 and 0x7F
 
+suite "MIDI in, a byte at a time (models/midi's parser, every HAL's)":
+  proc parsed(bytes: open_array[uint8]): seq[MidiIn] =
+    var p: MidiParser
+    for b in bytes:
+      let m = p.feed(b)
+      if m.kind != MI_NONE: result.add m
+  proc msg(m: MidiMsg): MidiIn = MidiIn(kind: MI_MSG, msg: m)
+  proc rt(b: uint8): MidiIn = MidiIn(kind: MI_REALTIME, realtime: b)
+
+  test "channel messages, and running status":
+    check parsed([0xB0'u8, 20, 127]) == @[msg(cc(1, 20, 127))]
+    check parsed([0xB2'u8, 7, 100, 7, 101]) == @[msg(cc(3, 7, 100)), msg(cc(3, 7, 101))]
+    check parsed([0xC4'u8, 3, 4]) == @[msg(program_change(5, 3)), msg(program_change(5, 4))]
+    check parsed([0x91'u8, 60, 100, 60, 0]) == @[msg(note_on(2, 60, 100)), msg(note_off(2, 60))]  # velocity 0: off
+    check parsed([0x80'u8, 60, 64]) == @[msg(note_off(1, 60, 64))]
+    check parsed([0xEF'u8, 0, 0x40]) == @[MidiIn(kind: MI_BEND, msg: MidiMsg(channel: 16, data1: 0, data2: 0x40))]
+    check parsed([0xB0'u8, 20, 0x90, 60, 100]) == @[msg(note_on(1, 60, 100))]   # a new status drops the half
+
+  test "real-time bytes anywhere, leaving the message be; only the clock's are kept":
+    check parsed([0xB0'u8, 0xF8, 20, 0xFA, 127, 0xFB, 0xFC]) ==
+      @[rt(0xF8), rt(0xFA), msg(cc(1, 20, 127)), rt(0xFB), rt(0xFC)]
+    check parsed([0xB0'u8, 20, 0xFE, 0xFF, 0xF9, 0xFD, 127, 21, 0xFE, 1]) == @[msg(cc(1, 20, 127)), msg(cc(1, 21, 1))]
+
+  test "SysEx and system common end the running status; their data bytes go":
+    check parsed([0xB0'u8, 20, 1, 0xF0, 0x7D, 1, 2, 0xF7, 3, 4, 0xB0, 5, 6]) == @[msg(cc(1, 20, 1)), msg(cc(1, 5, 6))]
+    check parsed([0xF0'u8, 1, 0xF8, 2, 0xF7]) == @[rt(0xF8)]               # (a clock inside SysEx)
+    check parsed([0xF0'u8, 1, 2, 0xC0, 9]) == @[msg(program_change(1, 9))]  # (SysEx cut short)
+    check parsed([0x90'u8, 60, 100, 0xF2, 1, 2, 61, 100, 0xF6, 62, 1]) == @[msg(note_on(1, 60, 100))]
+
+  test "stray data bytes, channel pressure and poly aftertouch are dropped":
+    check parsed([5'u8, 6, 0xB0, 1, 2]) == @[msg(cc(1, 1, 2))]
+    check parsed([0xD0'u8, 50, 51, 0xA0, 60, 70, 61, 71, 0xB0, 1, 2]) == @[msg(cc(1, 1, 2))]
+
+  test "the HAL queues what it completes, by port; a bend only while the tuner wants them":
+    var q: seq[HalMidiIn]
+    var p: MidiParser
+    for b in [0xE0'u8, 0, 64, 0xB0, 1, 2, 0xF8]: q.midi_byte(p, b, PORT_AIR, bends = false)
+    check q == @[HalMidiIn(msg: cc(1, 1, 2), port: PORT_AIR), HalMidiIn(realtime: 0xF8, port: PORT_AIR)]
+    q.set_len 0
+    for b in [0xE0'u8, 0, 64]: q.midi_byte(p, b, PORT_USB, bends = true)
+    check q == @[HalMidiIn(msg: MidiMsg(channel: 1, data1: 0, data2: 64), bend: true, port: PORT_USB)]
+
 suite "the engine: MIDI out and the ready ping":
   test "a message goes where it says (a program's SEND_MIDI)":
     var eng = Engine.init(clovis_comet(), STD10)

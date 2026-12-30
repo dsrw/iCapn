@@ -83,3 +83,61 @@ proc scaled*(x, lo, hi: int): int =
   ## runtime's `scale` and the standard expression record both use it.
   let r = (hi - lo) * clamp(x, 0, 127)
   lo + (if r >= 0: (r + 63) div 127 else: -((-r + 63) div 127))
+
+# --- MIDI in: raw bytes to messages ---------------------------------------------------
+
+type
+  MidiParser* = object
+    ## Incoming raw MIDI bytes (USB-MIDI's stream, the radio's), one at a time
+    ## (`feed`), with running status. Every HAL's MIDI in goes through one per
+    ## port (hal.nim's `midi_byte`).
+    status: uint8      ## the running status: a channel message's (0: none)
+    data1: uint8
+    have_d1: bool
+
+  MidiInKind* = enum
+    MI_NONE      ## nothing complete yet (or a byte that's dropped)
+    MI_MSG       ## a CC, a program change, a note on or off
+    MI_REALTIME  ## a real-time byte: the clock, Start, Continue or Stop
+    MI_BEND      ## a pitch bend: its channel, and its value's low and high 7 bits as data1, data2
+
+  MidiIn* = object
+    ## What a byte completes.
+    kind*: MidiInKind
+    msg*: MidiMsg      ## MI_MSG, MI_BEND
+    realtime*: uint8   ## MI_REALTIME: the byte
+
+proc feed*(p: var MidiParser, b: uint8): MidiIn =
+  ## One raw byte in. Real-time bytes come anywhere, even inside a message, and
+  ## leave it be: the clock, Start, Continue and Stop pace pads' pulsing and
+  ## blinking (PADS.md), the rest go. A channel status byte starts a message
+  ## (and the running status); any other (SysEx and its end, system common)
+  ## ends it, and the data bytes after it go until the next: whole SysEx
+  ## messages are the SysexAssembler's. A note on of velocity 0 is a note off;
+  ## channel pressure and poly aftertouch are read and dropped.
+  if b >= 0xF8'u8:
+    if b in [0xF8'u8, 0xFA'u8, 0xFB'u8, 0xFC'u8]: return MidiIn(kind: MI_REALTIME, realtime: b)
+    return
+  if (b and 0x80'u8) != 0:
+    p.status = (if b < 0xF0'u8: b else: 0'u8)
+    p.have_d1 = false
+    return
+  if p.status == 0: return
+  let hi = p.status and 0xF0'u8
+  let ch = int(p.status and 0x0F'u8) + 1
+  case hi
+  of 0xC0'u8: result = MidiIn(kind: MI_MSG, msg: program_change(ch, b))
+  of 0xD0'u8: discard
+  else:                                   # 0x80, 0x90, 0xA0, 0xB0, 0xE0: two data bytes
+    if not p.have_d1:
+      p.data1 = b
+      p.have_d1 = true
+      return
+    p.have_d1 = false
+    let d1 = p.data1
+    case hi
+    of 0xB0'u8: result = MidiIn(kind: MI_MSG, msg: cc(ch, d1, b))
+    of 0x90'u8: result = MidiIn(kind: MI_MSG, msg: (if b == 0: note_off(ch, d1) else: note_on(ch, d1, b)))
+    of 0x80'u8: result = MidiIn(kind: MI_MSG, msg: note_off(ch, d1, b))
+    of 0xE0'u8: result = MidiIn(kind: MI_BEND, msg: MidiMsg(channel: ch, data1: d1, data2: b))
+    else: discard                         # poly aftertouch
