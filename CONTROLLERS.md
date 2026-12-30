@@ -262,7 +262,7 @@ a control's steps change each one's page.
 
 - **Its page** is a list of the controller's, built in as the Pedal's page
   is (`parts.parts` makes it: `<gear>.page`, its options the pages): a step
-  picks it (Go to page), steps it (Next, Previous), reads it (a light's or a
+  picks it (Pick an option), steps it (Next option, Previous option), reads it (a light's or a
   condition's "on page"); any control's steps, the pedal's or a controller's,
   change any controller's page. It starts on the first, and is kept as the
   rest of the rig's state is.
@@ -275,7 +275,11 @@ a control's steps change each one's page.
 - **A pad, knob, fader or encoder** is the same on every page, as a control
   with no `page`, or its own on each, a control a page (`"page"`: one of its
   controller's pages), as a footswitch is on the pedal's. A page without one:
-  the pad dark and doing nothing there, the knob turning nothing.
+  the pad dark and doing nothing there, the knob turning nothing. In the editor
+  (ADVANCED-EDITOR.md, "What's each page's own") a pad, knob or encoder is its
+  own on each page as it starts, as a footswitch is, and a fader the same on
+  every page, as an expression pedal is (it stays where it was put: the owner,
+  2026-12-30); a control's "Same on every page" changes it.
 - **Pads** are one control on the pedal (`v1.lower_slot`): each page's steps
   and light, the page its controller is on choosing; a release goes to the
   page the press was on. Their lights follow the page (the pedal sends a

@@ -615,6 +615,37 @@ suite "pages":
     check d.shared(sw(10)) and problems(d).len == 0
     uploads(d)
 
+  test "a second page: the encoder the first page's too, the expression pedals the same on every page (the owner's rule)":
+    var d = example("snapshot-groups")
+    d["gear"]["muff"] = %*{"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20}]}
+    let es = Slot(kind: "encoder")
+    let xs = Slot(kind: "expression", index: 1)
+    let enc = d.ensure_control(es)
+    enc["turn"] = %"midi"
+    enc["knob"] = %*{"gear": "muff", "part": "level"}
+    let ex = d.ensure_control(xs)
+    ex["on"] = %*{"change": [{"op": "knob", "gear": "muff", "part": "level", "value": {"input": "position"}}]}
+    let p = d.add_page()
+    check d.own_on_pages(es) and enc["page"].get_str == "main" and d.control(es, "main") == enc and d.control(es, p) == nil
+    check not d.own_on_pages(xs) and ex{"page"} == nil and d.control(xs, p) == ex
+    check d.ensure_control(es, p){"page"}.get_str == p             # (made on a page: that page's)
+    uploads(d)
+    check "encoder" in upload(d).advanced                           # (the pedal's own records have no page for it: the program's)
+    d.set_shared(es, "main", true)                                  # the same on every page: main's
+    check d.shared(es) and d.control(es, p){"knob"}{"part"}.get_str == "level"
+    uploads(d)
+    d.set_shared(es, p, false)                                      # each page's again, as it was kept
+    check d.own_on_pages(es) and d.control(es, "main") != nil and d.control(es, p) != nil
+    uploads(d)
+    # Doing one of the pedal's own jobs (the log, the brightness, the page), it's the same on every page.
+    var b = example("snapshot-groups")
+    b.ensure_control(es)["turn"] = %"brightness"
+    discard b.add_page()
+    check b.shared(es)
+    b.set_shared(es, "main", false)
+    check b.shared(es)                                              # (refused)
+    uploads(b)
+
   test "Go to page, Next page, Previous page: the Pedal's Page picked, next, previous":
     var d = example("snapshot-groups")
     let p = d.add_page()
@@ -1854,6 +1885,53 @@ suite "Send MIDI steps":
     c.steps[1]["midi"] = %[]
     check d.problems.any_it(it.text == "Step 2 sends nothing.")
 
+  test "Make it an action: its messages an action of gear's, it and the same elsewhere Trigger it, sending the same":
+    var d = fx()
+    d["gear"]["keys"] = %*{"name": "Keys", "channel": 1}
+    proc send_on(ch, cc: int): JsonNode = %*{"op": "send", "midi": [{"cc": cc, "value": 127}], "channel": ch}
+    proc ctl(i: int): JsonNode = d.ensure_control(Slot(kind: "switch", index: i))
+    proc sent(d: JsonNode, n: int): seq[(int, int, int)] =
+      let up = upload(d)
+      check up.error == ""
+      var bytes = up.program
+      var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len))
+      for i in 1 .. n:
+        rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+        rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+      rt.sent.map_it((int(it.channel), int(it.number), int(it.value)))
+    ctl(1).steps.add send_on(3, 115)
+    ctl(2).steps.add send_on(3, 115)
+    ctl(3).steps.add send_on(4, 115)                                 # another channel: not the same
+    ctl(4).steps.add %*{"op": "if", "cond": {"not": {"on": "fx", "part": "rotary"}}, "then": [send_on(3, 115)]}
+    d.doc_steps("do_on:fx/rotary").add %*{"op": "send", "midi": [{"cc": 115, "value": 127}]}   # on FX's channel, 3
+    let xs = d.send_steps
+    check xs.len == 5 and xs.all_it(it.can_make_action)
+    let k = d.send_index(ctl(1)["on"]["press"][0])
+    check k >= 0 and d.send_index(send_on(3, 115)) == -1               # (that step, not one like it)
+    check d.same_sends(k).len == 3 and xs[k].words == "Step 1" and d.same_sends(k).all_it(xs[it].channel == 3)
+    check d.action_gear_for(xs[k]) == @["fx"]                         # the gear on its channel
+    let on_part = xs.filter_it(it.gear == "fx")
+    check on_part.len == 1 and d.action_gear_for(on_part[0]) == @["fx"]
+    check d.action_gear_for(xs[d.send_index(ctl(3)["on"]["press"][0])]).len == 0   # none on 4
+    let before = d.sent(4)
+    check before == @[(3, 115, 127), (3, 115, 127), (4, 115, 127), (3, 115, 127)]
+    let aid = d.make_action(k, "fx", "Play", d.same_sends(k))
+    check aid == "play" and d.gear("fx")["actions"] == %*[{"id": "play", "name": "Play", "send": [{"cc": 115, "value": 127}]}]
+    let trig = %*{"op": "trigger", "gear": "fx", "part": "play"}
+    check ctl(1)["on"]["press"][0] == trig and ctl(2)["on"]["press"][0] == trig and ctl(4)["on"]["press"][0]["then"][0] == trig
+    check d.doc_steps("do_on:fx/rotary")[0] == trig and ctl(3)["on"]["press"][0] == send_on(4, 115)
+    check d.problems.len == 0 and d.sent(4) == before                   # what the pedal sends: the same
+    # On gear on another channel: the action keeps the step's (each message says it); no let-go guessed.
+    check d.make_action(0, "keys", "") == "action_1"
+    check d.gear("keys")["actions"][0] == %*{"id": "action_1", "name": "Action 1", "send": [{"cc": 115, "value": 127, "channel": 4}]}
+    check ctl(3)["on"]["press"][0] == %*{"op": "trigger", "gear": "keys", "part": "action_1"} and d.sent(4) == before
+    check d.send_steps.len == 0
+    # A value read as it runs (or no channel) can't be an action's.
+    ctl(1).steps.add %*{"op": "send", "midi": [{"cc": 7, "value": {"input": "position"}}], "channel": 3}
+    ctl(2).steps.add %*{"op": "send", "midi": [{"cc": 7, "value": 1}]}
+    check d.send_steps.len == 2 and not d.send_steps.any_it(it.can_make_action)
+    check d.make_action(0, "fx", "X") == "" and d.gear("fx")["actions"].len == 1
+
 suite "If with Else ifs":
   proc fx(): JsonNode =
     result = new_doc()
@@ -2718,24 +2796,31 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     for s in rec["sources"]:                                      # the unit's high; the community's low
       check s["confidence"].get_str == (if s["kind"].get_str == "capture": "high" else: "low")
 
-  test "pages: a controller's own; a knob or pad the same on every page as it starts, its own on each made so; a mirror of one page's":
+  test "pages: a controller's own; a knob or pad its own on each page as it starts (a fader the same on every page), the same on every page made so; a mirror of one page's":
     let (d, id) = lab_doc()
     d["gear"]["muff"]["toggles"] = %*[{"id": "on", "name": "On", "cc": 30}, {"id": "boost", "name": "Boost", "cc": 31}]
     d.add_dial_knob(id, "k1", "muff", "level")
+    d.add_dial_knob(id, "f1", "muff", "tone")
     let p2 = d.add_page(id)                               # the MiniLab's, not the pedal's
     let p1 = d.pages(id)[0]{"id"}.get_str
     check d.paged(id) and not d.paged and d.gear(id)["pages"].len == 2 and d{"pages"} == nil
     check d.gear(id).list_part(PEDAL_PAGE) != nil         # (its page, as a list: Go to page, When)
     let k1 = d.dial_slot(id, "k1")
+    let f1 = d.dial_slot(id, "f1")
+    # its knob page 1's (a new page's does nothing), its fader the same on every page (as the pedal's expression pedals)
+    check d.own_on_pages(k1) and d.dial_knob(id, "k1", p1) == ("muff", "level") and d.dial_knob(id, "k1", p2)[0] == ""
+    check not d.own_on_pages(f1) and d.dial_knob(id, "f1", p1) == ("muff", "tone") and d.dial_knob(id, "f1", p2) == ("muff", "tone")
+    check upload(d).error == ""
+    d.set_shared(k1, p1, true)                            # the same on every page: page 1's
     check not d.own_on_pages(k1) and d.dial_knob(id, "k1", p1) == ("muff", "level") and d.dial_knob(id, "k1", p2) == ("muff", "level")
-    d.set_shared(k1, p2, false)                           # its own on each: this one page 2's, page 1 a copy
+    d.set_shared(k1, p2, false)                           # its own on each again: this one page 2's, page 1 a copy
     check d.own_on_pages(k1) and d.dial_knob(id, "k1", p2) == ("muff", "level") and d.dial_knob(id, "k1", p1) == ("muff", "level")
     d.set_dial_knob(id, "k1", 0, "muff", "tone", p1)      # page 1's own
     check d.dial_knob(id, "k1", p1) == ("muff", "tone") and d.dial_knob(id, "k1", p2) == ("muff", "level")
+    d.set_dial_knob(id, "f1", 0, "", "")                  # (the fader turning nothing again: as the rest of the test had it)
     let pad = pad_slot(id, "p1")
     d.ensure_control(pad, p1)["on"] = %*{"press": [{"op": "toggle", "gear": "muff", "part": "on"}]}
-    check d.control(pad, p2) != nil and d.control(pad, p2){"page"} == nil   # (the same on every page, as it starts)
-    d.set_shared(pad, p1, false)
+    check d.control(pad, p1)["page"].get_str == p1 and d.control(pad, p2) == nil   # (its own on each page, as it starts)
     d.ensure_control(pad, p2)["on"] = %*{"press": [{"op": "toggle", "gear": "muff", "part": "boost"}]}
     check d.control(pad, p1)["page"].get_str == p1 and d.control(pad, p2)["page"].get_str == p2
     check not d.problems.any_it(it.blocks)

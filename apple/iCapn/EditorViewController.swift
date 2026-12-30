@@ -446,8 +446,14 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     }
 
     private func problemsMenu() -> UIMenu {
-        UIMenu(title: "What keeps parts of this from reaching the pedal", children: state.problems.enumerated().map { k, p in
-            UIAction(title: p.label, subtitle: p.text) { [weak self] _ in self?.perform("problem", String(k)) }
+        // Errors first (the page sends them so), marked as the page marks them: the rig can't run.
+        let cantRun = state.problems.contains { $0.blocks == true }
+        return UIMenu(title: cantRun ? "This rig can't run: the pedal runs the last version that could"
+                                     : "What keeps parts of this from reaching the pedal",
+                      children: state.problems.enumerated().map { k, p in
+            UIAction(title: p.label, subtitle: p.text, attributes: p.blocks == true ? .destructive : []) { [weak self] _ in
+                self?.perform("problem", String(k))
+            }
         })
     }
 

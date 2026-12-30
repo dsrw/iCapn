@@ -311,6 +311,18 @@ ordinary steps, which can then be seen and edited like any others.
     MIDI steps (nothing in an If) is still a switch the pedal runs by
     itself: they're the switch record's messages, and the pedal's menus'
     come back as them, a step per run on one channel.
+  - **Make it an action…** (2026-12-30, behind a Send MIDI step's ⋯): its
+    messages become an action of a gear's (a name, typed or "Action n"), and
+    the step "Trigger <name>" (`model.make_action`). It asks which gear: the
+    one whose part's steps hold it, else the one on its channel, first; with
+    none on its channel, any gear (the action keeps the step's channel, each
+    message saying it) or "+ New gear on channel n". The other Send MIDI steps
+    sending exactly the same on that channel are listed, all ticked, to
+    Trigger it too (`same_sends`). One edit: one Undo takes it all back.
+    Messages to send when let go are never guessed: the action's Held, added
+    afterwards. Offered for messages of plain numbers on a channel (not a
+    value heard). The action's message and a Send MIDI step's say the same:
+    CC, Program change, Note on (and Note off, a step's).
 
   The step list starts Turn on, Turn off, Toggle (2026-12-18: "Turn on and off" became
   Toggle, third). A new step is a Toggle where a switch acts on gear (each press flips
@@ -349,17 +361,24 @@ ordinary steps, which can then be seen and edited like any others.
   problem, "Step 1, Else if 2 has no gear picked.", and is left out of
   what the pedal gets (what's after it in the chain stays).
 - **The Pedal** (SCHEMA-V1 §4) is the pedal itself as gear: never deleted,
-  no channel, MIDI, Follows or actions. It has no chip (2026-12-17): it's the
-  pedal drawing. Clicking the drawing around the switches opens **The
-  pedal**: the rig's own steps, then its parts: its built-in parts (the
-  page, with two pages or more; the brightness; the battery, on power and
-  has a battery, marked "Only read"), its switches with states, and its
-  memories: any number of "Yes or no", "One of a list" (named options) and
-  "A number" (from–to), each with a start, added there; in Play, what it
-  holds now at the top. Going to a page is a step on the Pedal's page (Pick
-  an option, Next, Previous); setting the brightness a step on its
-  brightness (Set a knob or number). Groups set its memories, page and
-  brightness as they set gear.
+  no channel, MIDI, Follows or actions. Its chip is **This rig** (2026-12-30;
+  it had none from 2026-12-17, the drawing standing for it), always first in
+  the Gear row, saying what's in it ("2 steps, 1 timer, 3 memories", "None
+  yet": `rig_steps_count`). Its panel, **This rig**, has the rig's own steps
+  (When the pedal starts, When anything is touched, When the power changes,
+  When it hears… (a note, CC or program change; any number or one; any
+  channel or one), and Timers, each named, with a time and its own steps),
+  then its parts: its built-in parts (the page, with two pages or more; the
+  brightness; the battery, on power and has a battery, marked "Only read"),
+  its switches with states, and its memories: any number of "Yes or no",
+  "One of a list" (named options) and "A number" (from–to), each with a
+  start, added there; in Play, what it holds now at the top. Clicking the
+  drawing around the switches (in Select, or ⌘-clicked) opens **The pedal**,
+  the device's own panel (what it is, Open This rig →); picking, it's the
+  Pedal, as the chip is. Going to a page is a step on the Pedal's page (shown
+  as Go to page, Next page, Previous page with two pages or more); setting
+  the brightness a step on its brightness (Set a knob or number). Groups set
+  its memories, page and brightness as they set gear.
 - **Picking on the drawing** (2026-12-17). A picker wanting something the
   Pedal offers marks the drawing in the picking style, as gear's chips:
   - a switch (an expression jack's switch, the encoder's push) with states
@@ -383,9 +402,8 @@ ordinary steps, which can then be seen and edited like any others.
 and off"), lists ("Options"), knobs and actions; a part has a name of its
 own once there are two of its kind. The chip shows an LED per toggle, a
 display per list (named with two or more), the knobs; the Pedal's numbers as
-values. The panel has a section per kind, each part in a box with its name
-and ✕ when there are two or more; one toggle or one list looks as it always
-did. Knobs have a range (From, To; 0..127 on gear), which the encoder and an
+values. The panel has a section per kind, each part a row with its name and ✕
+(below). Knobs have a range (From, To; 0..127 on gear), which the encoder and an
 expression pedal use unless they set one of their own inside it. A group
 sets each part, or leaves it ("Leave").
 
@@ -497,11 +515,13 @@ The Pads section's **Pads' channel** is the channel the pads send on, the
 gear's own unless set (`pad_channel`: a MiniLab 3's pads are on 10, its knobs
 and faders on 1); set to the gear's channel, it's left out.
 
-**Built (2026-12-15, later): rows and opened chips.** With two or more
-toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a
-list: name, how it picks, its options' count, which opens them); ⋯ opens the
-rest ("On when the pedal starts", its own steps), and stays open on a
-toggle that uses any of it. "Open all" opens a kind's rows. Knobs were
+**Built (2026-12-15, later): rows and opened chips.** Toggles and lists are
+a row each (a toggle: name, CC, On, Off, ⋯, ✕; a list: name, how it picks,
+its options' count, which opens them); ⋯ opens the rest ("On when the pedal
+starts", its own steps), and stays open on a toggle that uses any of it.
+"Open all" opens a kind's rows, with two or more. One alone is the same row,
+opened to begin with (2026-12-30: one toggle or list had a form of its own
+before, which the row's opened details do: its CC blank for none). Knobs were
 already a row each. A chip that can't show every part (+3, +19) has ▸: opened,
 it takes the gear's row, every part in columns (each toggle's light and name,
 each list's choice, each knob's name and value), live; ▾ closes it.
@@ -584,11 +604,8 @@ and its light again; other states' second state's steps become the press's.
   added or deleted, and a switch made the same on every page (or not), carry
   references to its states the same way.
 
-- **Settings** has:
-  - the rig's hold time;
-  - "The rig's own steps": When the pedal starts, When anything is touched,
-    When it hears… (a note, CC or program change; any number or one; any
-    channel or one), and Timers (each named, with a time and its own steps).
+- **Settings** has the rig's hold time (the rig's own steps are This rig's:
+  "The Pedal", above).
 
 ## Patterns
 
@@ -664,8 +681,8 @@ to undo; one naming nothing on an STD10 stays so). A rig for another device stay
 drawn for its own (nothing is trimmed: what the connected one lacks does nothing
 there), and a note says so, with **Draw it for the …**. The pedal's heading has a
 **Device** menu (the shipped boards, a connected one described in full, No
-device: one edit, Undo); with no device there's no drawing, and a **This rig** chip
-heads the Gear row for the rig's own steps and memories (its panel, "This rig").
+device: one edit, Undo); with no device there's no drawing (the **This rig** chip
+heads the Gear row either way: the rig's own steps and memories).
 Add gear starts with **iCap'n** (Connect one…, the boards) while the rig has none,
 and finds them when searched ("icap", "pedal"). **Built** (`node sim/editor_device_selftest.mjs`: the STD10, the
 SuperMini, a board described in full, none; `node sim/editor_connect_selftest.mjs`'s
@@ -836,6 +853,23 @@ connected to leave each from the side facing the other, at the nearest point of 
   rename, move or delete come back with the rig. The pedal has at most 8
   pages: a rig with more can't go (the ⚠ says so). These are the pedal's
   alone: there are no pages of the rig's.
+- **What's each page's own** (the owner's rule, 2026-12-30, the pedal and
+  controllers alike: `model.paged_by_default`): only what has a state of its
+  own that software can't change is the same on every page as it starts, the
+  pedal's expression pedals and a controller's faders. The rest is each page's
+  own: the footswitches, the encoder, a controller's pads, knobs and encoder.
+  The first page added makes what there is the first page's, and a new page's
+  do nothing till they're set up (a pad dark, a knob turning nothing). A
+  control's **Same on every page** (a footswitch's, the encoder's, a pad's, a
+  knob's, a fader's) changes it: on, every page takes this page's (each page's
+  own kept meanwhile); off, each page its own, from what it had before, else a
+  copy of this one (as the pedal's menu does). Two stay the same on every page
+  whatever: the encoder doing one of the pedal's own jobs (scrolling the log,
+  the brightness, changing the page: `pedal_wide`; choosing one makes it so),
+  and a mirror of whatever page (CONTROLLERS.md, "Mirroring"; choosing that
+  makes it so). An expression pedal has no Same on every page: it's always so.
+  The encoder its own on each page is the program's (the config's records have
+  no page for it: UNIFIED-CONFIG.md, "Pages"), so a rig with one has a program.
 - **A controller's pages** are its own (CONTROLLERS.md, "Pages"), handled as
   the pedal's: tabs on its drawing (the one it's on lit; + adds one and goes
   there; a click takes it there, on the pedal too: SysEx DO `<gear>.page=<page>`,
@@ -846,13 +880,9 @@ connected to leave each from the side facing the other, at the nearest point of 
   the pedal's own (`page_tabs`, `page_panel`, given whose pages), and in a short
   window they shrink with its drawing as the pedal's do. Its gear panel has
   nothing of pages, as the pedal's own hasn't. Steps change its page as the
-  pedal's: Choose its Page, or Next / Previous. Its pads, knobs, faders and
-  encoder are the same on every page as they start (adding a page leaves them
-  so); a panel's "Same on every page" turned off gives each page its own,
-  each starting as a copy of the one shown (as a footswitch's, and as the
-  pedal's menu does), or as what it had before it was made the same, kept
-  meanwhile; a page added later has none there (a pad dark, a knob turning
-  nothing).
+  pedal's: Pick an option on its Page, or Next / Previous option. What's each
+  page's own is as on the pedal (below): its pads, knobs and encoder are, its
+  faders the same on every page.
 - **Mirroring one that's its own on each page**: picked, the mirror is that
   page's (the one shown), whatever page shows; its panel's "Which page's" picks
   another page or "On whatever page … is on". What it mirrors made the same
@@ -873,8 +903,15 @@ connected to leave each from the side facing the other, at the nearest point of 
   N bytes, X over the 8192 the pedal gives them": `rules/upload.nim`, the
   same on either engine; a document with a key nothing reads, opened from a
   file: the compiler's message naming where, SCHEMA-V1 §1) isn't sent: the pedal keeps
-  running the last one that could ("Runs the last version that could" under
-  its screen), and the next edit that fixes it goes.
+  running the last one that could, and the next edit that fixes it goes. It says
+  so the same way everywhere (2026-12-30): the ⚠ button solid red, the list
+  headed "This rig can't run: …" (the compiler's reason, unless a problem says it
+  plainly; "Till then the pedal runs the last version that could"), its errors
+  (`Problem.blocks`) first and in red, then under **Notes** what doesn't stop it
+  (a step with nothing picked left out, a label cut short, what the device hasn't);
+  under the pedal's screen, in red, "This rig can't run: the pedal runs the last
+  version that could (⚠)". With only notes the button is quiet (gray) and the list
+  has no heading. The app's ⚠ menu lists them in the same order, its errors red.
 - **Sending:** "Sending…" in the Pedal bar while an upload is on its way (after a
   quarter of a second, so the simulator's quick ones don't flicker), or
   "Waiting for the pedal's menus…" while someone's using them

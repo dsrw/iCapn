@@ -472,6 +472,93 @@ async function scenario(engine, base) {
     check('...Undo: it holds this rig again', await until(`!/last version/.test(__t.text('.simnote')) && (() => { const p = JSON.parse(icapLiveProbe()).sim; return p && p.sent === p.doc; })()`, 5000));
     await b.shot(`${engine}-onemode`);
 
+    // The ⚠ list: what stops the rig running first and in red, under "This rig can't run", then the notes.
+    const undoKey = `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: !__t.mac, bubbles: true })); 1`;
+    await ev(`(() => { const d = __t.doc(); d.gear.daw.follows = true;
+      d.gear.daw.lists = [{ id: 'a', name: 'A', send: 'pc', options: [{ id: 'x', name: 'X', value: 0 }] },
+                          { id: 'b', name: 'B', send: 'pc', options: [{ id: 'y', name: 'Y', value: 1 }] }];
+      const c = d.controls.find((c) => c.kind === 'switch' && c.index === 1 && c.page === 'main');
+      c.on.press.push({ op: 'toggle', gear: '', part: '' });
+      icapCommit(JSON.stringify(d)); return 1; })()`);
+    await until(`!!document.querySelector('.btn.probs.bad')`, 4000);
+    await ev(`__t.click('.btn.probs')`);
+    await sleep(200);
+    await b.shot(`${engine}-probs`);
+    const menuShape = `[...document.querySelector('.menu.probsmenu').children].map((e) => e.tagName === 'P' ? 'head' : e.tagName === 'H6' ? e.textContent :
+                         e.classList.contains('bad') ? 'error' : 'note').join()`;
+    check('errors first: "This rig can\'t run: …", its errors in red, then Notes; the ⚠ button solid red, the screen\'s note too',
+          /^head,error(,error)*,Notes,note/.test(await ev(menuShape)) && /^This rig can't run: /.test(await ev(`__t.text('.probsmenu .warn-box')`)) &&
+          /This rig can't run/.test(await ev(`__t.text('.simnote')`)) && await ev(`document.querySelector('.simnote').classList.contains('bad')`) &&
+          await ev(`getComputedStyle(document.querySelector('.probsmenu .item.bad')).color !== getComputedStyle(document.querySelector('.probsmenu .item:not(.bad)')).color`),
+          await ev(`${menuShape} + ' / ' + __t.text('.probsmenu .warn-box') + ' / ' + __t.text('.simnote')`));
+    await ev(`__t.click('.btn.probs')`);
+    await ev(undoKey);
+    check('...Undo: no ⚠ error, nothing saying it can\'t run', await until(`!document.querySelector('.btn.probs.bad') && !/can't run/.test(__t.text('.simnote'))`, 4000));
+
+    // Make it an action…: a Send MIDI step's messages an action of a gear's, the step and the
+    // others sending the same Triggering it; one Undo takes it all back.
+    await ev(`(() => { const d = __t.doc();
+      for (const i of [6, 7]) { const c = d.controls.find((c) => c.kind === 'switch' && c.index === i && c.page === 'main');
+        c.on = { press: [{ op: 'send', midi: [{ cc: 119, value: 64 }], channel: 16 }] }; delete c.states; }
+      icapCommit(JSON.stringify(d)); return 1; })()`);
+    await sleep(300);
+    const sent0 = await ev(`JSON.stringify(__t.doc().controls.filter((c) => c.page === 'main' && [6, 7].includes(c.index)).map((c) => c.on))`);
+    await ev(`__t.setting('edit')`);
+    await ev(`__t.sw(6)`);
+    await until(`/^switch/.test(__t.sel())`, 3000);
+    await ev(`document.querySelector('.form .step .btn.more').click(); 1`);
+    check('a Send MIDI step\'s ⋯: Make it an action…', await until(`/Make it an action/.test(__t.text('.form .step .menu .item'))`, 3000), await ev(`__t.text('.form .step .menu')`));
+    await ev(`__t.click('.form .step .menu .item', 'Make it an action')`);
+    check('...asks its name and its gear (the DAW: on its channel, 16), the other one sending the same listed, ticked',
+          await until(`!!document.querySelector('.dialog.making') && document.querySelector('.dialog.making select').value === 'daw' &&
+                       document.querySelectorAll('.dialog.making .uitem input:checked').length === 1 &&
+                       /Footswitch 7/.test(__t.text('.dialog.making .uitem'))`, 3000), await ev(`__t.text('.dialog.making')`));
+    await b.shot(`${engine}-make-action`);
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
+    await until(`!document.querySelector('.dialog.making')`, 2000);
+    check('...Esc closes it, nothing done', await ev(`!document.querySelector('.dialog.making')`) &&
+          (await ev(`JSON.stringify(__t.doc().controls.filter((c) => c.page === 'main' && [6, 7].includes(c.index)).map((c) => c.on))`)) === sent0);
+    await ev(`document.querySelector('.form .step .btn.more').click(); 1`);
+    await until(`!!document.querySelector('.form .step .menu .item')`, 2000);
+    await ev(`__t.click('.form .step .menu .item', 'Make it an action')`);
+    await until(`!!document.querySelector('.dialog.making')`, 2000);
+    await ev(`(() => { const i = document.querySelector('.dialog.making input.in'); i.value = 'Groove'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+    await ev(`__t.click('.dialog.making .btn.primary')`);
+    check('...made: the DAW\'s action Groove, both steps Trigger it',
+          await until(`(__t.doc().gear.daw.actions || []).some((a) => a.id === 'groove' && a.name === 'Groove' && JSON.stringify(a.send) === '[{"cc":119,"value":64}]') &&
+                       __t.doc().controls.filter((c) => c.page === 'main' && [6, 7].includes(c.index)).every((c) => c.on.press[0].op === 'trigger' &&
+                         c.on.press[0].gear === 'daw' && c.on.press[0].part === 'groove')`, 3000),
+          await ev(`JSON.stringify([__t.doc().gear.daw.actions, __t.doc().controls.filter((c) => c.page === 'main' && [6, 7].includes(c.index)).map((c) => c.on)])`));
+    await ev(undoKey);
+    check('...one Undo: the steps send their messages again, no Groove',
+          await until(`!(__t.doc().gear.daw.actions || []).some((a) => a.id === 'groove') &&
+                       JSON.stringify(__t.doc().controls.filter((c) => c.page === 'main' && [6, 7].includes(c.index)).map((c) => c.on)) === ${JSON.stringify(sent0)}`, 3000));
+    await ev(undoKey);
+    await sleep(300);
+
+    // The encoder, in a rig with pages: Same on every page (its own on each now as it starts, unless it does one
+    // of the pedal's own jobs); the band rig's, from before, is the same on every page.
+    await ev(`__t.hit(__t.item('enc', '0'))`);
+    const encBox = `[...document.querySelectorAll('.form label.field')].find((l) => /Same on every page/.test(l.textContent))?.querySelector('input')`;
+    check('the encoder: Same on every page (on, as the band rig has it)', await until(`__t.sel() === 'Encoder' && ${encBox}?.checked === true && !${encBox}.disabled`, 3000),
+          await ev(`__t.sel() + ' ' + ${encBox}?.checked`));
+    await ev(`(() => { const i = ${encBox}; i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    check('...off: one a page, each a copy (it turns the Delay Time on each)', await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 3 &&
+          __t.doc().controls.filter((c) => c.kind === 'encoder').every((c) => !!c.page && c.knob?.part === 'time')`, 3000),
+          await ev(`JSON.stringify(__t.doc().controls.filter((c) => c.kind === 'encoder'))`));
+    await ev(`__t.click('.form .modes button', 'Brightness')`);
+    check('...Brightness, the pedal\'s own: the same on every page again, the box off limits',
+          await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 1 && !__t.doc().controls.find((c) => c.kind === 'encoder').page &&
+                       ${encBox}?.checked === true && ${encBox}?.disabled === true`, 3000));
+    await ev(undoKey);
+    await ev(undoKey);
+    await ev(`document.querySelector('#left .thisrig').click(); 1`);
+    await until(`__t.sel() === 'This rig'`, 3000);
+    await b.shot(`${engine}-this-rig`);
+    check('...Undo, Undo: as it was', await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 1 &&
+          __t.doc().controls.find((c) => c.kind === 'encoder').turn === 'midi'`, 3000));
+    await ev(`__t.setting('play')`);
+
     // How long the simulator's uploads take (an edit each).
     const ups = await ev(`__simUps`);
     const sorted = [...ups].sort((x, y) => x - y);
@@ -615,7 +702,9 @@ async function words(base) {
     const items = await ev(`[...document.querySelectorAll('.menu .item')].map((e) => e.textContent)`);
     const loops = items.filter((t) => /a loop/.test(t));
     check('a loop of steps: one entry, named by its gear, no raw error beside it',
-          loops.length === 1 && /^TH-U /.test(loops[0]) && !(await ev(`!!document.querySelector('.menu .warn-box')`)), JSON.stringify(items));
+          loops.length === 1 && /^TH-U /.test(loops[0]) &&
+          /^This rig can't run: fix what's in red\. /.test(await ev(`document.querySelector('.menu .warn-box')?.textContent ?? ''`)),
+          JSON.stringify(items) + ' / ' + await ev(`document.querySelector('.menu .warn-box')?.textContent ?? ''`));
     await ev(`[...document.querySelectorAll('.menu .item')].find((e) => /a loop/.test(e.textContent)).click(); 1`);
     await frame();
     check('...clicked: the gear is selected', (await ev(`__t.sel()`)) === 'TH-U', await ev(`__t.sel()`));

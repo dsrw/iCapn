@@ -764,17 +764,29 @@ proc has_control*(d: JsonNode, s: Slot): bool =
   for c in d{"controls"}.get_elems:
     if c.slot_of == s: return true
 
+proc pedal_wide*(c: JsonNode): bool =
+  ## The pedal's encoder doing one of the pedal's own jobs (scrolling the log, the
+  ## brightness, the page): the same on every page, as the pedal has them.
+  c != nil and c{"turn"}.get_str("") in ["scroll", "brightness", "page"]
+
+proc paged_by_default*(s: Slot): bool =
+  ## Its own on each page as it starts (the owner's rule, 2026-12-30): every control but
+  ## those with a state of their own that software can't change, an expression pedal's
+  ## treadle and a controller's fader, which are the same on every page.
+  s.kind notin ["expression", "fader"]
+
 proc own_on_pages*(d: JsonNode, s: Slot): bool =
-  ## Its own on each page (with several pages): a footswitch always (`shared` says
-  ## otherwise); a controller's pad, knob, fader or encoder once it's made so (`set_shared`).
+  ## Its own on each page (with several pages): a footswitch, the encoder, a controller's
+  ## pad, knob or encoder unless it's the same on every page (`shared`); an expression
+  ## pedal never; a controller's fader once it's made so (`set_shared`).
   if not d.paged(s.owner_of): return false
-  if s.kind == "switch": return not d.shared(s)
+  if s.paged_by_default: return not d.shared(s)
   for c in d{"controls"}.get_elems:
     if c.slot_of == s and c{"page"} != nil: return true
 
 proc ensure_control*(d: JsonNode, s: Slot, page = ""): JsonNode =
-  ## The control in a slot on a page, made if it isn't there: a footswitch on its page; a
-  ## controller's pad, knob, fader or encoder on every page, unless it's its own on each.
+  ## The control in a slot on a page, made if it isn't there: on its page while the slot is
+  ## its own on each (`own_on_pages`), else on every page.
   result = d.control(s, page)
   if result != nil: return
   result = %*{"kind": s.kind}
@@ -783,7 +795,7 @@ proc ensure_control*(d: JsonNode, s: Slot, page = ""): JsonNode =
     result["gear"] = %s.pad[0 ..< k]
     result["part"] = %s.pad[k + 1 .. ^1]
   elif s.kind != "encoder": result["index"] = %s.index
-  if d.paged(s.owner_of) and (s.kind == "switch" or d.own_on_pages(s)): result["page"] = %page
+  if d.own_on_pages(s) and page != "": result["page"] = %page
   d.arr("controls").add result
 
 proc turn_step*(gid, kid: string): JsonNode =
@@ -913,9 +925,11 @@ proc same_page*(d: JsonNode, s: Slot, page = ""): string =
   d.control(s, page).same_as{"page"}.get_str
 
 proc set_same_page*(d: JsonNode, s: Slot, page, t_page: string) =
-  ## ...that page's, or ("") whatever page it's on.
+  ## ...that page's, or ("") whatever page it's on: then one for every page (a mirror
+  ## of whatever page is the same on every page, CONTROLLERS.md "Mirroring").
+  if d.control(s, page).same_as == nil: return
+  if t_page == "" and d.own_on_pages(s): d.set_shared(s, page, true)
   let t = d.control(s, page).same_as
-  if t == nil: return
   if t_page == "": t.drop "page" else: t["page"] = %t_page
 
 proc all_controls*(d: JsonNode): seq[JsonNode] =
@@ -2506,16 +2520,22 @@ proc follow_states_ids(d: JsonNode, before: seq[(JsonNode, string)]) =
   for k, (_, now) in moved: d.rename_list_refs(PEDAL_ID, "\u0001moving" & $k, now)
 
 proc add_page*(d: JsonNode, owner = PEDAL_ID): string =
-  ## Another page of the pedal's, of empty switches (the first time, the switches the
-  ## pedal has become the first page's), or of a controller's (`owner`: its pads and
-  ## knobs the same on every page until they're made otherwise).
+  ## Another page, the pedal's or a controller's (`owner`), empty: the first time, what
+  ## the owner has becomes the first page's, the same for both (`paged_by_default`): its
+  ## footswitches and encoder, a controller's pads, knobs and encoder. Its expression
+  ## pedals and faders stay the same on every page, and so do the encoder doing one of the
+  ## pedal's own jobs (`pedal_wide`) and a mirror of something (a pad, knob or encoder
+  ## mirroring one follows it; a footswitch is paged as it was).
   if not d.paged(owner):
     let first = d.ensure_pages(owner)[0]{"id"}.get_str
-    if owner == PEDAL_ID:
-      let before = d.states_ids
-      for c in d{"controls"}.get_elems:
-        if c{"kind"}.get_str == "switch": c["page"] = %first
-      d.follow_states_ids(before)
+    let before = d.states_ids
+    for c in d{"controls"}.get_elems:
+      let s = c.slot_of
+      if s.owner_of != owner or not s.paged_by_default or c{"page"} != nil: continue
+      if s.kind == "encoder" and s.pad == "" and c.pedal_wide: continue
+      if s.kind != "switch" and c.same_as != nil: continue
+      c["page"] = %first
+    d.follow_states_ids(before)
   var names, ids: seq[string]
   for p in d.pages(owner):
     names.add p{"name"}.get_str
@@ -2648,9 +2668,9 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
   ## made the same (kept meanwhile), else a copy of this page's (as the pedal's menu does).
   ## What names the control's states follows it, and what mirrors it: the one on
   ## `page` made its own on each, nothing (it's one) made the same.
-  if not d.paged(s.owner_of) or s.kind notin ["switch", "pad", "dial", "fader", "encoder"] or (s.kind == "encoder" and s.pad == ""):
-    return
-  if (if s.kind == "switch": d.shared(s) == on else: d.own_on_pages(s) != on): return
+  if not d.paged(s.owner_of) or s.kind notin ["switch", "pad", "dial", "fader", "encoder"]: return
+  if not on and s.kind == "encoder" and s.pad == "" and d.control(s, page).pedal_wide: return   # (the pedal's own job)
+  if d.own_on_pages(s) != on: return
   for f in d.followers(s):
     if on: f["same_as"].drop "page"
     elif f["same_as"]{"page"} == nil: f["same_as"]["page"] = %page
@@ -3128,3 +3148,112 @@ proc doc_uses*(d: JsonNode, what, id: string): seq[string] =
           result.add key
           break found
 
+
+# --- Make it an action: a Send MIDI step's messages become an action of gear's ---------------------
+# (ADVANCED-EDITOR.md, "Make it an action…"; nothing of its own in the format: an action and
+# Trigger steps.)
+
+type SendAt* = object
+  ## A Send MIDI step somewhere in the rig.
+  what*: string     ## where, as a problem says it ("switch 3@main", "start", "timer t1", "gear muff")
+  words*: string    ## which list and step, as a problem says it ("When let go, step 2", "Step 1, Then step 1")
+  step*: JsonNode   ## the step itself
+  channel*: int     ## the channel it goes on (its own, else its part's gear's; 0: none)
+  gear*: string     ## the gear whose part's own steps hold it ("" elsewhere)
+
+proc plain_messages*(ms: JsonNode): bool =
+  ## Messages an action can hold as they are: each a CC, PC, note or note off of
+  ## plain numbers (not a value read as it runs).
+  if ms == nil or ms.kind != JArray or ms.len == 0: return false
+  for m in ms:
+    if m.kind != JObject or m.len == 0: return false
+    for k, v in m.pairs:
+      if k notin ["cc", "value", "pc", "note", "velocity", "note_off"] or v.kind != JInt: return false
+  true
+
+proc collect_sends(d: JsonNode, xs: JsonNode, what, prefix: string, own: int, gear: string, acc: var seq[SendAt]) =
+  ## The Send MIDI steps in a list, in branches too, in the order the Problems list goes.
+  for k, a in xs.get_elems:
+    let here = prefix & (if prefix == "": "Step " else: " step ") & $(k + 1)
+    if a.step_kind == "send":
+      acc.add SendAt(what: what, words: here, step: a, channel: a.send_channel(own), gear: gear)
+    if a.step_kind == "if":
+      d.collect_sends(a{"then"}, what, here & ", Then", own, gear, acc)
+      for n, x in a.elifs: d.collect_sends(x{"then"}, what, here & ", Else if " & $(n + 1), own, gear, acc)
+      d.collect_sends(a.last_link{"else"}, what, here & ", Otherwise", own, gear, acc)
+    else:
+      for (key, b) in a.branches: d.collect_sends(b, what, here & ", " & d.branch_name(a, key), own, gear, acc)
+
+proc send_steps*(d: JsonNode): seq[SendAt] =
+  ## Every Send MIDI step on the pedal, in a fixed order (the same document, the same
+  ## order: an edit finds them again by their place in it).
+  d.collect_sends(d{"start"}, "start", "When the pedal starts,", 0, "", result)
+  d.collect_sends(d{"touched"}, "touched", "When anything is touched,", 0, "", result)
+  d.collect_sends(d{"power_changed"}, "power_changed", "When the power changes,", 0, "", result)
+  for t in d.timers:
+    d.collect_sends(t{"do"}, "timer " & t{"id"}.get_str, "Timer " & t.name_of("?") & ",", 0, "", result)
+  for (root, xs) in d.part_lists:
+    let (what, words) = d.part_steps_words(root)
+    let own = d.own_channel(root)
+    let gid = if own > 0: root[root.find(':') + 1 .. ^1].split('/')[0] else: ""
+    d.collect_sends(xs, what, words & ",", own, gid, result)
+  for h in d{"on_midi"}.get_elems:
+    d.collect_sends(h{"cases"}{0}{"do"}, "hears", hears_text(h) & ",", 0, "", result)
+  for c in d{"controls"}.get_elems:
+    let what = d.describe(c)
+    d.collect_sends(c{"on"}{"press"}, what, "", 0, "", result)
+    d.collect_sends(c{"on"}{"release"}, what, "When let go,", 0, "", result)
+    d.collect_sends(c{"on"}{"doubletap"}, what, "When double-tapped,", 0, "", result)
+    for k, h in c{"on"}{"held"}.get_elems:
+      d.collect_sends(h{"do"}, what, "When held for " & secs_text(d.held_ms(c, k)) & ",", 0, "", result)
+
+proc send_index*(d: JsonNode, step: JsonNode): int =
+  ## Where a Send MIDI step is among `send_steps` (-1: not there).
+  for k, s in d.send_steps:
+    if system.`==`(s.step, step): return k      # (that step itself, not one sending the same)
+  -1
+
+proc can_make_action*(s: SendAt): bool =
+  ## Its messages can be an action's: on a channel, plain numbers.
+  s.channel in 1 .. 16 and s.step{"midi"}.plain_messages
+
+proc same_sends*(d: JsonNode, k: int): seq[int] =
+  ## The other Send MIDI steps sending exactly what the `k`th does, on its channel.
+  let xs = d.send_steps
+  if k notin 0 ..< xs.len: return
+  let me = xs[k]
+  for n, s in xs:
+    if n != k and s.channel == me.channel and s.step{"midi"} == me.step{"midi"}: result.add n
+
+proc action_gear_for*(d: JsonNode, s: SendAt): seq[string] =
+  ## The gear a step's action would go on, the likeliest first: the gear whose part's
+  ## steps hold it, then the gear on its channel; none of them: none.
+  if s.gear != "" and d.gear(s.gear){"channel"}.get_int(1) == s.channel: result.add s.gear
+  for id in d.own_gear_ids:
+    if id notin result and d.gear(id){"channel"}.get_int(1) == s.channel: result.add id
+  if s.gear != "" and s.gear notin result: result.add s.gear
+
+proc make_action*(d: JsonNode, k: int, gid, name: string, also: seq[int] = @[]): string =
+  ## The `k`th Send MIDI step's messages an action of `gid`'s named `name` (on the step's
+  ## channel: one that isn't the gear's goes with each message), and that step, and the
+  ## `also` ones sending the same, "Trigger" it. No let-go messages: they're the action's
+  ## to add. Its id ("": nothing done).
+  let xs = d.send_steps
+  if k notin 0 ..< xs.len or not xs[k].can_make_action: return ""
+  let g = d.stored_gear(gid)
+  if g == nil or gid == PEDAL_ID: return ""
+  let s = xs[k]
+  let ch = s.channel
+  let want = s.step["midi"].copy                # (what they send: the steps change below)
+  var msgs = want.copy
+  if g{"channel"}.get_int(1) != ch:
+    for m in msgs: m["channel"] = %ch
+  let nm = if name.strip != "": name.strip else: "Action " & $(g.parts(ACTIONS).len + 1)
+  result = g.new_part_id(nm)
+  g.arr(ACTIONS).add %*{"id": result, "name": nm, "send": msgs}
+  let trig = %*{"op": "trigger", "gear": gid, "part": result}
+  var done: seq[int]
+  for n in @[k] & also:
+    if n in 0 ..< xs.len and n notin done and (n == k or (xs[n].channel == ch and xs[n].step{"midi"} == want)):
+      xs[n].step.replace_with(trig.copy)
+      done.add n

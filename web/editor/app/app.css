@@ -243,6 +243,7 @@ svg.lines circle{fill:var(--accent)}
 .log .lines{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:1px}
 .log .lines>div:last-child{color:var(--ink)}
 .simnote{font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
+.simnote.bad{color:var(--bad)}
 .sim canvas{width:170px;height:170px;border-radius:8px;background:#000;display:block}
 .sim canvas#screenbig{cursor:pointer;touch-action:none;overscroll-behavior:contain}
 .sim canvas#screenbig:hover{box-shadow:0 0 0 2px var(--accent)}
@@ -348,7 +349,10 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) its own size, not a line of text */
 .btn.icon svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn:disabled{opacity:.4}
-.btn.probs{color:var(--bad);border-color:var(--bad);background:none}
+.btn.probs{color:var(--dim);border-color:var(--line);background:none}
+.btn.probs.bad{color:#fff;border-color:var(--bad);background:var(--bad);font-weight:600}
+.probsmenu .item.bad{color:var(--bad)}
+.probsmenu .warn-box{margin:2px 2px 6px}
 .docname{border:0;background:none;color:var(--dim);padding:4px 6px;border-radius:6px;font-size:14px}
 .docname:hover{background:var(--raise);color:var(--ink)}
 .menuwrap{position:relative}
@@ -483,7 +487,7 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .dialog.learn .walk .btn{flex:1}
 .dialog.learn p.small{font-size:12px}
 /* gear's parts: two or more of a kind, each in a box with its name */
-.parts,.flat{display:contents}
+.parts{display:contents}
 .part{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .parthead{display:flex;align-items:center;gap:8px}
 .parthead .in{flex:1}
@@ -635,8 +639,10 @@ html.panel-doc .panelhead{display:none}
   .dialc.fader .dialk{min-height:64px}
 }
 .dialog.picker{max-width:520px;max-height:min(80vh,720px);display:flex;flex-direction:column;gap:6px;padding:14px 16px 10px}
-.picker .phead{display:flex;align-items:center;gap:8px}
-.picker .phead h3{flex:1;margin:0}
+.picker h3{margin:0}
+.picker .pfoot{display:flex;align-items:center;gap:12px}
+.picker .pfoot p.small{flex:1;margin:0}
+.picker .pfoot .choices.row{margin:0}
 .picker input.in{width:100%;font-size:15px;padding:8px 10px}
 .picker .prows{overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;padding:0 6px}
 .picker .prows h6{margin:10px 0 2px}

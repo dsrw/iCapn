@@ -91,6 +91,12 @@ async function scenario(base) {
     check('Esc: closed, the rig as it was', await until(`!__t.open()`) && (await ev(`__t.gear()`)) === n0);
     await ev(`document.activeElement?.blur(); __t.key('g')`);
     check('G: open again', await until(`__t.open() && __t.focused()`));
+    check('...closed with Cancel at its foot, as the other dialogs (no ✕ in its corner)',
+          await ev(`!document.querySelector('.picker .x') && document.querySelector('.picker .pfoot .choices.row .btn')?.textContent === 'Cancel'`));
+    await ev(`document.querySelector('.picker .pfoot .btn').click(); 1`);
+    check('...Cancel: closed, the rig as it was', await until(`!__t.open()`) && (await ev(`__t.gear()`)) === n0);
+    await ev(`document.activeElement?.blur(); __t.key('g')`);
+    await until(`__t.open() && __t.focused()`);
     if (process.env.PNG) {
       const shot = async (name) => { const r = await b.send('Page.captureScreenshot', { format: 'png' });
         (await import('node:fs')).writeFileSync(join(process.env.PNG, name), Buffer.from(r.result.data, 'base64')); };
