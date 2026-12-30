@@ -293,11 +293,14 @@ proc on_trial*(running_slot: uint8): bool =
 
 proc confirm*(running_slot: uint8): bool =
   ## This firmware works: no longer on trial (the bootloader stops counting).
-  ## True if a record was written.
+  ## If its slots are below the saved rigs' floor (they shrank), the same
+  ## record lowers it to just above them (`meta.lowered`). True if a record
+  ## was written.
   let m = meta_scan()
   if m.is_none or not m.get.is_trial or m.get.active_slot != running_slot: return false
   var rec = meta_next(m)
   rec.flags = rec.flags and not FLAG_TRIAL
   rec.trial_boots = 0'u8
+  if m.get.format != 1'u8: discard rec.lowered
   meta_append(rec)
   true

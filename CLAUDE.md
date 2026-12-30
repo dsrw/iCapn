@@ -151,8 +151,9 @@ Two layers (see memory `icaptain-binding-layers`):
   (`SYSEX-DFU.md`, `dfu/layout.nim`); slot B's image (`icaptain_b.bin`, linked at 0x010000 +
   the slot size) and the updater's (`icap_updater.bin`, `src/icap_updater.nim`) come besides it,
   sent by the editor, never flashed by hand. The slot size is one build setting (`ICAP_SLOT_KB`,
-  640 KB; `ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704 ./build_pico.sh` builds the bigger
-  slots the tests grow to). The first time, and whenever the editor can't (a pedal that doesn't
+  576 KB; `ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704 ./build_pico.sh` builds the bigger
+  slots the tests grow to; a pedal on 640 KB slots shrinks to them over USB, its rigs' floor
+  lowered once the new firmware's confirmed: SYSEX-DFU.md, "Shrinking the slots"). The first time, and whenever the editor can't (a pedal that doesn't
   answer, flashed before the bootloader, or on the bootloader before version 2 when the slots
   change), by hand: 1200-baud touch on
   the pedal's serial port (`ls /dev/cu.usbmodem*`; e.g. `usbmodem24301`, the number follows the
@@ -167,7 +168,9 @@ Two layers (see memory `icaptain-binding-layers`):
   benches match stock rp2040js), including an update from the previous protocol's firmware
   (`build/old-firmware.uf2`, built by `sim/old_firmware.sh [rev]`), the 704 KB build's slots
   grown from A and from B with power cuts at each step, and a pedal on the first flash layout
-  (`build/first-layout.uf2`: `sim/old_firmware.sh d64af7e first-layout`); `--only=update,cuts,...`
+  (`build/first-layout.uf2`: `sim/old_firmware.sh d64af7e first-layout`), and the slots shrunk from
+  640 KB from A and from B with power cuts (`build/slots-640.uf2`: `sim/old_firmware.sh 7bd4f49
+  slots-640`); `--only=update,cuts,...`
   runs some, `--bench` times them raw and deflated. The host engine and stock
   rp2040js can't update. `build/icapn-upload icap info` asks a real pedal what it runs (the
   port is a MIDI name, not a `/dev` path). Node tools end with `exitWhenIdle`

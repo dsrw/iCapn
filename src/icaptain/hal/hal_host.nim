@@ -216,9 +216,11 @@ proc rules_save*(self: Hal, program: open_array[uint8]): bool =
 # --- saved rigs (rig_store.nim): held by the host, in RAM ------------------------
 # A 2 MB pedal's (the region below the kept state: no flash past 2 MB here).
 
+from ../dfu/layout import RIGS_OFFSET, RIGS_LEN
+
 const
-  HOST_RIGS_AT = 0x150000'u32      ## (dfu/layout.nim's RIGS_OFFSET and RIGS_LEN)
-  HOST_RIGS_LEN = 0x0A2000
+  HOST_RIGS_AT = RIGS_OFFSET       ## (the region at the lowest floor: no slots here)
+  HOST_RIGS_LEN = int(RIGS_LEN)
 
 proc rigs_ready() =
   if host_io.rigs.len == 0:

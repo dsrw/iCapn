@@ -114,7 +114,7 @@ async function scenario(engine) {
   check('connected: it keeps rigs, none yet', p.connected && p.info.savedRigs && p.info.protocol >= 14,
         JSON.stringify(p.info.firmware));
   let list = await p.link.savedRigs();
-  check('RIGS: none, its store (162 sectors of 4 KB on 2 MB) all free', list.count === 0 && list.total === 162 * 4096 &&
+  check('RIGS: none, its store (194 sectors of 4 KB on 2 MB) all free', list.count === 0 && list.total === 194 * 4096 &&
         list.free === list.total && list.rigs.length === 0, JSON.stringify(list));
 
   // The firmware's demo rigs, after the saved ones in Load rig (none yet: two notes, then
@@ -230,7 +230,7 @@ async function scenario(engine) {
     p = await connect();
     list = await p.link.savedRigs();
     const before = list.free;
-    check('an 8 MB chip: its store is 2 MB to the end too', list.total === (162 + 1536) * 4096 && list.rigs.length === 1,
+    check('an 8 MB chip: its store is 2 MB to the end too', list.total === (194 + 1536) * 4096 && list.rigs.length === 1,
           JSON.stringify({ total: list.total, free: list.free }));
     const top = await p.link.saveRig({ config: Uint8Array.from(upBand.config), program: Uint8Array.from(upBand.program) });
     const f = core._flash();

@@ -47,6 +47,7 @@ proc bundle_of(cfg: Config, program: seq[uint8] = @[]): seq[uint8] =
   result.add blob
   result.add program
 
+const RIGS_SECTORS = int(RIGS_LEN div SECTOR_LEN)   ## the store's sectors on 2 MB, at the lowest floor
 const ZLIB_9 = "cb744e2c50cf53284e2c4b4d5128ca4cb7526060646266616563e7e0e4e2e6e1e5e3171014121611151397909492969195935750545256515553d7d0d4d2d6d1d5d33730343236313533b7b0b4b2b6b1b5b37770747276717573f7f0f4f2f6f1f5f30f080c0a0e090d0b8f888c8a8e898d8b4f484c4a4e494d4bcfc8cccacec9cdcb2f282c2a2e292d2bafa8acaaaea9adab6f686c6a6e696d6befe8eceaeee9edeb9f3071d2e42953a74d9f3173d6ec3973e7cd5fb070d1e2254b972d5fb172d5ea356bd7addfb071d3e62d5bb76ddfb173d7ee3d7bf7ed3f70f0d0e123478f1d3f71f2d4e93367cf9dbf70f1d2e52b57af5dbf71f3d6ed3b77efdd7ff0f0d1e3274f9f3d7ff1f2d5eb376fdfbdfff0f1d3e72f5fbf7dfff1f3d7ef3f7ffffd2fc94855282ccd4cce56482aca2fcf5348cbaf50c82acd2d2856c82f4b2d520049e72456552aa4e4a7eb298c2a1e553caa7854f1a8e251c5c34c3100"
   ## zlib's (Python's zlib.compressobj(9, DEFLATED, -15)) of `zlib_text`: a
   ## dynamic-code block, as the browser's and the demo rigs' are.
@@ -254,7 +255,7 @@ proc fill(app: var IoApp, noise = 5000): int =
 suite "saved rigs: the store (rig_store.nim)":
   test "a rig saved is listed by name, whole; saved again under its name, replaced":
     var app = fresh_app()
-    check app.saved.len == 0 and app.store.free == 162 and app.store.sectors == 162
+    check app.saved.len == 0 and app.store.free == RIGS_SECTORS and app.store.sectors == RIGS_SECTORS
     app.named_rig("Band", 11)
     check app.save_rig() == RN_SAVED
     app.named_rig("Acoustic", 12)
@@ -268,7 +269,7 @@ suite "saved rigs: the store (rig_store.nim)":
     check app.save_rig() == RN_SAVED                   # replaced: written anew, the old one deleted
     check app.names == @["Acoustic", "Band", "band"] and app.saved.len == 3
     check app.serial_of("Band") > was and app.all_whole
-    check app.store.free == 162 - 3                    # (a Clovis Comet deflated: a sector)
+    check app.store.free == RIGS_SECTORS - 3                    # (a Clovis Comet deflated: a sector)
     check booted(STD10, clovis_comet()).names == app.names   # (as flash has them, after a restart)
 
   test "sectors from the top down; one rig bigger than a sector takes several":
@@ -282,13 +283,13 @@ suite "saved rigs: the store (rig_store.nim)":
     check big.parts == 2
     let s = part_sectors(app.hal, app.store, big)
     check s == @[LIVE_OFFSET - 2 * SECTOR_LEN, LIVE_OFFSET - 3 * SECTOR_LEN]
-    check app.store.free == 162 - 3 and app.all_whole
+    check app.store.free == RIGS_SECTORS - 3 and app.all_whole
     check app.load_rig(int(big.serial)) == RN_LOADED
     check app.engine.config.advanced_src.len == 6000
 
   test "past 2 MB on a bigger chip: the top first, then the region below the kept state":
     var app = fresh_app(0x400000)                      # a 4 MB chip
-    check app.store.sectors == 162 + 512 and app.store.free == 162 + 512
+    check app.store.sectors == RIGS_SECTORS + 512 and app.store.free == RIGS_SECTORS + 512
     app.named_rig("Top")
     check app.save_rig() == RN_SAVED
     check app.rig_of("Top").at div SECTOR_LEN == (0x400000'u32 - SECTOR_LEN) div SECTOR_LEN
@@ -309,7 +310,7 @@ suite "saved rigs: the store (rig_store.nim)":
   test "full: a new name has no room; one of a saved name goes over it (the old one first)":
     var app = fresh_app()
     let n = app.fill()
-    check n == 81 and app.store.free == 0             # (two sectors a rig: 81 of them)
+    check n == RIGS_SECTORS div 2 and app.store.free == 0   # (two sectors a rig)
     app.named_rig("One more")
     check app.save_rig() == RN_FULL
     let was = app.serial_of("Fill 5")
@@ -590,7 +591,7 @@ suite "saved rigs over SysEx (SYSEX.md, protocol 14)":
     app.engine.config.system.rig_edited = true
     check app.save_rig() == RN_SAVED
     let l = app.rig_list
-    check l.count == 2 and l.rigs.len == 2 and l.total == 162 * 4096 and l.room == 160 * 4096
+    check l.count == 2 and l.rigs.len == 2 and l.total == RIGS_SECTORS * 4096 and l.room == (RIGS_SECTORS - 2) * 4096
     check l.rigs[0].serial < l.rigs[1].serial
     var band, solo: int
     for e in l.rigs:
@@ -653,7 +654,7 @@ suite "saved rigs over SysEx (SYSEX.md, protocol 14)":
     bad[10] = bad[10] xor 0x55                          # its config's CRC won't hold
     let r = app.send_all(rig_frames(bad))
     check r[^1].cmd == CMD_NAK and r[^1].body[0] == uint8(ord(SE_INVALID))
-    check app.saved.len == 0 and app.store.free == 162
+    check app.saved.len == 0 and app.store.free == RIGS_SECTORS
     let n = app.fill()
     var c = default_config()
     c.system.name = "New"
@@ -681,9 +682,9 @@ suite "saved rigs: room made for bigger firmware slots (SYSEX-DFU.md, \"Growing 
     ## The store filled from the top, then rigs deleted from the top: those left
     ## reach down to the floor. How many are kept.
     let n = app.fill()
-    for k in 0 ..< 20:                               # (the first saved are the highest)
+    for k in 0 ..< 40:                               # (the first saved are the highest)
       discard app.delete_rig(app.serial_of("Fill " & $k))
-    n - 20
+    n - 40
 
   proc fingerprints(app: IoApp): seq[uint32] =
     for r in listed(app.hal, app.store): result.add r.fingerprint
@@ -738,6 +739,33 @@ suite "saved rigs: room made for bigger firmware slots (SYSEX-DFU.md, \"Growing 
       check b.make_all_room(LOW) == RS_DONE                      # ...and the rest done after
       check b.names == names and b.fingerprints == fps and b.saved.len == kept and b.all_whole
       check lowest_used(b.hal, b.store) >= LOW
+
+  test "slots that shrank (SYSEX-DFU.md, \"Shrinking the slots\"): the floor lowered at boot, every rig kept, what they freed used":
+    var app = fresh_app()
+    # A pedal on 640 KB slots (B at 0x0B0000), its floor right above them, its store full.
+    meta_append(MetaRecord(seq: 1, format: FORMAT, places: v1_places(), floor: V1_RIGS_OFFSET,
+                           slot_a_valid: 1, slot_a_len: 1000))
+    app = booted(STD10, clovis_comet())
+    check app.store.floor == V1_RIGS_OFFSET and app.store.sectors == int((LIVE_OFFSET - V1_RIGS_OFFSET) div SECTOR_LEN)
+    let n = app.fill()
+    let names = app.names
+    check n > 0 and app.store.free < 3 and lowest_used(app.hal, app.store) >= V1_RIGS_OFFSET
+    # Updated to smaller slots: on trial, the floor where it was; its first HELLO confirms it,
+    # and the floor comes down to just above the slots.
+    var m = meta_next(meta_scan())
+    m.places = [SlotPlace(at: SLOT_A_OFFSET, size: 0x90000), SlotPlace(at: 0xA0000, size: 0x90000)]
+    m.active_slot = app.hal.running_slot
+    m.flags = FLAG_TRIAL
+    meta_append(m)
+    var b = booted(STD10, clovis_comet())
+    check b.store.floor == V1_RIGS_OFFSET and b.saved.len == n
+    discard b.send(encode(Frame(cmd: CMD_HELLO, seq: 3)))
+    check not meta_scan().get.is_trial and meta_scan().get.floor == RIGS_OFFSET
+    check b.store.floor == RIGS_OFFSET and b.store.sectors == RIGS_SECTORS
+    check b.names == names and b.saved.len == n and b.all_whole
+    discard b.fill()                                           # (as many as fit: some over a name kept)
+    check b.saved.len > n and lowest_used(b.hal, b.store) < V1_RIGS_OFFSET and b.all_whole
+    check booted(STD10, clovis_comet()).saved.len == b.saved.len
 
   test "ROOM over SysEx: a few at a time, then the floor raised; INFO says it":
     var app = fresh_app()

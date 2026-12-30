@@ -15,14 +15,12 @@ and the program (its change running the steps). Not yet: logged on the owner's w
 
 ## Smaller slots
 
-The app is 554 KB of its 640 KB slots (FIRMWARE-CHANGES 102). The cheap size savings first
-(the regular fonts compressed, smaller glyph masks, a smaller CRC table: about 9 KB), then
-smaller slots (`ICAP_SLOT_KB`), so a 2 MB board has more room for saved rigs. The editor
-changes a pedal's slots over USB either way (SYSEX-DFU.md, "Growing the slots": bootloader 2
-and later; only a pedal on bootloader 1 is flashed by hand, once), but only growing is
-tested (`sim/dfu_selftest.mjs`), and the rigs' floor only ever rises: a pedal whose slots
-shrink keeps the freed flash unused. To do: lower the floor once both slots fit below it,
-and a shrink in `dfu_selftest` (from A and from B, with power cuts).
+Done on the emulator (FIRMWARE-CHANGES 106, 107): the app is 534 KB of 576 KB slots, the
+rigs from 0x130000 (194 sectors on 2 MB), and a pedal on 640 KB slots shrinks to them through
+the editor's update, its floor lowered once the new firmware's confirmed. Left: the owner's
+pedal updated so (from 640 KB, through the editor) and checked (INFO's floor 0x130000, Load
+rig's capacity, every saved rig there). Smaller again before v1 if the app shrinks (a
+512 KB slot needs another 22 KB off it): the same path, nothing new.
 
 ## Clock, tap tempo and a tempo blink
 
