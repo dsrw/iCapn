@@ -25,6 +25,12 @@ Two Audio Unit extensions are embedded in the app, for AUM, Loopy Pro, Cubasis a
   its window: `PLUGIN.md`. Build its engine first: `apple/build_engine.sh`.
 - **iCap'n Tuner** (`iCapnTuner`: `aumf`, `tunr`): the tuner and the SysEx bridge, below.
 
+Both have a view (their principal class is an `AUViewController`), so their extension point is
+`com.apple.AudioUnit-UI`. Under plain `com.apple.AudioUnit` iOS starts them as extensions without
+a UI: the view service is refused ("listener failed to activate: Operation not permitted" in the
+phone's log), the unit is never made, and the host says it failed to load (Cubasis: "Audio Unit
+failed to load").
+
 ## The tuner plugin and the SysEx bridge
 
 `iCapnTuner` is **iCap'n Tuner** (`aumf`, `tunr`, `ICap`; it was "iCap'n", the only plugin).
