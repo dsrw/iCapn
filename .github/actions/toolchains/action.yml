@@ -1,0 +1,66 @@
+# The tools CI builds and tests with, cached in ~/tools: Nim always; with
+# `full`, Arm GCC, the Pico SDK (with TinyUSB), wasi-sdk (the emulator's and the
+# host engine's clang) and the apt packages the SDK's host tools need. The
+# versions are the workflow's env (NIM_VERSION, ARM_GCC, PICO_SDK_VERSION,
+# WASI_SDK).
+name: Toolchains
+description: Nim, and for a build the Arm, Pico SDK and wasi-sdk toolchains
+inputs:
+  full:
+    description: "'true': everything a firmware and engine build needs; else Nim alone"
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Cache Nim
+      if: inputs.full != 'true'
+      uses: actions/cache@v5
+      with:
+        path: ~/tools
+        key: tools-nim${{ env.NIM_VERSION }}
+
+    - name: Cache toolchains
+      if: inputs.full == 'true'
+      uses: actions/cache@v5
+      with:
+        path: ~/tools
+        key: tools-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}-wasi${{ env.WASI_SDK }}
+
+    - name: Install
+      shell: bash
+      env:
+        FULL: ${{ inputs.full }}
+      run: |
+        set -euo pipefail
+        mkdir -p ~/tools && cd ~/tools
+        if [[ ! -d nim-$NIM_VERSION ]]; then
+          curl -fsSL https://nim-lang.org/download/nim-$NIM_VERSION-linux_x64.tar.xz | tar xJ
+        fi
+        echo "$HOME/tools/nim-$NIM_VERSION/bin" >> "$GITHUB_PATH"
+        [[ "$FULL" == true ]] || exit 0
+        if [[ ! -d arm-gnu-toolchain ]]; then
+          curl -fsSL https://developer.arm.com/-/media/Files/downloads/gnu/$ARM_GCC/binrel/arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi.tar.xz | tar xJ
+          mv arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi arm-gnu-toolchain
+        fi
+        if [[ ! -d pico-sdk ]]; then
+          git clone --depth 1 --branch $PICO_SDK_VERSION https://github.com/raspberrypi/pico-sdk.git
+          git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+        fi
+        if [[ ! -d wasi-sdk ]]; then
+          curl -fsSL https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-$WASI_SDK/wasi-sdk-$WASI_SDK.0-x86_64-linux.tar.gz | tar xz
+          mv wasi-sdk-$WASI_SDK.0-x86_64-linux wasi-sdk
+        fi
+        W=$HOME/tools/wasi-sdk
+        { echo "LLVM=$W/bin"; echo "LLD=$W/bin"; echo "WASI_SYSROOT=$W/share/wasi-sysroot"
+          echo "WASI_RT=$(ls -d $W/lib/clang/* | head -1)"; } >> "$GITHUB_ENV"
+        echo "$HOME/tools/arm-gnu-toolchain/bin" >> "$GITHUB_PATH"
+        echo "PICO_SDK_PATH=$HOME/tools/pico-sdk" >> "$GITHUB_ENV"
+        # SDK 2.1.1's host tools (pioasm, picotool) miss <cstdint>, which the
+        # runner's GCC 13+ no longer pulls in transitively.
+        echo "CXXFLAGS=-include cstdint" >> "$GITHUB_ENV"
+
+    # The SDK builds picotool (for .uf2 conversion) on first configure.
+    - name: Install build packages
+      if: inputs.full == 'true'
+      shell: bash
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config binaryen
