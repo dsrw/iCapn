@@ -578,7 +578,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
   if self.ui.end_knob_edit:
     send_command CMD_END_EDIT
     self.ui.end_knob_edit = false
-  if self.ui.rig_request != RQ_NONE:            # Save, Load or Delete a rig, once the config's gone
+  if self.ui.rig_request != RQ_NONE:            # Save, Load, Delete or New rig, once the config's gone
     let fp = self.view.config.fingerprint
     if fp != self.sent_fp:
       send_config(self.view.config)
@@ -586,6 +586,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
     let cmd = case self.ui.rig_request
       of RQ_SAVE: CMD_SAVE_RIG
       of RQ_LOAD: CMD_LOAD_RIG
+      of RQ_NEW: CMD_NEW_RIG
       else: CMD_DELETE_RIG
     send_command(cmd, int32(self.ui.rig_request_serial))
     self.ui.rig_request = RQ_NONE
@@ -600,7 +601,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
   if self.ui.screen == SC_TUNER and self.view.tuner.pc != NO_NOTE:
     self.ui.strobe = strobe_step(self.ui.strobe, self.view.tuner.tenths, now - self.strobe_at)
   self.strobe_at = now
-  if self.ui.fresh_request:                     # Factory reset, New rig: afresh, once the config's gone
+  if self.ui.fresh_request:                     # Factory reset: afresh, once the config's gone
     self.ui.fresh_request = false
     let fp = self.view.config.fingerprint
     if fp != self.sent_fp:

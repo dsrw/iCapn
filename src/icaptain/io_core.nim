@@ -5,7 +5,7 @@
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
 import ./[core, engine, config_io, board_io, boards, xcore, rig, rig_store, live_store,
-          inflate, deflate]
+          inflate, deflate, factory]
 import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
@@ -656,6 +656,8 @@ proc save_config(self: var IoApp) =
 template bytes(s: string): untyped = s.to_open_array_byte(0, s.high)
   ## A string's bytes (an upload's, a config blob's), in place.
 
+proc keep_open_rig(self: var IoApp, loading = 0'u32)
+
 proc store_upload(self: var IoApp, target: uint8): SysexError =
   ## A complete, CRC-checked upload: validate it, store it, apply it.
   # The upload, taken from the receiver (moved, not copied: the heap is small).
@@ -708,6 +710,8 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
         sys.rig_edited = false
         self.cfg_save_at = self.hal.ticks_ms + CONFIG_SAVE_MS
       return SE_NONE
+    if cfg.system.rig_id != self.engine.config.system.rig_id:
+      self.keep_open_rig()   # another rig: the one it played keeps its saved copy up to date
     self.cfg_save_at = 0     # don't let a pending save overwrite it
     self.flush_live()        # (the rig it was: its state kept as its own)
     self.rig_fp = rig_fingerprint(cfg)
@@ -797,11 +801,22 @@ proc rig_emit(ctx: pointer, data: open_array[uint8]): bool {.nimcall.} =
   let o = cast[ptr RigOut](ctx)
   o.w[].put(o.hal[], data)
 
-proc save_rig*(self: var IoApp): RigNote =
+proc same_id(hal: Hal, r: SavedRig, id: string): bool =
+  id != "" and info(hal, r).id == id
+
+proc copies(self: IoApp, name, id: string, but = 0'u32): seq[SavedRig] =
+  ## The saved rigs a save of this rig replaces: those of its name, and those of
+  ## its id (it renamed since). One copy of a rig, whatever it's called now.
+  for r in self.store.rigs:
+    if r.serial != but and (name_is(self.hal, r, name) or same_id(self.hal, r, id)): result.add r
+
+proc save_rig*(self: var IoApp, switching = false): RigNote =
   ## Setup > Rig > Save rig: the rig as it is (the rig's part of the config,
   ## with which rig it is, and its program) kept deflated under its name; a
-  ## saved rig of that name is replaced (after the new one's whole, unless
-  ## there's no room for both). The pedal's own settings aren't part of it.
+  ## saved rig of that name, or of its id, is replaced (after the new one's
+  ## whole, unless there's no room for both). The pedal's own settings aren't
+  ## part of it. `switching` (`keep_open_rig`): no room for both, the old one
+  ## goes first only if that makes room (else it stays, and it's RN_FULL).
   if self.store.size == 0: return RN_NOT_SAVED
   self.flush_live()          # its state, kept on this pedal by its fingerprint (never in the rig)
   template cfg: untyped = self.engine.config
@@ -816,6 +831,7 @@ proc save_rig*(self: var IoApp): RigNote =
   let total = 4 + blob_len + pn
   if total > BUNDLE_MAX: return RN_NOT_SAVED
   let name = stored_name(cfg.system.name)
+  let id = cfg.system.rig_id
   for k in 0 .. 3: bundle[k] = char((uint32(blob_len) shr (8 * k)) and 0xFF)
   var d: Deflater
   if at < 0: d.add(bundle[0].addr, bundle.len)
@@ -829,12 +845,16 @@ proc save_rig*(self: var IoApp): RigNote =
   var w: RigWriter
   var gone: seq[uint32]
   if not w.start(self.hal, self.store, self.next_serial, len, avoid):
-    # No room for both: the old one of that name goes first, if there is one.
-    let old = named(self.hal, self.store, name)
-    if old < 0: return RN_FULL
-    for r in self.store.rigs:
-      if name_is(self.hal, r, name): gone.add r.fingerprint
-    remove_named(self.hal, self.store, name)
+    # No room for both: the old one goes first, if there is one.
+    let old = self.copies(name, id)
+    if old.len == 0: return RN_FULL
+    if switching:                          # (only if that makes room: never lost for nothing)
+      var freed = 0
+      for r in old: freed += r.parts
+      if len notin 1 .. STORED_MAX or needs(len) > self.store.free + freed: return RN_FULL
+    for r in old:
+      gone.add r.fingerprint
+      remove(self.hal, r)
     self.rescan()
     if not w.start(self.hal, self.store, self.next_serial, len, avoid):
       self.forget_rigs(gone)
@@ -846,17 +866,57 @@ proc save_rig*(self: var IoApp): RigNote =
   var made: SavedRig
   if ok:
     made = w.commit(self.hal, RigInfo(raw_len: total, config_len: blob_len, name: name,
-                                      id: cfg.system.rig_id, fingerprint: self.rig_fp,
+                                      id: id, fingerprint: self.rig_fp,
                                       version: cfg.system.rig_version, edited: cfg.system.rig_edited))
     ok = made.serial != 0
   w.give_up()
   if ok:
-    for r in self.store.rigs:
-      if name_is(self.hal, r, name): gone.add r.fingerprint
-    remove_named(self.hal, self.store, name, but = made.serial)
+    for r in self.copies(name, id, but = made.serial):
+      gone.add r.fingerprint
+      remove(self.hal, r)
   self.rescan()
   self.forget_rigs(gone)
   if ok: RN_SAVED else: RN_NOT_SAVED
+
+proc keep_open_rig(self: var IoApp, loading = 0'u32) =
+  ## Before another rig takes this one's place (Load rig, New rig, or an editor's
+  ## rig of another id): its saved copy, if it has one, brought up to date, so an
+  ## edit made on the pedal never leaves it stale. Its copy is the newest saved
+  ## rig of its id (one with no id: of its name). Nothing's written when the copy
+  ## is as it is, when the rig loaded is that copy (Load rig on itself: back to
+  ## how it was saved), or when another saved rig has its name (that one's never
+  ## written over by itself: the copy stays as it was). (The rig being played
+  ## needs nothing: the config's region keeps it through a power cut.)
+  if self.store.size == 0: return
+  template sys: untyped = self.engine.config.system
+  let name = stored_name(sys.name)
+  var k = -1
+  for j, r in self.store.rigs:
+    if (if sys.rig_id != "": same_id(self.hal, r, sys.rig_id) else: name_is(self.hal, r, name)): k = j
+  if k < 0: return
+  let copy = self.store.rigs[k]
+  if copy.serial == loading: return
+  let i = info(self.hal, copy)
+  if copy.fingerprint == self.rig_fp and i.version == sys.rig_version and i.edited == sys.rig_edited: return
+  if sys.rig_id != "":
+    for r in self.store.rigs:
+      if r.serial != copy.serial and name_is(self.hal, r, name) and not same_id(self.hal, r, sys.rig_id): return
+  discard self.save_rig(switching = true)
+
+proc fresh_rig_id(self: IoApp): string =
+  ## A new rig's id (New rig on the pedal): 16 hex digits, as the editor makes
+  ## them, from this pedal's unique ID, the time and the rig it played.
+  var seed: seq[char]
+  for x in self.hal.unique_id: seed.add char(x)
+  for v in [self.hal.ticks_ms, self.rig_fp, self.store.next_serial, self.engine.config.system.rig_version]:
+    for k in 0 .. 3: seed.add char((v shr (8 * k)) and 0xFF)
+  for c in self.engine.config.system.rig_id: seed.add c
+  var a = FNV_BASIS
+  a.fnv_add(seed)
+  seed.add 'b'
+  var b = FNV_BASIS
+  b.fnv_add(seed)
+  (to_hex(a, 8) & to_hex(b, 8)).to_lower_ascii
 
 proc rig_taken(self: var IoApp, cfg: var Config) =
   ## A whole new rig (a saved one loaded): applied and saved at once, as an
@@ -910,13 +970,32 @@ proc load_rig*(self: var IoApp, serial: int): RigNote =
   ## Setup > Rig > Load rig: the saved rig `serial` takes this one's place, its
   ## program too (or none), keeping the pedal's own settings and each jack's
   ## calibration. A saved rig is that rig again: its id, the version it was synced
-  ## to, and whether it was edited on the pedal come with it.
+  ## to, and whether it was edited on the pedal come with it. The rig it played
+  ## keeps its saved copy up to date first (`keep_open_rig`).
   var r: SavedRig
   if not self.saved_at(serial, r) or not stream_whole(self.hal, self.store, r): return RN_NOT_LOADED
+  self.keep_open_rig(loading = uint32(serial))
+  if not self.saved_at(serial, r): return RN_NOT_LOADED   # (never one it replaced, but in case)
   let i = info(self.hal, r)
   var z = new Inflater
   stream_in(self.hal, self.store, r, z[])
   self.take_bundle(z[], i.version, i.edited)
+
+proc new_rig_here*(self: var IoApp) =
+  ## Setup > Rig > New rig (CMD_NEW_RIG): the factory rig takes this one's place
+  ## (`factory.new_rig`: the pedal's own settings stay), as a rig of its own: a
+  ## new id, never synced, so an editor opens it as another rig and the one it
+  ## played keeps its saved copy (brought up to date first: `keep_open_rig`).
+  self.keep_open_rig()
+  self.flush_live()          # (the rig it was: its state kept as its own)
+  var cfg = self.engine.config
+  new_rig(cfg)
+  cfg.system.rig_id = self.fresh_rig_id()
+  cfg.system.rig_version = 0
+  cfg.system.rig_edited = false
+  self.rig_taken(cfg)
+  discard self.live.put(self.hal, self.rig_fp, KIND_DROP, [], self.wanted_keys)   # afresh: nothing kept of it
+  self.start_rig()
 
 proc delete_rig*(self: var IoApp, serial: int): bool =
   ## The saved rig `serial` (and any older copy of its name) is deleted.
@@ -1021,11 +1100,13 @@ proc rig_step(self: var IoApp, o: RxOut): seq[uint8] =
     w.give_up()
     var gone: seq[uint32]
     if made.serial != 0:
-      for x in self.store.rigs:
-        if name_is(self.hal, x, name) or x.serial == self.rig_rx_replace: gone.add x.fingerprint
-      remove_named(self.hal, self.store, name, but = made.serial)
+      for x in self.copies(name, sys.rig_id, but = made.serial):   # (its name's, and its id's)
+        gone.add x.fingerprint
+        remove(self.hal, x)
       var r: SavedRig
-      if self.rig_rx_replace != 0 and self.saved_at(int(self.rig_rx_replace), r): remove(self.hal, r)
+      if self.rig_rx_replace != 0 and self.rig_rx_replace != made.serial and self.saved_at(int(self.rig_rx_replace), r):
+        gone.add r.fingerprint
+        remove(self.hal, r)
     self.rescan()
     self.forget_rigs(gone)
     var o2 = o
@@ -1923,6 +2004,7 @@ proc tick*(self: var IoApp): bool =
     case cmd.cmd
     of CMD_SAVE_RIG: self.note_rig(self.save_rig())
     of CMD_LOAD_RIG: self.note_rig(self.load_rig(int(cmd.arg)))
+    of CMD_NEW_RIG: self.new_rig_here()
     of CMD_DELETE_RIG:
       if self.delete_rig(int(cmd.arg)): self.note_rig(RN_DELETED)
     of CMD_RESTART:

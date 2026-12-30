@@ -131,7 +131,7 @@ type
 
   RigRequest* = enum
     ## What the menus ask core0 to do with saved rigs (`ui_core` sends it).
-    RQ_NONE, RQ_SAVE, RQ_LOAD, RQ_DELETE
+    RQ_NONE, RQ_SAVE, RQ_LOAD, RQ_DELETE, RQ_NEW
 
   SavedEntry* = object
     ## A saved rig as Load rig lists it (core0's, through the status).
@@ -215,13 +215,13 @@ type
     saved_room*: bool          ## there's room for another
     saved_pick*: SavedEntry    ## the one picked in Load rig (SC_SAVED_RIG)
     rig_note_seen*: uint8      ## core0's last saved-rig outcome, said
-    rig_request*: RigRequest   ## a Save, Load or Delete for core0 (`ui_core` sends it, after the config)
+    rig_request*: RigRequest   ## a Save, Load, Delete or New rig for core0 (`ui_core` sends it, after the config)
     rig_request_serial*: int   ## ...the saved rig's serial
     page*: int                 ## the page the pedal's on (core0's): Controls edits its switches
     page_pick*: int            ## the page Pages opened (SC_PAGE)
     group_pick*: int           ## the group Groups opened (SC_GROUP: 1..MAX_SWITCH_GROUPS)
     go_page_request*: int      ## a page for core0 to go to (`ui_core` sends it, after the config; -1: none)
-    fresh_request*: bool       ## Factory reset, New rig: core0 starts the rig afresh, what it kept of
+    fresh_request*: bool       ## Factory reset: core0 starts the rig afresh, what it kept of
                                ## its state dropped (`ui_core` sends it, after the config)
     tuner_request*: bool       ## Setup's Tuner: core0 opens it (`ui_core` sends it); its screen comes
                                ## with core0's status, as from a switch

@@ -63,11 +63,12 @@ type
     CMD_RESTART       ## save the config and restart (a new USB role takes effect)
     CMD_SAVE_RIG      ## keep the rig (the config core1 sent first) as a saved rig, by its name
     CMD_LOAD_RIG      ## play the saved rig `arg` (its serial) instead of this one
+    CMD_NEW_RIG       ## play the factory rig, as a new rig, instead of this one (New rig)
     CMD_DELETE_RIG    ## delete the saved rig `arg` (its serial)
     CMD_END_EDIT      ## stop editing knobs (the push held while they were)
     CMD_GO_PAGE       ## go to page `arg` (the menus' Pages, once the config's gone)
     CMD_TUNER         ## the tuner (TUNER.md): `arg` 1 open it, 0 close it
-    CMD_AFRESH        ## start the rig afresh (Factory reset, New rig; the config core1 sent first):
+    CMD_AFRESH        ## start the rig afresh (Factory reset; the config core1 sent first):
                       ## what was kept of its state goes, and the fresh state's sent
 
   CommandReq* = object

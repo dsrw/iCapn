@@ -146,8 +146,10 @@ proc fresh_app(size = 0x200000'u32): IoApp =
   booted(STD10, clovis_comet())
 
 proc named_rig(app: var IoApp, name: string, cc = 7) =
-  ## The rig on the pedal becomes another (as the menus would make it).
+  ## The rig on the pedal becomes another (as the menus would make it: no id, a
+  ## rig of its own, since a rig of an id is the same rig, whatever its name).
   app.engine.config.system.name = name
+  app.engine.config.system.rig_id = ""
   app.engine.config.switches[0].cc = uint8(cc)
   app.rig_fp = rig_fingerprint(app.engine.config)
 
@@ -250,6 +252,25 @@ proc fill(app: var IoApp, noise = 5000): int =
     if app.save_rig() != RN_SAVED: return
     inc result
 
+proc cut_each(setup: proc (app: var IoApp), act: proc (app: var IoApp),
+              after: proc (app: IoApp)) =
+  ## `act` cut short before each of its flash operations in turn (and not at all).
+  var app = fresh_app()
+  setup(app)
+  sim_rigs_ops = 0
+  act(app)
+  let ops = sim_rigs_ops
+  check ops >= 1
+  for cut in 0 .. ops:
+    app = fresh_app()
+    setup(app)
+    sim_rigs_ops_left = cut
+    act(app)
+    sim_rigs_power_on()
+    let b = booted(STD10, clovis_comet())
+    check b.all_whole                                # nothing half there is listed
+    after(b)
+
 suite "saved rigs: the store (rig_store.nim)":
   test "a rig saved is listed by name, whole; saved again under its name, replaced":
     var app = fresh_app()
@@ -340,25 +361,6 @@ suite "saved rigs: the store (rig_store.nim)":
     check after.names == @["A"] and after.store.next_serial > uint32(a + 1)
     after.named_rig("C")
     check after.save_rig() == RN_SAVED and after.serial_of("C") > a + 1
-
-  proc cut_each(setup: proc (app: var IoApp), act: proc (app: var IoApp),
-                after: proc (app: IoApp)) =
-    ## `act` cut short before each of its flash operations in turn (and not at all).
-    var app = fresh_app()
-    setup(app)
-    sim_rigs_ops = 0
-    act(app)
-    let ops = sim_rigs_ops
-    check ops >= 1
-    for cut in 0 .. ops:
-      app = fresh_app()
-      setup(app)
-      sim_rigs_ops_left = cut
-      act(app)
-      sim_rigs_power_on()
-      let b = booted(STD10, clovis_comet())
-      check b.all_whole                                # nothing half there is listed
-      after(b)
 
   test "a power cut at any point of a save leaves the old rig or the new, whole":
     var app = fresh_app()
@@ -481,6 +483,174 @@ suite "saved rigs: Load (and its program)":
     check app.save_rig() == RN_SAVED
     let i = info(app.hal, app.rig_of("Stale"))
     check i.raw_len == 4 + i.config_len
+
+suite "saved rigs: the rig it plays keeps its saved copy up to date when another takes its place":
+  proc kept_rig(app: var IoApp, name, id: string, cc = 7) =
+    ## A rig of an id, played and saved.
+    app.named_rig(name, cc)
+    app.engine.config.system.rig_id = id
+    app.rig_fp = rig_fingerprint(app.engine.config)
+    check app.save_rig() == RN_SAVED
+
+  proc edited(app: var IoApp, cc: int) =
+    ## An edit on the pedal (its menus).
+    app.engine.config.switches[0].cc = uint8(cc)
+    app.engine.config.system.rig_edited = true
+    app.rig_fp = rig_fingerprint(app.engine.config)
+
+  proc ids(app: IoApp, id: string): seq[SavedRig] =
+    for r in app.store.rigs:
+      if info(app.hal, r).id == id: result.add r
+
+  test "Load rig: the one it played, edited on the pedal, is saved again first (one copy, edited)":
+    var app = fresh_app()
+    app.kept_rig("B", "b-id", 30)
+    app.kept_rig("A", "a-id", 20)
+    app.edited(21)
+    let fp = app.rig_fp
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.engine.config.system.rig_id == "b-id"
+    let a = app.ids("a-id")
+    check a.len == 1 and a[0].fingerprint == fp and info(app.hal, a[0]).edited and app.all_whole
+    check app.load_rig(app.serial_of("A")) == RN_LOADED
+    check app.engine.config.switches[0].cc == 21 and app.engine.config.system.rig_edited
+
+  test "...nothing written when its copy is as it is, or it has none; Load rig on its own copy goes back to it":
+    var app = fresh_app()
+    app.kept_rig("B", "b-id", 30)
+    app.kept_rig("A", "a-id", 20)
+    let a = app.serial_of("A")
+    sim_rigs_ops = 0
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check sim_rigs_ops == 0 and app.serial_of("A") == a           # (unchanged: not written again)
+    app.named_rig("Unsaved", 40)                                   # (a rig with no copy)
+    app.engine.config.system.rig_id = "u-id"
+    app.rig_fp = rig_fingerprint(app.engine.config)
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.ids("u-id").len == 0 and sim_rigs_ops == 0
+    app.edited(31)                                                 # B edited, then B loaded: back as it was saved
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.engine.config.switches[0].cc == 30 and app.ids("b-id")[0].fingerprint == app.rig_fp
+
+  test "...renamed on the pedal: saved under its new name, the old name's copy gone (a rig is its id)":
+    var app = fresh_app()
+    app.kept_rig("B", "b-id", 30)
+    app.kept_rig("A", "a-id", 20)
+    app.engine.config.system.name = "A two"
+    app.edited(22)
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.names == @["A two", "B"] and app.ids("a-id").len == 1
+
+  test "...another saved rig with its name (another id) is never written over: its copy stays as it was":
+    var app = fresh_app()
+    app.kept_rig("Other", "o-id", 50)
+    app.kept_rig("B", "b-id", 30)
+    app.kept_rig("A", "a-id", 20)
+    let was = app.ids("a-id")[0].fingerprint
+    app.engine.config.system.name = "Other"                       # renamed on the pedal to Other's name
+    app.edited(23)
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.ids("o-id").len == 1 and app.ids("a-id").len == 1 and app.ids("a-id")[0].fingerprint == was
+
+  test "...a rig with no id: its copy is the one of its name":
+    var app = fresh_app()
+    app.kept_rig("B", "b-id", 30)
+    app.named_rig("Plain", 20)
+    check app.save_rig() == RN_SAVED
+    app.edited(24)
+    let fp = app.rig_fp
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.rig_of("Plain").fingerprint == fp and app.saved.len == 2
+
+  test "...no room for both: the old copy goes first only if that makes room":
+    var app = fresh_app()
+    app.kept_rig("B", "b-id", 30)
+    app.big_rig("A", 600)
+    app.engine.config.system.rig_id = "a-id"
+    app.rig_fp = rig_fingerprint(app.engine.config)
+    check app.save_rig() == RN_SAVED
+    let a_parts = app.rig_of("A").parts
+    discard app.fill()
+    check app.load_rig(app.serial_of("A")) == RN_LOADED            # (playing A again: Fill n has no copy)
+    app.edited(25)                                                 # a little different: it fits where it was
+    let fp = app.rig_fp
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.ids("a-id").len == 1 and app.ids("a-id")[0].fingerprint == fp
+    # Much bigger than its copy, with no room: the copy stays as it was (never lost for nothing).
+    check app.load_rig(app.serial_of("A")) == RN_LOADED
+    var s = ""
+    for k in 0 ..< 14000: s.add char(rand(25) + ord('a'))
+    app.engine.config.advanced_src = s
+    app.edited(26)
+    check app.store.free + a_parts < 3                             # (it deflates to three parts or so)
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
+    check app.ids("a-id").len == 1 and app.ids("a-id")[0].fingerprint == fp
+
+  test "an editor's rig of another id: the one it played keeps its copy up to date; of the same id, nothing's saved":
+    var app = fresh_app()
+    app.kept_rig("A", "a-id", 20)
+    app.edited(27)
+    let fp = app.rig_fp
+    var c = default_config()
+    c.system.name = "From editor"
+    c.system.rig_id = "a-id"                                       # the same rig, changed there: an edit, no save
+    sim_rigs_ops = 0
+    for fr in host_frames(TARGET_CONFIG, config_blob(c).to_bytes): discard app.send(fr)
+    check app.engine.config.system.name == "From editor" and sim_rigs_ops == 0
+    check app.ids("a-id")[0].fingerprint != app.rig_fp
+    app.edited(28)                                                 # (then edited on the pedal)
+    let now = app.rig_fp
+    c.system.rig_id = "e-id"                                       # another rig: A saved first
+    for fr in host_frames(TARGET_CONFIG, config_blob(c).to_bytes): discard app.send(fr)
+    check app.engine.config.system.rig_id == "e-id"
+    check app.ids("a-id").len == 1 and app.ids("a-id")[0].fingerprint == now and now != fp and app.all_whole
+
+  test "New rig: the one it played saved first; the new one a rig of its own (a new id, never synced)":
+    var app = fresh_app()
+    app.kept_rig("A", "a-id", 20)
+    app.edited(28)
+    let fp = app.rig_fp
+    app.engine.config.system.brightness = 33
+    app.new_rig_here()
+    check app.ids("a-id")[0].fingerprint == fp
+    template sys: untyped = app.engine.config.system
+    check same_rig(app.engine.config, factory_rig()) and sys.brightness == 33
+    check sys.rig_id.len == 16 and sys.rig_id.all_it(it in HexDigits and it notin 'A' .. 'F') and
+          sys.rig_id != "a-id" and sys.rig_version == 0 and not sys.rig_edited
+    let first = sys.rig_id
+    app.later(5)
+    app.new_rig_here()                                             # again: the one before has no copy, so none
+    check sys.rig_id != first and app.saved.len == 1
+
+  test "a power cut at any point of that save: its copy old or new, whole, and the rest stay":
+    var old_fp, new_fp: uint32
+    cut_each(
+      proc (app: var IoApp) =
+        app.kept_rig("B", "b-id", 30)
+        app.kept_rig("A", "a-id", 20)
+        old_fp = app.rig_fp
+        app.edited(29)
+        new_fp = app.rig_fp,
+      proc (app: var IoApp) = discard app.load_rig(app.serial_of("B")),
+      proc (app: IoApp) =
+        check app.names == @["A", "B"]
+        check app.rig_of("A").fingerprint in [old_fp, new_fp])
+
+  test "...and when there's room only once the old copy goes: its copy whole or gone, the rest stay":
+    var kept: int
+    cut_each(
+      proc (app: var IoApp) =
+        app.kept_rig("B", "b-id", 30)
+        kept = app.fill()
+        app.big_rig("Fill 3", 600)                                 # (playing Fill 3, edited: bigger)
+        app.engine.config.system.rig_edited = true
+        app.rig_fp = rig_fingerprint(app.engine.config),
+      proc (app: var IoApp) = discard app.load_rig(app.serial_of("B")),
+      proc (app: IoApp) =
+        check app.names.len in kept .. kept + 1                    # (cut after the new one: both, the newer listed)
+        check app.serial_of("B") > 0
+        for k in 0 ..< kept:
+          if k != 3: check app.serial_of("Fill " & $k) >= 0)
 
 suite "saved rigs: the pedal's menus, end to end":
   test "Setup > Rig > Save rig, then Load rig > a rig > Load, then Delete":

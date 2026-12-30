@@ -2063,3 +2063,25 @@ toe (11) and the boot message (31).
      to start from are. A pedal with no editor has its saved rigs and the factory rig (New rig);
      Load rig (and its "No saved rigs yet" note) shows only on a pedal that keeps rigs (none on
      the ESP32-S3). `tools/zlib_raw.nim` (the demos' deflate) goes with them.
+   - **The rig it plays keeps its saved copy up to date when another takes its place**: Load rig
+     and New rig in its menus, and an editor's rig of another id (a config upload). Its copy is
+     the newest saved rig of its id (a rig with no id: of its name); `keep_open_rig` saves it
+     again first, as Save rig would, when it's changed since (its fingerprint, the version it was
+     synced to, or edited), so an edit made on the pedal never leaves its copy stale. Nothing's
+     written for a copy as it is, for a rig with no copy (one never saved stays unsaved), for Load
+     rig on its own copy (that goes back to how it was saved: "goes back to how it was saved"), or
+     when another saved rig (another id) has its name (that one is never written over by itself:
+     the copy stays as it was). No room for both: the old copy goes first only if that makes room,
+     else it stays. One save a switch is enough: the rig played is in the config's region through
+     a power cut. The confirmations say so ("its saved copy is updated first", else "Save rig
+     first to keep it").
+   - **A rig is its id, whatever its name**: a save (Save rig, the switch's, or one sent as
+     target 5) replaces the saved rigs of its name and those of its id (it was renamed since), so
+     a rig has one copy.
+   - **New rig is a rig of its own**: core0 makes it (CMD_NEW_RIG, after the rig played keeps its
+     copy), the factory rig with a new id (16 hex digits from the pedal's unique ID, the time and
+     the rig it played), never synced; it kept the rig's id before, so an editor took it as an
+     edit of the open rig. An editor connected opens it as another rig.
+   `tests/test_rig_store.nim` checks each (and power cuts at every flash operation of that save,
+   with room and without), `sim/saved_rigs_selftest.mjs` the menus' Load rig and New rig and an
+   editor's upload on both engines. The app is 8.9 KB smaller (558116 B, now 549204 B).

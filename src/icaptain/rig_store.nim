@@ -362,7 +362,7 @@ proc parts_for(len: int): int = max(1, (len + PART_DATA - 1) div PART_DATA)
 
 proc last_len(len: int): int = len - (parts_for(len) - 1) * PART_DATA
 
-proc needs(len: int): int =
+proc needs*(len: int): int =
   ## Sectors a stream of `len` may need: its parts, and one for its commit
   ## if the last part may leave it no room.
   parts_for(len) + ord(PART_HEAD + align4(last_len(len)) + COMMIT_MAX > int(SECTOR_LEN))

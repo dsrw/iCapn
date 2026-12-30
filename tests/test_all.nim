@@ -576,7 +576,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.system.boot_message.len == 1
     check cfg.system.boot_message[0] == cc(16, 119, 127)
 
-  test "New rig asks, then the factory rig takes this one's place":
+  test "New rig asks, then core0 makes the factory rig take this one's place":
     cfg.system.name = "Mine"
     ui.push(SC_RIG)
     ui.sel = ui.item_row(cfg, AC_RIG_NEW)
@@ -585,7 +585,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.confirm_sel = 0          # (No is chosen first)
     ui.click(cfg)                      # Yes
     check ui.screen == SC_MAIN
-    check cfg.system.name == clovis_comet().system.name
+    check ui.rig_request == RQ_NEW and cfg.system.name == "Mine"   # (core0's: its config comes back)
+    ui.rig_request = RQ_NONE
 
   test "palette grid: + tile appends a color":
     ui.push(SC_PALETTE)
@@ -1469,7 +1470,8 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_RIG and cfg == was
     ui.click(cfg); ui.confirm_sel = 0; ui.click(cfg)   # Yes
     check ui.screen == SC_MAIN and ui.stack.len == 1
-    check same_rig(cfg, factory_rig()) and cfg.system.brightness == 25   # the pedal's own kept
+    check ui.rig_request == RQ_NEW and cfg == was      # core0 makes it (test_rig_store: the pedal's own kept)
+    ui.rig_request = RQ_NONE
 
   test "Save rig: a new one at once; one of its name, or no room, asks first":
     ui.keeps_rigs = true

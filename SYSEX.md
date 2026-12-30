@@ -184,8 +184,9 @@ another: a pedal on the first layout is updated by hand, once (`SYSEX-DFU.md`).
 ### Saved rigs
 
 A pedal (INFO's firmware flags, bit 5) keeps rigs besides the one it plays:
-Setup > Rig > Save rig keeps the rig under its name, and Load rig puts one
-back (keeping the pedal's own settings and each jack's calibration). None on
+Setup > Rig > Save rig keeps the rig under its name (one of that name, or of
+its id, replaced), and Load rig puts one back (keeping the pedal's own settings
+and each jack's calibration). None on
 the ESP32-S3. A saved rig is its *bundle*: the config's length (4 bytes, LE),
 its config blob (the rig's part, with which rig it is: `rig_id`), then its
 program (none: no bytes), kept **deflated** (raw deflate, RFC 1951: the
@@ -220,8 +221,16 @@ new rig with a new serial, so a serial never names another rig.
   and COMMIT checks it (2: not what BEGIN said; 6: it doesn't inflate, a
   config this firmware can't read, or a program that doesn't verify), then
   keeps it under its config's name, its version that config's fingerprint (as
-  an upload), and deletes any other of that name and the rig it replaces.
-  COMMIT's ACK value is its serial.
+  an upload), and deletes any other of that name or of its id (a rig is its id:
+  renamed, it's still one) and the rig it replaces. COMMIT's ACK value is its
+  serial.
+- **The rig it plays keeps its copy** (FIRMWARE-CHANGES 110): when another rig
+  takes its place (Load rig, New rig, or a config of another id uploaded), the
+  pedal first saves the rig it played again, if it has a saved copy (the newest
+  of its id; with no id, of its name) and it changed since, so the list an
+  editor reads never has a stale copy of a rig edited on the pedal. A rig with
+  no copy isn't saved by itself. New rig makes a rig of its own: a new id,
+  never synced.
 
 A saved rig survives a power cut at any point: its parts are written and read
 back, then its commit record (with its own CRC) last; one not finished is never
