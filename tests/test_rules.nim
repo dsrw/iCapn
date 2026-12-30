@@ -1034,6 +1034,15 @@ suite "documents":
     check first_turn(doc) == 31
     doc["controls"].elems.delete 1                             # the encoder alone: standard
     check parse_json(split(doc, base_controls()).controls)["encoder"]["init"].get_int == 30
+    # Read back from the pedal, the knob starts where the record does, the middle too:
+    # a knob with no start isn't known, and as the program's it would send nothing at load.
+    doc["gear"]["dly"]["knobs"][0].delete "start"
+    let sp = split(doc, base_controls())
+    let back = merge(sp.controls, source_json(sp.source), %*{"encoder_use": "midi"}).doc
+    for c in back["controls"]:
+      if c["kind"].get_str == "encoder":
+        let kn = back["gear"][c["knob"]["gear"].get_str]["knobs"][0]
+        check kn{"start"} == %50 and c{"range"} == %*[10, 90]
 
   test "the encoder's push runs steps as a switch's press and release do":
     let doc = %*{"icapn": 1,

@@ -2054,3 +2054,23 @@ toe (11) and the boot message (31).
    With it, the `-d:rules_demo` build goes (`io_core.nim`: the demo pedal's program and config
    built in, run when flash held none, for the simulator and benches before rigs could be sent
    to it): nothing used it any more, and the demo pedal is a demo rig (Load rig) on every build.
+
+
+108. **An encoder the program runs, its use Page, turns the pages; an encoder's knob read back
+   starts where it does; a pad on a page takes its color while another shows** (found by
+   `tests/test_both_ways.nim`, given the encoder's uses and push modes, 2026-12-30). An encoder with
+   `"turn": "page"` whose push has steps of its own is the program's (`split`: its use Page, its
+   `rotate` stepping the program's page), but the pedal gave the program an encoder's turns only
+   with the use MIDI, so turning it did nothing. Now with the use Page the program gets them a
+   detent at a time (`io_core`): a page a detent, stopping at the ends, as a standard encoder's. And
+   a pedal's MIDI encoder read into a document (`merge`) didn't write its knob's `start` when it was
+   the range's middle; to the program a knob with none isn't known, so the same encoder as the
+   program's sent nothing for it at load, where the record sends its value. `merge` writes it
+   always. A standard pad switch with pages kept one color for the switch (`standard.nim`), so it
+   took its host's color only while its page showed (else a pad on another page, with another note,
+   would have shown it): a pad's page come back showed what it had before, or another page's pad's
+   color, where the program's pad shows the last its host sent. Now a paged pad has a color of its
+   own on each page, taken whatever page shows. `tests/test_pages.nim` ("an encoder the program
+   runs"), `tests/test_rules.nim` ("the encoder moving a knob") and `tests/test_standard.nim` ("pads
+   on pages") check them; `test_both_ways`'s random rigs now have pads, the Tuner switch, every
+   encoder use, every push mode, the encoder pushed and the pads' colors from their host.

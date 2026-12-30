@@ -41,7 +41,13 @@ Two layers (see memory `icaptain-binding-layers`):
   `nim c -r --hints:off tests/test_rules.nim` (kept separate: it imports the
   reference engine, whose names clash with the firmware's). A control run as the
   pedal's record and as the program must do the same: `tests/test_both_ways.nim`
-  (in `test_all`; `BOTH_WAYS_N=1000` for more random rigs).
+  (in `test_all`; `BOTH_WAYS_N=1000` for more random rigs, `BOTH_WAYS_SEED` for others: a
+  failing one names its seed). The host HAL's clock (`hal_sim`) moves only when a test moves it,
+  never with real time, so the Nim tests time the same on a slow machine.
+  The simulator's self-tests, as CI runs them (`.github/workflows/ci.yml`: a build job, then
+  jobs side by side): `node sim/run_tests.mjs` (`--fast`, the default: the engine tests;
+  `--chrome` the editor's; `--slow` updates, the heap, lockstep; `--match` the emulator against
+  rp2040js; `--all`; names to pick some; `--list`). It says what each needs when it's missing.
 - Rules: a whole-pedal document (standard + advanced controls, `UNIFIED-CONFIG.md`)
   goes to the pedal as a config plus a program. `tools/rulesc.nim` compiles a
   tree, or `split`s a document against the pedal's config (`build/icapn-upload

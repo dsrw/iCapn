@@ -594,8 +594,8 @@ suite "sysex uploads on core0 (host HAL)":
     check app.replies()[^1].cmd == CMD_ACK
     var got: Config
     discard xcore.take_uploaded_config(got)           # (core1 had it)
-    let t0 = app.hal.ticks_ms                         # its radio settings applied (and logged) on
-    while app.hal.ticks_ms <= t0 + 1: discard app.tick()   # a later tick: had first
+    app.hal.start = app.hal.start - init_duration(milliseconds = 2)   # its radio settings applied
+    discard app.tick()                                # (and logged) on a later tick: had first
     let writes = app.engine.log.writes
     cfg.system.rig_id = "rig-1"
     cfg.system.brightness = 40                        # (the pedal's own: not the rig)

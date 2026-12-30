@@ -150,6 +150,28 @@ suite "pages on the pedal: core0":
     app.hal.sw_down[2] = false; discard app.tick()
     check app.rules.rt.page == 0 and app.page == 0
 
+  test "an encoder the program runs, its use Page: a page a detent, stopping at the ends (FIRMWARE-CHANGES 108)":
+    # Its push has steps of its own, so the program runs it, turns and all.
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = booted(STD10, default_config())
+    var d = std_json.parse_json(PAGED_RIG)
+    std_json.add(d["controls"], std_json.`%*`({"kind": "encoder", "turn": "page",
+      "on": {"press": [{"op": "send", "midi": [{"cc": 98, "value": 1}], "channel": 3}]}}))
+    let up = upload(d)
+    check up.error == ""
+    discard app.send_all(host_frames(TARGET_RULES, up.program))
+    discard app.send_all(host_frames(TARGET_CONFIG, up.config.to_bytes))
+    discard app.out_frames()
+    check app.rules_on and app.engine.config.encoder.advanced and app.engine.config.system.encoder_use == EU_PAGE
+    check app.page == 0
+    app.hal.enc_delta = 1; discard app.tick()
+    check app.page == 1 and app.rules.rt.page == 1
+    app.hal.enc_delta = 5; discard app.tick()
+    check app.page == 2 and app.rules.rt.page == 2            # (it stops at the last)
+    app.hal.enc_delta = -2; discard app.tick()
+    check app.page == 0 and app.rules.rt.page == 0            # two detents, two pages
+
   test "editing a switch's knobs ends when the pedal goes to another page":
     # Switch 3 edits the delay's knobs on Main; on Effects it turns the drive on and off.
     discard app_rules_reset()
