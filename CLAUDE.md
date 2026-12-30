@@ -53,7 +53,8 @@ Two layers (see memory `icaptain-binding-layers`):
   editor (`web/editor/app/`, Nim with Karax (vendored in `web/vendor/karax`), design in
   `ADVANCED-EDITOR.md`) is tested by `nim c -r --hints:off tests/test_editor_model.nim` (its
   document model runs natively); `web/editor/index.html` is an internal text editor for the
-  document (`?dev` on the editor links to it; never point users at it). The pedal drawing
+  document (`?dev` on the editor links to it; never point users at it; its `icapn.js` and
+  `examples.js` are build.sh's, not in git). The pedal drawing
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
