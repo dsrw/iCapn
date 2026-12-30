@@ -205,6 +205,13 @@ try {
   check('the open rig changed elsewhere: shown as it is now', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].rig === 'Changed on the Mac'; })()`));
   await ev(`icapRigsUpdate({ rigs: { otherrig: null }, index: ${JSON.stringify(JSON.stringify({ current: 'seedrig1', order: ['seedrig1'] }))} }); 1`);   // (as RigFolder sends it: the index with it)
   check('a rig deleted elsewhere: gone from the list', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].rigs.length === 1; })()`));
+  // What the page says goes to the app (an error: its alert; a status: its pill), not its toast.
+  await app('open_text', 'not a rig');
+  check('an error: to the app, marked an error', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state');
+    const n = s[s.length - 1].notice; return n && n.error && /isn.t JSON/.test(n.text) && n.action === ''; })()`), JSON.stringify((await state())?.notice));
+  check('...the page’s own toast not shown', await ev(`(() => { const t = document.querySelector('.notice'); return !t || getComputedStyle(t).display === 'none'; })()`));
+  await app('notice_done', String((await state()).notice.id));
+  check('...closed in the app: gone from the page too', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].notice === null; })()`));
   check('no page errors', errors.length === 0, errors.join(' | ').slice(0, 500));
 } catch (e) {
   failed++;

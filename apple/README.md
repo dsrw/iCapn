@@ -11,6 +11,10 @@ simulator); what's around them is UIKit:
   and the panel. On an iPhone, Undo, Redo, Select/Play and + go in a bottom toolbar. Picking
   (the page's banner): its words over the title and Cancel (a group's gear: Done) in place of +,
   with a + beside it when the pick can take something new (gear for a step, a group).
+- **What the page says** (its toast in a browser): something that went wrong is an alert (with
+  what to do about it, e.g. Delete, beside Cancel; else OK); a status is a pill that drops in under
+  the top bar for a moment, over the sheet too, with its Undo if it has one (a swipe up puts it
+  away: `NoticePill.swift`). The page marks which (main.nim `say` / `oops`; `native_state`'s notice).
 - **The panel** (what's selected; the pedal's screen is on the left, in the pedal's drawing, and larger at the top of the Pedal's panel) is a web view of its own in a native
   container: a column that springs in and out at the right on an iPad or a Mac, a sheet on an
   iPhone (half height with the pedal still usable above it, or full; its bar is what's selected,

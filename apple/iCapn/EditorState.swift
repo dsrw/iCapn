@@ -23,6 +23,25 @@ struct EditorState: Decodable, Equatable {
         }
     }
 
+    /// What the page would say in its toast: a status (the app's pill) or something that went wrong (an
+    /// alert), with its button's words (Undo, Delete; "": none). Each once, by its id.
+    struct Notice: Decodable, Equatable {
+        let id: Int
+        let text: String
+        var error = false
+        var action = ""
+
+        enum CodingKeys: String, CodingKey { case id, text, error, action }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(Int.self, forKey: .id)
+            text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
+            error = try c.decodeIfPresent(Bool.self, forKey: .error) ?? false
+            action = try c.decodeIfPresent(String.self, forKey: .action) ?? ""
+        }
+    }
+
     struct Problem: Decodable, Equatable {
         let label: String
         let text: String
@@ -46,10 +65,11 @@ struct EditorState: Decodable, Equatable {
     var pick = ""                  // picking (or a group's gear chosen): what to do ("": not)
     var pickEnd = ""               // its button: "Cancel" or "Done"
     var pickAdd = ""               // what + makes for the pick: "gear", "group" or nothing
+    var notice: Notice? = nil      // what the page says (nil: nothing now)
 
     enum CodingKeys: String, CodingKey {
         case rig, rigId, rigs, examples, canUndo, canRedo, mode, panelOpen, title, problems, pedal, unavailable, busy
-        case pick, pickEnd, pickAdd
+        case pick, pickEnd, pickAdd, notice
     }
 
     init() {}
@@ -72,5 +92,6 @@ struct EditorState: Decodable, Equatable {
         pick = try c.decodeIfPresent(String.self, forKey: .pick) ?? ""
         pickEnd = try c.decodeIfPresent(String.self, forKey: .pickEnd) ?? ""
         pickAdd = try c.decodeIfPresent(String.self, forKey: .pickAdd) ?? ""
+        notice = try c.decodeIfPresent(Notice.self, forKey: .notice)
     }
 }

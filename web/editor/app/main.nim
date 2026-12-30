@@ -336,6 +336,8 @@ var
   notice = ""
   notice_act: proc ()           ## the notice's button ("Undo"), if any
   notice_label = "Undo"         ## what its button says
+  notice_error = false          ## something went wrong (the app: an alert), not a status (its pill)
+  notice_id = 0                 ## (each notice's own number: the app shows each once)
   rig_order: seq[string]        ## the rigs' ids, last opened first (the current one first)
   notice_timer = 0
   up: Upload                ## what the simulator boots with, or why it can't
@@ -411,12 +413,22 @@ var
   pedal_saving = 0                ## saves on the pedal on their way (an upload waits for them: one transfer at a time)
   pedal_uploads = 0               ## uploads to the pedal on their way, whichever `Live` sent them (a save, or another's upload, waits)
 
-proc say(text: string, act: proc () = nil, label = "Undo") =
+proc say(text: string, act: proc () = nil, label = "Undo", error = false) =
+  ## A notice: a status (a toast here; the app's pill), or with `error` something that went wrong
+  ## (a toast marked so; the app's alert). With a button (`act`, `label`): Undo, or what to do about
+  ## it, which stays until it's pressed or closed.
   notice = text
   notice_act = act
   notice_label = label
+  notice_error = error
+  inc notice_id
   clear_timeout(notice_timer)
-  notice_timer = set_timeout(proc () = notice = ""; redraw(), 6000)
+  if act == nil or label == "Undo":
+    notice_timer = set_timeout(proc () = notice = ""; redraw(), (if error: 10000 else: 6000))
+
+proc oops(text: string, act: proc () = nil, label = "") =
+  ## Something went wrong: `say`'s error.
+  say(text, act, label, error = true)
 
 var ctl_pages: Table[string, string]
 var ctl_pages_coming: seq[string]          # controllers to take to their page shown once the upload's in (a page just added)
@@ -682,7 +694,7 @@ proc open_rig(id: string) =
   if d == nil:
     rig_order.keep_it_if(it != id)
     save_rigs()
-    say("That rig couldn't be read.")
+    oops("That rig couldn't be read.")
     return
   if d.rig_id != id: d.set_rig_id(id)
   show(d)
@@ -1040,7 +1052,7 @@ proc live_send(l: Live) =
       if l.is_sim:
         restart_sim()
         return
-      if pedal_state == "connected": say("The change didn't reach the pedal. Check the cable: it goes again with the next change.")
+      if pedal_state == "connected": oops("The change didn't reach the pedal. Check the cable: it goes again with the next change.")
     if l.again:
       l.again = false
       l.live_send()
@@ -1105,7 +1117,7 @@ proc live_take(l: Live) =
         if source_of(blob) != source_of(theirs): prog = mine.program
       let r = doc_from_pedal(blob)
       if r.doc == nil:
-        say(if OLD_FORMAT in r.error: PEDAL_RIG_OLD else: "The pedal's rig changed but couldn't be read.")
+        oops(if OLD_FORMAT in r.error: PEDAL_RIG_OLD else: "The pedal's rig changed but couldn't be read.")
       elif r.doc.rig_id != "" and r.doc.rig_id != doc.rig_id:
         l.took_other(r.doc, theirs, prog, fp)
       else:
@@ -1126,7 +1138,7 @@ proc live_take(l: Live) =
         say(if l.is_sim: "Changed in the simulator's menus, and taken here."
             else: "Changed on the pedal, and taken here.", proc () = undo())
     elif not ok and not l.is_sim:
-      say("The pedal's rig changed but couldn't be read.")
+      oops("The pedal's rig changed but couldn't be read.")
     if l.take_again or l.moved:
       l.take_again = false
       l.live_take()
@@ -2112,7 +2124,7 @@ proc pedal_do(toggle: bool, id: string) =
     if s != sim or ok: return
     let l = if pedal != nil: pedal_live else: sim_live
     if l.live_ok and (l.uploading or l.again or l.retry != 0): say("The pedal doesn't have that yet: a moment.")
-    else: say("The pedal couldn't do that (see ⚠).")
+    else: oops("The pedal couldn't do that (see ⚠).")
     redraw())
 
 proc apply_group_live(id: string) = pedal_do(false, id)
@@ -2949,8 +2961,8 @@ proc keep_on_pedal() =
     of 0: pedal_full.keep_it_if(it != id)
     of 12:
       if id notin pedal_full: pedal_full.add id
-      say("The pedal is full, so “" & name & "” is only here. Remove a rig from the pedal (Your rigs) to keep it there too.")
-    else: say("“" & name & "” couldn't be kept on the pedal.")
+      oops("The pedal is full, so “" & name & "” is only here. Remove a rig from the pedal (Your rigs) to keep it there too.")
+    else: oops("“" & name & "” couldn't be kept on the pedal.")
     load_pedal_saved()
     redraw())
 
@@ -2980,6 +2992,8 @@ proc play_on_pedal(held: Upload, replace = 0) =
   send_to_pedal()
   keep_on_pedal()
 
+proc delete_row(r: RigRow)
+
 proc open_pedal_rig(r: JsonNode) =
   ## One only on the pedal, opened: read off it, it's one of yours now, under its own id
   ## (so the same rig in both places), and the pedal plays it.
@@ -2991,7 +3005,10 @@ proc open_pedal_rig(r: JsonNode) =
     let blob = blob_of(config)
     let fr = if ok: doc_from_pedal(blob) else: FromPedal(error: "unread")
     if fr.doc == nil:
-      say(if OLD_FORMAT in fr.error: PEDAL_RIG_OLD else: "“" & name & "” couldn't be read off the pedal.")
+      if OLD_FORMAT in fr.error:                # (nothing reads it: deleting it is all there is to do)
+        oops("“" & name & "” on the pedal was saved by an older firmware, so it can't be opened.",
+             proc () = delete_row(RigRow(id: "", pedal: r, name: name)), "Delete")
+      else: oops("“" & name & "” couldn't be read off the pedal.")
       redraw()
       return
     let id = fr.doc.rig_id
@@ -3059,7 +3076,7 @@ proc delete_row(r: RigRow) =
     if r.pedal != nil and pedal_listed():
       off_pedal(r.pedal, proc (back: proc (), gone: bool) =
         if gone: say("Deleted “" & name & "” from the pedal.", back)
-        else: say("“" & name & "” couldn't be deleted from the pedal."))
+        else: oops("“" & name & "” couldn't be deleted from the pedal."))
     return
   let here = r.id
   if r.pedal == nil or not pedal_listed():
@@ -3068,7 +3085,7 @@ proc delete_row(r: RigRow) =
   # In both: off the pedal first (so the pedal, switching from it, keeps no copy), then here.
   off_pedal(r.pedal, proc (back: proc (), gone: bool) =
     if not gone:
-      say("“" & name & "” couldn't be deleted from the pedal, so it's kept in both places.")
+      oops("“" & name & "” couldn't be deleted from the pedal, so it's kept in both places.")
     elif here == doc.rig_id: delete_rig()       # (Undo opens it again: kept on the pedal as it is here)
     else: delete_here(here, back))
 
@@ -3078,7 +3095,7 @@ proc remove_from_pedal(r: RigRow) =
   let name = r.name
   off_pedal(r.pedal, proc (back: proc (), gone: bool) =
     if gone: say("Removed “" & name & "” from the pedal: it's only here now.", back)
-    else: say("“" & name & "” couldn't be removed from the pedal."))
+    else: oops("“" & name & "” couldn't be removed from the pedal."))
 
 proc rig_row(r: RigRow): VNode =
   let here = r.id != "" and r.id == doc.rig_id
@@ -3978,8 +3995,8 @@ proc run_choice(action: SyncAction) =
   sync_copy = 0
   sync_open = false
   if (pl.take or pl.open or pl.save) and pd == nil:
-    if sync_pedal_old: say(PEDAL_RIG_OLD)
-    else: say("The pedal's rig couldn't be read. Connect again to try once more.")
+    if sync_pedal_old: oops(PEDAL_RIG_OLD)
+    else: oops("The pedal's rig couldn't be read. Connect again to try once more.")
     return
   if copy != 0:
     copy_choice(pl, copy)
@@ -4279,7 +4296,7 @@ proc connect_now(asked: bool) =
     pedal_changed,
     proc (words: cstring) =                  # an input, a setting or a screen it didn't get
       if pedal != nil and pedal_state == "connected":
-        say($words)
+        oops($words)
         redraw(),
     proc (reason: cstring) =
       if $reason == "": return
@@ -4291,7 +4308,7 @@ proc connect_now(asked: bool) =
         var words = "Couldn't connect to the pedal."
         for (k, w) in PEDAL_SAYS:
           if k == $reason: words = w
-        say(words)
+        oops(words)
       redraw())
   redraw()
 
@@ -4374,7 +4391,7 @@ proc firmware_view(): VNode =
             bold: text "Download the firmware"
             small: text "The file to copy onto the pedal"
             proc onclick(ev: Event, v: VNode) = download_firmware(proc (words: cstring) =
-              say("Couldn't download the firmware: " & $words); redraw())
+              oops("Couldn't download the firmware: " & $words); redraw())
         button(class = "btn link"):
           text "Close"
           proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; redraw())
@@ -4409,7 +4426,7 @@ proc firmware_view(): VNode =
             bold: text "Download the firmware"
             small: text(if can: "To update it by hand instead" else: "The file to copy onto the pedal")
             proc onclick(ev: Event, v: VNode) = download_firmware(proc (words: cstring) =
-              say("Couldn't download the firmware: " & $words); redraw())
+              oops("Couldn't download the firmware: " & $words); redraw())
         if f{"pedal"}{"layoutChanged"}.get_bool(false):
           p: text "This update keeps the pedal's memory another way (room for saved rigs), so it can't be sent " &
                   "over USB: update it by hand, once. Its rig and settings stay."
@@ -7853,7 +7870,7 @@ proc render(): VNode =
     if fw_dlg != nil: firmware_view()
     if learn_gear != "": learn_view()
     if notice != "":
-      tdiv(class = "notice", role = "status"):
+      tdiv(class = "notice" & (if notice_error: " bad" else: ""), role = (if notice_error: "alert" else: "status")):
         span: text notice
         if notice_act != nil:
           button_to(notice_label, proc () =
@@ -7861,6 +7878,12 @@ proc render(): VNode =
             notice = ""
             notice_act = nil
             act(), "btn link")
+        if notice_error or (notice_act != nil and notice_label != "Undo"):
+          button(class = "btn link close", `aria-label` = "Close"):
+            text "×"
+            proc onclick(ev: Event, n: VNode) =
+              notice = ""
+              notice_act = nil
 
 # --- the app (apple/: native.js) --------------------------------------------------------------------
 # Its toolbar does what the top bar does here, and its panel holds the right side: after each
@@ -7900,7 +7923,9 @@ proc native_state(): string =
        "title": (if sel.t == "": "" else: sel_label(sel)), "problems": problems,
        "pedal": ped, "unavailable": why,
        "busy": picking != nil or group_edit != "" or sync_open or fw_dlg != nil or learn_gear != "" or making != nil,
-       "pick": pick, "pickEnd": pick_end, "pickAdd": pick_add})
+       "pick": pick, "pickEnd": pick_end, "pickAdd": pick_add,
+       "notice": (if notice == "": new_j_null() else: %*{"id": notice_id, "text": notice, "error": notice_error,
+                                                     "action": (if notice_act != nil: notice_label else: "")})})
 
 proc native_after_render() =
   panel_attach()
@@ -7912,9 +7937,9 @@ proc open_text(t: string) =
     let d = parse_json(t)
     let bad = version_error(d)
     if bad == "": add_rig(d)
-    elif OLD_FORMAT in bad: say("That rig was saved in another version of the format, which this editor can't open.")
-    else: say("That file isn't an iCap'n document.")
-  except: say("That file isn't JSON.")
+    elif OLD_FORMAT in bad: oops("That rig was saved in another version of the format, which this editor can't open.")
+    else: oops("That file isn't an iCap'n document.")
+  except: oops("That file isn't JSON.")
 
 proc icap_app_do(action, arg: cstring) {.exportc.} =
   ## What the app's toolbar and menus ask for.
@@ -7926,6 +7951,12 @@ proc icap_app_do(action, arg: cstring) {.exportc.} =
   of "play_mode": to_play()
   of "add_group": add_group_clicked()
   of "add_gear": add_gear_clicked()
+  of "notice_act", "notice_done":         # the app's alert or pill: its button, or closed
+    if a == $notice_id:
+      let act = if $action == "notice_act": notice_act else: nil
+      notice = ""
+      notice_act = nil
+      if act != nil: act()
   of "end_pick":                          # (the app's Cancel or Done: the banner's)
     if picking != nil: picking = nil
     elif group_edit != "": group_edit = ""

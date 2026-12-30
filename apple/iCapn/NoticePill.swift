@@ -1,0 +1,121 @@
+import UIKit
+
+/// A status from the page (its toast, there), as iOS shows one for a moment: a pill that drops in
+/// under the top bar, over everything (the panel's sheet too), with its button (Undo) if it has
+/// one. A swipe up puts it away; the page says when its time's up (EditorViewController).
+final class NoticePill: UIView {
+    let id: Int
+    private let text: String
+    private let act: () -> Void
+    private let closed: () -> Void
+    private var gone = false
+
+    init(id: Int, text: String, action: String, act: @escaping () -> Void, closed: @escaping () -> Void) {
+        self.id = id
+        self.text = text
+        self.act = act
+        self.closed = closed
+        super.init(frame: .zero)
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.25
+        layer.shadowRadius = 14
+        layer.shadowOffset = CGSize(width: 0, height: 4)
+
+        let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterial))
+        blur.translatesAutoresizingMaskIntoConstraints = false
+        blur.layer.cornerRadius = 22
+        blur.layer.cornerCurve = .continuous
+        blur.clipsToBounds = true
+        addSubview(blur)
+
+        let label = UILabel()
+        label.text = text
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 3
+        label.textColor = .label
+        let row = UIStackView(arrangedSubviews: [label])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 12
+        row.translatesAutoresizingMaskIntoConstraints = false
+        if !action.isEmpty {
+            var config = UIButton.Configuration.plain()
+            config.title = action
+            config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6)
+            config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
+                var a = a
+                a.font = .preferredFont(forTextStyle: .subheadline).withTraits(.traitBold)
+                return a
+            }
+            let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
+                guard let self, !self.gone else { return }
+                self.act()
+                self.hide()
+            })
+            button.setContentHuggingPriority(.required, for: .horizontal)
+            button.setContentCompressionResistancePriority(.required, for: .horizontal)
+            row.addArrangedSubview(button)
+        }
+        blur.contentView.addSubview(row)
+        NSLayoutConstraint.activate([
+            blur.topAnchor.constraint(equalTo: topAnchor),
+            blur.bottomAnchor.constraint(equalTo: bottomAnchor),
+            blur.leadingAnchor.constraint(equalTo: leadingAnchor),
+            blur.trailingAnchor.constraint(equalTo: trailingAnchor),
+            row.topAnchor.constraint(equalTo: blur.contentView.topAnchor, constant: 11),
+            row.bottomAnchor.constraint(equalTo: blur.contentView.bottomAnchor, constant: -11),
+            row.leadingAnchor.constraint(equalTo: blur.contentView.leadingAnchor, constant: 20),
+            row.trailingAnchor.constraint(equalTo: blur.contentView.trailingAnchor, constant: action.isEmpty ? -20 : -12),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+        ])
+        let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped))
+        swipe.direction = .up
+        addGestureRecognizer(swipe)
+        isAccessibilityElement = false
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    func show(in window: UIWindow) {
+        translatesAutoresizingMaskIntoConstraints = false
+        window.addSubview(self)
+        let g = window.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            topAnchor.constraint(equalTo: g.topAnchor, constant: 6),
+            centerXAnchor.constraint(equalTo: window.centerXAnchor),
+            widthAnchor.constraint(lessThanOrEqualTo: window.widthAnchor, constant: -32),
+            widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+        ])
+        window.layoutIfNeeded()
+        alpha = 0
+        transform = CGAffineTransform(translationX: 0, y: -bounds.height - 20)
+        UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0) {
+            self.alpha = 1
+            self.transform = .identity
+        }
+        UIAccessibility.post(notification: .announcement, argument: text)
+    }
+
+    func hide() {
+        guard !gone else { return }
+        gone = true
+        UIView.animate(withDuration: 0.25, animations: {
+            self.alpha = 0
+            self.transform = CGAffineTransform(translationX: 0, y: -self.bounds.height - 20)
+        }, completion: { _ in self.removeFromSuperview() })
+    }
+
+    @objc private func swiped() {
+        guard !gone else { return }
+        closed()
+        hide()
+    }
+}
+
+private extension UIFont {
+    func withTraits(_ traits: UIFontDescriptor.SymbolicTraits) -> UIFont {
+        guard let d = fontDescriptor.withSymbolicTraits(traits) else { return self }
+        return UIFont(descriptor: d, size: 0)
+    }
+}

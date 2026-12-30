@@ -374,6 +374,13 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .form{display:flex;flex-direction:column;gap:12px}
 .notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:30;font-size:13.5px}
 .notice .btn.link{color:var(--accent);font-weight:600}
+/* (above what covers the page's bottom, as its content is: --below; wrapped, never cut off) */
+.notice{bottom:calc(18px + var(--below,0px));max-width:calc(100vw - 32px);box-sizing:border-box}
+.notice span{min-width:0;overflow-wrap:anywhere}
+.notice .btn{flex:none}
+.notice.bad{box-shadow:inset 4px 0 0 var(--bad),0 8px 28px rgba(0,0,0,.3)}
+.notice .btn.close{color:inherit;opacity:.7;font-size:17px;padding:0 4px}
+.app.native .notice{display:none}   /* (the app shows it its own way: an alert, or a pill) */
 .step .hint{flex:1}
 .modes.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .modes.four{grid-template-columns:repeat(4,minmax(0,1fr))}

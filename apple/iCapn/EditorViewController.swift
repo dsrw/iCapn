@@ -168,12 +168,66 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     }
 
     private func stateChanged(from was: EditorState) {
+        showNotice()
         updateBars()
         panel.title = state.title.isEmpty ? "Panel" : state.title
         if compact {
             if state.panelOpen && sheet == nil { presentSheet() }
             if !state.panelOpen && sheet != nil { dismissSheet() }
         }
+    }
+
+    // MARK: what the page says
+
+    private var noticeShown = 0                 // the last notice shown (its id)
+    private var pill: NoticePill?
+
+    /// The page's notice, the iOS way: something that went wrong an alert (its button, Delete,
+    /// beside Cancel; else OK), a status a pill under the top bar for a moment (its Undo on it).
+    private func showNotice() {
+        guard let n = state.notice else {
+            pill?.hide()                         // (the page's time for it is up)
+            pill = nil
+            return
+        }
+        if pill != nil && pill?.id != n.id { pill?.hide(); pill = nil }
+        guard n.id != noticeShown else { return }
+        noticeShown = n.id
+        let id = String(n.id)
+        if n.error {
+            let (title, message) = Self.split(n.text)
+            let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+            if n.action.isEmpty {
+                alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in self?.perform("notice_done", id) })
+            } else {
+                alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in self?.perform("notice_done", id) })
+                alert.addAction(UIAlertAction(title: n.action, style: n.action == "Delete" ? .destructive : .default) { [weak self] _ in
+                    self?.perform("notice_act", id)
+                })
+            }
+            var top: UIViewController = self
+            while let p = top.presentedViewController, !p.isBeingDismissed { top = p }
+            if top is UIAlertController {             // (one up already: this one's newer)
+                let under = top.presentingViewController ?? self
+                top.dismiss(animated: false) { under.present(alert, animated: true) }
+            } else {
+                top.present(alert, animated: true)
+            }
+        } else if let window = view.window {
+            let p = NoticePill(id: n.id, text: n.text, action: n.action,
+                               act: { [weak self] in self?.perform("notice_act", id) },
+                               closed: { [weak self] in self?.perform("notice_done", id) })
+            pill = p
+            p.show(in: window)
+        }
+    }
+
+    /// An alert's title and message from the page's words: the first sentence, and the rest.
+    private static func split(_ text: String) -> (String, String?) {
+        if let r = text.range(of: ". "), r.upperBound < text.endIndex {
+            return (String(text[..<r.lowerBound]) + ".", String(text[r.upperBound...]))
+        }
+        return (text, nil)
     }
 
     /// Something for the page to do (main.nim `icap_app_do`).

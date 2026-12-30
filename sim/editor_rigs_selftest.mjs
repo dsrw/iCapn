@@ -308,6 +308,31 @@ async function run(base) {
     check('...room made (Remove from pedal): the open rig kept there now', await until(`__editorPedal.link.savedRigs().then((r) => r.rigs.some((x) => x.id === ${JSON.stringify(made)}))`, 15000) &&
           await tagOf('My rig 2') === '');
 
+    // ---- one on the pedal nothing here can read (an older firmware's): its error offers Delete ----------
+    // My rig 2 kept on the pedal only (another opened, it deleted here while disconnected), then read
+    // as a config no layout here knows.
+    await clickRow('My rig');
+    await settled(mine.id);
+    await disconnect();
+    await clickRow('My rig 2', '.item.x');
+    await sleep(400);
+    await menuClose();
+    await connect();
+    await sleep(1500);
+    check('one only on the pedal again', await tagOf('My rig 2') === 'Only on the pedal', JSON.stringify(await rows()));
+    await ev(`(() => { const L = __editorPedal.link; L.__read = L.readSavedRig;
+      L.readSavedRig = async (s) => { const r = await L.__read(s); return { config: new Uint8Array(r.config.length).fill(7), program: r.program }; };
+      return 1; })()`);
+    await clickRow('My rig 2');
+    check('...unreadable, opened: an error saying so, with Delete', await until(`/older firmware/.test(__t.text('.notice.bad')) &&
+          [...document.querySelectorAll('.notice .btn')].some((b) => b.textContent === 'Delete')`, 10000), await notice());
+    check('...nothing opened', (await ev(`__t.doc().name`)) === 'My rig');
+    await ev(`__t.click('.notice .btn', 'Delete')`);
+    check('...Delete: gone from the pedal', await until(`__editorPedal.link.savedRigs().then((r) => !r.rigs.some((x) => x.name === 'My rig 2'))`, 10000));
+    check('...said, with Undo', /Deleted/.test(await notice()) && /Undo/.test(await notice()), await notice());
+    check('...and from the list', !(await rows()).some((x) => x.name === 'My rig 2'), JSON.stringify(await rows()));
+    await ev(`(() => { const L = __editorPedal.link; L.readSavedRig = L.__read; return 1; })()`);
+
     // ---- Disconnect: only the rigs here, no marks --------------------------------------------------
     await menuClose();
     await disconnect();
