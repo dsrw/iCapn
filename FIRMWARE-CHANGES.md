@@ -2018,3 +2018,18 @@ toe (11) and the boot message (31).
    entries a second coming in, and `sim/mirror_lockstep.mjs` asks for a new stream in a flood on
    the emulator (3000 CCs a second there: its tap takes the pedal's MIDI as fast as it's made)
    and checks the mirror the same, during it and after.
+
+
+108. **An encoder the program runs, its use Page, turns the pages; an encoder's knob read back
+   starts where it does** (found by `tests/test_both_ways.nim`, given the encoder's uses and push
+   modes, 2026-12-30). An encoder with `"turn": "page"` whose push has steps of its own is the
+   program's (`split`: its use Page, its `rotate` stepping the program's page), but the pedal gave
+   the program an encoder's turns only with the use MIDI, so turning it did nothing. Now with the
+   use Page the program gets them a detent at a time (`io_core`): a page a detent, stopping at the
+   ends, as a standard encoder's. And a pedal's MIDI encoder read into a document (`merge`) didn't
+   write its knob's `start` when it was the range's middle; to the program a knob with none isn't
+   known, so the same encoder as the program's sent nothing for it at load, where the record sends
+   its value. `merge` writes it always. `tests/test_pages.nim` ("an encoder the program runs") and
+   `tests/test_rules.nim` ("the encoder moving a knob") check them; `test_both_ways`'s random rigs
+   now have pads, the Tuner switch, every encoder use, every push mode, the encoder pushed and the
+   pads' colors from their host.

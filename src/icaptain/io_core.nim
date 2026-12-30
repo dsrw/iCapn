@@ -2043,6 +2043,10 @@ proc tick*(self: var IoApp): bool =
     let home = self.plays_home
     if home and (editing or use == EU_MIDI):
       self.rules.encoder_rotate(turned)
+    elif home and use == EU_PAGE and self.engine.config.encoder.advanced:
+      # The program's encoder steps its pages (its `rotate`, a page each): a detent
+      # a page, stopping at the ends, as a standard one (FIRMWARE-CHANGES 108).
+      for _ in 1 .. abs(turned): self.rules.encoder_rotate(if turned > 0: 1 else: -1)
     elif home and use == EU_PAGE and not self.engine.config.encoder.advanced and
          self.engine.config.paged_rig:
       self.rules.touched()

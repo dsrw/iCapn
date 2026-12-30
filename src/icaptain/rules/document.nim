@@ -1436,9 +1436,9 @@ proc merge*(controls_json: string, source: JsonNode,
         let hi = rec{"max"}.get_int(127)
         let kn = doc["gear"][g].find_in(KNOBS, k)
         if (lo, hi) != (kn.knob_lo, kn.knob_hi): c["range"] = %*[lo, hi]
-        # where it starts is the knob's start value (the middle needs no writing down)
-        let init = rec{"init"}.get_int(middle(lo, hi))
-        if init != middle(lo, hi): kn["start"] = %init
+        # where it starts is the knob's start value, the middle too: a knob with none
+        # isn't known, and the program would send nothing for it at load
+        kn["start"] = %rec{"init"}.get_int(middle(lo, hi))
     keep_pedal(rec, c, ["name", "mode", "channel", "cc", "min", "max", "init", "feedback_mode"])
     let push = ctl{"push"}
     let pm = push{"send_mode"}.get_str("momentary")
