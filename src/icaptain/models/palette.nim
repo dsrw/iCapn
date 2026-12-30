@@ -6,7 +6,7 @@
 ## entry: dark is brightness 0, or no color.
 ##
 ## Brightness belongs to where a color is used (`Shade`): a switch lit is its
-## color at 100%, unlit at the rig's unlit brightness (10% unless the rig or
+## color at 100%, off at the rig's off brightness (10% unless the rig or
 ## the switch says otherwise). A rules program's colors carry their brightness
 ## the same way (`pack_look`).
 ##
@@ -59,7 +59,7 @@ proc is_black(c: Color): bool = c.r == 0 and c.g == 0 and c.b == 0
 
 const
   FULL_LEVEL* = 100
-  DEFAULT_UNLIT_LEVEL* = 10 ## a rig's unlit brightness unless it says otherwise
+  DEFAULT_OFF_LEVEL* = 10 ## a rig's off brightness unless it says otherwise
   LEVEL_STEPS* = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100]
     ## the brightnesses the pedal's menus step through
 
@@ -90,7 +90,7 @@ proc scale_kept(c: Color, num, den: int): Color =
   ## color's lesser channels, half a step or more, stay in it, so it keeps its
   ## hue), and the color's main channels (a quarter of the strongest or more)
   ## at least 1, so a faint color stays lit. The one rounding rule for both an
-  ## unlit level and the pedal's brightness: lit and unlit stay alike at any.
+  ## off level and the pedal's brightness: lit and off stay alike at any.
   if num <= 0: return Color()
   let top = max(int(c.r), max(int(c.g), int(c.b)))
   proc one(v: uint8): uint8 =
@@ -155,8 +155,8 @@ proc gamma8*(percent: int): int =
 
 proc scale_brightness*(self: Color, percent: int): Color =
   ## Scale a color by a 0..100 brightness through the 2.8 gamma curve (SPEC §6/§7,
-  ## MAX parity). Integer math, MCU-friendly. Rounded as an unlit level is
-  ## (`scale_kept`): a faint color (a switch unlit at 1%) stays lit, in its hue
+  ## MAX parity). Integer math, MCU-friendly. Rounded as an off level is
+  ## (`scale_kept`): a faint color (a switch off at 1%) stays lit, in its hue
   ## (its main channels kept, not every channel: a lesser one held at 1 would
   ## tint it), at any brightness.
   scale_kept(self, gamma8(percent), 255)
@@ -223,7 +223,7 @@ proc led_of_look*(v: int): Color = led_of(rgb_color(v), look_level(v))
 
 # --- the screen ----------------------------------------------------------------
 # Swatches show the hue itself. A color at a brightness below full (a switch
-# unlit) is drawn dimmed only modestly, floored well above black, so it stays
+# off) is drawn dimmed only modestly, floored well above black, so it stays
 # clearly colored on the screen; LED output (led_of) is separate.
 
 const

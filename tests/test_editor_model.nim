@@ -497,16 +497,16 @@ suite "switches":
     d.set_step_target(c.steps[0], g)
     d.auto_light(c)
     check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": DEFAULT_LIT}
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_RIG))
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_RIG))
     check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1} and d.lit_text(c) == "while Drive is on"
-    d.recolor(c, Look(color: 1, level: 70, unlit: UL_OFF))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "level": 70, "unlit": "off"}
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_OTHER, unlit_color: 6, unlit_level: -1))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"color": 6}}
-    check d.unlit_shade(light_colors(c)) == (6, 10)
-    d.recolor(c, Look(color: 1, level: 100, unlit: UL_LEVEL, unlit_level: 30))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"level": 30}}
-    check light_colors(c) == look_of(c["light"]) and light_colors(c).unlit == UL_LEVEL
+    d.recolor(c, Look(color: 1, level: 70, off_look: OL_ZERO))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "level": 70, "off": "off"}
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_OTHER, off_color: 6, off_level: -1))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "off": {"color": 6}}
+    check d.off_shade(light_colors(c)) == (6, 10)
+    d.recolor(c, Look(color: 1, level: 100, off_look: OL_LEVEL, off_level: 30))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "off": {"level": 30}}
+    check light_colors(c) == look_of(c["light"]) and light_colors(c).off_look == OL_LEVEL
     check d.follows(c)
     check problems(d).len == 0
     uploads(d)
@@ -795,10 +795,10 @@ suite "conditions":
   test "a light can be lit while a condition holds, and keeps it through new colors":
     var d = example("loop-modes")
     let c = d.sw(10)
-    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "color": 4, "unlit": "off"}
+    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "color": 4, "off": "off"}
     check d.light_mode(c) == "cond"
     check d.derived_light(c, light_colors(c)) == nil   # a conditional switch has no step to follow
-    d.recolor(c, Look(color: 3, level: 100, unlit: UL_OFF))
+    d.recolor(c, Look(color: 3, level: 100, off_look: OL_ZERO))
     check c["light"]["color"].get_int == 3 and c["light"]{"when"}{"or"} != nil
     d.set_light_mode(c, "cond")
     check c["light"]["when"] == %*{"on": "", "part": ""}
@@ -815,7 +815,7 @@ suite "conditions":
        "colors": {"orange": {"when": {"group": "orange_on"}, "color": 2},
                    "blue": {"when": {"group": "blue_on"}, "color": 6}}}
 
-  test "a light's If…: Else ifs, each its own color; Otherwise unlit; Depending on… becomes one":
+  test "a light's If…: Else ifs, each its own color; Otherwise off; Depending on… becomes one":
     var d = example("band-rig")
     let c = d.sw(1)                                   # the drive's: following its toggle
     check d.light_mode(c) == "first"
@@ -843,7 +843,7 @@ suite "conditions":
                     "colors": {"orange": 2, "blue": {"color": 6, "level": 50}}, "else": 4}
     e.set_light_mode(l, "cond")
     check l["light"] == %*{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]}, "color": 2,
-                           "unlit": {"color": 4, "level": 100},
+                           "off": {"color": 4, "level": 100},
                            "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "color": 6, "level": 50}]}
     check e.light_mode(l) == "cond" and e.problems.len == 0 and pedal_upload(e).error == ""
     var f = example("loop-modes")                     # an option lit while a condition holds: no If… says that,
@@ -979,7 +979,7 @@ suite "the palette goes with the rig":
     check d.add_color() == 9 and d.remove_last_color() and d.colors == 8
     d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "color": 40}
     check problems(d).any_it("color 40" in it.text)
-    d.control(sw(9))["light"] = %*{"while": "down", "color": 1, "unlit": {"color": 30}}
+    d.control(sw(9))["light"] = %*{"while": "down", "color": 1, "off": {"color": 30}}
     check problems(d).any_it("color 30" in it.text)
     d.reset_palette
     check d{"palette"} == nil
@@ -999,23 +999,23 @@ suite "the pedal's own settings":
           "\"log_midi\":\"none\"" in sys
     d["display"]["log_midi"] = %"in"
     check "\"log_midi\":\"in\"" in system_of(pedal_upload(d).config)
-    check "\"unlit_level\":10" in system_of(pedal_upload(d).config)       # the default
+    check "\"off_level\":10" in system_of(pedal_upload(d).config)       # the default
 
-  test "the rig's unlit brightness: to the pedal, in its fingerprint, and back":
+  test "the rig's off brightness: to the pedal, in its fingerprint, and back":
     var d = example("snapshot-groups")
-    check d.rig_unlit == 10
+    check d.rig_off_level == 10
     let before = pedal_upload(d)
-    d.set_rig_unlit(25)
-    check d["display"]["unlit"].get_int == 25
+    d.set_rig_off_level(25)
+    check d["display"]["off_level"].get_int == 25
     let up = pedal_upload(d)
-    check "\"unlit_level\":25" in system_of(up.config) and up.fingerprint != before.fingerprint
+    check "\"off_level\":25" in system_of(up.config) and up.fingerprint != before.fingerprint
     var c = default_config()
     load_config_blob(up.config, c)
-    check c.system.unlit_level == 25 and rig_fingerprint(c) == up.fingerprint
+    check c.system.off_level == 25 and rig_fingerprint(c) == up.fingerprint
     let back = merge(controls_to_json(c), source_json(c.advanced_src), parse_json(system_to_json(c.system))).doc
-    check back["display"]["unlit"].get_int == 25
-    d.set_rig_unlit(10)
-    check d{"display"}{"unlit"} == nil
+    check back["display"]["off_level"].get_int == 25
+    d.set_rig_off_level(10)
+    check d{"display"}{"off_level"} == nil
 
 suite "which rig the pedal holds":
   test "the rig's id goes to the config, not the program; its fingerprint is the pedal's":
@@ -1706,7 +1706,7 @@ suite "switch states":
     let c = d.ensure_control(sw(3))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "drive"}
     d.auto_light(c)
-    d.recolor(c, Look(color: 4, level: 100, unlit: UL_RIG, unlit_level: -1))
+    d.recolor(c, Look(color: 4, level: 100, off_look: OL_RIG, off_level: -1))
     check d.pedal_upload.advanced.len == 0
     d.to_states(c, false)
     check c{"light"} == nil and c["on"]["press"] == %*[{"op": "next", "gear": "pedal", "part": "sw3"}]
@@ -1967,7 +1967,7 @@ suite "picking on the pedal drawing":
     # links: what reads or sets a switch's states, and the switches whose states a control names
     check pedal_refs(x) == @["sw5"]
 
-  test "Turn on / off / on and off a two-state switch: its lit state, its unlit one, the next; shown so":
+  test "Turn on / off / on and off a two-state switch: its lit state, its off one, the next; shown so":
     var d = fx()
     let five = d.ensure_control(sw(5))
     d.to_states(five, false)
@@ -2041,7 +2041,7 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     result = rt.sent.map_it((int(it.number), int(it.value)))
     rt.sent.set_len 0
 
-  test "it starts at the one state shown unlit, else the first, or where it says; shown, its steps not run":
+  test "it starts at the one state shown off, else the first, or where it says; shown, its steps not run":
     var d = fx()
     let c = d.ensure_control(sw(1))
     d.to_states(c, false)
@@ -2799,7 +2799,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
   test "its pads drawn as the color the pedal sends them looks on an LED (as the pedal's own are)":
     check minilab_led_hex(0x7F0000) == "#FF0000" and minilab_led_hex(0x7F7F7F) == "#FFFFFF"
     check minilab_led_hex(0x7F1515) == "#FF7373"          # the palette's red, lit: its lesser channels lifted
-    check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...unlit (10%: 13, 2, 2), still red
+    check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...off_look (10%: 13, 2, 2), still red
     check minilab_led_hex(0) == "#000000"
 
   test "a knob turns gear knobs: a dial control, as an expression pedal; the pedal gets it; one that's gone goes":

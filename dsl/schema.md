@@ -188,7 +188,7 @@ can edit it. Everything else is *advanced* and runs as the compiled program. A w
 mixes both; `rules/document` splits it for the pedal and merges it back (see `UNIFIED-CONFIG.md`).
 ```jsonc
 { "kind":"switch", "index":1, "name":"Drive", "short":"DRV", "mode":"toggle", "cc":20,
-  "feedback_mode":"auto", "color":2, "unlit_level":0 }
+  "feedback_mode":"auto", "color":2, "off_level":0 }
 ```
 Standard modes: switch `momentary|toggle|pad|disabled`, encoder `absolute|relative`, expression
 `continuous|momentary|toggle`. Any control may also carry `name` and `short` (≤ 4 characters, for the

@@ -128,13 +128,13 @@ const H = `
   }; 1`;
 
 // The pedal's menus, from home: hold for Setup, then Rig (Setup's first),
-// then "Unlit switches" (Rig's eighth): turned into, a value being changed.
-async function toUnlit(ev, P) {
+// then "Off brightness" (Rig's eighth): turned into, a value being changed.
+async function toOffLevel(ev, P) {
   const run = async (js, ms) => { await ev(`${js}; 1`); await sleep(ms); };
   const push = async () => { await run(`${P}.encoderDown()`, 120); await run(`${P}.encoderUp()`, 350); };
   await run(`${P}.encoderDown()`, 1800); await run(`${P}.encoderUp()`, 500);    // Setup
   await push();                                                                // Rig
-  await run(`${P}.encoderTurn(1, 7)`, 350);                                    // Unlit switches
+  await run(`${P}.encoderTurn(1, 7)`, 350);                                    // Off brightness
   return { push, run };
 }
 
@@ -163,22 +163,22 @@ async function bothAtOnce(b, { who, P, link, which }) {
     const end = Date.now() + ms;
     for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(100); }
   };
-  const unlit0 = await ev(`__t.doc().display?.unlit ?? 10`);
+  const off0 = await ev(`__t.doc().display?.off_level ?? 10`);
   const nUp = await ev(`__uploads.length`);
   await ev(`window.__w = __t.watch(${link}); 1`);
 
   // 1. A value turned on it, detent by detent; the editor takes each.
-  const { push, run } = await toUnlit(ev, P);
+  const { push, run } = await toOffLevel(ev, P);
   await push();                                                     // into the value
   for (let k = 0; k < 5; k++) await run(`${P}.encoderTurn(1, 1)`, 450);
   await sleep(1200);
-  const mid = await ev(`__t.doc().display?.unlit ?? 10`);
+  const mid = await ev(`__t.doc().display?.off_level ?? 10`);
   await push();                                                     // done with it
   await sleep(3500);
-  const want1 = up(unlit0, 5);
-  const unlit1 = await ev(`__t.doc().display?.unlit ?? 10`);
-  check(`${who}: a value turned five detents lands, every detent (still in its edit)`, unlit1 === want1,
-        JSON.stringify({ unlit0, mid, unlit1, want1 }));
+  const want1 = up(off0, 5);
+  const off1 = await ev(`__t.doc().display?.off_level ?? 10`);
+  check(`${who}: a value turned five detents lands, every detent (still in its edit)`, off1 === want1,
+        JSON.stringify({ off0, mid, off1, want1 }));
   check(`${who}: ...taken here as it went`, mid === want1, `mid ${mid}`);
   check(`${who}: says "Changed on"`, /Changed (on|in)/.test(await ev(`__t.text('.notice')`)), await ev(`__t.text('.notice')`));
   const echoes = (await ev(`__uploads.slice(${nUp})`)) ?? [];
@@ -209,7 +209,7 @@ async function bothAtOnce(b, { who, P, link, which }) {
     await sleep(800);
     const sw0 = await ev(`__t.doc().display?.switches ?? true`);
     const nUp2 = await ev(`(window.__simUploads || 0)`);
-    await toUnlit(ev, P);
+    await toOffLevel(ev, P);
     await push();                                                   // into the value
     await run(`${P}.encoderTurn(1, 1)`, 500);
     const flipped = await ev(`__editorFlip()`);
@@ -221,12 +221,12 @@ async function bothAtOnce(b, { who, P, link, which }) {
     // Its menus left alone: its change and the editor's, on both sides.
     const want2 = up(want1, 2);
     const settled = await until(`(async () => { const d = __t.doc(); const i = await ${link}.readInfo();
-        return (d.display?.unlit ?? 10) === ${want2} && (d.display?.switches ?? true) === ${!sw0} && !i.busy; })()`, 20000);
+        return (d.display?.off_level ?? 10) === ${want2} && (d.display?.switches ?? true) === ${!sw0} && !i.busy; })()`, 20000);
     await sleep(2500);
     const d2 = await ev(`__t.doc().display`);
     check(`${who}: an editor change while its menus are in use waits for them`, flipped === 'ok' && midBusy && heldOff,
           JSON.stringify({ flipped, midBusy, heldOff }));
-    check(`${who}: ...then both changes are kept, here`, settled && (d2?.unlit ?? 10) === want2 && (d2?.switches ?? true) === !sw0,
+    check(`${who}: ...then both changes are kept, here`, settled && (d2?.off_level ?? 10) === want2 && (d2?.switches ?? true) === !sw0,
           JSON.stringify(d2));
     check(`${who}: ...and there: it holds this rig`, await agree(ev, link, which));
   }

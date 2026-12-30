@@ -405,11 +405,11 @@ proc led_preview(self: UiApp): UiState =
       for i in 0 ..< min(MAX_SWITCHES, cfg.switches.len):
         result.led_each[i] = learn.role_led(learn.role(l, i)).scale_brightness(cfg.system.brightness)
   if self.ui.screen == SC_COLOR_PICK and
-     self.ui.color_pick_for in {AC_SW_COLOR, AC_SW_UNLIT_COLOR} and
+     self.ui.color_pick_for in {AC_SW_COLOR, AC_SW_OFF_COLOR} and
      self.ui.edit_index < cfg.switches.len:
     let s = cfg.on_page(self.ui.page, self.ui.edit_index)
-    let level = if self.ui.color_pick_for == AC_SW_COLOR: s.lit_level
-                else: s.unlit_shade(cfg.system.unlit_level).level
+    let level = if self.ui.color_pick_for == AC_SW_COLOR: s.on_level
+                else: s.off_shade(cfg.system.off_level).level
     result.led_one = int16(self.ui.edit_index)
     result.led_one_color = cfg.palette.led_of(shade(self.ui.sel + 1, level))
                              .scale_brightness(cfg.system.brightness)
@@ -445,7 +445,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   mix(uint32(ord(eng.battery_present)))
   mix(uint32(ord(eng.on_usb)))
   mix(uint32(s.brightness))
-  mix(uint32(s.unlit_level))
+  mix(uint32(s.off_level))
   mix(uint32(ui.pads) or (uint32(ord(ui.usb_gear)) shl 2) or (uint32(ord(ui.gear_on and ui.gear_midi)) shl 3))
   mix((uint32(ord(s.switches))) or (uint32(ord(s.show_battery)) shl 1) or
       (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4) or

@@ -277,9 +277,9 @@ proc random_switch(r: var Rand, s: var Switch, i, pages: int) =
   if r.rand(5) == 0: s.off_messages.add cc(MidiChannel(r.rand(1 .. 3)), uint8(r.rand(50 .. 60)), uint8(r.rand(0 .. 127)))
   s.feedback_mode = [FB_AUTO, FB_AUTO, FB_MIDI, FB_DISABLED][r.rand(3)]
   s.color = r.rand(1 .. 8)
-  s.lit_level = [100, 100, 70, 40][r.rand(3)]
-  s.unlit_color = if r.rand(3) == 0: r.rand(1 .. 8) else: 0
-  s.unlit_level = [-1, -1, 0, 20][r.rand(3)]
+  s.on_level = [100, 100, 70, 40][r.rand(3)]
+  s.off_color = if r.rand(3) == 0: r.rand(1 .. 8) else: 0
+  s.off_level = [-1, -1, 0, 20][r.rand(3)]
   s.group = if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY} and r.rand(3) == 0: r.rand(1 .. 2) else: 0
   s.label = if r.rand(2) == 0: "S" & $(i + 1) else: ""
 

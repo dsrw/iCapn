@@ -1238,6 +1238,6 @@
     "switches": true,
     "status": "changes",
     "log_midi": "both",
-    "unlit": 2
+    "off_level": 2
   }
 }

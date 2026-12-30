@@ -133,7 +133,7 @@
       "index": 1,
       "label": "VRB",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "reverb"}]},
-      "light": {"when": {"on": "helix", "part": "reverb"}, "color": 8, "unlit": "off"},
+      "light": {"when": {"on": "helix", "part": "reverb"}, "color": 8, "off": "off"},
       "edit_knobs": [
         {"gear": "helix", "part": "reverb_mix"},
         {"gear": "helix", "part": "reverb_decay"},
@@ -199,7 +199,7 @@
       "index": 7,
       "label": "MUFF",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "big_muff"}]},
-      "light": {"when": {"on": "helix", "part": "big_muff"}, "color": 8, "unlit": "off"},
+      "light": {"when": {"on": "helix", "part": "big_muff"}, "color": 8, "off": "off"},
       "edit_knobs": [
         {"gear": "helix", "part": "big_muff_sustain"},
         {"gear": "helix", "part": "big_muff_tone"},
@@ -235,7 +235,7 @@
       "index": 10,
       "label": "CLN",
       "on": {"press": [{"op": "apply", "group": "clear"}]},
-      "light": {"when": {"group": "clear"}, "color": 8, "unlit": "off"}
+      "light": {"when": {"group": "clear"}, "color": 8, "off": "off"}
     },
     {"kind": "expression", "index": 1, "on": {"press": [{"op": "toggle", "gear": "helix", "part": "wah"}]}},
     {

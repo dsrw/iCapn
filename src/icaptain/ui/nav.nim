@@ -204,18 +204,18 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.radio_id = clamp(cfg.system.radio_id + dir, 0, 255)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
-  of AC_RIG_UNLIT:
-    cfg.system.unlit_level = step_level(cfg.system.unlit_level, dir, lo = 0)
-  of AC_SW_LIT:
+  of AC_RIG_OFF_LEVEL:
+    cfg.system.off_level = step_level(cfg.system.off_level, dir, lo = 0)
+  of AC_SW_ON_LEVEL:
     template s: untyped = cfg.on_page_var(self.page, self.edit_index)
-    s.lit_level = step_level(s.lit_level, dir)
-  of AC_SW_UNLIT:
+    s.on_level = step_level(s.on_level, dir)
+  of AC_SW_OFF_LEVEL:
     # The rig's, then off, then its own brightness.
     template s: untyped = cfg.on_page_var(self.page, self.edit_index)
-    s.unlit_level =
-      if dir > 0: (if s.unlit_level < 0: 0 else: step_level(s.unlit_level, dir, lo = 0))
-      elif s.unlit_level <= 0: -1
-      else: step_level(s.unlit_level, dir, lo = 0)
+    s.off_level =
+      if dir > 0: (if s.off_level < 0: 0 else: step_level(s.off_level, dir, lo = 0))
+      elif s.off_level <= 0: -1
+      else: step_level(s.off_level, dir, lo = 0)
   of AC_RIG_STATUS:
     let n = ord(high(StatusShow)) + 1
     cfg.system.status = StatusShow((ord(cfg.system.status) + dir + n) mod n)
@@ -427,9 +427,9 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
   of AC_SW_COLOR:
     self.open_color_pick(cfg, it.act, cfg.on_page_var(self.page, self.edit_index).color)
-  of AC_SW_UNLIT_COLOR:
+  of AC_SW_OFF_COLOR:
     let s = cfg.on_page_var(self.page, self.edit_index)
-    self.open_color_pick(cfg, it.act, if s.unlit_color > 0: s.unlit_color else: s.color)
+    self.open_color_pick(cfg, it.act, if s.off_color > 0: s.off_color else: s.color)
   of AC_CD_HEX:
     self.open_keyboard(true, cfg.palette.hue(self.color_detail_index).to_hex)
   of AC_CD_DELETE:
@@ -439,8 +439,8 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
-     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_LIT, AC_SW_UNLIT,
-     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_RIG_UNLIT, AC_RIG_ENC_USE,
+     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_ON_LEVEL, AC_SW_OFF_LEVEL,
+     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_RIG_OFF_LEVEL, AC_RIG_ENC_USE,
      AC_RIG_LOG, AC_RIG_STATUS, AC_SW_TO_PAGE, AC_SW_GROUP:
     self.editing = true  # enter value-edit
     if it.act == AC_SW_MODE: self.mode_before = cfg.on_page_var(self.page, self.edit_index).send_mode
@@ -512,9 +512,9 @@ proc click*(self: var Ui, cfg: var Config) =
     let picked = self.sel + 1
     case self.color_pick_for
     of AC_SW_COLOR: cfg.on_page_var(self.page, self.edit_index).color = picked
-    of AC_SW_UNLIT_COLOR:     # its own color: unlit follows it
+    of AC_SW_OFF_COLOR:     # its own color: off follows it
       template s: untyped = cfg.on_page_var(self.page, self.edit_index)
-      s.unlit_color = (if picked == s.color: 0 else: picked)
+      s.off_color = (if picked == s.color: 0 else: picked)
     else: discard
     self.pop()
   of SC_PAD:

@@ -51,7 +51,7 @@ type
     ## has its own.
     name*: string
     switches*: bool            ## the switches' labels in their colors on main (def on)
-    unlit_level*: int          ## how bright a switch's color is unlit, 0..100 (def 10): the rig's
+    off_level*: int          ## how bright a switch's color is off, 0..100 (def 10): the rig's
     status*: StatusShow        ## the home screen's status (def on change)
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
@@ -112,7 +112,7 @@ proc default_system*(): SystemConfig =
   SystemConfig(
     name: "iCap'n",
     switches: true,
-    unlit_level: DEFAULT_UNLIT_LEVEL,
+    off_level: DEFAULT_OFF_LEVEL,
     status: SS_CHANGES,
     show_battery: true,
     log_midi: LM_BOTH,
@@ -136,17 +136,17 @@ proc default_switch*(cc: uint8): Switch =
     off_value: 0,
     feedback_mode: FB_MIDI,
     color: 1,
-    lit_level: FULL_LEVEL,
-    unlit_level: -1,
+    on_level: FULL_LEVEL,
+    off_level: -1,
     pad: pad_addr(false, 1))
 
-proc lit_shade*(s: Switch): Shade = shade(s.color, s.lit_level)
+proc on_shade*(s: Switch): Shade = shade(s.color, s.on_level)
 
-proc unlit_shade*(s: Switch, rig_unlit: int): Shade =
-  ## The switch unlit: its unlit color (or its color) at its unlit
+proc off_shade*(s: Switch, rig_off_level: int): Shade =
+  ## The switch off: its off color (or its color) at its off
   ## brightness (or the rig's).
-  shade(if s.unlit_color > 0: s.unlit_color else: s.color,
-        if s.unlit_level < 0: rig_unlit else: s.unlit_level)
+  shade(if s.off_color > 0: s.off_color else: s.color,
+        if s.off_level < 0: rig_off_level else: s.off_level)
 
 proc default_encoder*(): Encoder =
   Encoder(
@@ -218,12 +218,12 @@ iterator records*(c: var Config): var Switch =
     for s in pg.switches.mitems: yield s
 
 proc color_used*(c: Config, index: int): bool =
-  ## A switch's record (any page's) is lit or unlit in palette color `index`.
+  ## A switch's record (any page's) is lit or off in palette color `index`.
   for s in c.switches:
-    if s.color == index or s.unlit_color == index: return true
+    if s.color == index or s.off_color == index: return true
   for pg in c.pages:
     for s in pg.switches:
-      if s.color == index or s.unlit_color == index: return true
+      if s.color == index or s.off_color == index: return true
   false
 
 proc fit_pages*(c: var Config) =

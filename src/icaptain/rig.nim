@@ -7,7 +7,7 @@
 ##
 ## **The rig** is everything in the config but the pedal's own settings:
 ## the controls (less each jack's calibration), the palette, the advanced
-## source, and the rig's part of `system.json` (name, home screen, unlit brightness, encoder
+## source, and the rig's part of `system.json` (name, home screen, off brightness, encoder
 ## use, boot message). **The pedal's own** are brightness, show battery,
 ## battery charging, the radio, its wireless ID, MIDI thru, what USB connects
 ## to and calibration.
@@ -109,7 +109,7 @@ proc keep_pedal_own*(into: var Config, src: Config) =
     into.expression[j].cal_max = src.expression[j].cal_max
 
 proc same_rig_system(a, b: SystemConfig): bool =
-  a.name == b.name and a.switches == b.switches and a.unlit_level == b.unlit_level and a.status == b.status and
+  a.name == b.name and a.switches == b.switches and a.off_level == b.off_level and a.status == b.status and
     a.log_midi == b.log_midi and a.encoder_use == b.encoder_use and
     a.boot_message == b.boot_message
 
@@ -164,7 +164,7 @@ proc rig_part*(c: Config): Config =
   var sys: SystemConfig
   sys.name = c.system.name
   sys.switches = c.system.switches
-  sys.unlit_level = c.system.unlit_level
+  sys.off_level = c.system.off_level
   sys.status = c.system.status
   sys.log_midi = c.system.log_midi
   sys.encoder_use = c.system.encoder_use
@@ -213,7 +213,7 @@ proc with_rig_of(own, rig: SystemConfig): SystemConfig =
   result = own
   result.name = rig.name
   result.switches = rig.switches
-  result.unlit_level = rig.unlit_level
+  result.off_level = rig.off_level
   result.status = rig.status
   result.log_midi = rig.log_midi
   result.encoder_use = rig.encoder_use

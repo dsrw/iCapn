@@ -554,7 +554,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     result = boot()
   const INQUIRY = @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
   const LIT = @[0x96'u8, 36, 4]                 # A1: red (4), 100% (channel 7)
-  const UNLIT = @[0x90'u8, 36, 4]               # ...at 10% (channel 1)
+  const PAD_OFF = @[0x90'u8, 36, 4]               # ...at 10% (channel 1)
   proc reply(app: var IoApp, mfr: uint8) =
     app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x7E, 0x00, 0x06, 0x02, mfr, 0x55, 0x00, 0x19, 0x00,
                                                 1, 0, 0, 0, 0xF7], port: PORT_USB)
@@ -563,7 +563,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     var app = pads_booted()
     check app.rules_on
     let first = app.drained()
-    check first.count(UNLIT) == 1
+    check first.count(PAD_OFF) == 1
     app.hal.midi_in_queue.add HalMidiIn(msg: note_on(10, 36, 100), port: PORT_USB)
     discard app.pass()
     let pressed = app.midi_of()
@@ -579,7 +579,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
         discard app.pass(250)
         for m in app.midi_of():
           if m == INQUIRY: inc inquiries
-          if m == UNLIT: inc lights
+          if m == PAD_OFF: inc lights
       (inquiries, lights)
     var app = pads_booted()
     discard app.drained()
@@ -609,26 +609,26 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     check app.pads_state == 1                                # (not answering: unknown)
     app.reply(0x41)                                          # Roland's: let be
     discard app.pass()
-    check UNLIT notin app.midi_of() and app.pads_state == 1
+    check PAD_OFF notin app.midi_of() and app.pads_state == 1
     app.reply(0x47)                                          # Akai's: newly there
     discard app.pass()
-    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
+    check app.midi_of().count(PAD_OFF) == 1 and app.pads_state == 2
     for k in 0 ..< 24:                                       # 6 s, answering each inquiry: nothing more
       discard app.pass(250)
       for m in app.midi_of():
         if m == INQUIRY: app.reply(0x47)
-        check m != UNLIT
+        check m != PAD_OFF
     discard app.pass()                                       # (the last reply)
-    check UNLIT notin app.midi_of() and app.pads_state == 2
+    check PAD_OFF notin app.midi_of() and app.pads_state == 2
     var lights = 0                                           # it stops answering (gone, or the host stopped passing it)
     for k in 0 ..< 48:                                       # 12 s: answered for 7 s more, then the refresh
       discard app.pass(250)
-      lights += app.midi_of().count(UNLIT)
+      lights += app.midi_of().count(PAD_OFF)
       if k == 20: check app.pads_state == 2
     check app.pads_state == 1 and lights in 2 .. 3
     app.reply(0x47)                                          # ...and back
     discard app.pass()
-    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
+    check app.midi_of().count(PAD_OFF) == 1 and app.pads_state == 2
 
   test "the controller's state: on the pedal's screen (its header) and in the stream":
     var app = pads_booted()
@@ -708,7 +708,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
     result = boot()
   const INQUIRY = @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
   let init = minilab_init()
-  let unlit = minilab_color(0, minilab_rgb(pack_look(0xFF2B2B, 10)))
+  let off_rgb = minilab_color(0, minilab_rgb(pack_look(0xFF2B2B, 10)))
   let rest = minilab_text("Lab", "")
   proc arturia(app: var IoApp) =
     app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x02, 0x00, 0x20, 0x6B, 0x02, 0x00,
@@ -725,7 +725,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
   test "power-on: its pads' colors, its init, then (its popup gone) the rig's name; Arturia's reply after none: again":
     var app = lab_booted()
     let first = app.drained()
-    check init in first and unlit in first
+    check init in first and off_rgb in first
     check rest notin first                                   # (held back: its "Bank A" popup)
     check app.pads_state == 1 and app.controllers_state == 1
     var asked = 0
@@ -740,7 +740,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
     app.arturia()
     discard app.pass()
     let again = app.midi_of()
-    check init in again and unlit in again
+    check init in again and off_rgb in again
     check app.pads_state == 2 and app.controllers_state == 1 + 2   # (1, and Arturia's bit)
     check rest in app.settled                                # its text again after the new init
     app.arturia()
@@ -864,7 +864,7 @@ suite "a MiniLab 3's controls the same as the pedal's, and a footswitch a pad's 
     for k in 0 ..< 3: discard app.pass()
     let out2 = app.midi_of()
     check @[0xB3'u8, 30, 0] in out2
-    check minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10))) in out2              # unlit, as the LED
+    check minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10))) in out2              # off, as the LED
 
   test "a pad the same as a footswitch that edits knobs: held, it opens them; the pedal's roles then":
     var app = same_booted()

@@ -143,12 +143,12 @@ async function scenario(engine) {
   core.sendMidi([0x90, 39, 100]); core.sendMidi(bend(-4)); await wait(200);
   check('closed: a note and a bend show nothing', anyMarker() === 0 && said.length === 0);
   core.sendMidi([0x80, 39, 0]);
-  const unlit = core.getLeds()[9];
+  const offLook = core.getLeds()[9];
 
   let m = await press(9);
   check('switch 10: the tuner opens, sending no MIDI; the pedal says TUNER (open)',
         m.length === 0 && said.join() === 'true', JSON.stringify({ m, said }));
-  check('...its light lit', core.getLeds()[9] !== unlit, JSON.stringify([unlit, core.getLeds()[9]]));
+  check('...its light lit', core.getLeds()[9] !== offLook, JSON.stringify([offLook, core.getLeds()[9]]));
   check('...idle: no needle yet', anyMarker() === 0);
   snap(`${engine}-idle`);
 
@@ -170,7 +170,7 @@ async function scenario(engine) {
 
   m = await press(9);
   check('switch 10 again: closed, the pedal says TUNER (closed)', said.join() === 'true,false', JSON.stringify(said));
-  check('...home again: no needle, its light unlit', anyMarker() === 0 && core.getLeds()[9] === unlit);
+  check('...home again: no needle, its light off', anyMarker() === 0 && core.getLeds()[9] === offLook);
   snap(`${engine}-closed`);
 
   // PITCH: closed, nothing (and never an answer); open, the reading, stray notes changing nothing.

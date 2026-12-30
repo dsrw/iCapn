@@ -126,7 +126,7 @@
       "page": "main",
       "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-      "light": {"when": {"on": "drive", "part": "on"}, "color": 3, "unlit": {"color": 2}},
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 3, "off": {"color": 2}},
       "edit_knobs": [{"gear": "drive", "part": "gain"}, {"gear": "drive", "part": "level"}]
     },
     {
@@ -135,7 +135,7 @@
       "page": "main",
       "label": "BST",
       "on": {"press": [{"op": "toggle", "gear": "boost", "part": "on"}]},
-      "light": {"when": {"on": "boost", "part": "on"}, "color": 2, "unlit": {"color": 1}}
+      "light": {"when": {"on": "boost", "part": "on"}, "color": 2, "off": {"color": 1}}
     },
     {
       "kind": "switch",
@@ -161,7 +161,7 @@
       "page": "main",
       "label": "VRB",
       "on": {"press": [{"op": "toggle", "gear": "reverb", "part": "on"}]},
-      "light": {"when": {"on": "reverb", "part": "on"}, "color": 8, "unlit": "off"},
+      "light": {"when": {"on": "reverb", "part": "on"}, "color": 8, "off": "off"},
       "edit_knobs": [{"gear": "reverb", "part": "mix"}]
     },
     {
@@ -170,7 +170,7 @@
       "page": "main",
       "label": "VRS",
       "on": {"press": [{"op": "apply", "group": "verse"}]},
-      "light": {"when": {"group": "verse"}, "color": 4, "unlit": "off"}
+      "light": {"when": {"group": "verse"}, "color": 4, "off": "off"}
     },
     {
       "kind": "switch",
@@ -178,7 +178,7 @@
       "page": "main",
       "label": "BRG",
       "on": {"press": [{"op": "apply", "group": "bridge"}]},
-      "light": {"when": {"group": "bridge"}, "color": 4, "unlit": "off"}
+      "light": {"when": {"group": "bridge"}, "color": 4, "off": "off"}
     },
     {
       "kind": "switch",
@@ -186,7 +186,7 @@
       "page": "main",
       "label": "SOLO",
       "on": {"press": [{"op": "apply", "group": "solo"}]},
-      "light": {"when": {"group": "solo"}, "color": 1, "unlit": "off"}
+      "light": {"when": {"group": "solo"}, "color": 1, "off": "off"}
     },
     {
       "kind": "switch",
@@ -243,7 +243,7 @@
       "page": "fx",
       "label": "VRB",
       "on": {"press": [{"op": "toggle", "gear": "reverb", "part": "on"}]},
-      "light": {"when": {"on": "reverb", "part": "on"}, "color": 8, "unlit": "off"},
+      "light": {"when": {"on": "reverb", "part": "on"}, "color": 8, "off": "off"},
       "edit_knobs": [{"gear": "reverb", "part": "mix"}]
     },
     {

@@ -23,7 +23,7 @@ const FACTORY_RIG_NAME* = "iCap'n"   ## its name (New rig's question says it)
 proc clovis_palette(): Palette =
   ## The user's REAL Clovis page-0 colors (from the MAX host-palette JSON):
   ## the orange/blue selector and each effect's color. Its effect-off
-  ## tell-tales were each effect's color, very faint: the rig's unlit
+  ## tell-tales were each effect's color, very faint: the rig's off
   ## brightness (1%) below.
   for hex in ["FF2000", "0030FF",               # 1  selector orange, 2 selector blue
               "C0C0C0",                         # 3  VERB (silver)
@@ -44,7 +44,7 @@ proc clovis_comet*(): Config =
   result.system.name = FACTORY_RIG_NAME
   result.system.boot_message = @[cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)]
   result.palette = clovis_palette()
-  result.system.unlit_level = 1        # the faint effect-off tell-tales
+  result.system.off_level = 1        # the faint effect-off tell-tales
   # label, cc, color (into clovis_palette above)
   const SPECS = [
     ("VERB", 1'u8, 3), ("TREM", 2'u8, 4), ("ECHO", 3'u8, 5),
@@ -60,8 +60,8 @@ proc clovis_comet*(): Config =
     result.switches[i].send_mode = SEND_TOGGLE
     result.switches[i].feedback_mode = FB_AUTO
     result.switches[i].color = color
-  result.switches[4].unlit_color = 2     # SEL: orange one way, blue the other
-  result.switches[4].unlit_level = FULL_LEVEL
+  result.switches[4].off_color = 2     # SEL: orange one way, blue the other
+  result.switches[4].off_level = FULL_LEVEL
 
 proc factory_rig*(): Config =
   ## The plain rig: switch n toggles CC 19 + n (20..29: undefined in MIDI, so free

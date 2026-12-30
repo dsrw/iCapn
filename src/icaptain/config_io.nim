@@ -107,9 +107,9 @@ proc normal(s: Switch, i: int): Switch =
     result.send_mode = s.send_mode
     result.to_page = (if s.send_mode == SEND_GO_PAGE: clamp(s.to_page, 0, MAX_PAGES - 1) else: 0)
     result.color = clamp(s.color, 0, PALETTE_MAX_INDEX)
-    result.lit_level = clamp(s.lit_level, 0, 100)
-    result.unlit_color = clamp(s.unlit_color, 0, PALETTE_MAX_INDEX)
-    result.unlit_level = clamp(s.unlit_level, -1, 100)
+    result.on_level = clamp(s.on_level, 0, 100)
+    result.off_color = clamp(s.off_color, 0, PALETTE_MAX_INDEX)
+    result.off_level = clamp(s.off_level, -1, 100)
     return
   if s.send_mode == SEND_PAD:
     result = d
@@ -130,9 +130,9 @@ proc normal(s: Switch, i: int): Switch =
   for m in result.on_messages.mitems: m = normal(m)
   for m in result.off_messages.mitems: m = normal(m)
   result.color = clamp(s.color, 0, PALETTE_MAX_INDEX)
-  result.lit_level = clamp(s.lit_level, 0, 100)
-  result.unlit_color = clamp(s.unlit_color, 0, PALETTE_MAX_INDEX)
-  result.unlit_level = clamp(s.unlit_level, -1, 100)
+  result.on_level = clamp(s.on_level, 0, 100)
+  result.off_color = clamp(s.off_color, 0, PALETTE_MAX_INDEX)
+  result.off_level = clamp(s.off_level, -1, 100)
 
 proc normal(e: Encoder): Encoder =
   if e.advanced:
@@ -164,7 +164,7 @@ proc normal(e: Expression, j: int): Expression =
 
 proc normal(s: SystemConfig): SystemConfig =
   result = s
-  result.unlit_level = clamp(s.unlit_level, 0, 100)
+  result.off_level = clamp(s.off_level, 0, 100)
   result.brightness = clamp(s.brightness, 0, 100)
   result.max_brightness = clamp(s.max_brightness, 0, 100)
   result.min_brightness = clamp(s.min_brightness, 0, 100)

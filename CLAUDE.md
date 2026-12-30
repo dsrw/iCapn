@@ -203,7 +203,7 @@ Two layers (see memory `icaptain-binding-layers`):
   human-facing docs.
 - **Palette:** colors only (hues at full brightness), numbered 1..126 as shown;
   0 is "none" and there's no black entry. Brightness is where a color is used:
-  a switch lit at 100%, unlit at the rig's unlit brightness (10% default)
+  a switch lit at 100%, off at the rig's off brightness (10% default)
   unless it says (`Shade`, `models/palette.nim`). (The UI prototype used a
   0-based array displaying `i+1`.)
 - **Dim colors:** low brightnesses are floored so they stay visibly colored

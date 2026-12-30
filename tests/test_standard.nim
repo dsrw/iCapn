@@ -93,16 +93,16 @@ suite "the pedal's own switches":
     app.down(0)
     check app.sent == @[program_change(2, 10)]
 
-  test "a toggle flips, lit while on; unlit, its color at the rig's unlit brightness":
+  test "a toggle flips, lit while on; off, its color at the rig's off brightness":
     var c = clovis_comet()
     c.switches[0].send_mode = SEND_TOGGLE
     c.switches[0].feedback_mode = FB_AUTO
     var app = pedal_of(c)
     app.tap(0)
-    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].lit_shade)
+    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].on_shade)
     app.tap(0)
     check not app.sw_on(0) and
-          app.look(0) == app.shade_look(shade(c.switches[0].color, c.system.unlit_level))
+          app.look(0) == app.shade_look(shade(c.switches[0].color, c.system.off_level))
 
   test "the gear's feedback: its on value on, its off value off, any other ignored":
     var c = clovis_comet()
@@ -112,7 +112,7 @@ suite "the pedal's own switches":
     app.heard(cc(1, 1, 42))
     check not app.sw_on(0)
     app.heard(cc(1, 1, 127))
-    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].lit_shade)
+    check app.sw_on(0) and app.look(0) == app.shade_look(c.switches[0].on_shade)
     app.heard(cc(1, 1, 42))
     check app.sw_on(0)
     app.heard(cc(1, 1, 0))

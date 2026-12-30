@@ -368,7 +368,7 @@ ordinary steps, which can then be seen and edited like any others.
   - around the switches, the Pedal, then which of its parts as for any gear;
   - the page tabs still change the page, to reach a page's switches.
   A two-state switch (one state lit, one not) is something to turn on and
-  off too: Turn on picks its lit state, Turn off its unlit one, Turn on and
+  off too: Turn on picks its lit state, Turn off its off one, Turn on and
   off is Next, and those steps show so (written as `pick` / `next` on its
   list). Choosing a state runs its steps. Choosing a group's gear, a switch
   with states adds its list to the group, the body the Pedal's other parts.
@@ -541,7 +541,7 @@ state" adds one. Each press goes to the next. Momentary is two states:
 pressed into the second, let go back to the first. Each state's color is
 the switch's light. Turning a toggle switch (its press turning gear on and
 off, its light following) into States gives Off and On turning the gear off
-and on, in its colors (lit: On, unlit: Off); the pedal still runs that one
+and on, in its colors (lit: On, off: Off); the pedal still runs that one
 by itself (UNIFIED-CONFIG.md). Back to Steps, the two become the toggle step
 and its light again; other states' second state's steps become the press's.
 - The expression jacks (as switches) and the encoder's push have Steps,
@@ -562,7 +562,7 @@ and its light again; other states' second state's steps become the press's.
   states (it's still the two states, pressed into the second, let go into
   the first). **Starts at** (without Back to… when let go) picks the state
   it's in at power-on, shown without running its steps: by default the one
-  state shown unlit, else the first; for two states turning a toggle, where
+  state shown off, else the first; for two states turning a toggle, where
   the toggle starts (its "On when the pedal starts"). The jacks and the
   push have Acts on gear and Remembers its own state too.
 - The pedal's panel lists **Switches with states** (the list, its states,

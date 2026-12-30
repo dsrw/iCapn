@@ -208,7 +208,7 @@ async function scenario(engine) {
   // DO (protocol 9; the editor's Play: a click on a group or on gear): as a
   // step would, its MIDI and its lights (switch 2 is lit in the chorus).
   const midiOf = (b) => { const m = []; for (let k = 0; k + 2 < b.length; k += 3) m.push(b.slice(k, k + 3).join(' ')); return m; };
-  await pedal.link.applyGroup('verse');                      // (switch 2 unlit)
+  await pedal.link.applyGroup('verse');                      // (switch 2 off)
   await wait(300);
   pedal.takeMidi();
   const led2 = pedal.getLeds()[1];

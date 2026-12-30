@@ -46,14 +46,14 @@
       "page": "main",
       "label": "REC",
       "on": {"press": [{"op": "trigger", "gear": "daw", "part": "rec"}]},
-      "light": {"while": "down", "color": 1, "unlit": "off"}
+      "light": {"while": "down", "color": 1, "off": "off"}
     },
     {
       "kind": "switch",
       "index": 3,
       "label": "FX",
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]},
-      "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "color": 5, "unlit": "off"}
+      "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "color": 5, "off": "off"}
     },
     {
       "kind": "switch",

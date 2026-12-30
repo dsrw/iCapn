@@ -797,9 +797,9 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       # The cell mirrors the switch's LED, not its on/off flag: a momentary
       # switch's LED follows the host echo.
       # The fill is the color as the screen shows a brightness (`screen_of`:
-      # an unlit color stays visibly colored); any fill darker than the cell
+      # an off color stays visibly colored); any fill darker than the cell
       # gray uses the gray, so the cell never vanishes into the black screen.
-      # A standard switch unlit labels itself in its lit color.
+      # A standard switch off labels itself in its lit color.
       var fill: Color
       var label: string
       var ink = Color()
@@ -812,8 +812,8 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
         let swc = eng.rec(i)
         let pal = eng.config.palette
         if swc.send_mode notin {SEND_PAD, SEND_DISABLED} and pal.valid_index(swc.color) and
-           eng.sw[i].rgb == pal.look(swc.unlit_shade(eng.config.system.unlit_level)):
-          ink = pal.screen_of(swc.lit_shade)
+           eng.sw[i].rgb == pal.look(swc.off_shade(eng.config.system.off_level)):
+          ink = pal.screen_of(swc.on_shade)
           lit_ink = not ink.dark_ink
       let gray = max(fill.r, max(fill.g, fill.b)) < max(HEADER_GRAY.r, max(HEADER_GRAY.g, HEADER_GRAY.b))
       v.cells[i].box.bg(if gray: HEADER_GRAY else: fill)

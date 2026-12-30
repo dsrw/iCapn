@@ -54,7 +54,7 @@ type
     AC_NAV_RIG, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_SYSTEM, AC_NAV_TUNER
     # the rig
     AC_NAV_CONTROLS, AC_NAV_LEARN, AC_NAV_PALETTE,
-    AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_UNLIT, AC_RIG_ENC_USE,
+    AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_OFF_LEVEL, AC_RIG_ENC_USE,
     AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD, AC_NAV_PAGES
     # pages (Rig > Pages, then one)
     AC_PAGE_OPEN, AC_PAGE_ADD, AC_PAGE_NAME, AC_PAGE_GO, AC_PAGE_UP, AC_PAGE_DOWN, AC_PAGE_DELETE
@@ -70,7 +70,7 @@ type
     # switch editor
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
-    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_LIT, AC_SW_UNLIT, AC_SW_UNLIT_COLOR,
+    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_ON_LEVEL, AC_SW_OFF_LEVEL, AC_SW_OFF_COLOR,
     AC_SW_SHARED, AC_SW_TO_PAGE, AC_SW_GROUP
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
@@ -340,11 +340,12 @@ proc enc_use_str*(u: EncoderUse): string =
 
 proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
 
-proc level_str*(level: int): string = (if level <= 0: "off" else: $level & "%")
+proc level_str*(level: int): string = $max(level, 0) & "%"
+  ## A brightness: 0% too (never "off": Off brightness reads "0%").
 
-proc unlit_str*(level, rig: int): string =
-  ## A switch's unlit brightness: the rig's, off, or its own.
-  if level < 0: "rig (" & level_str(rig) & ")" else: level_str(level)
+proc off_level_str*(level, rig: int): string =
+  ## A switch's off brightness: the rig's, 0%, or its own.
+  if level < 0: "rig's " & level_str(rig) else: level_str(level)
 proc send_str*(s: SendMode): string =
   case s
   of SEND_NEXT_PAGE: "next page"
@@ -392,16 +393,16 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
   if s.send_mode in QUIET_MODES:
     # A page or tuner switch sends nothing: which page, and its colors (Go to
-    # page: lit on its page, unlit elsewhere; the tuner's lit while it's up).
+    # page: lit on its page, off elsewhere; the tuner's lit while it's up).
     if s.send_mode == SEND_GO_PAGE:
       result.add value_item(AC_SW_TO_PAGE, "Page", cfg.page_str(s.to_page))
     result.add color_item(AC_SW_COLOR, "Color", s.color)
-    result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
+    result.add value_item(AC_SW_ON_LEVEL, "On brightness", level_str(s.on_level))
     if s.send_mode in {SEND_GO_PAGE, SEND_TUNER}:
-      result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
-      if s.unlit_level != 0:
-        result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",
-                              if s.unlit_color > 0: s.unlit_color else: s.color)
+      result.add value_item(AC_SW_OFF_LEVEL, "Off brightness", off_level_str(s.off_level, cfg.system.off_level))
+      if s.off_level != 0:
+        result.add color_item(AC_SW_OFF_COLOR, "Off color",
+                              if s.off_color > 0: s.off_color else: s.color)
     return
   if s.send_mode == SEND_PAD:
     # A pad (PADS.md): which pad (its note), and the channel it sends on. Its
@@ -428,11 +429,11 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_COLOR, "Color", s.color)
-    result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
-    result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
-    if s.unlit_level != 0:
-      result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",
-                            if s.unlit_color > 0: s.unlit_color else: s.color)
+    result.add value_item(AC_SW_ON_LEVEL, "On brightness", level_str(s.on_level))
+    result.add value_item(AC_SW_OFF_LEVEL, "Off brightness", off_level_str(s.off_level, cfg.system.off_level))
+    if s.off_level != 0:
+      result.add color_item(AC_SW_OFF_COLOR, "Off color",
+                            if s.off_color > 0: s.off_color else: s.color)
 
 proc cu_type_str(k: MidiKind): string =
   case k
@@ -579,7 +580,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add toggle_item(AC_RIG_SWITCHES, "Switches", s.switches)
     result.add value_item(AC_RIG_STATUS, "Status", status_str(s.status))
     result.add value_item(AC_RIG_LOG, "MIDI log", log_midi_str(s.log_midi))
-    result.add value_item(AC_RIG_UNLIT, "Unlit switches", level_str(s.unlit_level))
+    result.add value_item(AC_RIG_OFF_LEVEL, "Off brightness", level_str(s.off_level))
     result.add value_item(AC_RIG_ENC_USE, "Encoder", enc_use_str(s.encoder_use))
     result.add value_item(AC_RIG_BOOTMSG, "Boot message",
       (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),

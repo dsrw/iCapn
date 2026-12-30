@@ -360,7 +360,7 @@ Each event is a type byte and a fixed length:
 | 2 | the encoder turned | detents + 64, flags |
 | 3 | the encoder's push | flags |
 | 4 | a jack | index, position 0..127 (as read, before calibration) |
-| 5 | an LED | index, color 0xRRGGBB `num4`: the switch's color at its own lit or unlit level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
+| 5 | an LED | index, color 0xRRGGBB `num4`: the switch's color at its own lit or off level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
 | 6 | MIDI | route (bit 3 sent, else heard; bits 0..2 USB, radio, DIN: on a pedal whose DIN jacks are the radio's UART, the STD10, what's heard there is both), status & 0x7F, data1, data2 (0 if none) |
 | 7 | the page | `num2` (0x3FFF none) |
 | 8 | the config changed on the pedal | flags (bit 0 the rig, bit 1 its own settings), the rig's fingerprint `num5` |

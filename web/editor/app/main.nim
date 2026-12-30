@@ -2279,11 +2279,11 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(sw_slot(i), page_of(sw_slot(i)))
   let shared = doc.shared(sw_slot(i))
   var color = led_hex(leds[i - 1])                       # the simulator's LED, as it looks
-  if color == "" and c != nil and c{"light"} != nil and c["light"]{"pad"} == nil:   # unlit (an always-lit one: lit; a pad's: dark)
+  if color == "" and c != nil and c{"light"} != nil and c["light"]{"pad"} == nil:   # off (an always-lit one: lit; a pad's: dark)
     let k = light_colors(c)
     if doc.light_mode(c) == "always": color = doc.shade_hex(k.color, k.level)
     else:
-      let (uc, ul) = doc.unlit_shade(k)
+      let (uc, ul) = doc.off_shade(k)
       color = doc.shade_hex(uc, ul)
   let same = doc.same_of(sw_slot(i), page_of(sw_slot(i)))
   let short = if label_text(c) == "" and same.kind != "": slot_short(same) else: label_text(c)
@@ -5011,14 +5011,14 @@ proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNo
     num_in(value, aria, commit_to, lo, 100)
     text "%"
 
-const UNLIT_CHOICES = ["rig", "off", "level", "other"]
+const OFF_CHOICES = ["rig", "off", "level", "other"]
 
-proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true, lit = true,
-                 unlit_label = "Unlit"): VNode =
-  ## A light's color, how bright it is lit (without `lit`, neither), and (with `unlit`)
-  ## unlit: dim (at the rig's brightness, or its own), off, or another color.
-  let rig = doc.rig_unlit
-  let (uc, ul) = doc.unlit_shade(k)
+proc look_editor(k: Look, what: string, commit: proc (k: Look), with_off = true, lit = true,
+                 off_label = "Off brightness"): VNode =
+  ## A light's color, how bright it is on (without `lit`, neither), and (with `with_off`)
+  ## off: the rig's off brightness, 0%, its own, or another color.
+  let rig = doc.rig_off_level
+  let (uc, ul) = doc.off_shade(k)
   build_html(tdiv(class = "light")):
     if lit:
       span: text "Color"
@@ -5026,38 +5026,38 @@ proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true, li
         var x = k
         x.color = n
         commit(x))
-      span: text "Brightness"
+      span: text "On brightness"
       tdiv(class = "lit-when"):
-        percent_in(k.level, what & " lit brightness", proc (v: int) =
+        percent_in(k.level, what & " on brightness", proc (v: int) =
           var x = k
           x.level = v
           commit(x))
-    if unlit:
-      span: text unlit_label
+    if with_off:
+      span: text off_label
       tdiv(class = "lit-when"):
-        let sw = build_html(italic(class = "pswatch", title = "Unlit"))
+        let sw = build_html(italic(class = "pswatch", title = "Off"))
         discard sw.styled("background:" & doc.shade_hex(uc, ul) &
                           (if ul < FULL_LEVEL and ul > 0: ";--full:" & doc.shade_hex(uc, FULL_LEVEL) else: ""))
         sw
-        choice(UNLIT_CHOICES[ord(k.unlit)],
-               @[("rig", "Dim (" & $rig & "%, the rig's)"), ("off", "Off"), ("level", "Dim to…"),
-                 ("other", "Another color")], what & " unlit", proc (v: string) =
+        choice(OFF_CHOICES[ord(k.off_look)],
+               @[("rig", "The rig's (" & $rig & "%)"), ("off", "0%"), ("level", "Set…"),
+                 ("other", "Another color")], what & " off brightness", proc (v: string) =
           var x = k
-          x.unlit = Unlit(UNLIT_CHOICES.find(v))
-          if x.unlit == UL_LEVEL: x.unlit_level = (if k.unlit_level >= 0: k.unlit_level else: rig)
-          if x.unlit == UL_OTHER and x.unlit_color <= 0:
-            x.unlit_color = if k.color == 1: min(2, doc.colors) else: 1
+          x.off_look = OffLook(OFF_CHOICES.find(v))
+          if x.off_look == OL_LEVEL: x.off_level = (if k.off_level >= 0: k.off_level else: rig)
+          if x.off_look == OL_OTHER and x.off_color <= 0:
+            x.off_color = if k.color == 1: min(2, doc.colors) else: 1
           commit(x))
-        if k.unlit in {UL_LEVEL, UL_OTHER}:
-          percent_in(ul, what & " unlit brightness", proc (v: int) =
+        if k.off_look in {OL_LEVEL, OL_OTHER}:
+          percent_in(ul, what & " off brightness, set", proc (v: int) =
             var x = k
-            x.unlit_level = v
+            x.off_level = v
             commit(x), lo = 0)
-      if k.unlit == UL_OTHER:
+      if k.off_look == OL_OTHER:
         span()
-        swatches(k.unlit_color, ul, "Unlit color ", proc (n: int) =
+        swatches(k.off_color, ul, "Off color ", proc (n: int) =
           var x = k
-          x.unlit_color = n
+          x.off_color = n
           commit(x))
 
 # --- a light depending on an option -----------------------------------------------------
@@ -5094,10 +5094,10 @@ proc by_row(s: Slot, tag: string, o: JsonNode, e: JsonNode): VNode =
           no_memory = true)
     if kind notin ["dark", "pad"]:
       look_editor(look_of(e), "Its light on " & name, proc (k: Look) =
-        edit_ctl(s, proc (d, c: JsonNode) = d.set_by_look(c, oid, k)), unlit = kind == "cond")
+        edit_ctl(s, proc (d, c: JsonNode) = d.set_by_look(c, oid, k)), with_off = kind == "cond")
 
 proc light_if_editor(s: Slot, tag: string, c: JsonNode): VNode =
-  ## If… (a condition, its color), each Else if (its condition, its color), Otherwise (unlit).
+  ## If… (a condition, its color), each Else if (its condition, its color), Otherwise (off).
   let l = c["light"]
   let k = look_of(l)
   build_html(tdiv(class = "iflight")):
@@ -5107,7 +5107,7 @@ proc light_if_editor(s: Slot, tag: string, c: JsonNode): VNode =
         cond_editor("light:" & tag, l["when"], "Its light", proc (f: proc (d, x: JsonNode): JsonNode) =
           edit_ctl(s, proc (d, c: JsonNode) = c["light"]["when"] = f(d, c["light"]{"when"})))
       look_editor(k, "Its light", proc (k: Look) =
-        edit_ctl(s, proc (d, c: JsonNode) = c["light"].put_look(k)), unlit = false)
+        edit_ctl(s, proc (d, c: JsonNode) = c["light"].put_look(k)), with_off = false)
     for n, e in c.light_elifs:
       tdiv(class = "branch"):
         tdiv(class = "bname"): text "Else if"
@@ -5123,10 +5123,10 @@ proc light_if_editor(s: Slot, tag: string, c: JsonNode): VNode =
               picking = nil
               edit_ctl(s, proc (d, c: JsonNode) = c.remove_light_elif(n))
         look_editor(look_of(e), "Its light, Else if " & $(n + 1), proc (k: Look) =
-          edit_ctl(s, proc (d, c: JsonNode) = c.set_elif_look(n, k)), unlit = false)
+          edit_ctl(s, proc (d, c: JsonNode) = c.set_elif_look(n, k)), with_off = false)
     tdiv: button_to("+ Else if", proc () = edit_ctl(s, proc (d, c: JsonNode) = d.add_light_elif(c)), "btn small")
     look_editor(k, "Its light", proc (k: Look) =
-      edit_ctl(s, proc (d, c: JsonNode) = c["light"].put_look(k)), lit = false, unlit_label = "Otherwise")
+      edit_ctl(s, proc (d, c: JsonNode) = c["light"].put_look(k)), lit = false, off_label = "Otherwise")
 
 proc by_light_editor(s: Slot, tag: string, c: JsonNode): VNode =
   ## Which list the light depends on (gear's, or the Pedal's), and each of its options' light.
@@ -5486,7 +5486,7 @@ proc state_row(s: Slot, k: int, momentary, colors: bool): VNode =
           upd(proc (x: JsonNode) = x.set_state_look(n, x{"level"}.get_int(FULL_LEVEL), x{"dim"}.get_bool(false))))
         tdiv(class = "lit-when"):
           let how = if sc == 0: "off" elif x{"dim"}.get_bool(false): "dim" elif x{"level"} != nil: "level" else: "full"
-          choice(how, @[("full", "Bright"), ("dim", "Dim (" & $doc.rig_unlit & "%, the rig's)"), ("level", "At…"), ("off", "Dark")],
+          choice(how, @[("full", "Full"), ("dim", "The rig's (" & $doc.rig_off_level & "%)"), ("level", "Set…"), ("off", "0%")],
                  "How bright", proc (v: string) =
             upd(proc (x: JsonNode) =
               let col = if x{"color"}.get_int(0) > 0: x["color"].get_int else: DEFAULT_LIT
@@ -5802,8 +5802,8 @@ proc switch_panel(i: int): VNode =
       elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
       if c != nil and c{"light"} != nil:
         tdiv(class = "field lit-when"):
-          text "Lit"
-          choice(lmode, light_modes(c, lmode), "Lit", proc (v: string) =
+          text "Lights when"
+          choice(lmode, light_modes(c, lmode), "Lights when", proc (v: string) =
             picking = nil
             if v == "cond": (if if_key notin if_lights: if_lights.add if_key)
             else: if_lights.keep_it_if(it != if_key)
@@ -5822,7 +5822,7 @@ proc switch_panel(i: int): VNode =
       elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colors: nothing to pick)
       else:
         look_editor(if c != nil: light_colors(c) else: look_of(nil), "Its light", proc (k: Look) =
-          edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), unlit = lmode != "always")
+          edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), with_off = lmode != "always")
       if c != nil and c{"light"} != nil and not stated:
         tdiv: button_to("No light", proc () =
           edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
@@ -5934,8 +5934,8 @@ proc pad_panel(key: string): VNode =
       elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
       if c != nil and c{"light"} != nil:
         tdiv(class = "field lit-when"):
-          text "Lit"
-          choice(lmode, light_modes(c, lmode).filter_it(it[0] != "pad"), "Lit", proc (v: string) =
+          text "Lights when"
+          choice(lmode, light_modes(c, lmode).filter_it(it[0] != "pad"), "Lights when", proc (v: string) =
             picking = nil
             if v == "cond": (if tag notin if_lights: if_lights.add tag)
             else: if_lights.keep_it_if(it != tag)
@@ -5945,16 +5945,16 @@ proc pad_panel(key: string): VNode =
       elif lmode == "by": by_light_editor(s, tag, c)
       else:
         look_editor(if c != nil: light_colors(c) else: look_of(nil), "Its light", proc (k: Look) =
-          edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), unlit = lmode != "always")
+          edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), with_off = lmode != "always")
       if c != nil and c{"light"} != nil and not stated:
         tdiv: button_to("No light", proc () =
           edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
       if g.dialect == "minilab3":
-        hint("Sent as the MiniLab 3's color message (SysEx, over USB): the color itself, lit at full brightness, " &
-             "unlit at the rig's unlit brightness; blinking shows solid. It goes with the rig's state, whenever it " &
+        hint("Sent as the MiniLab 3's color message (SysEx, over USB): the color itself, on at full brightness, " &
+             "off at the rig's off brightness; blinking shows solid. It goes with the rig's state, whenever it " &
              "changes, and again when the MiniLab answers after it didn't.")
       else:
-        hint("Sent as Akai's color message: the nearest of its colors; lit at full brightness, unlit at its dimmest, " &
+        hint("Sent as Akai's color message: the nearest of its colors; on at full brightness, off at its dimmest, " &
              "blinking as it blinks. It goes with the rig's state, whenever it changes, and again when the pad's " &
              "controller turns up.")
     if c != nil:
@@ -7326,9 +7326,9 @@ proc settings_panel(): VNode =
     tdiv: button_to("Open rig steps →", proc () = select("rig", "0"), "btn")
     h4: text "Lights"
     label(class = "field"):
-      text "Unlit brightness"
-      percent_in(doc.rig_unlit, "Unlit brightness", proc (v: int) =
-        edit(proc (d: JsonNode) = d.set_rig_unlit(v)), lo = 0)
+      text "Off brightness"
+      percent_in(doc.rig_off_level, "Off brightness", proc (v: int) =
+        edit(proc (d: JsonNode) = d.set_rig_off_level(v)), lo = 0)
     hint("How bright a switch's color is when it's off, unless the switch says.")
     h4: text "Palette"
     hint("The colors the lights use, by number. Each light sets how bright.")

@@ -169,7 +169,7 @@ fingerprint.
 |---|---|---|
 | palette | rig | lights are palette numbers; pedals don't share palettes |
 | the home screen: switches, status, log MIDI (both/out/in/none) | rig | the home screen's layout; editing them on the pedal is a rig edit |
-| unlit brightness | rig | how bright the rig's lights are when off, unless a switch says |
+| off brightness | rig | how bright the rig's lights are when off, unless a switch says |
 | encoder use | rig | what the encoder does on the home screen; editing it on the pedal is a rig edit |
 | name | rig | the pedal shows the rig's name; the pedal itself is known by its unique ID |
 | brightness (and min/max) | pedal | the room you're in, not the rig |

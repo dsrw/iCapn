@@ -90,7 +90,7 @@ proc system_to_json*(s: SystemConfig): string =
   let o = jobj()
   o["name"] = jstr(s.name)
   o["switches"] = jbool(s.switches)
-  o["unlit_level"] = jint(s.unlit_level)
+  o["off_level"] = jint(s.off_level)
   o["status"] = jstr(status_key(s.status))
   o["show_battery"] = jbool(s.show_battery)
   o["log_midi"] = jstr(log_midi_key(s.log_midi))
@@ -120,7 +120,7 @@ proc load_system*(text: open_array[char]): SystemConfig =
   let o = parsed.value
   result.name = o.get_str("name", result.name)
   result.switches = o.get_bool("switches", result.switches)
-  result.unlit_level = o.get_int("unlit_level", result.unlit_level).clamp(0, 100)
+  result.off_level = o.get_int("off_level", result.off_level).clamp(0, 100)
   let st = o.get_str("status", "")
   for k in StatusShow:
     if st == status_key(k): result.status = k
@@ -185,9 +185,9 @@ proc switch_to_j(s: Switch): JVal =
   if s.send_mode in QUIET_MODES:
     if s.send_mode == SEND_GO_PAGE: result["page"] = jint(s.to_page)
     result["color"] = jint(s.color)
-    if s.lit_level != FULL_LEVEL: result["lit_level"] = jint(s.lit_level)
-    if s.unlit_color != 0: result["unlit_color"] = jint(s.unlit_color)
-    if s.unlit_level >= 0: result["unlit_level"] = jint(s.unlit_level)
+    if s.on_level != FULL_LEVEL: result["on_level"] = jint(s.on_level)
+    if s.off_color != 0: result["off_color"] = jint(s.off_color)
+    if s.off_level >= 0: result["off_level"] = jint(s.off_level)
     return
   result["channel"] = chan_to_j(s.channel)
   if s.send_mode == SEND_PAD:
@@ -209,9 +209,9 @@ proc switch_to_j(s: Switch): JVal =
       result["off_messages"] = off
     result["feedback_mode"] = jstr(($s.feedback_mode)[3 .. ^1].to_lower_ascii)
     result["color"] = jint(s.color)
-    if s.lit_level != FULL_LEVEL: result["lit_level"] = jint(s.lit_level)
-    if s.unlit_color != 0: result["unlit_color"] = jint(s.unlit_color)
-    if s.unlit_level >= 0: result["unlit_level"] = jint(s.unlit_level)
+    if s.on_level != FULL_LEVEL: result["on_level"] = jint(s.on_level)
+    if s.off_color != 0: result["off_color"] = jint(s.off_color)
+    if s.off_level >= 0: result["off_level"] = jint(s.off_level)
     if s.group > 0 and s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}: result["group"] = jint(s.group)
 
 proc parse_send_mode(s: string): SendMode =
@@ -236,9 +236,9 @@ proc switch_from_j(v: JVal, idx: int): Switch =
   if result.send_mode in QUIET_MODES:
     result.to_page = v.get_int("page", 0).clamp(0, MAX_PAGES - 1)
     result.color = v.get_int("color", 0).clamp(0, PALETTE_MAX_INDEX)
-    result.lit_level = v.get_int("lit_level", FULL_LEVEL).clamp(0, 100)
-    result.unlit_color = v.get_int("unlit_color", 0).clamp(0, PALETTE_MAX_INDEX)
-    result.unlit_level = v.get_int("unlit_level", -1).clamp(-1, 100)
+    result.on_level = v.get_int("on_level", FULL_LEVEL).clamp(0, 100)
+    result.off_color = v.get_int("off_color", 0).clamp(0, PALETTE_MAX_INDEX)
+    result.off_level = v.get_int("off_level", -1).clamp(-1, 100)
     return
   result.channel = chan_from_j(v.get("channel"))
   if result.send_mode == SEND_PAD:
@@ -259,9 +259,9 @@ proc switch_from_j(v: JVal, idx: int): Switch =
       for m in off.items: result.off_messages.add midi_from_j(m)
     result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "midi"))
     result.color = v.get_int("color", result.color).clamp(0, PALETTE_MAX_INDEX)
-    result.lit_level = v.get_int("lit_level", FULL_LEVEL).clamp(0, 100)
-    result.unlit_color = v.get_int("unlit_color", 0).clamp(0, PALETTE_MAX_INDEX)
-    result.unlit_level = v.get_int("unlit_level", -1).clamp(-1, 100)
+    result.on_level = v.get_int("on_level", FULL_LEVEL).clamp(0, 100)
+    result.off_color = v.get_int("off_color", 0).clamp(0, PALETTE_MAX_INDEX)
+    result.off_level = v.get_int("off_level", -1).clamp(-1, 100)
     if result.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}:
       result.group = v.get_int("group", 0).clamp(0, MAX_SWITCH_GROUPS)
 

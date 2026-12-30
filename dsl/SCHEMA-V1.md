@@ -62,7 +62,7 @@ it now. (Before 2026-12-18 unknown keys were ignored.)
   "on_midi":  [ /* what the pedal does when it hears MIDI (§6a) */ ],
   "timers":   [ /* named timers with their own steps (§6a) */ ],
   "hold_ms":  1000, /* the rig's one hold time: "held" without a time of its own, `hold`, editing knobs (§5) */
-  "display":  { "switches": true, "status": "always", "log_midi": "both", "unlit": 10 }, /* screen, lights */
+  "display":  { "switches": true, "status": "always", "log_midi": "both", "off_level": 10 }, /* screen, lights */
   "palette":  [ "FF2B2B", ... ],  /* color n is entry n; none: the default */
   "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
 }
@@ -77,9 +77,9 @@ rig brings its screen with it:
   about 1.5 s, a page change for about 2 s;
 - `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,
   `"in"` or `"none"`, the pedal's own four);
-- `unlit`: how bright a switch's color is unlit, 0..100 percent (10 when
+- `off_level`: how bright a switch's color is when it's off, 0..100 percent (10 when
   left out), unless its light says otherwise (the pedal's Rig
-  "Unlit switches").
+  "Off brightness").
 
 An upload writes them to `system.json` and `merge` reads them back.
 
@@ -413,7 +413,7 @@ has the names (the pedal says "Reverb on").
   `sw5_<page>`), named by its label, else "Switch 5". Each state is an
   option: `{"id": "ts", "name": "TS", "color": 4, "level": 40, "dim": true,
   "do": [steps], "group": "solo"}`: its color while it's the current one
-  (`level`%, or `dim`, the rig's unlit brightness; no color: dark), its When
+  (`level`%, or `dim`, the rig's off brightness; no color: dark), its When
   chosen steps, and a group it names. The switch's press steps through them
   as any list's: `{"op": "next", "gear": "pedal", "part": "sw5"}` (round to
   the first); momentary, `press` picks the second and `release` the first.
@@ -421,7 +421,7 @@ has the names (the pedal says "Reverb on").
   light, a group, another switch's steps), and a state's steps run however
   it's chosen. **`start`** (on the control, a state's id; 2026-12-17) is
   where it starts at power-on, shown in its color without running its
-  steps; left out: the one state shown unlit (dark, `dim`, or below full
+  steps; left out: the one state shown off (dark, `dim`, or below full
   brightness), else the first; two states that turn a toggle off and on
   (in either order) start where the toggle starts: in the state that turns
   it on if it starts on, else the other, whichever is dimmer. (A cycle through groups, converted to
@@ -467,12 +467,12 @@ has the names (the pedal says "Reverb on").
   held timers are that much shorter); held steps can't come before the
   press, so a time under 0.3 s on such a switch comes with it.
 - **`light`** (switches): the editor's form of a reactive color.
-  - `{"when": expr, "color": n, "level": l, "unlit": u}`: lit while `expr` is
-    true, in palette color `n` at `l`% (100 when left out). Unlit, `u` is
+  - `{"when": expr, "color": n, "level": l, "off": u}`: lit while `expr` is
+    true, in palette color `n` at `l`% (100 when left out). Off, `u` is
     `"off"` (dark), or `{"color": m, "level": k}` (either left out: the
-    lit color, the rig's `display.unlit`); without `unlit`, the same color
-    at the rig's unlit brightness. `"elif": [{"when": expr, "color": n, "level": l}, ...]`:
-    else, the first of these whose `expr` is true, in its color; unlit only when none is
+    lit color, the rig's `display.off_level`); without `off`, the same color
+    at the rig's off brightness. `"elif": [{"when": expr, "color": n, "level": l}, ...]`:
+    else, the first of these whose `expr` is true, in its color; off only when none is
     (the editor's If… / Else if / Otherwise).
   - `{"while": "down", "color": n, ...}`: the same, lit while pressed.
   - `{"by": {"option": "looper", "part": "mode"}, "colors": {"recording": s, ...}, "labels": {...}, "else": s}`:
@@ -483,7 +483,7 @@ has the names (the pedal says "Reverb on").
   - `s`: always that color.
   - `{"pad": g, "part": p}`: the color the computer last gave pad `p`
     (pulsing or blinking as it said; dark till then), at the pedal's
-    brightness, not the rig's unlit one (PADS.md). A `by` light's option can
+    brightness, not the rig's off one (PADS.md). A `by` light's option can
     be one too.
 
   A color `s` on its own is a palette number (at full brightness),
@@ -563,7 +563,7 @@ computer), and the pedal plays it as it plays a footswitch, and lights it.
 - That pad can't be pressed (`press`), read (`{"pad": ...}`) or given `do`:
   the pedal lights it, the computer doesn't.
 - A MiniLab 3's (`"controller": "minilab3"`): lit in RGB, the color itself,
-  lit at 100% and unlit at the rig's unlit brightness (blinking shows solid).
+  lit at 100% and off at the rig's off brightness (blinking shows solid).
 
 ### Knobs and faders you turn
 
@@ -642,13 +642,13 @@ otherwise:
 
 | control | standard when |
 |---|---|
-| switch, toggle | two `states` turning a gear's toggle that starts off off and on, in that order (nothing else in them; written On then Off they're the program's, since a record has no order and reads back Off, On), `press` the `next` of them, no `light` (the states' colors: the second's lit, the first's unlit; none: then the gear can't `follow`), nothing else naming the states, and the label a plain string (or none). Also the older form: `press` one `toggle` of it with a light following it |
+| switch, toggle | two `states` turning a gear's toggle that starts off off and on, in that order (nothing else in them; written On then Off they're the program's, since a record has no order and reads back Off, On), `press` the `next` of them, no `light` (the states' colors: the second's lit, the first's off; none: then the gear can't `follow`), nothing else naming the states, and the label a plain string (or none). Also the older form: `press` one `toggle` of it with a light following it |
 | switch, momentary | those two states, `press` picking the second and `release` the first (or the older form: `press` turning the toggle on, `release` off) |
 | switch, disabled | no handlers and no light |
 | expression | `change` moves one knob with the position (over any `range`), or a switch (two states, no colors, as a switch's) toggling or holding a toggle that is a CC sending 127 / 0 and nothing else |
 | encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob (absolute or relative); its push does nothing, or toggles or holds gear as an expression pedal's switch does |
 | switch, next / previous page | `press` only `next` / `prev` on `pedal.page`; `light` none, a palette number, or `{color, level}` (one color always) |
-| switch, go to page | `press` only `pick` of a page on `pedal.page`; `light` as above, or `{"when": {"eq": [{"option": "pedal", "part": "page"}, that page]}, color, level, unlit}` (lit on its page) |
+| switch, go to page | `press` only `pick` of a page on `pedal.page`; `light` as above, or `{"when": {"eq": [{"option": "pedal", "part": "page"}, that page]}, color, level, off}` (lit on its page) |
 | a switch on a page of its own | its control on each page that has one is standard (a page without one: disabled there); else the switch is advanced on every page |
 | a switch turning a toggle of a group with `exclusive` | standard as a toggle or momentary above when the group is the pedal's own (§3: numbered, only toggles, every one turned by a standard switch): its record's `group`; else advanced, the group lowered into the program |
 | an encoder or expression pedal on a page, on the Pedal, a pad, anything else | advanced |
@@ -666,8 +666,8 @@ What the pedal's menus set, in the document's terms:
 | feedback auto | the switch's states with colors |
 | feedback MIDI | that, and the gear `follows` |
 | feedback off | states with no colors |
-| a switch's color, lit and unlit | the second state's `color` and `level`; the first's (`dim`: the rig's; none: off) |
-| Rig's "Unlit switches" | `display.unlit` |
+| a switch's color, lit and off | the second state's `color` and `level`; the first's (`dim`: the rig's; none: off) |
+| Rig's "Off brightness" | `display.off_level` |
 | the push's or an expression switch's feedback | its gear `follows` (MIDI) or not (off) |
 | the encoder's feedback | its knob's gear `follows` |
 | the push (an expression switch) momentary / toggle | two states, `press` picking the second and `release` the first / `press` stepping through them |
@@ -896,7 +896,7 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
 - palette numbers become the rig's palette colors (the default's without
   one), at their brightness: `"RRGGBB"` at full, `"RRGGBB/NN"` at NN% (the
   program's color is `0xRRGGBB | (100 - NN) << 24`, `palette.pack_look`);
-  an unlit with no level takes the rig's `display.unlit`.
+  an off with no level takes the rig's `display.off_level`.
 
 `split` (rules/document) stores the document minus its standard controls as
 the source and compiles the lowered result, stamped with the source's hash.
@@ -945,7 +945,7 @@ can be lit while one condition holds.
 Approved 2026-12-14: colors are palette indices (the document stores what the
 pedal stores; `fm_eval` still reads color families, from the lowered
 colors at their brightness). Approved 2026-12-15: the palette is hues only,
-and a light says how bright (lit 100%, unlit the rig's 10% unless it says); `turns_on` for one-at-a-time effects; one gear per device and
+and a light says how bright (lit 100%, off the rig's 10% unless it says); `turns_on` for one-at-a-time effects; one gear per device and
 channel for raw CCs (`midi<n>`, "MIDI ch n", in `expand()`); a group
 `cycle`'s place is kept per control; nothing is sent at power-on unless
 `start` says so. (Since 2026-12-17 `turns_on` and `cycle` are gone: an

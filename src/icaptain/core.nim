@@ -24,7 +24,7 @@ const
   # --- Palette limits (SPEC §7) --------------------------------------------
   PALETTE_MIN_INDEX* = 1   ## palette numbers are 1..126 (0: none)
   PALETTE_MAX_INDEX* = 126 ## hard cap: 126 entries
-  CC_OFF_SENTINEL* = 0     ## incoming CC value 0  -> the switch unlit
+  CC_OFF_SENTINEL* = 0     ## incoming CC value 0  -> the switch off
   CC_ON_SENTINEL* = 127    ## incoming CC value 127 -> the switch lit
   OFF_COMPONENT_FLOOR* = 0x04 ## off colors need a component >= this to be visible
 

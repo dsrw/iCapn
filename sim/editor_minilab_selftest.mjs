@@ -149,7 +149,7 @@ async function scenario(engine, base) {
     check('knob 1 moves the Muff\'s Level, at the pedal\'s value (64); knob 2, dashed (moves nothing)',
           await until(`/Muff Level 64/.test(__t.dtext('k1')) && __t.dial('k2').classList.contains('unset')`, 10000),
           await ev(`__t.dtext('k1')`));
-    check('Pad 2 lit as the pedal lights it: RGB, unlit red (10%: 13, 2, 2, drawn as an LED looks)', await until(`/rgb\\(93, 42, 42\\)/.test(__t.light('p2'))`, 10000),
+    check('Pad 2 lit as the pedal lights it: RGB, off red (10%: 13, 2, 2, drawn as an LED looks)', await until(`/rgb\\(93, 42, 42\\)/.test(__t.light('p2'))`, 10000),
           await ev(`__t.light('p2')`));
     const said = `document.querySelector('#left .labscr')?.dataset.said ?? ''`;
     check('the MiniLab\'s screen: the rig\'s name, once its init\'s popup is gone (the pedal holds back till then)',
