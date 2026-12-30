@@ -58,11 +58,16 @@ async function browser() {
 const H = `window.__t = {
   doc() { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)); },
   sws: () => document.querySelectorAll('#left .sws .sw').length,
-  cols: () => getComputedStyle(document.querySelector('#left .sws')).getPropertyValue('--cols').trim(),
-  order: () => [...document.querySelectorAll('#left .sws > *')].map((x) => x.dataset.id ?? '-').join(),
+  cols: () => document.querySelector('#left .sws.hw') ? 'hw' : getComputedStyle(document.querySelector('#left .sws')).getPropertyValue('--cols').trim(),
+  order: () => [...document.querySelectorAll('#left .sws > *')].map((x) => x.dataset.id ?? (x.matches('.scr') ? 'S' : '-')).join(),
   jacks: () => document.querySelectorAll('#left .exps > *').length,
   enc: () => !!document.querySelector('#left .encctl'),
-  screen: () => !document.querySelector('.sim .noscreen'),
+  screen: () => !!document.querySelector('#left .pedal .scr canvas#screen'),
+  lit: (sel) => { const c = document.querySelector(sel); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, 240, 240).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i - 1] || d[i - 2] || d[i - 3]) return true; return false; },
+  // the Pedal's panel (a click on the drawing's body): its screen at the top, drawn
+  panel() { document.querySelector('#left .pedal').click(); return 1; },
+  big: () => document.querySelector('.right .title')?.textContent === 'The pedal' && __t.lit('#screenbig') && !!document.querySelector('.sim.bigscreen .enc [data-hold]'),
   head: () => document.querySelector('#left .pedalhead h6')?.textContent ?? '',
   board: () => __sims.at(-1)?.board?.name ?? '',
 }; 1`;
@@ -87,9 +92,10 @@ async function scenario(base) {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=host` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await drawnFor(null);
-    check('a rig that names no device: an STD10 (10 switches in rows of five, 2 jacks, the encoder, the screen; "Pedal")',
-          await until(`__t.sws() === 10 && __t.cols() === '5' && __t.jacks() === 2 && __t.enc() && __t.screen() && __t.head() === 'Pedal'`, 10000),
-          JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
+    check('a rig that names no device: an STD10 (10 switches in rows of five, its screen and encoder among them as on it, 2 jacks; "Pedal")',
+          await until(`__t.sws() === 10 && __t.cols() === 'hw' && __t.order() === '1,2,3,4,5,6,7,8,9,10,S,0' && __t.jacks() === 2 && __t.enc() &&
+                       !!document.querySelector('#left .sws.hw .encctl') && __t.screen() && __t.lit('#screen') && __t.head() === 'Pedal'`, 10000),
+          JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.order(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
     check('...the simulator as an STD10', await until(`/STD10/.test(__t.board())`, 10000), await ev(`__t.board()`));
     await drawnFor({ key: 's3_supermini' });
     check('the SuperMini: six switches in rows of three, no jacks, encoder or screen, its name heading it',
@@ -98,11 +104,22 @@ async function scenario(base) {
           JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.order(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
     check('...the simulator as the SuperMini', await until(`/SuperMini/.test(__t.board())`, 10000),
           await ev(`JSON.stringify([__sims.length, __t.board(), document.querySelector('.simnote')?.textContent, document.querySelector('.pedalscreen')?.textContent])`));
+    check('...its places not known: drawn as before (no screen among the switches, the drawing no wider)',
+          await ev(`!document.querySelector('#left .pedal.hw, #left .sws.hw, #left .scr') && getComputedStyle(document.querySelector('#left .pedal')).maxWidth === '480px'`));
+    await ev(`__t.panel()`);
+    check('...no screen of its own: the Pedal\'s panel shows the simulator\'s all the same, saying so',
+          await until(`__t.big() && /has no screen/.test(document.querySelector('.sim.bigscreen .hint')?.textContent)`, 5000),
+          await ev(`document.querySelector('.rbody')?.textContent.slice(0, 200)`));
     await drawnFor({ name: 'My board', switches: 5, rows: [[0, 1], [2, 3, 4]], leds: 1, expression: 1, encoder: true, label_chars: 0 });
     check('a board described in full: its rows (2, then 3: a gap), a jack, the encoder, no screen',
           await until(`__t.sws() === 5 && __t.cols() === '3' && __t.order() === '1,2,-,3,4,5' && __t.jacks() === 1 && __t.enc() && !__t.screen() &&
                        __t.head() === 'My board'`, 10000),
           JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.order(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
+    await drawnFor({ name: 'My screen board', switches: 6, rows: [[0, 1, 2], [3, 4, 5]], leds: 1, expression: 2, encoder: true, label_chars: 4 });
+    check('a board with a screen whose places aren\'t known: drawn as before, its screen small beside the encoder, under the switches',
+          await until(`__t.sws() === 6 && __t.cols() === '3' && !document.querySelector('#left .sws .scr') && !!document.querySelector('#left .ctlrow .encctl + .scr canvas#screen') &&
+                       __t.lit('#screen')`, 10000),
+          JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.order(), __t.screen(), document.querySelector('#left .ctlrow')?.innerHTML.slice(0, 200)]`)));
     await drawnFor({ key: 'none' });
     check('no device: no switches, jacks or encoder of its own', await until(`__t.sws() === 0 && __t.jacks() === 0 && !__t.enc() && !__t.screen()`, 10000),
           JSON.stringify(await ev(`[__t.sws(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));

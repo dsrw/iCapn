@@ -39,6 +39,19 @@ const SHIPPED* = [("std10", "STD10"), ("diy", "DIY"), ("s3_devkitc", "ESP32-S3 D
 proc present*(dv: Device): bool = dv.key != NO_DEVICE
 proc screen*(dv: Device): bool = dv.present and dv.label_chars > 0
 
+const LAYOUTS = [("std10", 2, 3)]
+  ## Where a shipped board's screen and encoder sit among its switches, as the switch
+  ## columns left of each: the STD10's screen between columns 2 and 3 (switches 2, 3, 7
+  ## and 8 round it), its encoder between 3 and 4 (3, 4, 8 and 9), as on the pedal (the
+  ## simulator page's drawing, `web/pedal/`, from the real unit). The others' aren't known.
+
+proc hardware_layout*(dv: Device): tuple[screen, encoder: int] =
+  ## The screen's and the encoder's places, drawn between the switch columns as on the
+  ## board (`LAYOUTS`); (0, 0) where they aren't known: drawn as before, the encoder beside
+  ## the expression pedals.
+  for (k, s, e) in LAYOUTS:
+    if k == dv.key and dv.present: return (s, e)
+
 proc device_of*(b: Board, key = ""): Device =
   Device(key: key, name: b.name, rows: b.switch_rows, switches: b.switches.len,
          leds: max(1, b.leds.per_switch), jacks: b.expression.len, encoder: b.encoder.present,

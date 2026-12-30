@@ -108,9 +108,15 @@ try {
   check('Play (the app’s)', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].mode === 'play'; })()`));
   await app('select_mode');
 
-  // The pedal's screen draws on the left, under the pedal (not in the panel).
-  check('the pedal’s screen draws on the left, not in the panel', await until(`(() => { const c = document.getElementById('screen'); if (!c || ${P}.getElementById('screen')) return false;
-    const d = c.getContext('2d').getImageData(0, 0, 240, 240).data; for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] > 0) return true; return false; })()`, 15000));
+  // The pedal's screen draws on the left, in the pedal's drawing; a click on it, the Pedal's panel
+  // (in the app's own panel) with the screen larger at its top, drawn there too.
+  const drawnIn = (d, id) => `(() => { const c = ${d}.getElementById('${id}'); if (!c) return false;
+    const x = c.getContext('2d').getImageData(0, 0, 240, 240).data; for (let k = 0; k < x.length; k += 4) if (x[k] + x[k + 1] + x[k + 2] > 0) return true; return false; })()`;
+  check('the pedal’s screen draws on the left, in the pedal', await until(`!!document.querySelector('#left .pedal .scr #screen') && !${P}.getElementById('screen') && ${drawnIn('document', 'screen')}`, 15000));
+  await ev(`document.querySelector('#left .scr').click(); 1`);
+  check('...a click on it: the Pedal’s panel, the screen larger at its top, drawn in the panel’s document',
+        await until(`${P}.querySelector('.rbody .title')?.textContent === 'The pedal' && !!${P}.querySelector('.sim.bigscreen .enc [data-hold]') &&
+          !document.getElementById('screenbig') && ${drawnIn(P, 'screenbig')}`, 5000));
 
   // The toolbar's other calls.
   const gear = await ev(`document.querySelectorAll('#left [data-t="gear"]').length`);
@@ -131,11 +137,18 @@ try {
   await ev(`__hit(document.querySelector('#left .sw[data-id="3"]'))`);
   check('a phone: selecting opens the panel (the sheet)', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].panelOpen; })()`));
   await app('panel', '0');
+  await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return !s[s.length - 1].panelOpen; })()`);
+  await ev(`document.querySelector('#left .scr').click(); 1`);
+  check('...a click on the pedal’s screen: the sheet, its screen at the top', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state');
+    return s[s.length - 1].panelOpen && ${P}.querySelector('.rbody .title')?.textContent === 'The pedal'; })() && ${drawnIn(P, 'screenbig')}`, 5000));
+  await app('panel', '0');
   check('...the sheet swiped away: closed', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return !s[s.length - 1].panelOpen; })()`));
 
   // What the app's sheet covers at the bottom (icapBelow): as much room at the end of the left,
   // where it was scrolled kept.
   const room = `(() => { const l = document.getElementById('left'); return [l.scrollHeight, l.scrollTop]; })()`;
+  await send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 500, deviceScaleFactor: 1, mobile: false });   // (the left longer than the window)
+  await sleep(300);
   await ev(`document.getElementById('left').scrollTop = 40; 1`);
   const [h0, t0] = await ev(room);
   await ev(`icapBelow(300); 1`);
@@ -146,12 +159,13 @@ try {
   await sleep(600);
   const [h2] = await ev(room);
   check('...gone: as long as before', Math.abs(h2 - h0) <= 1, `${h0} -> ${h2}`);
+  await send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 800, deviceScaleFactor: 1, mobile: false });
 
   // A phone on its side: a short window, one section at a time; of the page's bar only its tabs.
   await send('Emulation.setDeviceMetricsOverride', { width: 852, height: 393, deviceScaleFactor: 1, mobile: false });
   check('on its side: the short layout', await until(`document.querySelector('.app').classList.contains('short')`));
   check('...its tabs shown', await until(`(() => { const t = document.querySelector('#left .bar .shorttabs');
-    return !!t && t.getBoundingClientRect().height > 0 && t.querySelectorAll('.tab').length >= 4; })()`));
+    return !!t && t.getBoundingClientRect().height > 0 && t.querySelectorAll('.tab').length >= 3; })()`));
   check('...and nothing else of the bar', await ev(`[...document.querySelector('#left .bar').children]
     .filter((c) => !c.classList.contains('shorttabs')).every((c) => getComputedStyle(c).display === 'none')`));
   await ev(`__hit([...document.querySelectorAll('#left .shorttabs .tab')].find((t) => /gear/i.test(t.textContent)))`);

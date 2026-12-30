@@ -137,13 +137,29 @@ a:hover{text-decoration:underline}
 .out{opacity:.5}
 .out:hover{opacity:.85}
 
-/* the pedal, without its screen */
+/* the pedal (the STD10's, .hw: its screen and encoder among the switches, as on it, wider) */
 .pedal{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:12px 14px;color:var(--metal-ink)}
 .pedal.picked{box-shadow:0 0 0 2px var(--accent)}
 .pedal.target{border:1px dashed var(--accent)!important;background:var(--metal)!important;box-shadow:0 0 0 3px var(--accent-soft);cursor:pointer}
 .pedal.target:hover{box-shadow:0 0 0 3px var(--accent)}
 .pedal.member{box-shadow:0 0 0 2px var(--accent)}
 .pedal.rel{box-shadow:0 0 0 1px var(--accent)}
+.pedal.hw{max-width:680px}
+.sws.hw{align-items:center}
+/* its screen, small (the Pedal's panel has it larger): in a bezel; picking, what it stands for */
+.scr{justify-self:center;align-self:center;width:100%;max-width:150px;padding:6px;border:1px dashed transparent;border-radius:9px;cursor:pointer;position:relative}
+.scr canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57}
+.scr .lcdnote{aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#8b9098;padding:4px}
+.scr:hover canvas{box-shadow:0 0 0 3px #16181b,0 0 0 4px var(--accent)}
+.ctlrow .scr{width:clamp(48px,16cqw,96px)}
+.sws.hw .encctl{flex-direction:column;gap:3px;max-width:100%;justify-self:center;text-align:center;padding:4px 2px;min-width:0}
+.sws.hw .enct{align-items:center;max-width:100%}
+.sws.hw .enct small{max-width:100%}
+.sws.hw .enct em.midi{align-self:center}
+.sws.hw .encknob{width:clamp(24px,8cqw,36px);height:clamp(24px,8cqw,36px)}
+.pedal.hw .exps{flex-direction:row;gap:10px}
+.pedal.hw .exp{flex:1 1 0;min-width:0;grid-template-columns:minmax(0,max-content) minmax(40px,1fr) 22px}
+@container (max-width:440px){.pedal.hw .exp{grid-template-columns:minmax(0,1fr) 22px;row-gap:0}.pedal.hw .exp>span{grid-column:1/-1}}
 .chip.live{max-width:none;margin:4px 0 8px}
 /* pages: editor tabs below the pedal (not hardware) */
 .pages{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 0;max-width:480px}
@@ -166,7 +182,7 @@ a:hover{text-decoration:underline}
 .sw.down .ring{transform:scale(.92)}
 .sw span{font:600 clamp(9px,2.3cqw,10.5px) "JetBrains Mono",monospace;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw.sel,.sw.rel{background:#2b2f35}
-.ctlrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.ctlrow{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:6px;align-items:center}
 .exps{display:flex;flex-direction:column;gap:4px}
 .encctl{display:flex;align-items:center;gap:7px;max-width:44cqw;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;color:inherit;text-align:left}
 .encctl.sel,.encctl.rel{background:#2b2f35}
@@ -228,8 +244,12 @@ svg.lines circle{fill:var(--accent)}
 .log .lines>div:last-child{color:var(--ink)}
 .simnote{font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
 .sim canvas{width:170px;height:170px;border-radius:8px;background:#000;display:block}
-.sim canvas#screen{cursor:pointer;touch-action:none;overscroll-behavior:contain}
-.sim canvas#screen:hover{box-shadow:0 0 0 2px var(--accent)}
+.sim canvas#screenbig{cursor:pointer;touch-action:none;overscroll-behavior:contain}
+.sim canvas#screenbig:hover{box-shadow:0 0 0 2px var(--accent)}
+/* the Pedal's panel, at its top: the screen larger, its buttons under it */
+.sim.bigscreen{flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px}
+.sim.bigscreen canvas{width:min(240px,100%,max(120px,100vh - 190px));height:auto;aspect-ratio:1}   /* (a short window: its buttons in sight) */
+.sim.bigscreen .hint{text-align:center;margin-top:4px}
 .enc{display:flex;justify-content:center;gap:6px;margin-top:6px}
 .enc button{width:36px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;padding:0}   /* an icon centered, not on the text's baseline */
 
@@ -344,7 +364,6 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .menu .item b{margin-right:4px}
 .menu .field{padding:4px}
 .menu .field .in{flex:1}
-.sim.closed{display:none}
 .sim .enc button:disabled{opacity:.4}
 .form{display:flex;flex-direction:column;gap:12px}
 .notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:30;font-size:13.5px}
@@ -615,7 +634,6 @@ html.panel-doc .panelhead{display:none}
   .labtop .fadercells{flex:1 1 100%;max-width:none;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
   .dialc.fader .dialk{min-height:64px}
 }
-.noscreen canvas,.noscreen .enc{display:none}
 .dialog.picker{max-width:520px;max-height:min(80vh,720px);display:flex;flex-direction:column;gap:6px;padding:14px 16px 10px}
 .picker .phead{display:flex;align-items:center;gap:8px}
 .picker .phead h3{flex:1;margin:0}

@@ -295,6 +295,8 @@ async function scenario(engine, base) {
     // The hold button under its screen, over the cable: setup at once from
     // home (a gear), then back (an arrow), as the pedal's stream says.
     const holdBtn = `document.querySelector('.sim .enc [data-hold]')`;
+    await ev(`document.querySelector('#left .scr').click(); 1`);       // (the Pedal's panel: its screen, the buttons under it)
+    await until(`!!${holdBtn}`, 3000);
     const pressHold = `(${holdBtn}.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })),
       window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })), 1)`;
     check('its hold button: Settings, at home', (await ev(`${holdBtn}.title`)) === 'Settings' && await ev(`__editorPedal.home === true`));
