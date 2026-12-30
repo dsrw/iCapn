@@ -16,7 +16,7 @@ from ./rules/runtime import EditKnob
 from ./rules/knob_edit import knob_rgb
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
-from ./dfu/layout import FLASH_LAYOUT, SECTOR_LEN
+from ./dfu/layout import FLASH_LAYOUT, SECTOR_LEN, PROGRAM_MAX, CONFIG_MAX
 
 const HAS_DFU = not defined(sim_host)
   ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one,
@@ -629,10 +629,6 @@ proc start_rig(self: var IoApp) =
   self.live_known = true
   self.live_save_at = 0
   self.live_since = 0
-
-const
-  RULES_MAX = 16 * 1024 - 12  ## each flash region less its header
-  CONFIG_MAX = 16 * 1024 - 12
 
 type Staging = object
   ## A config blob being written into the HAL's staging buffer (`config_staging`).
@@ -1548,7 +1544,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.charge_last = (if cfg.system.battery_charging: 1 else: 0)
   self.engine.send_ready_ping()
   self.apply_radio()
-  self.sysex.max_len[TARGET_RULES] = RULES_MAX
+  self.sysex.max_len[TARGET_RULES] = PROGRAM_MAX
   self.sysex.max_len[TARGET_CONFIG] = CONFIG_MAX
   self.sysex.firmware = FIRMWARE_NAME
   self.rescan()

@@ -14,6 +14,7 @@
 import std/sequtils
 import ./esp32/glue
 import ../ble_midi
+from ../dfu/layout import CONFIG_MAX, PROGRAM_MAX
 
 const
   ADC_FULL = 4095              ## 12-bit ADC1
@@ -365,15 +366,15 @@ proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
 # NVS keeps each as a blob with its own checksum, and writes a new one before
 # it lets the old go: a write cut short by power loss leaves the old.
 
-const STORE_MAX = 16 * 1024  ## each, as the Pico's flash regions (less their headers)
+# Each holds what the Pico's flash region does (dfu/layout's CONFIG_MAX, PROGRAM_MAX).
 
 proc flash_save*(self: Hal, payload: string) =
-  if payload.len == 0 or payload.len > STORE_MAX - 12: return
+  if payload.len == 0 or payload.len > CONFIG_MAX: return
   discard icap_esp_store_put(KEY_CONFIG, cast[ptr uint8](unsafe_addr payload[0]), uint32(payload.len))
 
 proc flash_load*(self: Hal): string =
   let n = icap_esp_store_size(KEY_CONFIG)
-  if n <= 0 or n > STORE_MAX: return ""
+  if n <= 0 or n > CONFIG_MAX: return ""
   result = new_string(n)
   if not icap_esp_store_get(KEY_CONFIG, cast[ptr uint8](addr result[0]), uint32(n)): return ""
 
@@ -395,7 +396,7 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   if not rules_read:
     rules_read = true
     let n = icap_esp_store_size(KEY_RULES)
-    if n > 0 and n <= STORE_MAX:
+    if n > 0 and n <= PROGRAM_MAX:
       rules_ram = new_seq[uint8](n)
       if not icap_esp_store_get(KEY_RULES, addr rules_ram[0], uint32(n)): rules_ram = @[]
   if rules_ram.len == 0: return (nil, 0)
@@ -403,7 +404,7 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
 
 proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   ## Store a program (empty: remove it). False if it doesn't fit, or NVS refused.
-  if 12 + program.len > STORE_MAX: return false
+  if program.len > PROGRAM_MAX: return false
   rules_ram = @[]              # the old one's RAM back first (as hal_pico's sim path)
   rules_read = true
   if program.len == 0:
@@ -426,7 +427,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) = dis
 var esp_stage: seq[uint8]
 
 proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
-  if esp_stage.len == 0: esp_stage = new_seq[uint8](16 * 1024 - 12)
+  if esp_stage.len == 0: esp_stage = new_seq[uint8](PROGRAM_MAX)
   cast[ptr UncheckedArray[uint8]](esp_stage[0].addr)
 
 proc rules_save_staged*(self: var Hal, n: int): bool =

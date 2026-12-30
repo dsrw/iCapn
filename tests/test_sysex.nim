@@ -6,6 +6,7 @@ from std/json import JsonNode, `%*`, `%`, `[]`, `[]=`, `$`, copy
 from std/json as std_json import nil
 import ../src/icaptain/sysex/receiver
 import ../src/icaptain/dfu/crc32
+from ../src/icaptain/dfu/layout import PROGRAM_MAX, CONFIG_MAX
 import ../src/icaptain/rules/[compiler, document]
 from ../src/icaptain/rules/runtime import value, str, state_id, count, H_STATES, page
 import ../src/icaptain/[io_core, config_json, board_io, boards, factory, xcore]
@@ -32,8 +33,8 @@ proc app_rules_reset(): bool =
   h.rules_save([])
 
 proc rx_for_test(): Receiver =
-  result.max_len[TARGET_RULES] = 16 * 1024 - 12
-  result.max_len[TARGET_CONFIG] = 16 * 1024 - 12
+  result.max_len[TARGET_RULES] = PROGRAM_MAX
+  result.max_len[TARGET_CONFIG] = CONFIG_MAX
   result.firmware = "iCap'n test"
 
 proc reply_frame(bytes: seq[uint8]): Frame =

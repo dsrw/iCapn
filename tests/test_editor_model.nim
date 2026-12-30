@@ -12,6 +12,7 @@ from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
+from ../src/icaptain/dfu/layout import CONFIG_MAX
 from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
 from ../src/icaptain/rules/standard import compile_standard, with_standard
@@ -1579,7 +1580,7 @@ suite "MIDI learn: the list a rig carries (rules/learn_table)":
     for f in walk_files(ROOT / "dsl/examples/*.json"):
       let u = upload(parse_file(f))
       check u.error == ""
-      check u.config.len <= 16 * 1024 - 12
+      check u.config.len <= CONFIG_MAX
 
 suite "When chosen steps, and a toggle's own steps":
   proc drives(): JsonNode =
@@ -2664,7 +2665,7 @@ suite "the panel's words":
     check d.lit_text(c) == "while FX is on (an Else if still to pick)"
 
   test "too big for the pedal: in bytes, never \"16 KB; it holds 16\"":
-    check too_big(16380, 16 * 1024 - 12, "settings") ==
+    check too_big(16380, CONFIG_MAX, "settings") ==
       "The rig is too big for the pedal: its settings are 8 bytes over what it holds (16372 bytes, about 16 KB)."
 
   test "a program needing more working memory than the pedal gives one: refused, by how much":

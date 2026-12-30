@@ -9,6 +9,7 @@
 ## emulator. Not modeled: the radio (no module answers), DIN, real flash.
 
 import ./host/state
+from ../dfu/layout import PROGRAM_MAX, LIVE_LEN
 
 const
   ADC_FULL = 4095      ## 12-bit ADC, as on the RP2040
@@ -209,7 +210,7 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   else: (cast[ptr UncheckedArray[uint8]](host_io.rules[0].addr), host_io.rules.len)
 
 proc rules_save*(self: Hal, program: open_array[uint8]): bool =
-  if 12 + program.len > 16 * 1024: return false   # the device's flash region
+  if program.len > PROGRAM_MAX: return false   # the device's flash region
   host_io.rules = @program
   true
 
@@ -246,7 +247,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
 var host_stage: seq[uint8]
 
 proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
-  if host_stage.len == 0: host_stage = new_seq[uint8](16 * 1024 - 12)
+  if host_stage.len == 0: host_stage = new_seq[uint8](PROGRAM_MAX)
   cast[ptr UncheckedArray[uint8]](host_stage[0].addr)
 
 proc rules_save_staged*(self: var Hal, n: int): bool =
@@ -258,7 +259,7 @@ proc rules_unstage*(self: var Hal) = host_stage = @[]
 
 # --- the kept state (live_store.nim): held by the host, in RAM -------------------
 
-const HOST_LIVE_LEN = 0x4000       ## (dfu/layout.nim's LIVE_LEN)
+const HOST_LIVE_LEN = int(LIVE_LEN)
 
 proc live_ready() =
   if host_io.live.len == 0:
