@@ -1,21 +1,26 @@
 /* The editor (main.nim). The left is inventory and picker; the right panel
    is how everything works, under the pedal's screen. */
 :root{color-scheme:light dark;
-  /* The owner's IR_Black (VS Code): black, its pastels (blue #96cbfe, green #a8ff60, light purple #c6c5fe),
+  /* Dark: the owner's IR_Black (VS Code): black, its pastels (blue #96cbfe, green #a8ff60, light purple #c6c5fe),
      and their purples (the sidebar #14031d, the selection #350052). The accent is the green; errors crimson
-     (not IR_Black's); the pedal and a controller the sidebar's purple. Light mode is the same but for the
-     page behind it all (white; the bar along the top stays black) and the right side (.right below). */
-  --bg:light-dark(#ffffff,#000000);--panel:#14031d;--raise:#200b2e;
-  --line:#34204a;--band:light-dark(#f4f2f6,#0a0210);--ink:#ededed;--dim:#a39cab;
-  --on-bg:light-dark(#17121c,#ededed);--on-bg-dim:light-dark(#5e566a,#a39cab);   /* text right on the page */
-  --accent:#a8ff60;--accent-soft:#350052;--blue:#96cbfe;
-  --bad:#dc143c;--bad-deep:#4a0716;--good:#a8ff60;
-  --metal:#14031d;--metal-line:#34204a;--metal-ink:#ddd6e3}
-/* The right side in light mode: IR_Black's light purple, black text, and what's white on black there black on white */
-.right{--panel:light-dark(#c6c5fe,#14031d);--raise:light-dark(#ffffff,#200b2e);--line:light-dark(#9d9bd6,#34204a);
-  --bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#ededed);--dim:light-dark(#38345a,#a39cab);
-  --accent:light-dark(#2e7a06,#a8ff60);--accent-soft:light-dark(#e3e2ff,#350052);--blue:light-dark(#1f4fb0,#96cbfe);
-  --bad:light-dark(#b8113a,#dc143c);color:var(--ink)}
+     (not IR_Black's); the pedal and a controller the sidebar's purple.
+     Light: IR_White, the same family on paper. The page a lilac-tinted white (IR_Black's purple washed out),
+     what's on it (cards, buttons, the right side) white with purple-gray edges, the ink a purple-black; the
+     selection's purple a lavender wash; the green deepened for text and edges (#357408: IR_Black's hue,
+     AA on white and on the lavender), its neon kept as a fill under dark text (--accent-fill); crimson a
+     shade deeper. The pedal and a controller stay dark hardware, lighter than at night (--metal*), drawn
+     with the neon (.pedal>*). The bar along the top is the page's, as at night. */
+  --bg:light-dark(#f7f4fa,#000000);--panel:light-dark(#ffffff,#14031d);--raise:light-dark(#f1ecf6,#200b2e);
+  --line:light-dark(#cdc2db,#34204a);--field-line:light-dark(#9486a8,#34204a);--band:light-dark(#efeaf5,#0a0210);--ink:light-dark(#1e1228,#ededed);--dim:light-dark(#635a70,#a39cab);
+  --on-bg:light-dark(#1e1228,#ededed);--on-bg-dim:light-dark(#635a70,#a39cab);   /* text right on the page */
+  --accent:light-dark(#357408,#a8ff60);--accent-fill:#a8ff60;--accent-soft:light-dark(#ece0f6,#350052);--blue:light-dark(#2a6cc4,#96cbfe);
+  --bad:light-dark(#c0113a,#dc143c);--bad-deep:light-dark(#fde8ed,#4a0716);--good:light-dark(#357408,#a8ff60);
+  --metal:light-dark(#423850,#14031d);--metal-line:light-dark(#5d5169,#34204a);--metal-ink:light-dark(#ece6f2,#ddd6e3);
+  --metal-sel:light-dark(#574c68,#2b2f35);--metal-dim:light-dark(#aaa3b5,#8b9098);   /* (under what's selected in a drawing; its small print) */
+  --hover:light-dark(#f1ecf6,rgba(127,127,127,.12))}
+/* In the drawings (the pedal, a controller), the night's green and selection: hardware, lit as it is
+   (on their children: their own ring on the page takes the page's) */
+.pedal>*,.lab>*{--accent:#a8ff60;--panel:var(--metal);--line:var(--metal-line);--accent-soft:light-dark(#e6d8f3,#350052)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--on-bg);font:14px/1.4 Jost,system-ui,sans-serif}
 /* An app, not a page: no double-tap zoom (pinching still zooms), no text selected by a press or
@@ -57,7 +62,7 @@ a:hover{text-decoration:underline}
 .bar{display:flex;align-items:center;gap:10px}
 /* the left's top bar stays at the top as the rest scrolls (Select / Play, Connect at hand): drawn over
    the padding above it, so at the top it's as it was; scrolled, a line and a shadow under it */
-.left>.bar{position:sticky;top:-12px;z-index:25;margin:-12px -20px 0;padding:12px 20px 8px;background:#000;color:var(--ink)}
+.left>.bar{position:sticky;top:-12px;z-index:25;margin:-12px -20px 0;padding:12px 20px 8px;background:var(--bg);color:var(--ink)}
 @supports (animation-timeline:scroll()){
   .left>.bar{animation:bar-stuck linear both;animation-timeline:scroll(nearest);animation-range:0 24px}
   @keyframes bar-stuck{from{box-shadow:0 1px 0 transparent}to{box-shadow:0 1px 0 var(--line),0 8px 12px -10px rgba(0,0,0,.45)}}}
@@ -96,7 +101,7 @@ a:hover{text-decoration:underline}
 .grow{flex:1}
 .btn{min-height:32px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:3px 11px;color:var(--ink)}
 .btn:hover{border-color:var(--dim)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0019;font-weight:600}
+.btn.primary{background:var(--accent-fill);border-color:var(--accent);color:#1a0019;font-weight:600}
 .btn.danger{color:var(--bad);background:none}
 .btn.link{background:none;border:0;color:var(--accent);padding:3px 4px}
 .sec h6{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
@@ -106,7 +111,7 @@ a:hover{text-decoration:underline}
 .pill .dot.lit{background:var(--good);box-shadow:0 0 6px var(--good)}
 .chip{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;min-width:104px;max-width:200px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 10px;color:var(--ink)}
 .chip .ct{display:flex;align-items:center;gap:7px;max-width:100%}
-.chip .led{width:9px;height:9px;border-radius:50%;background:#55302a;flex:none}
+.chip .led{width:9px;height:9px;border-radius:50%;background:light-dark(#d4b8b3,#55302a);flex:none}
 .chip .led.on{background:#ff4d3a;box-shadow:0 0 6px #ff4d3a}
 .chip b{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip small{font-size:11px;color:var(--dim)}
@@ -116,14 +121,14 @@ a:hover{text-decoration:underline}
 .chip .tg{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--dim);white-space:nowrap}
 .chip .tgs em{font:normal 10.5px Jost,sans-serif;color:var(--dim)}
 .lcd em{font-style:normal;opacity:.6;margin-right:5px}
-.lcd{font:600 10.5px "IBM Plex Mono",monospace;background:#0b1206;color:#a8ff60;border-radius:3px;padding:1px 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px #2a3324}
+.lcd{font:600 10.5px "IBM Plex Mono",monospace;background:light-dark(#eef8e2,#0b1206);color:light-dark(#2f6a05,#a8ff60);border-radius:3px;padding:1px 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px light-dark(#c4e3a3,#2a3324)}
 .kns{display:flex;align-items:center;gap:5px}
 .kns em{font:normal 10.5px Jost,sans-serif;color:var(--dim)}
 .kn{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--dim);position:relative;transform:rotate(var(--a));flex:none}
 .kn::after{content:"";position:absolute;left:50%;top:1px;width:2px;height:5px;margin-left:-1px;background:var(--ink);border-radius:1px}
 .kn.unk{border-style:dashed;opacity:.7}.kn.unk::after{display:none}
 .pads{display:grid;grid-template-columns:repeat(8,9px);gap:3px}
-.pads .pad{width:9px;height:9px;border-radius:2px;background:#1c1c1c;box-shadow:inset 0 0 0 1px #333}
+.pads .pad{width:9px;height:9px;border-radius:2px;background:light-dark(#e6e0ec,#1c1c1c);box-shadow:inset 0 0 0 1px light-dark(#cdc2db,#333)}
 .pads .pad.pulse{animation:pad-pulse 1s ease-in-out infinite}
 .pads .pad.blink{animation:pad-blink .5s steps(1) infinite}
 @keyframes pad-pulse{50%{opacity:.15}}
@@ -138,11 +143,11 @@ a:hover{text-decoration:underline}
 .target{border-color:var(--accent)!important;border-style:dashed!important;background:var(--accent-soft)!important}
 .target:hover{box-shadow:0 0 0 2px var(--accent)}
 .member{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent);background:var(--accent-soft)!important}
-.target.current{border-style:solid!important;background:var(--accent)!important;color:#1a0019;position:relative}
+.target.current{border-style:solid!important;background:var(--accent-fill)!important;color:#1a0019;position:relative}
 .target.current small,.target.current .ic{color:#1a0019}
 .target.current::after{content:"now";position:absolute;top:-8px;right:8px;font:600 10px Jost,sans-serif;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px;line-height:15px}
-.sw.target{border:1px dashed var(--accent)}.sw.target.current{background:var(--accent)!important}
-.sw.target,.encctl.target,.exp.target{color:light-dark(#1a0019,var(--metal-ink))}   /* on the light orange (light mode), the pedal's light gray vanishes */
+.sw.target{border:1px dashed var(--accent)}.sw.target.current{background:var(--accent-fill)!important}
+.sw.target,.encctl.target,.exp.target{color:light-dark(#1a0019,var(--metal-ink))}   /* on the lavender (light mode), the pedal's light gray vanishes */
 .sw.target .all,.encctl.target small,.exp.target small{color:inherit}
 .out{opacity:.5}
 .out:hover{opacity:.85}
@@ -185,18 +190,18 @@ a:hover{text-decoration:underline}
 .ptab.on .pedit,.ptab:hover .pedit,.ptab.sel .pedit{display:inline}
 .ptab .pedit:hover{opacity:1;color:var(--accent)}
 /* the pedal's own screen, small: what its status line says */
-.sw .all{font:600 8px Jost,sans-serif;letter-spacing:.04em;color:#8b9098;margin-top:-3px}
+.sw .all{font:600 8px Jost,sans-serif;letter-spacing:.04em;color:var(--metal-dim);margin-top:-3px}
 .sws{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:8px 4px}
 .sws.dots .sw .ring{border-width:2px}
 .sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:5px 6px;color:inherit;justify-self:center;max-width:100%;min-width:0}
 .sw .ring{width:clamp(24px,8cqw,36px);height:clamp(24px,8cqw,36px);border-radius:50%;border:4px solid var(--c);background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);box-shadow:0 0 calc(var(--g) * 10px) var(--c)}
 .sw.down .ring{transform:scale(.92)}
 .sw span{font:600 clamp(9px,2.3cqw,10.5px) "IBM Plex Mono",monospace;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw.sel,.sw.rel{background:#2b2f35}
+.sw.sel,.sw.rel{background:var(--metal-sel)}
 .ctlrow{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:6px;align-items:center}
 .exps{display:flex;flex-direction:column;gap:4px}
 .encctl{display:flex;align-items:center;gap:7px;max-width:44cqw;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;color:inherit;text-align:left}
-.encctl.sel,.encctl.rel{background:#2b2f35}
+.encctl.sel,.encctl.rel{background:var(--metal-sel)}
 /* an encoder as the simulator draws its own, but 8 ridges round the rim (16 crowd one this small), turned 11.25deg a click
    (--a, animated); the body's light stays put. Pushed (.down): sunk and darker. */
 .encknob{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);border:2px solid #4a4f57;position:relative;flex:none;transition:transform .07s,filter .07s}
@@ -215,19 +220,21 @@ a:hover{text-decoration:underline}
 .exp input{width:100%;accent-color:var(--accent)}
 .exp output{font:10.5px "IBM Plex Mono",monospace;text-align:right;opacity:.7}
 .toe{justify-self:start;background:#2a2d31;border:1px solid #4a4f57;border-radius:6px;color:var(--metal-ink);font:600 10px "IBM Plex Mono",monospace;padding:2px 12px}
-.toe.down{background:var(--accent);color:#1a0019}
-.exp.sel,.exp.rel{background:#2b2f35}
+.toe.down{background:var(--accent-fill);color:#1a0019}
+.exp.sel,.exp.rel{background:var(--metal-sel)}
 
 svg.lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-svg.lines path{fill:none;stroke:var(--accent);stroke-width:2;opacity:.75}
-svg.lines circle{fill:var(--accent)}
+/* (light: the neon edged in the deep green, so it reads on the page and across a drawing alike) */
+svg.lines{filter:drop-shadow(0 0 .7px light-dark(#2f6a05,transparent)) drop-shadow(0 0 .7px light-dark(#2f6a05,transparent))}
+svg.lines path{fill:none;stroke:light-dark(#a8ff60,rgb(168 255 96/.75));stroke-width:2}
+svg.lines circle{fill:var(--accent-fill)}
 
 /* ---- right: how everything works ---- */
 .right{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
 .seg button{border:0;background:none;padding:4px 12px;min-height:30px}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button.on{background:var(--accent);color:#1a0019;font-weight:600}
+.seg button.on{background:var(--accent-fill);color:#1a0019;font-weight:600}
 .back{align-self:flex-start;display:inline-block;margin:-4px 0 10px;font-size:13px;color:var(--dim)}
 .back:hover{color:var(--ink)}
 .sending{font-size:11.5px;color:var(--dim);white-space:nowrap;flex:none;opacity:0;animation:appear .2s .25s forwards}
@@ -268,16 +275,16 @@ svg.lines circle{fill:var(--accent)}
 .rbody{flex:1;overflow:auto;padding:16px 18px 28px}
 fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:12px}
 .kind{font-size:12px;color:var(--dim);margin-bottom:-6px}
-.in{min-height:32px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:3px 8px}
+.in{min-height:32px;border:1px solid var(--field-line);background:var(--bg);border-radius:6px;padding:3px 8px}
 .in.name{font-size:20px;font-weight:700;border-color:transparent;background:none;padding-left:0;width:100%}
-.in.name:hover,.in.name:focus{border-color:var(--line);padding-left:8px}
+.in.name:hover,.in.name:focus{border-color:var(--field-line);padding-left:8px}
 .in.num{width:3.4em;padding-left:2px;padding-right:2px;text-align:center;border-radius:0;font-variant-numeric:tabular-nums}
 .stepper{display:inline-flex;align-items:stretch;vertical-align:middle}
-.stepper .step{appearance:none;-webkit-appearance:none;margin:0;width:1.7em;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stepper .step{appearance:none;-webkit-appearance:none;margin:0;width:1.7em;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--field-line);background:var(--raise);color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .stepper .step:first-child{border-radius:6px 0 0 6px;border-right:0}
 .stepper .step:last-child{border-radius:0 6px 6px 0;border-left:0}
 .stepper .step:hover:not(:disabled){background:var(--accent-soft)}
-.stepper .step:active:not(:disabled){background:var(--accent);color:#000}
+.stepper .step:active:not(:disabled){background:var(--accent-fill);color:#000}
 .stepper .step:disabled{opacity:.35;cursor:default}
 .in.short{width:6em;text-transform:uppercase}
 .title{font-size:20px;font-weight:700}
@@ -300,7 +307,7 @@ h4{margin:8px 0 -4px;font-size:13px}
 .lit-when{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
 .pickbtn{min-height:32px;border:1px solid var(--accent);background:none;color:var(--ink);border-radius:6px;padding:3px 10px;font-weight:600}
 .pickbtn.empty{border-style:dashed;color:var(--accent);font-weight:400}
-.pickbtn.active{background:var(--accent);color:#1a0019}
+.pickbtn.active{background:var(--accent-fill);color:#1a0019}
 .x{border:0;background:none;color:var(--dim);width:28px;height:28px;border-radius:6px;margin-left:auto}
 .x:hover{background:var(--raise);color:var(--bad)}
 .tchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:1px 2px 1px 10px;font-size:13px;background:var(--panel);color:var(--ink)}
@@ -361,7 +368,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .btn.icon svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn:disabled{opacity:.4}
 .btn.probs{color:var(--dim);border-color:var(--line);background:none}
-.btn.probs.bad{color:#fff;border-color:var(--bad);background:var(--bad-deep);font-weight:600}   /* as Connect: a crimson edge on a deep red */
+.btn.probs.bad{color:light-dark(var(--bad),#fff);border-color:var(--bad);background:var(--bad-deep);font-weight:600}   /* as Connect: a crimson edge on a deep red */
 .probsmenu .item.bad{color:var(--bad)}
 .probsmenu .warn-box{margin:2px 2px 6px}
 .docname{border:0;background:none;color:var(--dim);padding:4px 6px;border-radius:6px;font-size:14px}
@@ -383,7 +390,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .form{display:flex;flex-direction:column;gap:12px}
 .tunersteps{display:flex;flex-direction:column;gap:12px}
 .notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:30;font-size:13.5px}
-.notice .btn.link{color:var(--accent);font-weight:600}
+.notice .btn.link{color:#a8ff60;font-weight:600}
 /* (above what covers the page's bottom, as its content is: --below; wrapped, never cut off) */
 .notice{bottom:calc(18px + var(--below,0px));max-width:calc(100vw - 32px);box-sizing:border-box}
 .notice span{min-width:0;overflow-wrap:anywhere}
@@ -412,7 +419,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .seg>.btn.icon{border-radius:0}
 .seg>.btn.icon:first-child{border-radius:6px 0 0 6px}
 .seg>.btn.icon:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
-.seg>.btn.icon.on{background:var(--accent);border-color:var(--accent);color:#1a0019;position:relative}
+.seg>.btn.icon.on{background:var(--accent-fill);border-color:var(--accent);color:#1a0019;position:relative}
 #left [data-t]{cursor:default}
 .app.play #left [data-t]{cursor:pointer}
 .btn.small{font-size:12px;padding:2px 8px;min-height:24px}
@@ -493,7 +500,7 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .dialog.loud h3{color:var(--bad)}
 .dialog p.error{color:var(--bad)}
 .dialog .progress{height:8px;border-radius:4px;background:var(--raise);border:1px solid var(--line);overflow:hidden;margin:0 0 14px;color:var(--ink)}
-.dialog .progress .bar{height:100%;background:var(--accent);transition:width .2s}
+.dialog .progress .bar{height:100%;background:var(--accent-fill);transition:width .2s}
 .dialog p{margin:0 0 14px;color:var(--dim);font-size:13.5px;line-height:1.45}
 .dialog .choices{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .dialog .choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--raise);border-radius:8px;padding:8px 12px;color:var(--ink)}
@@ -617,7 +624,7 @@ html.panel-doc .panelhead{display:none}
 .dialc span:not(.samemark),.padc span:not(.samemark){font:600 10px "IBM Plex Mono",monospace;font-size:clamp(8.5px,calc(100cqw / (var(--n,6) * .61)),10px);
   letter-spacing:.01em;line-height:1.15;max-width:100%;overflow:hidden;text-align:center;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
-.dialc small,.padc small{font:500 8.5px/1.2 Jost,sans-serif;color:#8b9098;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
+.dialc small,.padc small{font:500 8.5px/1.2 Jost,sans-serif;color:var(--metal-dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
 .dialc small{white-space:normal;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .dialc .dialk{position:relative;width:clamp(24px,7cqw,32px);aspect-ratio:1;border-radius:50%;margin:4px 0 1px;
   background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);border:2px solid #4a4f57}
@@ -648,7 +655,7 @@ html.panel-doc .panelhead{display:none}
 .padc.unset span{opacity:.5}
 .padc.unset .padl{background:#16181b!important;box-shadow:none;outline:1px dashed #5a606a;outline-offset:-1px}
 .padc.down .padl,.dialc.fader.down .dialk{transform:scale(.92)}
-.dialc.sel,.dialc.rel,.padc.sel,.padc.rel{background:#2b2f35}
+.dialc.sel,.dialc.rel,.padc.sel,.padc.rel{background:var(--metal-sel)}
 .dialc.target,.padc.target{border:1px dashed var(--accent)!important;background:var(--accent-soft)!important;color:light-dark(#1a0019,var(--metal-ink))}
 .dialc.dimmed,.padc.dimmed{opacity:.28}
 /* narrow (a phone): the screen and its encoder a row, the knobs another, the faders another */
@@ -688,7 +695,7 @@ html.panel-doc .panelhead{display:none}
 .band:has(>.bandhead.shut){padding-bottom:0}
 .bandhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:40px;margin:0 -20px 2px;padding:4px 20px;
   cursor:pointer;user-select:none;-webkit-user-select:none}
-/* hovered: the orange wash a pick's targets get (--accent-soft), lighter, its caret and title orange */
+/* hovered: the wash a pick's targets get (--accent-soft), lighter, its caret and title the accent */
 .bandhead:hover{background:color-mix(in srgb,var(--accent-soft) 65%,transparent)}
 .bandhead:hover h6,.bandhead:hover .fold{color:var(--accent)}
 .bandhead:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -744,7 +751,7 @@ html.panel-doc .panelhead{display:none}
 /* picking: the tab shown solid (as what's "now"), those with something to pick washed and dashed (as
    the targets on the left), the rest dimmed */
 .shorttabs .tab.offers{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent);padding:3px 9px}
-.shorttabs .tab.on.offers,.shorttabs .tab.on.none{background:var(--accent);color:#1a0019;border:1px solid var(--accent);padding:3px 9px}
+.shorttabs .tab.on.offers,.shorttabs .tab.on.none{background:var(--accent-fill);color:#1a0019;border:1px solid var(--accent);padding:3px 9px}
 .shorttabs .tab.none:not(.on){opacity:.45}
 .app.short .bar>.banner{margin:2px -12px -4px;padding:5px 12px;font-size:12px}
 .app.short .bandhead{display:none}
