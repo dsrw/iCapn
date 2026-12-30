@@ -52,10 +52,11 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   whatever the pedal sends (the simulator, or a connected pedal, a press made on it too)
   brings it back there; scrolled up, it stays put till then.
 - **The pedal's screen** is in the pedal's drawing, where it is on the pedal (the simulator's,
-  or a connected pedal's mirrored), small: the pedal isn't made bigger to read it. A click on it
-  is one on the pedal's body (2026-12-30, the owner's design): the Pedal's panel, whose top has
-  the screen larger, with the encoder's buttons under it ("The pedal", below). There's no
-  section of its own.
+  or a connected pedal's mirrored), small: the pedal isn't made bigger to read it. A click on it,
+  in Select or Play (it's hard to read there), opens its own panel, Screen (the owner,
+  2026-12-31): the screen larger, the encoder's buttons under it, then what it shows: the rig's
+  choices (Footswitches, Status, MIDI log) and, connected, the pedal's own (the battery meter).
+  The Pedal's panel has a Screen → to it (a board with no screen shows none on its drawing).
 - **Picking** (a step's gear, a group's gear, a control): its banner is in the left's top bar,
   under its buttons, so it's in sight as the left scrolls: a line on what to do ("Pick gear to
   turn on and off, or + Gear for new gear."; what it can pick is marked) and Cancel (Done). The
@@ -71,12 +72,12 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   Settings at the row's end, a controller's "connected" / "?"); the tab is kept. The pedal, its
   screen and a controller are scaled to fit the height (down to half size). A pick opens the
   tab its targets are on (the groups, the gear, the pedal's controls); something added, its own.
-  The Pedal's panel there fits its screen to the window's height, its buttons in sight.
+  Screen's panel there fits its screen to the window's height, its buttons in sight.
   No lines between what's selected and what it's related to (a section at a time).
   Picking, the tab shown is solid orange (as what's "now"), the tabs with something to pick are
   washed and dashed (as the targets), the rest dimmed.
   Long menus scroll in themselves, inside the window (as everywhere).
-- **The button under the pedal's screen** (in the Pedal's panel) is what holding the push does:
+- **The button under the pedal's screen** (in Screen's panel) is what holding the push does:
   ⚙ (setup) at home, back elsewhere, and back while a switch's knobs are being edited (it ends that).
 - **+ Gear and + Group** work in either: adding is editing, so Select comes on
   with the new one selected (on a phone the panel opens).
@@ -659,7 +660,7 @@ on it, the screen between 2 and 3 (and 7 and 8), the encoder between 3 and 4 (8 
 9), across both rows, the expression pedals side by side under them. Anywhere else
 (the DIY boards, one described in full) it's drawn as before: the switches, then the
 jacks stacked beside the encoder, and a screen, if it has one, small at that row's end.
-A board with no screen shows none on its drawing, but the Pedal's panel still has the
+A board with no screen shows none on its drawing, but Screen's panel (the Pedal's Screen →) still has the
 simulator's, with its buttons (saying the board has none: the simulator, running as that
 board, draws little or nothing there, as its firmware draws no screen). The simulator runs as
 that board (the host engine's `board`: a shipped one's key, one described in full
@@ -919,9 +920,8 @@ connected to leave each from the side facing the other, at the nearest point of 
   rig (13 KB) takes about 0.53 s to upload; on the host engine about 5 ms.
 - **The pedal's screen** is never taken over: it shows what the pedal shows.
   It's in the drawing (2026-12-30), small (in a narrow window, a plugin's or a
-  phone's, smaller still: the pedal is fitted as before), and a click on it is
-  one on the pedal's body: in Select it selects the Pedal; in Play nothing
-  (⌘-click selects), as the body. The Pedal's panel has it at its top, larger
+  phone's, smaller still: the pedal is fitted as before), and a click on it, in
+  Select or Play, opens Screen's panel, which has it at its top, larger
   (240 px at most; the simulator's for a board with none): scrolling it turns
   the encoder, a click pushes it, a hold opens setup or goes back. Under it: a
   button that does what holding the encoder's push does, at once

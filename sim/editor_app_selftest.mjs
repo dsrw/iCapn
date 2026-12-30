@@ -114,8 +114,8 @@ try {
     const x = c.getContext('2d').getImageData(0, 0, 240, 240).data; for (let k = 0; k < x.length; k += 4) if (x[k] + x[k + 1] + x[k + 2] > 0) return true; return false; })()`;
   check('the pedal’s screen draws on the left, in the pedal', await until(`!!document.querySelector('#left .pedal .scr #screen') && !${P}.getElementById('screen') && ${drawnIn('document', 'screen')}`, 15000));
   await ev(`document.querySelector('#left .scr').click(); 1`);
-  check('...a click on it: the Pedal’s panel, the screen larger at its top, drawn in the panel’s document',
-        await until(`${P}.querySelector('.rbody .title')?.textContent === 'The pedal' && !!${P}.querySelector('.sim.bigscreen .enc [data-hold]') &&
+  check('...a click on it: Screen’s panel, the screen larger at its top, drawn in the panel’s document',
+        await until(`${P}.querySelector('.rbody .title')?.textContent === 'Screen' && !!${P}.querySelector('.sim.bigscreen .enc [data-hold]') &&
           !document.getElementById('screenbig') && ${drawnIn(P, 'screenbig')}`, 5000));
 
   // The toolbar's other calls.
@@ -140,7 +140,7 @@ try {
   await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return !s[s.length - 1].panelOpen; })()`);
   await ev(`document.querySelector('#left .scr').click(); 1`);
   check('...a click on the pedal’s screen: the sheet, its screen at the top', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state');
-    return s[s.length - 1].panelOpen && ${P}.querySelector('.rbody .title')?.textContent === 'The pedal'; })() && ${drawnIn(P, 'screenbig')}`, 5000));
+    return s[s.length - 1].panelOpen && s[s.length - 1].title === 'Screen' && ${P}.querySelector('.rbody .title')?.textContent === 'Screen'; })() && ${drawnIn(P, 'screenbig')}`, 5000));
   await app('panel', '0');
   check('...the sheet swiped away: closed', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return !s[s.length - 1].panelOpen; })()`));
 

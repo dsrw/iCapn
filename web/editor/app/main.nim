@@ -1710,6 +1710,7 @@ proc sel_label(s: Sel): string =
   of "settings": "Settings"
   of "rig": "This rig"
   of "device": "The pedal"
+  of "screen": "Screen"
   of "gear": doc.gear(s.id).name_of(s.id)
   of "group": doc.group(s.id).name_of(s.id)
   else: ""
@@ -2023,6 +2024,8 @@ proc step_tick() =
   step_hold.timer = set_timeout(step_tick, if step_hold.n > 12: 30 else: 90)
 
 var turn_timer = -1                ## a turn button held: its repeat's timer (-1: none)
+var page_scroll_at = 0.0           ## the page (or a part of it) last scrolled (ms): nothing changes state during a scroll
+var page_wheel_at = 0.0            ## a wheel last scrolled the page, not a knob (ms)
 
 proc turn_stop() =
   if turn_timer >= 0: clear_timeout(turn_timer)
@@ -2523,17 +2526,16 @@ proc device_menu(): VNode =
 proc enc_button(rel: seq[(string, string)]): VNode
 
 proc screen_cell(): VNode =
-  ## The pedal's screen on its drawing, small, as it is (the Pedal's panel has it larger, with
-  ## its buttons). A click is one on the pedal's body (it selects the Pedal; in Play, ⌘-clicked);
-  ## picking, it shows what it stands for (`screen_bind`: the tuner) and a click picks that.
+  ## The pedal's screen on its drawing, small, as it is. A click opens its panel (Screen: it larger,
+  ## with its buttons), in Play too (it's hard to read here); picking, it shows what it stands for
+  ## (`screen_bind`: the tuner) and a click picks that; a group's gear chosen, it's the pedal's body.
   let bound = if picking != nil: screen_bind() else: ""
-  let cls = if bound == "": ""
+  let cls = if bound == "": (if sel.t == "screen" and group_edit == "": " sel" else: "")
             elif picking.part == bound and ("gear", PEDAL_ID) in picking.current: " target current"
             else: " target"
   build_html(tdiv(class = "scr" & cls,
                   title = (if bound != "": "The pedal's tuner, on its screen: click to pick it"
-                           elif quiet(): "The pedal's screen: " & select_words() & "-click for the pedal's panel, the screen larger with its buttons"
-                           else: "The pedal's screen: click for the pedal's panel, the screen larger with its buttons"))):
+                           else: "The pedal's screen: click for it larger, with its buttons and settings"))):
     # (Its canvases' attributes never change: Karax sets a changed node's attributes afresh,
     # and a canvas's width set again clears it.)
     if bound == PEDAL_TUNER:
@@ -2547,6 +2549,9 @@ proc screen_cell(): VNode =
       if picking != nil and screen_bind() != "":
         stop_click(ev)
         click_item("screen", "0")
+      elif picking == nil and group_edit == "":
+        stop_click(ev)
+        select("screen", "0")
       # (else on to the pedal's body)
 
 proc switch_grid(rel: seq[(string, string)]): VNode =
@@ -2811,6 +2816,7 @@ proc exp_row(j: int, rel: seq[(string, string)]): VNode =
     return
   result = build_html(label(class = cls, `data-t` = "exp", `data-id` = $j)):
     span: text "EXP " & $j & " · " & name
+    # In Select its slider takes no pointer (app.css): a click there selects it, as a switch's does.
     # Its value attribute stays put: when an element's attributes change,
     # Karax sets them all again, `type` too, and the browser drops the drag.
     # A listener on the document (in `start`) moves the pedal instead.
@@ -2818,7 +2824,7 @@ proc exp_row(j: int, rel: seq[(string, string)]): VNode =
           `data-exp` = $j, `aria-label` = "Expression pedal " & $j)
     output: text $exp_pos[j - 1]
     proc onclick(ev: Event, n: VNode) =
-      # Its name selects it; the slider is the pedal, always.
+      # Its name selects it; in Play the slider is the pedal (in Select it takes no pointer).
       if ev.inside("input"): return
       ev.prevent_default()                     # (a label's click would go on to its slider)
       if choosing() or ev.click_of.select: click_item("exp", $j)
@@ -2843,8 +2849,7 @@ proc enc_button(rel: seq[(string, string)]): VNode =
       bold: text "ENC"
       if e.same_as != nil:
         small: text "⇄ " & slot_short(e.same_as.same_slot)
-      elif use == "midi":
-        em(class = "midi"): text "MIDI"
+      elif use == "midi":                  # (the knob it turns, by name)
         small: text what
       else:
         small: text(case use
@@ -7471,10 +7476,10 @@ proc enc_panel(): VNode =
   let c = doc.control(ENC_SLOT, page_of(ENC_SLOT))
   # (its own on each page, and another page's set up: nothing here; none at all: it scrolls the log)
   let use = if c == nil and doc.own_on_pages(ENC_SLOT) and doc.has_control(ENC_SLOT): "" else: enc_use(c)
-  var uses = @[("midi", "Sends MIDI", "Turns a knob on your gear"),
-               ("scroll", "Scrolls the log", "Turning scrolls the MIDI log"),
-               ("brightness", "Brightness", "Turning sets the screen")]
-  if doc.paged or use == "page": uses.add ("page", "Changes the page", "Turning goes to the next or previous page")
+  var uses = @[("midi", "Turns a gear knob", "Turning it turns a knob on your gear"),
+               ("scroll", "Scrolls the log", "Turning it scrolls the MIDI log"),
+               ("brightness", "Sets the brightness", "Turning it sets the pedal's brightness")]
+  if doc.paged or use == "page": uses.add ("page", "Changes the page", "Turning it goes to the next or previous page")
   let mirrored = c.same_as != nil
   let pg = page_of(ENC_SLOT)
   let own = doc.own_on_pages(ENC_SLOT)
@@ -7701,13 +7706,14 @@ proc pedal_panel(): VNode =
   build_html(tdiv(class = "form")):
     tdiv(class = "kind"): text drawn.name
     tdiv(class = "title"): text "The pedal"
-    screen_view()
     hint("The " & drawn.short_name & " this rig is drawn for: click one of its footswitches" &
          (if drawn.jacks > 0: ", expression pedals" else: "") & (if drawn.encoder: " or its encoder" else: "") &
          " to set it up. Its Device menu draws the rig for another.")
     hint("What the rig does on its own (when the pedal starts, when it hears MIDI, its timers) and keeps (its memories, " &
          "the page, the brightness) is This rig's, the first chip under Gear.")
-    tdiv: button_to("Open This rig →", proc () = select("rig", "0", push_history = true), "btn")
+    tdiv(class = "adds"):
+      button_to("Screen →", proc () = select("screen", "0", push_history = true), "btn")
+      button_to("This rig →", proc () = select("rig", "0", push_history = true), "btn")
 
 proc rig_panel(): VNode =
   ## This rig (its chip): the rig's own steps, not a control's, and its parts (the Pedal
@@ -7739,22 +7745,30 @@ proc rig_panel(): VNode =
     h3: text "Its parts"
     pedal_parts()
 
-proc settings_panel(): VNode =
+const SCREEN_SETTINGS = ["show_battery"]   ## the pedal's own settings that are the screen's (Screen's panel)
+
+proc screen_panel(): VNode =
+  ## The pedal's screen (a click on it in the drawing, or the Pedal's Screen →): it larger, with
+  ## the encoder's buttons, and what it shows: the rig's choices, and the pedal's own.
   let d = doc{"display"}
   let switches = d{"switches"}.get_bool(true)
   let status = d{"status"}.get_str("changes")
   let log_what = d{"log_midi"}.get_str("both")
+  var mine: seq[PedalSettingRow]
+  if pedal_state == "connected" and pedal_settings != nil:
+    for r in pedal_rows:
+      if r.key in SCREEN_SETTINGS: mine.add r
   build_html(tdiv(class = "form")):
-    tdiv(class = "title"): text "Settings"
-    let own = pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil
-    if own:
+    tdiv(class = "kind"): text drawn.name
+    tdiv(class = "title"): text "Screen"
+    screen_view()
+    if mine.len > 0:
       h4: text "On this pedal"
-      hint("The pedal’s own: they stay with it whatever rig it has (on the pedal: MIDI, Display, System).")
-      for r in pedal_rows: pedal_setting(r)
-    if pedal_state == "connected": thru_section()
-    hint((if own: "The rest goes" else: "These go") & " with this rig (on the pedal: Rig).")
+      hint("The pedal’s own: it stays with it whatever rig it has (on the pedal: Display).")
+      for r in mine: pedal_setting(r)
     if has_screen():
-      h4: text "Screen"
+      h4: text "This rig's"
+      hint("These go with this rig (on the pedal: Rig).")
       label(class = "field"):
         input(`type` = "checkbox", checked = switches):
           proc onchange(ev: Event, v: VNode) =
@@ -7772,6 +7786,19 @@ proc settings_panel(): VNode =
         choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
                "MIDI log", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
+
+proc settings_panel(): VNode =
+  build_html(tdiv(class = "form")):
+    tdiv(class = "title"): text "Settings"
+    let own = pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil
+    if own:
+      h4: text "On this pedal"
+      hint("The pedal’s own: they stay with it whatever rig it has (on the pedal: MIDI, Display, System; " &
+           "the battery meter's in Screen).")
+      for r in pedal_rows:
+        if r.key notin SCREEN_SETTINGS: pedal_setting(r)
+    if pedal_state == "connected": thru_section()
+    hint((if own: "The rest goes" else: "These go") & " with this rig (on the pedal: Rig).")
     h4: text "Hold time"
     label(class = "field"):
       text "A switch is held after"
@@ -7824,6 +7851,7 @@ proc detail_panel(): VNode =
     page_panel(owner, id)
   of "rig": rig_panel()
   of "device": pedal_panel()
+  of "screen": screen_panel()
   else: settings_panel()
 
 proc pick_button(): VNode =
@@ -8056,10 +8084,13 @@ proc start() =
   # Switches (when a click presses them: `click_use`), the jacks' switches, the push
   # and the encoder's buttons are pressed while held, wherever the pointer goes
   # before it's let go. (A click that selects: the switch's onclick.)
+  listen_capture("scroll", proc (ev: Event) = page_scroll_at = now_ms())
   listen("pointerdown", proc (ev: Event) =
     selects_at_down = selects
     mouse_focus(true)
     if ev.button_of != 0: return              # (the right button's kept for a menu)
+    # A touch that stops a scroll (a flick still moving) only stops it: nothing pressed or turned.
+    if $ev.pointer_type == "touch" and now_ms() - page_scroll_at < 250: return
     let sw = ev.closest_data("#left .sw", "id")
     if sw != "" and ev.click_of.press and not choosing(): press(parse_int($sw), true)
     let pd = ev.closest_data("#left [data-pad]", "pad")
@@ -8129,6 +8160,13 @@ proc start() =
     dial_drag_y -= float(steps * 3)
     dial_turn(dial_drag, steps))
   listen("wheel", proc (ev: Event) =
+    # A scroll of the page goes on over a knob (or the encoder, or the screen) it reaches: only a
+    # wheel that starts there turns it (a pause in the scroll starts over).
+    let t = now_ms()
+    let over = ev.inside("#left [data-dial]") or ev.inside(".encctl") or ev.inside("canvas.lcd")
+    if not over or t - page_wheel_at < 400:
+      page_wheel_at = t
+      return
     let dl = ev.closest_data("#left [data-dial]", "dial")
     if dl != "" and click_use != CLICK_EDIT:
       ev.prevent_default()

@@ -458,7 +458,7 @@ setting.
 - **One simulator at a time.** Connected, the emulator stops and the pedal
   takes its place behind the same calls (presses, the encoder's buttons, the
   jacks, the MIDI log, the lights on the drawing). The pedal's screen, live,
-  takes the simulator's place, in the drawing and at the top of the Pedal's panel (its
+  takes the simulator's place, in the drawing and at the top of Screen's panel (its
   buttons, scrolling and clicking it there drive the pedal); without a mirror the drawing's
   screen says "On the pedal" and the panel that the pedal's own screen shows it.
   `restart_sim` never boots the emulator while a
@@ -483,7 +483,7 @@ setting.
 - **One mode.** A real pedal is put in playing mode when it connects and stays
   there (the firmware still has editing mode, MODE 1; the editor doesn't use
   it), and its screen is never taken over (no SHOW, but MIDI Teach's
-  release). The button under its screen (the Pedal's panel) does what holding its push does, at
+  release). The button under its screen (Screen's panel) does what holding its push does, at
   once (INPUT 5: setup from home, else back), and shows which (EVENT 13: a
   gear at home, else an arrow; a gear until the stream says). Its switches pressed on it select them here (`follow_press`: with
   Select on, not while a text field has focus, gear's

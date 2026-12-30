@@ -150,12 +150,11 @@ a:hover{text-decoration:underline}
 .scr{justify-self:center;align-self:center;width:100%;max-width:150px;padding:6px;border:1px dashed transparent;border-radius:9px;cursor:pointer;position:relative}
 .scr canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57}
 .scr .lcdnote{aspect-ratio:1;border-radius:5px;background:#000;box-shadow:0 0 0 3px #16181b,0 0 0 4px #4a4f57;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#8b9098;padding:4px}
-.scr:hover canvas{box-shadow:0 0 0 3px #16181b,0 0 0 4px var(--accent)}
+.scr:hover canvas,.scr.sel canvas,.scr.sel .lcdnote{box-shadow:0 0 0 3px #16181b,0 0 0 4px var(--accent)}   /* (selected: its panel, Screen) */
 .ctlrow .scr{width:clamp(48px,16cqw,96px)}
 .sws.hw .encctl{flex-direction:column;gap:3px;max-width:100%;justify-self:center;text-align:center;padding:4px 2px;min-width:0}
 .sws.hw .enct{align-items:center;max-width:100%}
 .sws.hw .enct small{max-width:100%}
-.sws.hw .enct em.midi{align-self:center}
 .sws.hw .encknob{width:clamp(34px,11.5cqw,76px);height:clamp(34px,11.5cqw,76px);border-width:3px}   /* the STD10's: big, as on it (its column has the room, both rows' height) */
 .sws.hw .encknob::after{background:repeating-conic-gradient(from -3deg,#0b0d10 0deg 5deg,rgba(255,255,255,.42) 5deg 7deg,rgba(255,255,255,.1) 7deg 10deg,transparent 10deg 22.5deg);   /* 16 ridges, as the simulator's */
   -webkit-mask:radial-gradient(circle closest-side,transparent 70%,#000 75%);mask:radial-gradient(circle closest-side,transparent 70%,#000 75%)}
@@ -199,7 +198,6 @@ a:hover{text-decoration:underline}
 .enct{display:flex;flex-direction:column;gap:1px;font-size:10.5px;line-height:1.2}
 .enct b{font:600 10.5px "JetBrains Mono",monospace}
 .enct small{opacity:.7;max-width:9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.enct em.midi{font:600 9.5px Archivo,sans-serif;font-style:normal;background:var(--accent);color:#1a0f04;border-radius:4px;padding:0 4px;align-self:flex-start}
 .encctl.dimmed{opacity:.28}
 .encctl.target,.exp.target{border:1px dashed var(--accent)!important;background:var(--accent-soft)!important}
 .exp{display:grid;grid-template-columns:minmax(64px,112px) minmax(40px,1fr) 24px;align-items:center;gap:8px;border:1px solid transparent;border-radius:7px;padding:2px 6px;font-size:11.5px}
@@ -742,3 +740,7 @@ html.panel-doc .panelhead{display:none}
 .app.short .band.away{display:none}
 .app.short .band{margin:0 -12px;padding:6px 12px 0;background:none}
 .app.short .band .pages{margin-top:4px}
+/* In Select, an expression pedal's slider takes no pointer: a click there selects it, as one on a
+   switch selects that (in Play the slider's the pedal; picking, its pick) */
+.app:not(.play) #left .exp input[type=range]{pointer-events:none}
+.app:not(.play) #left .exp{cursor:pointer}

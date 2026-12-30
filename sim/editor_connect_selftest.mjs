@@ -255,7 +255,7 @@ async function scenario(engine, base) {
     const rows = await until(`__t.text('.rbody h4').includes('On this pedal') && __t.text('.rbody .field')`);
     const board = await ev(`__editorPedal.board`);
     check('its own settings, as its board has them', rows && /Brightness/.test(rows) &&
-          /Wireless ID/.test(rows) === !!board.radio && /Battery meter/.test(rows) === board.battery_adc >= 0 &&
+          /Wireless ID/.test(rows) === !!board.radio && !/Battery meter/.test(rows) &&   // (the battery meter's Screen's)
           /Thru: DIN/.test(rows) === !!board.din, String(rows) + ' ' + JSON.stringify({ radio: board.radio, din: board.din, battery: board.battery_adc }));
 
     // A MiniLab 3 on the computer (pedal.js setThru): listed; this rig names none, so not passed until checked.
@@ -279,6 +279,11 @@ async function scenario(engine, base) {
     // An edit here reaches the pedal: the home screen's switches (a rig setting).
     const fp0 = await ev(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint)`);
     await ev(`window.__sendingSeen = false; window.__sendingLook = setInterval(() => { if (document.querySelector('.sending')) __sendingSeen = true; }, 10); 1`);
+    await ev(`(() => { const s = document.querySelector('#left .scr'); if (s) s.click(); else document.querySelector('#left .pedal').click(); return 1; })()`);
+    await sleep(200);
+    await ev(`[...document.querySelectorAll('.right .btn')].find((b) => b.textContent === 'Screen →')?.click(); 1`);
+    check('Screen: the battery meter as its board has it (the pedal\'s own)', await until(`document.querySelector('.right .title')?.textContent === 'Screen'`, 3000) &&
+          /Battery meter/.test(await ev(`__t.text('.rbody')`)) === board.battery_adc >= 0, await ev(`__t.text('.rbody').slice(0, 200)`));
     await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Footswitches'); l.querySelector('input').click(); return 1; })()`);
     const moved = await until(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint !== ${JSON.stringify(fp0)})`, 30000);
     check('an edit here goes to the pedal', moved);
@@ -286,6 +291,8 @@ async function scenario(engine, base) {
     await ev(`clearInterval(__sendingLook); 1`);
     check('...and is noted in the rig', await until(`__editorPedal.link.readInfo().then((i) => (__t.doc().editor.synced || []).at(-1) === i.rig.fingerprint)`, 30000));
     // A setting of the pedal's own goes to it as a setting, not with the rig.
+    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    await until(`document.querySelector('.right .title')?.textContent === 'Settings'`, 3000);
     await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => /Brightness/.test(l.textContent)); l.querySelector('button.step[data-d="-1"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return 1; })()`);
     check('its brightness, set from here', await until(`__editorPedal.link.readSettings().then((s) => s.brightness < 100 && s.brightness !== undefined)`),
           JSON.stringify(await ev(`__editorPedal.link.readSettings()`)));

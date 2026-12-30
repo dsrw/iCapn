@@ -198,9 +198,9 @@ async function bothAtOnce(b, { who, P, link, which }) {
   // for the menus, then both.
   if (which === 'sim') {
     for (let k = 0; k < 3; k++) { await ev(`${P}.encoderDown(); setTimeout(() => ${P}.encoderUp(), 1800); 1`); await sleep(2300); }
-    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    await ev(`document.querySelector('#left .scr').click(); 1`);   // (Screen: its Footswitches)
     await sleep(800);
-    // (Back with the screen's hold button, in the Pedal's panel, till it offers Settings: home.)
+    // (Back with the screen's hold button, in Screen's panel, till it offers Settings: home.)
     await ev(`document.querySelector('#left .scr').click(); 1`);
     await until(`!!document.querySelector('[data-hold]')`, 3000);
     for (let k = 0; k < 6 && (await ev(`document.querySelector('[data-hold]').title`)) !== 'Settings'; k++) {
@@ -208,7 +208,7 @@ async function bothAtOnce(b, { who, P, link, which }) {
       await ev(`window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1`);
       await sleep(500);
     }
-    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    await ev(`document.querySelector('#left .scr').click(); 1`);   // (Screen: its Footswitches)
     await sleep(800);
     const sw0 = await ev(`__t.doc().display?.switches ?? true`);
     const nUp2 = await ev(`(window.__simUploads || 0)`);
@@ -264,7 +264,7 @@ async function scenario(engine, base) {
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect') && __sims.length > 0`, 15000);
     await ev(H);
     check('the band rig is open', (await ev(`__t.doc().name`)) === rig.name, await ev(`__t.doc().name`));
-    // A change in the editor: the home screen's switches, from Settings.
+    // A change in the editor: the home screen's switches, from Screen's panel.
     await ev(`window.__editorFlip = () => {
       const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Footswitches');
       if (!l) return 'no Switches field: ' + document.querySelector('.rbody')?.textContent.slice(0, 80);
@@ -273,7 +273,7 @@ async function scenario(engine, base) {
 
     // ---- the editor's own simulator first (its menus are the pedal's) ----
     await sleep(600);
-    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    await ev(`document.querySelector('#left .scr').click(); 1`);   // (Screen: its Footswitches)
     await sleep(400);
     const simAt = await ev(`__sims.length - 1`);
     await ev(`window.__esim = __sims[${simAt}]; window.__simUploads = 0;
@@ -288,7 +288,7 @@ async function scenario(engine, base) {
     const synced = await until(`(async () => { const i = await __editorPedal.link.readInfo(); return (__t.doc().editor.synced || []).includes(i.rig.fingerprint); })()`, 30000);
     check('the pedal has this rig', synced, await ev(`__t.text('.notice')`));
     await sleep(600);
-    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    await ev(`document.querySelector('#left .scr').click(); 1`);   // (Screen: its Footswitches)
     await sleep(400);
     await bothAtOnce(b, { who: 'the pedal', P: '__pedal.sim', link: '__editorPedal.link', which: 'pedal' });
 
@@ -296,7 +296,7 @@ async function scenario(engine, base) {
     // left, are free: a moment after the last touch), and still never
     // "connect the editor".
     await sleep(2500);
-    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    await ev(`document.querySelector('#left .scr').click(); 1`);   // (Screen: its Footswitches)
     await sleep(400);
     await ev(`window.__w = __t.watch(__editorPedal.link); 1`);
     const n0 = await ev(`__uploads.length`);

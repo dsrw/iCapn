@@ -145,8 +145,9 @@ async function scenario(engine, base) {
     check('...between switches 2, 3, 7 and 8; the encoder between 3, 4, 8 and 9; the expression pedals side by side; the screen small',
           at.screen && at.encoder && at.sliders && at.small, JSON.stringify(at));
     await ev(`document.querySelector('#left .scr').click(); 1`);
-    check('a click on the screen: the pedal selected, its panel with the screen larger at its top, its buttons under it',
-          await until(`document.querySelector('.right .title')?.textContent === 'The pedal' && !!document.querySelector('#left .pedal.picked') &&
+    check('a click on the screen: Screen selected, its panel with the screen larger at its top, its buttons under it',
+          await until(`document.querySelector('.right .title')?.textContent === 'Screen' && !!document.querySelector('#left .scr.sel') &&
+            !document.querySelector('#left .pedal.picked') &&
             document.querySelector('.rbody .form > .title + .sim.bigscreen canvas#screenbig.lcd') != null &&
             !!document.querySelector('.sim.bigscreen .enc [data-hold]') && ${lit('#screenbig')} &&
             document.querySelector('#screenbig').getBoundingClientRect().width > document.querySelector('#screen').getBoundingClientRect().width`, 5000),
@@ -192,16 +193,32 @@ async function scenario(engine, base) {
       sw = sw === 5 ? 2 : sw + 1;
     }
 
+    // An expression pedal's slider: in Select a click there selects it (the slider takes no pointer), in Play it's the pedal.
+    await ev(`__t.setting('edit')`);
+    await ev(`__t.pick('drive')`);
+    await sleep(150);
+    const slider = `document.querySelector('#left .exp[data-id="1"] input[type=range]')`;
+    check('Select: the expression pedal\'s slider takes no pointer', await until(`getComputedStyle(${slider}).pointerEvents === 'none'`, 2000));
+    await ev(`__t.hit(document.querySelector('#left .exp[data-id="1"]'))`);
+    check('...a click there selects it', await until(`/Expression|EXP/.test(__t.sel())`, 2000), await ev(`__t.sel()`));
+    await ev(`__t.setting('play')`);
+    check('Play: the slider is the pedal again', await until(`getComputedStyle(${slider}).pointerEvents !== 'none'`, 2000));
+
     // The screen in Play: the pedal's body (a click nothing, ⌘-click (Ctrl) the pedal selected).
     await ev(`__t.setting('play')`);
     await ev(`__t.pick('drive')`);
     await sleep(150);
     await ev(`__t.hit(document.querySelector('#left .scr'))`);
     await sleep(300);
-    check('Play: a click on the screen does what one on the pedal\'s body does: nothing', /Drive/.test(await ev(`__t.sel()`)), await ev(`__t.sel()`));
-    await ev(`__t.hit(document.querySelector('#left .scr'), 'sel')`);
-    check('...⌘-click (Ctrl): the pedal, its screen at the panel\'s top', await until(`document.querySelector('.right .title')?.textContent === 'The pedal' &&
+    check('Play: a click on the screen opens it too (Screen: it larger, its buttons)', await until(`document.querySelector('.right .title')?.textContent === 'Screen' &&
           !!document.querySelector('.sim.bigscreen canvas#screenbig')`, 2000), await ev(`__t.sel()`));
+    await ev(`__t.pick('drive')`);
+    await sleep(150);
+    await ev(`__t.hit(document.querySelector('#left .pedal'))`);
+    await sleep(300);
+    check('...a click on the pedal\'s body: nothing', /Drive/.test(await ev(`__t.sel()`)), await ev(`__t.sel()`));
+    await ev(`__t.hit(document.querySelector('#left .scr'))`);
+    await until(`!!document.querySelector('.sim.bigscreen canvas#screenbig')`, 2000);
     // The turn buttons under it: a click one turn; held, it repeats after a moment, until let go.
     await ev(`window.__turns = 0; const et = __esim.encoderTurn.bind(__esim);
       __esim.encoderTurn = (d, n) => { __turns++; return et(d, n); }; 1`);
@@ -219,6 +236,25 @@ async function scenario(engine, base) {
     await sleep(500);
     check('...held: a moment, then it repeats until let go', early === 2 && heldTurns >= 7 && (await ev(`__turns`)) === heldTurns,
           JSON.stringify({ early, heldTurns, after: await ev(`__turns`) }));
+    // A scroll of the page that reaches the encoder goes on scrolling (it isn't turned); a wheel that starts on it turns it.
+    const wheel = (el) => ev(`(${el}).dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 40 })); 1`);
+    const enc = `document.querySelector('#left .encctl')`;
+    await sleep(600);
+    const t0 = await ev(`__turns`);
+    await wheel(`document.querySelector('#left .pedal')`);
+    await wheel(enc); await wheel(enc);
+    await sleep(200);
+    check('a page scroll that reaches the encoder: it isn\'t turned', (await ev(`__turns`)) === t0, String((await ev(`__turns`)) - t0));
+    await sleep(600);
+    await wheel(enc);
+    check('...a wheel that starts on it: turned', await until(`__turns > ${t0}`, 2000));
+    // A touch that stops a scroll (a flick still moving) presses nothing.
+    await ev(`document.getElementById('left').dispatchEvent(new Event('scroll')); 1`);
+    const d0 = await ev(`__downs.length`);
+    await ev(`(() => { const sw = document.querySelector('#left .sw[data-id="2"]'); const o = { bubbles: true, button: 0, pointerType: 'touch' };
+      sw.dispatchEvent(new PointerEvent('pointerdown', o)); window.dispatchEvent(new PointerEvent('pointerup', o)); return 1; })()`);
+    await sleep(500);
+    check('...a touch just after a scroll: nothing pressed', (await ev(`__downs.length`)) === d0);
     await ev(`__t.setting('edit')`);
     await until(`!__t.play() && getComputedStyle(document.querySelector('#left .sw')).cursor !== 'pointer'`, 2000);
 
@@ -358,7 +394,7 @@ async function scenario(engine, base) {
     const was = await ev(`__t.drive()`);
     await ev(`__t.sw(1)`);                                       // DRV: the drive toggles
     check('a click plays: the drive toggles', await until(`__t.drive() === ${!was}`, 3000));
-    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    await ev(`document.querySelector('#left .scr').click(); 1`);      // Screen: its Footswitches (a rig setting)
     await sleep(300);
     const n0 = await ev(`__simUps.length`);
     await ev(`[...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Footswitches').querySelector('input').click(); 1`);
@@ -563,7 +599,7 @@ async function scenario(engine, base) {
     check('...off: one a page, each a copy (it turns the Delay Time on each)', await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 3 &&
           __t.doc().controls.filter((c) => c.kind === 'encoder').every((c) => !!c.page && c.knob?.part === 'time')`, 3000),
           await ev(`JSON.stringify(__t.doc().controls.filter((c) => c.kind === 'encoder'))`));
-    await ev(`__t.click('.form .modes button', 'Brightness')`);
+    await ev(`__t.click('.form .modes button', 'Sets the brightness')`);
     check('...Brightness, the pedal\'s own: the same on every page again, the box off limits',
           await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 1 && !__t.doc().controls.find((c) => c.kind === 'encoder').page &&
                        ${encBox}?.checked === true && ${encBox}?.disabled === true`, 3000));

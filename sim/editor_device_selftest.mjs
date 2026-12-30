@@ -65,9 +65,10 @@ const H = `window.__t = {
   screen: () => !!document.querySelector('#left .pedal .scr canvas#screen'),
   lit: (sel) => { const c = document.querySelector(sel); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, 240, 240).data;
     for (let i = 3; i < d.length; i += 4) if (d[i - 1] || d[i - 2] || d[i - 3]) return true; return false; },
-  // the Pedal's panel (a click on the drawing's body): its screen at the top, drawn
+  // the Pedal's panel (a click on the drawing's body), then its Screen →: the screen large, drawn
   panel() { document.querySelector('#left .pedal').click(); return 1; },
-  big: () => document.querySelector('.right .title')?.textContent === 'The pedal' && __t.lit('#screenbig') && !!document.querySelector('.sim.bigscreen .enc [data-hold]'),
+  screenPanel() { [...document.querySelectorAll('.right .btn')].find((b) => b.textContent === 'Screen →')?.click(); return 1; },
+  big: () => document.querySelector('.right .title')?.textContent === 'Screen' && __t.lit('#screenbig') && !!document.querySelector('.sim.bigscreen .enc [data-hold]'),
   // (the section says Pedal; the device, the Device menu beside it, a board described in full by its name)
   head: () => { const m = document.querySelector('#left .devmenu select'); return m?.selectedOptions[0]?.textContent ?? ''; },
   board: () => __sims.at(-1)?.board?.name ?? '',
@@ -115,8 +116,8 @@ async function scenario(base) {
           await until(`document.querySelector('.form .title')?.textContent === 'The pedal' && !document.querySelector('.form h3') &&
                        /This rig/.test(document.querySelector('.form').textContent) && document.querySelector('#left .pedal').classList.contains('picked')`, 3000),
           await ev(`document.querySelector('.form')?.textContent?.slice(0, 200)`));
-    await ev(`[...document.querySelectorAll('.form .btn')].find((x) => /Open This rig/.test(x.textContent)).click(); 1`);
-    check('...Open This rig →: This rig', await until(`document.querySelector('.form .title')?.textContent === 'This rig'`, 3000));
+    await ev(`[...document.querySelectorAll('.form .btn')].find((x) => /This rig →/.test(x.textContent)).click(); 1`);
+    check('...This rig →: This rig', await until(`document.querySelector('.form .title')?.textContent === 'This rig'`, 3000));
     check('...Settings has no Rig steps any more', await ev(`(() => { [...document.querySelectorAll('button')].find((x) => /Settings/.test(x.textContent))?.click();
           return true; })()`) && await until(`document.querySelector('.form .title')?.textContent === 'Settings' &&
           ![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'Rig steps')`, 3000));
@@ -143,7 +144,10 @@ async function scenario(base) {
     check('...its places not known: drawn as before (no screen among the switches, the drawing no wider)',
           await ev(`!document.querySelector('#left .pedal.hw, #left .sws.hw, #left .scr') && getComputedStyle(document.querySelector('#left .pedal')).maxWidth === '480px'`));
     await ev(`__t.panel()`);
-    check('...no screen of its own: the Pedal\'s panel shows the simulator\'s all the same, saying so',
+    check('...the Pedal\'s panel: no screen in it, a Screen → to it', await until(`document.querySelector('.right .title')?.textContent === 'The pedal' &&
+          !document.querySelector('#screenbig') && [...document.querySelectorAll('.right .btn')].some((b) => b.textContent === 'Screen →')`, 5000));
+    await ev(`__t.screenPanel()`);
+    check('...no screen of its own: Screen shows the simulator\'s all the same, saying so',
           await until(`__t.big() && /has no screen/.test(document.querySelector('.sim.bigscreen .hint')?.textContent)`, 5000),
           await ev(`document.querySelector('.rbody')?.textContent.slice(0, 200)`));
     await drawnFor({ name: 'My board', switches: 5, rows: [[0, 1], [2, 3, 4]], leds: 1, expression: 1, encoder: true, label_chars: 0 });
