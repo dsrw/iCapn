@@ -128,6 +128,7 @@ popup).
 
 ```sh
 brew install xcodegen          # once
+echo 'DEVELOPMENT_TEAM = <your team ID>' > apple/Local.xcconfig   # once: signing, kept across xcodegen (Team.xcconfig)
 web/editor/build.sh            # the editor (and sim/web/build.sh's output, which it uses)
 apple/build_engine.sh          # the "iCap'n" plugin's engine (EngineKit's xcframework, not in git)
 cd apple && xcodegen           # iCapn.xcodeproj (not kept in git)

@@ -1,0 +1,5 @@
+// Signing: your Apple developer team, from apple/Local.xcconfig (not in git) if it's there, so
+// xcodegen's project keeps it. Local.xcconfig holds one line:
+//   DEVELOPMENT_TEAM = <your team ID>
+// (Xcode's Signing & Capabilities shows the team; its ID is in the Apple Developer site's Membership.)
+#include? "Local.xcconfig"

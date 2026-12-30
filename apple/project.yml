@@ -11,6 +11,9 @@ packages:
     path: TunerKit
   EngineKit:
     path: EngineKit          # (its IcapEngine.xcframework: ../apple/build_engine.sh, first)
+configFiles:                 # (the signing team, kept out of git and across xcodegen: Team.xcconfig)
+  Debug: Team.xcconfig
+  Release: Team.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.0"
