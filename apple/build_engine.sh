@@ -17,7 +17,9 @@ NIMLIB="$(dirname "$(dirname "$(command -v nim)")")/lib"
 [[ -f "$NIMLIB/nimbase.h" ]] || { echo "error: no nimbase.h under $NIMLIB" >&2; exit 1; }
 mkdir -p "$OUT"
 
-# --- the firmware -> C (build/apple/engine-c), once
+# --- the firmware -> C (build/apple/engine-c), once. (Nim only makes the C here, so its
+# --opt:speed doesn't reach a compiler: each slice compiles the firmware's C -O3, as Nim's
+# --opt:speed has clang do in sim/host/build.sh, and LVGL's -O2, as that build does.)
 echo ">> the firmware (-d:sim_host) -> C"
 CGEN="$OUT/engine-c"
 nim c --hints:off --warnings:off --compileOnly \
@@ -40,28 +42,32 @@ libs=()
 for slice in "${SLICES[@]}"; do
   IFS=: read -r name sdk target <<< "$slice"
   sysroot="$(xcrun --sdk "$sdk" --show-sdk-path)"
-  cc=("$(xcrun --sdk "$sdk" -f clang)" -target "$target" -isysroot "$sysroot" -O2 -w -fPIC)
+  cc=("$(xcrun --sdk "$sdk" -f clang)" -target "$target" -isysroot "$sysroot" -w -fPIC)
   obj="$OUT/obj-$name"
   mkdir -p "$obj"
   echo ">> $name ($target)"
-  todo=()
+  lvgl_todo=()
+  nim_todo=()
   objs=()
   for src in $lvgl_sources; do
     o="$obj/$(echo "$src" | tr / _).o"
     objs+=("$o")
-    if [[ ! -f "$o" || "$ROOT/$src" -nt "$o" || "$ROOT/vendor/lv_conf.h" -nt "$o" ]]; then todo+=("$ROOT/$src:$o"); fi
+    if [[ ! -f "$o" || "$ROOT/$src" -nt "$o" || "$ROOT/vendor/lv_conf.h" -nt "$o" ]]; then lvgl_todo+=("$ROOT/$src:$o"); fi
   done
   for c in "$CGEN"/*.c; do
     o="$obj/nim_$(basename "$c").o"
     objs+=("$o")
-    if [[ ! -f "$o" || "$c" -nt "$o" ]]; then todo+=("$c:$o"); fi
+    if [[ ! -f "$o" || "$c" -nt "$o" || "$HERE/build_engine.sh" -nt "$o" ]]; then nim_todo+=("$c:$o"); fi
   done
-  if (( ${#todo[@]} )); then
-    # (each line "source:object" appended as the last argument: the compiler's come first)
-    printf '%s\n' "${todo[@]}" | xargs -P "$(sysctl -n hw.ncpu)" -n 1 bash -c '
+  compile() {   # compile <opt> "source:object"...: each line appended as the last argument
+    local opt="$1"; shift
+    (( $# )) || return 0
+    printf '%s\n' "$@" | xargs -P "$(sysctl -n hw.ncpu)" -n 1 bash -c '
       p="${!#}"; exec "${@:1:$#-1}" -c "${p%%:*}" -o "${p#*:}"' bash \
-      "${cc[@]}" -DLV_CONF_INCLUDE_SIMPLE -I"$ROOT/vendor" -I"$NIMLIB" -I"$CGEN"
-  fi
+      "${cc[@]}" "$opt" -DLV_CONF_INCLUDE_SIMPLE -I"$ROOT/vendor" -I"$NIMLIB" -I"$CGEN"
+  }
+  compile -O2 ${lvgl_todo[@]+"${lvgl_todo[@]}"}
+  compile -O3 ${nim_todo[@]+"${nim_todo[@]}"}
   rm -f "$obj/libicapengine.a"
   xcrun libtool -static -o "$obj/libicapengine.a" "${objs[@]}" 2>/dev/null
   libs+=(-library "$obj/libicapengine.a" -headers "$HERE/EngineKit/include")

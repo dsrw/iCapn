@@ -80,7 +80,9 @@ proc ports_of*(o: MidiOutput): set[MidiPort] =
   of OUT_DIN: {PORT_AIR, PORT_DIN}
 
 proc send*(self: var Engine, m: MidiMsg, output = OUT_BOTH) =
-  ## Send (and log) a message: for a rules program (`output`: its gear's).
+  ## Send (and log) a message: the program's, MIDI learn's or an editor's
+  ## (`output`: where it goes; a rig's everywhere, gear having no `output` since
+  ## FIRMWARE-CHANGES 42).
   self.emit(m, ports_of(output))
 
 proc calibrated(e: Expression, raw: int): int =
@@ -97,8 +99,10 @@ proc edit_position*(self: Engine, jack, raw: int): int =
 # --- incoming MIDI ------------------------------------------------------------
 
 proc runs_rules*(self: Engine, i: int): bool =
-  ## Core1's view: switch i's color and label are the rules program's (its
-  ## color a pad's too, below -1: PADS.md), as core0's status says.
+  ## Core1's view: switch i's color and label are as core0's status says, the
+  ## program's. Every switch's are, since every control runs in the program
+  ## (FIRMWARE-CHANGES 100): its color is -1 only till the first status, when its
+  ## record's label is drawn (a pad's color, below -1, on an advanced switch: PADS.md).
   i in 0 ..< self.sw.len and (self.sw[i].rgb >= 0 or
     (self.sw[i].rgb < -1 and i < self.config.switches.len and self.config.switches[i].advanced))
 
