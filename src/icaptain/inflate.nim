@@ -1,5 +1,5 @@
 ## Raw deflate (RFC 1951) decoding: what the pedal keeps deflated (its saved
-## rigs, `rig_store`, and the demo rigs, `demo_rigs_data`) back as it was.
+## rigs, `rig_store`) back as it was.
 ##
 ## Written for this project from RFC 1951 (MIT, as the rest of it), decoding
 ## a symbol at a time by counting codes of each length, as zlib's puff.c

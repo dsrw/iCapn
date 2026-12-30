@@ -666,7 +666,7 @@ an empty rig on no device ("My rig", `{"key": "none"}`), and where the drawing g
 **Start a rig** card while the rig has nothing (no device, gear, controls or groups):
 **Connect** (a pedal connected draws the rig for itself, as above), **Add an iCap'n** (Add
 gear, its iCap'n first) and **Open an example** (Clovis Comet, in the empty rig's place).
-The examples and the firmware's demo rigs keep their device (the STD10). `?example` on the
+The examples keep their device (the STD10). `?example` on the
 editor's address (or `?example=<id>`, `snapshot-groups`, say) opens that example instead, on a
 first launch only: the editor's tests start from the band rig so.
 (`node sim/editor_gear_change_selftest.mjs`.)

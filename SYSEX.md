@@ -194,7 +194,7 @@ the pedal's own `deflate.nim`), each up to a whole config and a whole program
 (16 KB each) before deflating.
 
 They're kept in 4 KB sectors (`rig_store.nim`, which has the format): the
-Band rig demo (14 KB) deflates to 3.9 KB sent from the editor, one sector, or
+Band rig example (14 KB) deflates to 3.9 KB sent from the editor, one sector, or
 4.6 KB saved on the pedal (its own deflate is simpler), two; a rig that
 doesn't deflate at all takes up to 9. On a 2 MB
 chip the store is the 648 KB below the kept state (162 sectors, at 0x150000);

@@ -11,7 +11,6 @@ import ../models/[config, controls, palette, midi]
 import ../factory
 from ../pad import PAD_CHANNEL
 import ./model
-from ../demo_rigs_data import DEMO_NAMES
 
 const KBD_FULL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_. "
 const KBD_HEX = "0123456789ABCDEF"
@@ -402,7 +401,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       self.run_confirm_op(cfg, AC_DO_SAVE_RIG)          # a new one: nothing to ask
   of AC_RIG_LOAD:
     self.stack.add NavEntry(screen: SC_SAVED_RIGS, sel: 0)
-    self.skip_leading_notes(cfg)            # (none saved yet: the notes, then the demos)
+    self.skip_leading_notes(cfg)
   of AC_SAVED_LOAD:
     self.ask_confirm("Load this rig?",
       "\"" & quoted_label(self.saved_pick.name) & "\" takes this rig's place: Save rig first to keep it. " &
@@ -541,12 +540,8 @@ proc click*(self: var Ui, cfg: var Config) =
     let (ok, scope) = learn_scope(cfg, self.sel)
     if ok: self.open_learn(cfg, scope)
   of SC_SAVED_RIGS:
-    let demo = self.sel - self.demo_row_base
     if self.sel < self.saved.len:
       self.saved_pick = self.saved[self.sel]
-      self.stack.add NavEntry(screen: SC_SAVED_RIG, sel: 0)
-    elif demo >= 0 and demo < DEMO_NAMES.len:
-      self.saved_pick = SavedEntry(serial: DEMO_SERIAL + demo, name: DEMO_NAMES[demo])
       self.stack.add NavEntry(screen: SC_SAVED_RIG, sel: 0)
   of SC_LEARN: discard                  # (ui_core sends: it needs the time)
   else:

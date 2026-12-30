@@ -90,10 +90,6 @@ Two layers (see memory `icaptain-binding-layers`):
   each from flash, and checks the heap and core0's stack on the emulator (needs the firmware
   build's `csource/build/icaptain_a.elf`): the host engine has no such limits (`sim/README.md`,
   "Memory"), so this is what says a rig the editor takes fits the pedal.
-  Demo rigs (Load rig lists them after the saved ones; built into the firmware, no slot taken):
-  `dsl/examples` documents named in `tools/demo_rigs.nim`, which writes `src/icaptain/demo_rigs_data.nim`
-  (`nim c -r --hints:off tools/demo_rigs.nim` after a demo or the config's or program's format changes;
-  `tests/test_editor_model.nim` fails when one's stale). The factory rig (`factory.factory_rig`) is plain.
   The gear library (Known gear in the editor): OpenMIDI's devices (`db/openmidi/`, a vendored
   snapshot, Apache-2.0: its `NOTICE`; `tools/openmidi_refresh.sh [ref]` refreshes it and rebuilds),
   converted, with our records over them (`db/gear/*.json`, one device each with every fact's source
@@ -110,7 +106,7 @@ Two layers (see memory `icaptain-binding-layers`):
   power cuts at every flash operation of a save, overwrite and delete, full, two areas, the
   menus, the SysEx) and `node sim/saved_rigs_selftest.mjs` (the pedal's menus and the editor's
   Pedal, on both engines; nemu with `flashWrites`, kept through a restart, and an 8 MB chip
-  with `flashLog2`). Demo rigs are kept deflated too (`tools/demo_rigs.nim` uses zlib).
+  with `flashLog2`).
   The kept state (each rig as it was left, across a power cycle, sent at boot and on a rig
   loaded: `live_store.nim`, FIRMWARE-CHANGES 73; 0x1F2000 in flash, never part of a rig; RAM on
   the host engine; none on the ESP32-S3): `tests/test_live_store.nim` (in `test_all`: the 1 s

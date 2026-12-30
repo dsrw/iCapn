@@ -73,7 +73,7 @@ type
   CommandReq* = object
     ## core1 -> core0: a command, and what it's about.
     cmd*: Command
-    arg*: int32       ## CMD_LOAD_RIG, CMD_DELETE_RIG: the rig's serial (Load: DEMO_SERIAL + k, demo rig k)
+    arg*: int32       ## CMD_LOAD_RIG, CMD_DELETE_RIG: the rig's serial
 
   OutRequest* = object
     ## core1 -> core0: a message to send (MIDI learn), and where.

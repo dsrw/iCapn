@@ -4,7 +4,7 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, board_io, boards, xcore, rig, rig_store, demo_rigs_data, live_store,
+import ./[core, engine, config_io, board_io, boards, xcore, rig, rig_store, live_store,
           inflate, deflate]
 import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
@@ -441,8 +441,8 @@ proc live_state(self: IoApp): LiveState =
 
 proc wanted_keys(self: IoApp): seq[uint32] =
   ## The rigs whose state the log keeps when it moves to its other half, most
-  ## wanted first: the live rig, the saved rigs, then the rest (demo rigs, a
-  ## rig edited since), newest first.
+  ## wanted first: the live rig, the saved rigs, then the rest (a rig edited
+  ## since), newest first.
   result.add self.rig_fp
   for r in self.store.rigs:
     if r.fingerprint notin result: result.add r.fingerprint
@@ -588,7 +588,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
   self.check_rules(quiet)
 
 proc start_rig(self: var IoApp) =
-  ## A rig loaded (Load rig, a demo rig, New rig, Factory reset): its state as
+  ## A rig loaded (Load rig, New rig, Factory reset): its state as
   ## this pedal kept it, else as the rig starts; its start steps; then all of
   ## it sent, so the gear ends up where the pedal shows. (Its config and its
   ## program are in already.)
@@ -628,7 +628,7 @@ proc save_config(self: var IoApp) =
   ## in (an upload's) is given back. If flash didn't take it (the emulator
   ## without its flash written, a HAL with no flash to read in place), a
   ## source read from flash comes into RAM: it may have been where flash was
-  ## written (a saved rig's, a demo rig's).
+  ## written (a saved rig's).
   template cfg: untyped = self.engine.config
   if self.read_flash:                     # (a SysEx READ of what's there: it keeps it)
     self.read_cache = self.hal.flash_load()
@@ -906,22 +906,11 @@ proc take_bundle(self: var IoApp, z: var Inflater, version: uint32, edited: bool
   self.start_rig()
   if stored: RN_LOADED else: RN_NOT_LOADED
 
-proc load_demo(self: var IoApp, k: int): RigNote =
-  ## Load rig's demo rig k (`demo_rigs_data`, deflated in the firmware): a rig of
-  ## its own (no editor's id: the config it was made from has none), as a saved
-  ## one loads.
-  if k < 0 or k >= DEMO_RIGS.len: return RN_NOT_LOADED
-  let stored = DEMO_RIGS[k].stored
-  var z = new Inflater
-  z[].add_in(stored.cstring, stored.len)
-  self.take_bundle(z[], 0, false)
-
 proc load_rig*(self: var IoApp, serial: int): RigNote =
-  ## Setup > Rig > Load rig: the saved rig `serial` (or demo rig `serial - DEMO_SERIAL`)
-  ## takes this one's place, its program too (or none), keeping the pedal's own
-  ## settings and each jack's calibration. A saved rig is that rig again: its id,
-  ## the version it was synced to, and whether it was edited on the pedal come with it.
-  if serial >= DEMO_SERIAL: return self.load_demo(serial - DEMO_SERIAL)
+  ## Setup > Rig > Load rig: the saved rig `serial` takes this one's place, its
+  ## program too (or none), keeping the pedal's own settings and each jack's
+  ## calibration. A saved rig is that rig again: its id, the version it was synced
+  ## to, and whether it was edited on the pedal come with it.
   var r: SavedRig
   if not self.saved_at(serial, r) or not stream_whole(self.hal, self.store, r): return RN_NOT_LOADED
   let i = info(self.hal, r)

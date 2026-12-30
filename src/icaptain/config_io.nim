@@ -593,7 +593,7 @@ when not defined(js):
 
   proc load_config_in_place*(at: ptr UncheckedArray[char], n: int, into: var Config): bool =
     ## `load_config_blob` for a blob that stays where it is (in flash: the
-    ## config's region, a saved rig, a demo rig): nothing's copied, and its
+    ## config's region, a saved rig): nothing's copied, and its
     ## advanced source is read there from now on (`source_in_flash`). It must
     ## stay there, unchanged, while the config holds it: core0 moves it before
     ## flash is written over (`io_core.save_config`).

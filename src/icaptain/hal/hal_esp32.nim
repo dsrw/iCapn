@@ -373,7 +373,7 @@ proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] = nil
 proc rigs_erase*(self: var Hal, sector: uint32) = discard
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) = discard
 
-# --- the rules program, made in place (a demo rig's, inflated) -----------------------
+# --- the rules program, made in place (a saved rig's: none here, so never) -----------------
 
 var esp_stage: seq[uint8]
 

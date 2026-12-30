@@ -2054,3 +2054,12 @@ toe (11) and the boot message (31).
    With it, the `-d:rules_demo` build goes (`io_core.nim`: the demo pedal's program and config
    built in, run when flash held none, for the simulator and benches before rigs could be sent
    to it): nothing used it any more, and the demo pedal is a demo rig (Load rig) on every build.
+
+110. **One list of rigs: the pedal's and the editor's** (the owner, 2026-12-30: "I think we only
+   want the examples"; both places keep generally the same rigs, but only the open one is copied).
+   - **No demo rigs in the firmware.** Load rig listed three of the editor's examples after the
+     saved rigs ("Demo: Band rig", deflated in the firmware: `tools/demo_rigs.nim`,
+     `demo_rigs_data.nim`, 11.6 KB of flash). They're gone: the editor's Examples are where rigs
+     to start from are. A pedal with no editor has its saved rigs and the factory rig (New rig);
+     Load rig (and its "No saved rigs yet" note) shows only on a pedal that keeps rigs (none on
+     the ESP32-S3). `tools/zlib_raw.nim` (the demos' deflate) goes with them.

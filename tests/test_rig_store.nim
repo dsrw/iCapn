@@ -7,7 +7,6 @@
 import std/[random, strutils]
 import ../src/icaptain/[rig_store, inflate, deflate, flash_chip]
 import ../src/icaptain/dfu/layout
-from ../src/icaptain/demo_rigs_data import DEMO_RIGS
 
 # --- deflate and inflate -----------------------------------------------------------
 
@@ -433,7 +432,7 @@ suite "saved rigs: the store (rig_store.nim)":
     check app.load_rig(int(r.serial)) == RN_NOT_LOADED
     check app.engine.config == before                  # the rig it plays, untouched
 
-suite "saved rigs: Load (and its program), and the demo rigs":
+suite "saved rigs: Load (and its program)":
   test "a rig with a program, saved, then loaded over another: both back; the pedal's own stay":
     var app = fresh_app()
     let up = demo_upload()
@@ -482,13 +481,6 @@ suite "saved rigs: Load (and its program), and the demo rigs":
     check app.save_rig() == RN_SAVED
     let i = info(app.hal, app.rig_of("Stale"))
     check i.raw_len == 4 + i.config_len
-
-  test "each demo rig loads (inflated from the firmware), its program with it":
-    var app = fresh_app()
-    for k in 0 ..< DEMO_RIGS.len:
-      check app.load_rig(DEMO_SERIAL + k) == RN_LOADED
-      check app.engine.config.system.name == DEMO_NAMES[k] and app.rules_on
-    check app.load_rig(DEMO_SERIAL + DEMO_RIGS.len) == RN_NOT_LOADED
 
 suite "saved rigs: the pedal's menus, end to end":
   test "Setup > Rig > Save rig, then Load rig > a rig > Load, then Delete":
@@ -568,7 +560,7 @@ suite "saved rigs: the pedal's menus, end to end":
                     NavEntry(screen: SC_SAVED_RIGS)]
     var labels: seq[string]
     for it in ui.ui.items(ui.view.config): labels.add it.label
-    check labels[SAVED_MAX] == "And 3 more:" and labels[SAVED_MAX + 2] == "Demo: " & DEMO_NAMES[0]
+    check labels[SAVED_MAX] == "And 3 more:" and labels.len == SAVED_MAX + 2   # (no demo rigs after them)
 
 suite "saved rigs over SysEx (SYSEX.md, protocol 14)":
   test "INFO says the layout and that it keeps rigs; a firmware as target 4 is refused":
