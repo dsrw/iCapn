@@ -38,6 +38,7 @@
 import std/typetraits
 import ./[core, xcore, config_io, factory]
 import ./models/[config, board]
+from ./dfu/layout import CONFIG_MAX
 
 const
   OP_EMPTY_MAX = 0x3F'u8 ## 0..this: an empty pass, dt = the opcode
@@ -57,7 +58,7 @@ const
   OP_CFGFILL = 0x4D'u8
 
   KNOWN_CONFIGS = 8      ## configs a stream remembers sending (by fingerprint)
-  BLOB_MAX = 16 * 1024   ## the biggest config blob (its flash sector)
+  BLOB_MAX = CONFIG_MAX   ## the biggest config blob (dfu/layout's)
   STREAM_FORMAT = 3'u32   ## the stream's own version (in the layout hash; 3: INPUT's kind in 3 bits)
   CHECK_EVERY_MS* = 1000'u32 ## a CHECK this often
   FILL_ROOM = 1024       ## a preload leaves this much of the ring free

@@ -69,8 +69,6 @@ const
   RIG_NAME_MAX* = 63
   RIG_ID_MAX* = 63
   COMMIT_MAX = ((COMMIT_FIXED + RIG_NAME_MAX + RIG_ID_MAX + 4 + 3) and not 3) + 4
-  CONFIG_MAX* = 16 * 1024 - 12        ## each flash region less its header
-  PROGRAM_MAX* = 16 * 1024 - 12
   BUNDLE_MAX* = 4 + CONFIG_MAX + PROGRAM_MAX
     ## A saved rig's most, inflated: a whole config and a whole program.
   STORED_MAX* = BUNDLE_MAX + 256

@@ -14,7 +14,7 @@
 ## Shared by the lowering (v1.nim), split / merge (document.nim) and the
 ## editor (std/json only, so it builds for the browser too).
 
-import std/[json, tables, strutils]
+import std/[json, strutils]
 
 const
   TOGGLES* = "toggles"
@@ -383,118 +383,15 @@ proc send_channel*(a: JsonNode, own: int): int =
   ## The channel a Send MIDI step goes on (`own`: its part's gear's, 0 for none).
   a{"channel"}.get_int(own)
 
-proc upgrade_steps(n: JsonNode)
+const
+  DOC_VERSION* = 1
+    ## The document format's version: a document's `"icapn"`. One of another
+    ## version is refused, never converted (there's no keeping old forms before v1).
+  OLD_FORMAT* = "saved in another version of the format"
+    ## How refusing a document of another version begins (the editor says it to the user).
 
-proc upgrade*(doc: JsonNode) =
-  ## A document saved before forms that went on 2026-12-17, written as they
-  ## are now, in place (a rig the editor kept, a pedal's stored source): a
-  ## toggle's own messages (`send_on`, `send_off`) are Send MIDI steps first
-  ## in its When it turns on / off (`do_on`, `do_off`); a Depending on step
-  ## (`match`) is an If with an Else if per option.
-  if doc == nil or doc.kind != JObject: return
-  for _, g in doc{"gear"}.get_fields:
-    for t in g.parts(TOGGLES):
-      for (k, d) in [("send_on", "do_on"), ("send_off", "do_off")]:
-        if t{k} == nil: continue
-        let ms = t[k]
-        t.delete k
-        if ms.kind != JArray or ms.len == 0: continue
-        var steps = new_j_array()
-        var at = -2
-        for m in ms:
-          let c = if m.kind == JObject: m{"channel"}.get_int(-1) else: -1
-          if steps.len == 0 or c != at:
-            var x = %*{"op": "send", "midi": []}
-            if c >= 0: x["channel"] = %c
-            steps.add x
-            at = c
-          var y = m.copy
-          if y.kind == JObject and y{"channel"} != nil: y.delete "channel"
-          steps[^1]["midi"].add y
-        for a in t{d}.get_elems: steps.add a
-        t[d] = steps
-  upgrade_steps(doc)
-
-proc upgrade_steps(n: JsonNode) =
-  ## Every Depending on step in `n` as an If with Else ifs.
-  if n == nil: return
-  case n.kind
-  of JObject:
-    for _, v in n.pairs: upgrade_steps(v)
-    if n{"op"}.get_str("") == "match" and n{"value"} != nil and n{"cases"} != nil and n["cases"].kind == JObject:
-      let v = n["value"]
-      var rest = n{"else"}
-      var keys: seq[string]
-      for k, _ in n["cases"].pairs: keys.add k
-      var chain: JsonNode = nil
-      for i in countdown(keys.high, 0):
-        var x = %*{"op": "if", "cond": {"eq": [v.copy, keys[i]]}, "then": n["cases"][keys[i]]}
-        if chain != nil: x["else"] = %[chain]
-        elif rest != nil and rest.len > 0: x["else"] = rest
-        chain = x
-      var keep: seq[string]
-      for k, _ in n.pairs: keep.add k
-      for k in keep: n.delete k
-      if chain == nil: chain = %*{"op": "if", "cond": {"eq": [v, ""]}, "then": [], "else": (if rest != nil: rest else: %[])}
-      for k, x in chain.pairs: n[k] = x
-  of JArray:
-    for v in n: upgrade_steps(v)
-  else: discard
-
-const PART_STEPS = ["toggle", "turn", "pick", "next", "prev", "knob", "trigger", "press"]
-  ## Steps that name a gear's part.
-
-proc old_keys*(doc: JsonNode): string =
-  ## What makes `doc` a document in an older format ("" if nothing): from
-  ## before gear had parts, `state`, a gear's `on_off`, `options` or
-  ## `start`, memory steps and reads (`get`, `target`), and steps or reads
-  ## naming gear without a `part`; from before the Pedal was gear, a Memory
-  ## (other gear with no channel), `page` and `set` steps, and the pedal's
-  ## values read as `{"pedal": ...}`, `on_page` or `{"page": true}`.
-  if doc == nil or doc.kind != JObject: return ""
-  if doc{"state"} != nil: return "it has memories as `state`"
-  for gid, g in doc{"gear"}.get_fields:
-    for k in ["on_off", "options", "start"]:
-      if g{k} != nil: return "gear '" & gid & "' has `" & k & "`"
-    if gid != PEDAL_ID and g.is_memory: return "gear '" & gid & "' is a Memory (no channel)"
-  for _, gr in doc{"groups"}.get_fields:
-    for _, s in gr{"sets"}.get_fields:
-      if s{"knobs"} != nil and s["knobs"].kind == JObject: return "a group sets knobs as `knobs`"
-      if s{"action"} != nil and s["action"].kind == JString: return "a group does an action as `action`"
-      if s{"value"} != nil: return "a group sets a memory's `value`"
-  proc walk(n: JsonNode): string =
-    if n == nil: return ""
-    case n.kind
-    of JObject:
-      if n{"op"} != nil:
-        if n{"target"} != nil: return "a step sets a memory with `target`"
-        if n["op"].get_str in PART_STEPS and n{"gear"} != nil and n{"part"} == nil:
-          return "a step names gear without its part"
-        if n["op"].get_str == "page": return "a step goes to a page with `page`"
-        if n["op"].get_str == "set" and n{"pedal"} != nil: return "a step sets the brightness with `set`"
-      else:
-        if n.len == 1 and n{"get"} != nil: return "a step reads a memory with `get`"
-        if n.len == 1 and n{"pedal"} != nil and n["pedal"].kind == JString: return "a read of the pedal's `" & n["pedal"].get_str & "`"
-        if n.len == 1 and n{"on_page"} != nil: return "a read of the page as `on_page`"
-        if n.len == 1 and n{"page"} != nil and n["page"].kind == JBool: return "a read of the page as `page`"
-        for k in ["on", "option", "knob"]:
-          if n{k} != nil and n[k].kind == JString and n{"part"} == nil and
-             (n.len == 1 or (k == "knob" and n{"id"} != nil)):
-            return "a read names gear without its part"
-        if n{"gear"} != nil and n{"knob"} != nil and n["knob"].kind == JString: return "a knob named as `knob`"
-      for k, v in n.pairs:
-        let r = walk(v)
-        if r != "": return r
-    of JArray:
-      for v in n:
-        let r = walk(v)
-        if r != "": return r
-    else: discard
-  for k, v in doc.pairs:
-    if k notin ["gear", "groups", "editor"]:
-      let r = walk(v)
-      if r != "": return r
-  walk(doc{"editor"}{"kept"})           # the switches a page keeps while one's shared
-
-const OLD_FORMAT* = "saved in an older format"
-  ## How refusing an old document begins (the editor says it to the user).
+proc version_error*(doc: JsonNode): string =
+  ## Why `doc` isn't a document of this version ("" if it is).
+  if doc == nil or doc.kind != JObject or doc{"icapn"} == nil: return "not an iCap'n document (no \"icapn\")"
+  if doc["icapn"].kind != JInt or doc["icapn"].get_int != DOC_VERSION:
+    return OLD_FORMAT & " (\"icapn\": " & $doc["icapn"] & "; this one is " & $DOC_VERSION & ")"

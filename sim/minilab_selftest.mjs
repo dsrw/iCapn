@@ -62,7 +62,8 @@ function rig({ encoding = 'absolute', status = 'changes' } = {}) {
     hold_ms: 1000,
     gear: {
       muff: { name: 'Guitar', channel: 2, knobs: [{ id: 'level', name: 'Muff Level', cc: 20 },   // (named as
-                                                  { id: 'tone', name: 'Muff Tone', cc: 21, min: 0, max: 10 }] },  // the pedal's knob screen names it)
+                                                  { id: 'tone', name: 'Muff Tone', cc: 21, min: 0, max: 10 }],  // the pedal's knob screen names it)
+             toggles: [{ id: 'on', cc: 22 }] },
       lab,
       daw: { name: 'DAW', channel: 3, toggles: [{ id: 'rec', cc: 30 }] } },
     controls: [
@@ -71,7 +72,8 @@ function rig({ encoding = 'absolute', status = 'changes' } = {}) {
       { kind: 'fader', gear: 'lab', part: 'f1', on: { change: [turns('muff', 'level')] } },
       { kind: 'pad', gear: 'lab', part: 'p2', on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }] },
         light: { when: { on: 'daw', part: 'rec' }, color: 1 } },
-      { kind: 'switch', index: 1, edit_knobs: [{ gear: 'muff', part: 'level' }, { gear: 'muff', part: 'tone' }] },
+      { kind: 'switch', index: 1, on: { press: [{ op: 'turn', gear: 'muff', part: 'on', on: true }] },  // (its knobs to edit: those of gear it acts on)
+      edit_knobs: [{ gear: 'muff', part: 'level' }, { gear: 'muff', part: 'tone' }] },
       { kind: 'switch', index: 2, on: { press: [{ op: 'knob', gear: 'muff', part: 'level', value: 100 }] } }],
   };
 }
@@ -383,7 +385,8 @@ function differs(lcd, before) {
   doc.gear.lab.encoders = [{ id: 'enc', name: 'Encoder', cc: 28, push_cc: 118 }];
   doc.gear.amp = { name: 'Amp', channel: 4, knobs: [{ id: 'vol', name: 'Volume', cc: 7 }] };
   doc.controls = [
-    { kind: 'switch', index: 1, edit_knobs: [{ gear: 'muff', part: 'level' }, { gear: 'muff', part: 'tone' }] },
+    { kind: 'switch', index: 1, on: { press: [{ op: 'turn', gear: 'muff', part: 'on', on: true }] },  // (its knobs to edit: those of gear it acts on)
+      edit_knobs: [{ gear: 'muff', part: 'level' }, { gear: 'muff', part: 'tone' }] },
     { kind: 'switch', index: 3, on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }] },
       light: { when: { on: 'daw', part: 'rec' }, color: 1 } },
     { kind: 'expression', index: 1, on: { change: [turns('amp', 'vol')] } },

@@ -1,7 +1,7 @@
 # Firmware changes the new editor needs
 
-A running list, kept while the editor's layout rethink is built (prototype in
-`web/editor/proto/`). Not all of these block the editor; each says whether it
+A running list, kept while the editor's layout rethink is built (its prototype was
+`web/editor/proto/`, since removed). Not all of these block the editor; each says whether it
 does. "Verify" means check what the firmware already does before building.
 
 ## The sim follows the editor
@@ -2041,3 +2041,16 @@ toe (11) and the boot message (31).
    The config's layout changes (its field names): a rig from an earlier build is refused and sent
    again. `tests/test_group_names.nim` (in `test_all`) checks the names both ways, the menus and
    the binary and JSON forms; `tests/test_editor_model.nim` an editor's group named and renamed.
+
+105. **One MIDI byte parser** (a structural review, 2026-12-29). The running-status parser of
+   incoming MIDI was copied into the Pico's, the ESP32-S3's and the host engine's HALs; it's one
+   pure `MidiParser.feed` now (`models/midi.nim`: a byte in, what it completes out), and each HAL
+   queues what it gives through hal.nim's `midi_byte`. Its behavior is the copies' (they were
+   the same): channel messages with running status, a note on of velocity 0 a note off, pitch
+   bends only while the tuner's up, real-time bytes anywhere (the clock, Start, Continue and Stop
+   kept, the rest dropped), SysEx and system common ending the running status (whole SysEx
+   messages are the SysexAssembler's), channel pressure, poly aftertouch and stray data bytes
+   dropped. `tests/test_all.nim` tests it once. The app is 328 B smaller.
+   With it, the `-d:rules_demo` build goes (`io_core.nim`: the demo pedal's program and config
+   built in, run when flash held none, for the simulator and benches before rigs could be sent
+   to it): nothing used it any more, and the demo pedal is a demo rig (Load rig) on every build.

@@ -56,7 +56,9 @@ export function uf2ToFlash(bytes, flash) {
 
 // The flash regions the firmware keeps its rules program and config in
 // (src/icaptain/hal/pico/flash.nim): magic, length, FNV-1a, then the bytes.
-export const RULES_OFFSET = 0x1F8000, CONFIG_OFFSET = 0x1FC000, REGION = 16 * 1024;
+export const RULES_OFFSET = 0x1F8000, CONFIG_OFFSET = 0x1FC000, REGION = 16 * 1024, REGION_HEAD = 12;
+// (dfu/layout.nim's RULES_OFFSET, CONFIG_OFFSET, their REGION and its REGION_HEAD: the most a
+// region holds is REGION - REGION_HEAD, its PROGRAM_MAX and CONFIG_MAX)
 
 function fnv1a(bytes) {
   let h = 2166136261 >>> 0;
@@ -74,7 +76,7 @@ const MIDI_IN_TAG = [73, 67, 65, 80, 77, 73, 73, 78];   // ICAPMIIN
 const hasTag = (ram, at, tag) => tag.every((c, k) => ram[at + k] === c);
 
 export function storeToFlash(flash, offset, magic, bytes) {
-  if (12 + bytes.length > REGION) throw new Error('too big for its flash region');
+  if (REGION_HEAD + bytes.length > REGION) throw new Error('too big for its flash region');
   const head = new Uint8Array(12);
   for (let i = 0; i < 4; i++) head[i] = magic.charCodeAt(i);
   const dv = new DataView(head.buffer);

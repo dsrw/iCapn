@@ -14,6 +14,7 @@
 import std/sequtils
 import ./esp32/glue
 import ../ble_midi
+from ../dfu/layout import CONFIG_MAX, PROGRAM_MAX
 
 const
   ADC_FULL = 4095              ## 12-bit ADC1
@@ -27,12 +28,6 @@ const
   KEY_RULES = "rules"
 
 type
-  MidiParser = object
-    ## Running-status MIDI byte parser (as hal_pico.nim's).
-    status: uint8
-    data1: uint8
-    have_d1: bool
-
   Hal* = object
     board*: Board
     pixels*: seq[Color]
@@ -239,49 +234,6 @@ proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int]
 
 # --- MIDI in ---------------------------------------------------------------
 
-proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
-  ## One raw MIDI byte through a running-status parser (as hal_pico's).
-  if b >= 0xF8'u8:
-    # Real-time bytes (anywhere, even inside a message): the clock and Start
-    # pace pads' pulsing and blinking (PADS.md); the rest are dropped.
-    if b in [0xF8'u8, 0xFA'u8, 0xFB'u8, 0xFC'u8]:
-      self.midi_in_queue.add HalMidiIn(realtime: b, port: port)
-    return
-  if (b and 0x80'u8) != 0:
-    let hi = b and 0xF0'u8
-    if hi in [0x80'u8, 0x90'u8, 0xA0'u8, 0xB0'u8, 0xC0'u8, 0xD0'u8, 0xE0'u8]:
-      parser.status = b
-      parser.have_d1 = false
-    else:
-      parser.status = 0
-    return
-  if parser.status == 0: return
-  let hi = parser.status and 0xF0'u8
-  let ch = int(parser.status and 0x0F'u8) + 1
-  case hi
-  of 0xC0'u8:
-    self.midi_in_queue.add HalMidiIn(msg: program_change(ch, b and 0x7F'u8), port: port)
-  of 0xD0'u8: discard
-  of 0x80'u8, 0x90'u8, 0xA0'u8, 0xB0'u8, 0xE0'u8:
-    if not parser.have_d1:
-      parser.data1 = b and 0x7F'u8
-      parser.have_d1 = true
-    else:
-      let d1 = parser.data1
-      let d2 = b and 0x7F'u8
-      parser.have_d1 = false
-      case hi
-      of 0xB0'u8: self.midi_in_queue.add HalMidiIn(msg: cc(ch, d1, d2), port: port)
-      of 0x90'u8:
-        let m = (if d2 == 0: note_off(ch, d1) else: note_on(ch, d1, d2))
-        self.midi_in_queue.add HalMidiIn(msg: m, port: port)
-      of 0x80'u8: self.midi_in_queue.add HalMidiIn(msg: note_off(ch, d1, d2), port: port)
-      of 0xE0'u8:   # pitch bend: only the tuner's (TUNER.md), only while it's up
-        if self.bends:
-          self.midi_in_queue.add HalMidiIn(msg: MidiMsg(channel: ch, data1: d1, data2: d2), bend: true, port: port)
-      else: discard # poly aftertouch
-  else: discard
-
 var
   usb_sysex, air_sysex: SysexAssembler   ## static: MAX_FRAME each, off the heap
   midi_in_buf: array[MIDI_IN_BYTES, uint8]
@@ -297,7 +249,7 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
       let b = midi_in_buf[i]
       if not self.gear and usb_sysex.feed(b):
         self.sysex_in_queue.add HalSysex(bytes: usb_sysex.message, port: PORT_USB)
-      self.feed(self.usb_parser, b, PORT_USB)
+      self.midi_in_queue.midi_byte(self.usb_parser, b, PORT_USB, self.bends)
   # BLE MIDI (the wireless port): packets back to bytes, then as USB's.
   if self.ble_up:
     for _ in 0 ..< BLE_IN_PACKETS:
@@ -308,7 +260,7 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
       for b in ble_bytes:
         if air_sysex.feed(b):
           self.sysex_in_queue.add HalSysex(bytes: air_sysex.message, port: PORT_AIR)
-        self.feed(self.air_parser, b, PORT_AIR)
+        self.midi_in_queue.midi_byte(self.air_parser, b, PORT_AIR, self.bends)
   result = self.midi_in_queue
   self.midi_in_queue = @[]
 
@@ -365,15 +317,15 @@ proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
 # NVS keeps each as a blob with its own checksum, and writes a new one before
 # it lets the old go: a write cut short by power loss leaves the old.
 
-const STORE_MAX = 16 * 1024  ## each, as the Pico's flash regions (less their headers)
+# Each holds what the Pico's flash region does (dfu/layout's CONFIG_MAX, PROGRAM_MAX).
 
 proc flash_save*(self: Hal, payload: string) =
-  if payload.len == 0 or payload.len > STORE_MAX - 12: return
+  if payload.len == 0 or payload.len > CONFIG_MAX: return
   discard icap_esp_store_put(KEY_CONFIG, cast[ptr uint8](unsafe_addr payload[0]), uint32(payload.len))
 
 proc flash_load*(self: Hal): string =
   let n = icap_esp_store_size(KEY_CONFIG)
-  if n <= 0 or n > STORE_MAX: return ""
+  if n <= 0 or n > CONFIG_MAX: return ""
   result = new_string(n)
   if not icap_esp_store_get(KEY_CONFIG, cast[ptr uint8](addr result[0]), uint32(n)): return ""
 
@@ -395,7 +347,7 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   if not rules_read:
     rules_read = true
     let n = icap_esp_store_size(KEY_RULES)
-    if n > 0 and n <= STORE_MAX:
+    if n > 0 and n <= PROGRAM_MAX:
       rules_ram = new_seq[uint8](n)
       if not icap_esp_store_get(KEY_RULES, addr rules_ram[0], uint32(n)): rules_ram = @[]
   if rules_ram.len == 0: return (nil, 0)
@@ -403,7 +355,7 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
 
 proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   ## Store a program (empty: remove it). False if it doesn't fit, or NVS refused.
-  if 12 + program.len > STORE_MAX: return false
+  if program.len > PROGRAM_MAX: return false
   rules_ram = @[]              # the old one's RAM back first (as hal_pico's sim path)
   rules_read = true
   if program.len == 0:
@@ -426,7 +378,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) = dis
 var esp_stage: seq[uint8]
 
 proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
-  if esp_stage.len == 0: esp_stage = new_seq[uint8](16 * 1024 - 12)
+  if esp_stage.len == 0: esp_stage = new_seq[uint8](PROGRAM_MAX)
   cast[ptr UncheckedArray[uint8]](esp_stage[0].addr)
 
 proc rules_save_staged*(self: var Hal, n: int): bool =

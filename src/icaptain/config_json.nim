@@ -129,16 +129,10 @@ proc load_system*(text: open_array[char]): SystemConfig =
   for k in StatusShow:
     if st == status_key(k): result.status = k
   result.show_battery = o.get_bool("show_battery", result.show_battery)
-  # Older configs stored a show/hide bool.
-  if not o.get_bool("show_event_log", true): result.log_midi = LM_NONE
   let lm = o.get_str("log_midi", "")
   for k in LogMidi:
     if lm == log_midi_key(k): result.log_midi = k
   result.battery_charging = o.get_bool("battery_charging", result.battery_charging)
-  # Older configs stored a bool: true = brightness, false = MIDI.
-  if o.get("encoder_sets_brightness") != nil:
-    result.encoder_use =
-      if o.get_bool("encoder_sets_brightness", true): EU_BRIGHTNESS else: EU_MIDI
   let eu = o.get_str("encoder_use", "")
   for k in EncoderUse:
     if eu == encoder_use_key(k): result.encoder_use = k

@@ -6,6 +6,7 @@
 ## is also the substrate for the headless DIY path during development.
 
 import std/[times, monotimes]
+from ../dfu/layout import CONFIG_MAX, PROGRAM_MAX, LIVE_LEN
 
 type
   Hal* = object
@@ -135,7 +136,7 @@ proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
 
 # --- the kept state (live_store.nim): the same NOR model, its own power cut ----
 
-const SIM_LIVE_LEN = 0x4000       ## (dfu/layout.nim's LIVE_LEN)
+const SIM_LIVE_LEN = int(LIVE_LEN)
 
 var
   sim_live_on* = false            ## the region's there (off: none, as on the ESP32-S3, so
@@ -196,7 +197,7 @@ proc charge_enable*(self: var Hal, on: bool) =
 # one process (lets the persistence round-trip be unit-tested). Stores the bare
 # payload; the device backend adds a magic/hash header on real flash.
 
-var sim_flash: array[16 * 1024 - 12, char]   ## the config region (less its header)
+var sim_flash: array[CONFIG_MAX, char]   ## the config region (less its header)
 var sim_flash_len = 0
 
 proc flash_save*(self: Hal, payload: string) =
@@ -214,7 +215,7 @@ proc config_in_place*(self: Hal): tuple[data: ptr UncheckedArray[char], len: int
   if sim_flash_len == 0: (nil, 0)
   else: (cast[ptr UncheckedArray[char]](addr sim_flash[0]), sim_flash_len)
 
-var sim_cfg_stage: array[16 * 1024 - 12, char]   ## (the device's staging buffer: `config_staging`)
+var sim_cfg_stage: array[CONFIG_MAX, char]   ## (the device's staging buffer: `config_staging`)
 
 proc config_staging*(self: Hal, n: int): ptr UncheckedArray[char] =
   ## Where a config of `n` bytes is put to be saved (`flash_save_staged`).
@@ -307,7 +308,7 @@ proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
 var sim_stage: seq[uint8]
 
 proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
-  if sim_stage.len == 0: sim_stage = new_seq[uint8](16 * 1024 - 12)
+  if sim_stage.len == 0: sim_stage = new_seq[uint8](PROGRAM_MAX)
   cast[ptr UncheckedArray[uint8]](sim_stage[0].addr)
 
 proc rules_save_staged*(self: var Hal, n: int): bool =

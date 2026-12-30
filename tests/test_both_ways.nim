@@ -247,10 +247,9 @@ proc hold_ms_of(doc: std_json.JsonNode): int =
 
 proc both_ways(rig: string, doc: std_json.JsonNode, a_prog: seq[uint8], a_blob: string,
                seed: int, into: var seq[Diff]): bool =
-  var b: tuple[program: seq[uint8], config: string]
-  try: b = default_upload(doc, all_program = true)
-  except CatchableError as e:
-    into.add Diff(rig: rig, what: "as the program, refused: " & e.msg)
+  let b = upload(doc, all_program = true)
+  if b.error != "":
+    into.add Diff(rig: rig, what: "as the program, refused: " & b.error)
     return false
   let script = script_for(doc, seed)
   let hold = hold_ms_of(doc)
@@ -325,7 +324,7 @@ suite "the two ways a control runs, the same":
     for f in names:
       let doc = std_json.parse_file(f)
       if std_json.`{}`(doc, "editor") != nil: std_json.delete(doc, "editor")
-      let a = default_upload(doc)
+      let a = upload(doc)
       if not both_ways(f.extract_filename, doc, a.program, a.config, 1, diffs): inc failed
     for d in diffs: echo d.report
     check failed == 0

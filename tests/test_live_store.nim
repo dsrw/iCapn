@@ -12,6 +12,9 @@ from ../src/icaptain/rules/runtime import Kept, KeptMemory, KeptValue, keep, res
 from ../src/icaptain/rules/program import H_STATES, H_PARAMS, count, state_id, str, fnv1a
 from ../src/icaptain/rules/player import switch_label
 
+# (A switch's knobs to edit are those of gear it acts on, as the editor makes them:
+# `playable`, which every upload goes through, drops the rest. Switch 3 turns the
+# boost on, which leaves the state as these tests play it.)
 const LIVE_DOC = """{"icapn": 1, "name": "Kept",
   "gear": {"amp": {"name": "Amp", "channel": 1,
                    "toggles": [{"id": "boost", "cc": 20}],
@@ -25,13 +28,14 @@ const LIVE_DOC = """{"icapn": 1, "name": "Kept",
                                                        "hold": [{"op": "pick", "gear": "amp", "part": "chan", "option": "lead"}]},
      "light": {"when": {"on": "amp", "part": "boost"}, "color": 1}},
     {"kind": "switch", "index": 2, "label": "CH", "on": {"press": [{"op": "next", "gear": "amp", "part": "chan"}]}},
-    {"kind": "switch", "index": 3, "label": "GAIN", "edit_knobs": [{"gear": "amp", "part": "gain"}]}]}"""
+    {"kind": "switch", "index": 3, "label": "GAIN", "on": {"press": [{"op": "turn", "gear": "amp", "part": "boost", "on": true}]},
+     "edit_knobs": [{"gear": "amp", "part": "gain"}]}]}"""
 
 proc live_rig(name = "Kept", toggle_sw = 4): tuple[config: string, program: seq[uint8]] =
   ## The rig above, its switch 5 a standard toggle (CC 5), named `name`.
   var doc = sj(LIVE_DOC)
   std_json.`[]=`(doc, "name", std_json.`%`(name))
-  let up = default_upload(doc)
+  let up = upload(doc)
   var c = default_config()
   do_assert load_config_blob(up.config, c)
   c.switches[toggle_sw].send_mode = SEND_TOGGLE
@@ -184,7 +188,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     live_reset()
     var doc = sj(LIVE_DOC)
     std_json.`[]=`(doc, "start", sj("""[{"op": "pick", "gear": "amp", "part": "chan", "option": "lead"}]"""))
-    let up = default_upload(doc)
+    let up = upload(doc)
     flashed((up.config, up.program))
     var app = boot()
     discard app.drained()
@@ -424,7 +428,7 @@ suite "the kept state: each rig its own":
     discard app.drained()
     var doc = sj(LIVE_DOC)
     std_json.`[]=`(doc, "name", std_json.`%`("Kept 2"))
-    let up = default_upload(doc)
+    let up = upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
     check app.gain == 69 and app.boost == 1
@@ -469,7 +473,7 @@ suite "the kept state: each rig its own":
     app.tap(t)
     check app.sw_on(t)
     app.settle()
-    let up = default_upload(sj(LIVE_DOC))
+    let up = upload(sj(LIVE_DOC))
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
     for k in 0 ..< 3: app.both_cores(ui)                # (core1 has it too)
@@ -547,7 +551,7 @@ const PADS_DOC = """{"icapn": 1, "name": "Pads",
 suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
   proc pads_booted(): IoApp =
     live_reset()
-    let up = default_upload(sj(PADS_DOC))
+    let up = upload(sj(PADS_DOC))
     var h = Hal.init(STD10)
     h.flash_save(up.config)
     discard h.rules_save(up.program)
@@ -589,7 +593,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
       var doc = sj(PADS_DOC)
       std_json.`[]=`(doc["gear"]["mpk"], "refresh", std_json.`%`(r))
       live_reset()
-      let up = default_upload(doc)
+      let up = upload(doc)
       var h = Hal.init(STD10)
       h.flash_save(up.config)
       discard h.rules_save(up.program)
@@ -658,7 +662,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     var doc = sj(PADS_DOC)
     std_json.`[]=`(doc["gear"]["mpk"], "channel", std_json.`%`(7))     # (a lit pad's channel: an echo lands on it)
     live_reset()
-    let up = default_upload(doc)
+    let up = upload(doc)
     var h = Hal.init(STD10)
     h.flash_save(up.config)
     discard h.rules_save(up.program)
@@ -698,7 +702,7 @@ const LAB_DOC = """{"icapn": 1, "name": "Lab",
 suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
   proc lab_booted(status = SS_CHANGES): IoApp =
     live_reset()
-    let up = default_upload(sj(LAB_DOC))
+    let up = upload(sj(LAB_DOC))
     var c = default_config()
     do_assert load_config_blob(up.config, c)
     c.system.status = status
@@ -821,7 +825,8 @@ const SAME_DOC = """{"icapn": 1, "name": "Same",
                    "encoders": [{"id": "enc", "name": "Encoder", "cc": 28, "push_cc": 118}],
                    "pads": [{"id": "p1", "name": "Pad 1", "note": 36}, {"id": "p2", "name": "Pad 2", "note": 37},
                             {"id": "p3", "name": "Pad 3", "note": 38}]}},
-  "controls": [{"kind": "switch", "index": 1, "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
+  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "knob", "gear": "muff", "part": "level", "value": 64}]},
+                "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
                {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
                 "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
                {"kind": "expression", "index": 1, "on": {"change": [{"op": "knob", "gear": "amp", "part": "vol", "value": {"input": "position"}}]}},
@@ -837,7 +842,7 @@ const SAME_DOC = """{"icapn": 1, "name": "Same",
 suite "a MiniLab 3's controls the same as the pedal's, and a footswitch a pad's (CONTROLLERS.md, FIRMWARE-CHANGES 85, 86)":
   proc same_booted(): IoApp =
     live_reset()
-    let up = default_upload(sj(SAME_DOC))
+    let up = upload(sj(SAME_DOC))
     var c = default_config()
     do_assert load_config_blob(up.config, c)
     var h = Hal.init(STD10)

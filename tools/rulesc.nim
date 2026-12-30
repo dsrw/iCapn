@@ -10,9 +10,9 @@
 ##   rulesc merge pedal.cfg
 ##       Print a pedal's config as one document.
 ##   rulesc upload doc.json out
-##       What sending a document to a pedal with the default config stores:
-##       out.cfg, and out.rules if any control is advanced (the simulator
-##       boots with these).
+##       What sending a document to a pedal with the default config stores, as
+##       the editor sends it (`rules/upload`): out.cfg, and out.rules if any
+##       control is advanced (the simulator boots with these).
 ##
 ## Exits 1 on an error.
 ##
@@ -47,7 +47,9 @@ proc split_cmd(doc_path, cfg_path, out_base: string) =
   echo &"{out_base}.cfg: written"
 
 proc upload_cmd(doc_path, out_base: string) =
-  let (program, config) = default_upload(parse_file(doc_path))
+  let up = upload(parse_file(doc_path))
+  if up.error != "": quit doc_path & ": " & up.error
+  let (program, config) = (up.program, up.config)
   write_file(out_base & ".cfg", config)
   if program.len > 0: write_file(out_base & ".rules", cast[string](program))
   else: remove_file(out_base & ".rules")

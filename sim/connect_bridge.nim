@@ -1,5 +1,5 @@
-## The editor's side of connecting (web/editor/app/connect.nim, check.nim's
-## `pedal_upload`) compiled to JS for node, so sim/connect_selftest.mjs decides
+## The editor's side of connecting (web/editor/app/connect.nim, rules/upload's
+## `upload`) compiled to JS for node, so sim/connect_selftest.mjs decides
 ## and uploads exactly as the editor will. It builds this itself:
 ##   nim js -d:nodejs -d:release --hints:off -o:build/connect_bridge.js sim/connect_bridge.nim
 ## and reads `globalThis.icapConnect`. Everything goes in and out as JSON text.
@@ -10,7 +10,7 @@ import ../web/editor/app/[check, connect]
 proc js_upload(doc: cstring): cstring =
   ## {error, program: [bytes], config: [bytes] (binary), fingerprint (hex),
   ## advanced: the controls that run in the program}
-  let up = pedal_upload(parse_json($doc))
+  let up = upload(parse_json($doc))
   var program = new_j_array()
   for b in up.program: program.add %int(b)
   var config = new_j_array()

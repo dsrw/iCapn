@@ -151,7 +151,7 @@ check('connected', !!pedal.info);
 // the config holds their source too, deflated: the program fills first), with pages of
 // switches doing several things (both), and with the most working memory a
 // program can need; and the biggest standard config.
-const MAX = pedal.info.configMax ?? 16 * 1024 - 12, RULES_MAX = pedal.info.rulesMax ?? 16 * 1024 - 12;
+const MAX = pedal.info.configMax, RULES_MAX = pedal.info.rulesMax;   // (the firmware's: dfu/layout's CONFIG_MAX, PROGRAM_MAX)
 const base = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/band-rig.json'), 'utf8'));
 base.editor = { id: 'rig-1' };
 const SHAPES = {

@@ -16,7 +16,7 @@ from ./rules/runtime import EditKnob
 from ./rules/knob_edit import knob_rgb
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
-from ./dfu/layout import FLASH_LAYOUT, SECTOR_LEN
+from ./dfu/layout import FLASH_LAYOUT, SECTOR_LEN, PROGRAM_MAX, CONFIG_MAX
 
 const HAS_DFU = not defined(sim_host)
   ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one,
@@ -36,22 +36,6 @@ const TRIAL_CONFIRM_MS = 30_000'u32
   ## A new firmware that's run this long (or answered a HELLO) works: it confirms
   ## itself. One that hangs or crashes first is restarted by the watchdog, and
   ## after a few tries the bootloader goes back to the one before.
-
-when defined(rules_demo):
-  # Sim/bench builds: the demo pedal, all advanced, when flash holds no
-  # program (and its config, when flash holds no config).
-  import std/json
-  import ./rules/document
-  from ./config_json import load_controls
-  const DEMO_SPLIT = split(parse_json(static_read("../../dsl/examples/demo-pedal.json")),
-                          new_j_object())
-  const DEMO_RULES = DEMO_SPLIT.program
-  const DEMO_CONFIG = block:  # (made here, at compile time: the pedal reads no JSON)
-    var c = default_config()
-    load_controls(DEMO_SPLIT.controls, c)
-    c.advanced_src = DEMO_SPLIT.source
-    config_blob(c)
-  var demo_rules: seq[uint8]
 
 const
   CONFIG_SAVE_MS = 2500'u32
@@ -583,12 +567,7 @@ proc restandard*(self: var IoApp) =
 proc load_rules*(self: var IoApp, quiet = false) =
   ## Load the program stored in flash, if there's a valid one, and run it if
   ## it fits the config; the pedal's own section with it.
-  var (data, n) = self.hal.rules_load()
-  when defined(rules_demo):
-    if n == 0:
-      demo_rules = @DEMO_RULES
-      data = cast[ptr UncheckedArray[uint8]](demo_rules[0].addr)
-      n = demo_rules.len
+  let (data, n) = self.hal.rules_load()
   self.rules_on = false
   self.rules_loaded = false
   self.editor = Program()
@@ -629,10 +608,6 @@ proc start_rig(self: var IoApp) =
   self.live_known = true
   self.live_save_at = 0
   self.live_since = 0
-
-const
-  RULES_MAX = 16 * 1024 - 12  ## each flash region less its header
-  CONFIG_MAX = 16 * 1024 - 12
 
 type Staging = object
   ## A config blob being written into the HAL's staging buffer (`config_staging`).
@@ -1509,16 +1484,6 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
     discard load_config_in_place(at, n, cfg)   # (its source read in flash, where it is: no copy)
   elif blob.len > 0:
     take_config_blob(move blob, cfg)   # (its source is kept, not copied)
-  else:
-    when defined(rules_demo):
-      var demo = defaults
-      if load_config_blob(DEMO_CONFIG, demo):   # its controls and source, on `defaults`
-        cfg.switches = demo.switches
-        cfg.encoder = demo.encoder
-        cfg.push = demo.push
-        cfg.expression = demo.expression
-        cfg.learn = demo.learn
-        cfg.advanced_src = demo.advanced_src
   # What USB connects to, for this power-on (USB-HOST.md): the setting, or a
   # switch held now, which sets it (saved below, so later power-ons keep it).
   # The switch's release is the hardware's, not a press: it was down already.
@@ -1548,7 +1513,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.charge_last = (if cfg.system.battery_charging: 1 else: 0)
   self.engine.send_ready_ping()
   self.apply_radio()
-  self.sysex.max_len[TARGET_RULES] = RULES_MAX
+  self.sysex.max_len[TARGET_RULES] = PROGRAM_MAX
   self.sysex.max_len[TARGET_CONFIG] = CONFIG_MAX
   self.sysex.firmware = FIRMWARE_NAME
   self.rescan()

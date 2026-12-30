@@ -860,7 +860,7 @@ connected to leave each from the side facing the other, at the nearest point of 
 - **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's
   flash, or a program needing more working memory than the pedal gives one:
   "The rig needs too much memory on the pedal: its memories and timers take
-  N bytes, X over the 8192 the pedal gives them": `check.nim`, the
+  N bytes, X over the 8192 the pedal gives them": `rules/upload.nim`, the
   same on either engine; a document with a key nothing reads, opened from a
   file: the compiler's message naming where, SCHEMA-V1 §1) isn't sent: the pedal keeps
   running the last one that could ("Runs the last version that could" under

@@ -93,5 +93,6 @@ the bootloader, then `picotool load -x csource/build/icaptain.uf2`.
   controller; LEDs (WS2812), an encoder and a 240×240 ST7789 screen are
   optional. Support for custom wiring is the M7 work above.
 
-Settings are stored as JSON (`system`, `controls`, `palette`) in a reserved
-flash sector; [`presets/`](presets/) has examples of the format (the factory rig's).
+Settings are stored in binary (`config_io.nim`: the system, controls and palette) in a
+reserved flash sector; the editor and the tools convert them to JSON (`config_json.nim`),
+and [`dsl/examples/`](dsl/examples/) has whole rigs.

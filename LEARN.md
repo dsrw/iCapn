@@ -539,11 +539,11 @@ for a person to look at and send:
    from Learn shouldn't carry one. Beside it, a short text for the pull request or the form:
    what was tested, on which firmware, by whom, and that the report is attached (their files have
    nowhere to say it).
-3. **The proposal's format** (`db/proposal/`, the superset of OpenMIDI's YAML we mean to offer
+3. **The proposal's format** (drafted in `db/proposal/`, removed 2026-12-30, in git at 7bd4f49: the superset of OpenMIDI's YAML we mean to offer
    them: db/DESIGN.md): the same file with `sources` (`tested` added to its kinds), `tested`
    (`by`, `firmware`, `date`, `what`: the proposal has it already), per-entry `source` and
    `confidence`, `notes`, `sysex`, `protocols` with `to_device` / `from_device` messages,
-   `sends`, `quirks`. Checked by `db/proposal/tools/validate.py`. Whichever of 2 and 3 upstream
+   `sends`, `quirks`. Checked by the draft's `tools/validate.py`. Whichever of 2 and 3 upstream
    takes by then is the one sent.
 4. **The report**, `learn-<brand>-<model>-<date>.json` and `.log`: the probe's two files,
    generalized and versioned (`icapn_learn_report: 1`): the tool and its build, the date, the
@@ -558,7 +558,7 @@ for a person to look at and send:
 
 | ours | OpenMIDI | the way in |
 |---|---|---|
-| sources, confidence, who tested it | none | the proposal's `sources`, `tested`, per-entry `source` (drafted in `db/proposal/`) |
+| sources, confidence, who tested it | none | the proposal's `sources`, `tested`, per-entry `source` (drafted in `db/proposal/`, in git at 7bd4f49) |
 | notes (pads, a looper's note map), NRPN | `cc` and `pc` only (NRPN: their issue #193) | the proposal's `notes`, `nrpn` |
 | SysEx a device takes (feedback: init, colors, text) | none | the proposal's `sysex` and `protocols` (a file per protocol, messages `to_device` / `from_device`) |
 | the Identity Reply's bytes | none | a device field, `identity` (new to the proposal: it serves every device, for recognizing it) |
@@ -687,10 +687,10 @@ others. It runs on one device at a time; a session left open holds that device's
 2. **Verify, and the database's files** (no firmware change): §5 for controllers and for gear
    that takes MIDI, with its guard rules; the `tested` source kind in `db/SCHEMA.md`,
    `tools/gear_library.nim` (results over a fact's confidence, "Tested on a device" in
-   `db/openmidi-diffs.md`, verify-only records) and `db/proposal/` (its schema's source kinds,
+   `db/openmidi-diffs.md`, verify-only records) and the proposal's draft (its schema's source kinds,
    `identity`); files 2 and 3 in `device_record.nim`, a correction diffed against upstream's
    current file; the MiniLab record's `unit` source moved to `tested`; the probe's report in
-   Learn's format. Drafting `data/controls/` in `db/proposal/` (schema, validator, the MiniLab 3
+   Learn's format. Drafting `data/controls/` in the proposal's draft (schema, validator, the MiniLab 3
    and APC pads) with it, for the owner to send when they choose.
 3. **Feedback as data**: the `controller` object, the expander and policies in
    `controllers.nim` and `player.nim`, `H_CONTROLLERS`' feedback block, a program format bump,
@@ -725,7 +725,7 @@ others. It runs on one device at a time; a session left open holds that device's
   verified through the panel with scripted answers, a no among them; the guard's verify cases;
   `gear_library.nim` on a record with sessions (a confirmed fact high, a denied one in the
   diffs); file 2 through the checks of OpenMIDI's `validate_brand_yaml.py` (run from a pinned
-  copy in the test, not vendored) and file 3 through `db/proposal/tools/validate.py`.
+  copy in the test, not vendored) and file 3 through the proposal draft's `tools/validate.py`.
 - Phase 3: `test_rules` and `sim/minilab_selftest.mjs`, `sim/pad_controls_selftest.mjs` unchanged
   in what they expect; a fake Launchkey-like device (channel-message colors, its own palette) in
   `device_learn_selftest`.

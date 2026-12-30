@@ -32,7 +32,9 @@ proc paged_split(text = PAGED_RIG): Split =
   document.split(std_json.parse_json(text), std_json.parse_json(controls_to_json(default_config())))
 
 proc paged_config(text = PAGED_RIG): Config =
-  let (_, blob) = default_upload(std_json.parse_json(text))
+  let up = upload(std_json.parse_json(text))
+  check up.error == ""
+  let blob = up.config
   result = default_config()
   check load_config_blob(blob, result)
 
@@ -99,7 +101,10 @@ suite "pages on the pedal: core0":
     discard app_rules_reset()
     Hal.init(STD10).flash_clear()
     var app = booted(STD10, default_config())
-    let (prog, blob) = default_upload(paged_config().merged)   # (as the editor has it)
+    let up = upload(paged_config().merged)   # (as the editor has it)
+    check up.error == ""
+    let prog = up.program
+    let blob = up.config
     check prog.len == 0
     discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
     discard app.out_frames()
@@ -126,7 +131,10 @@ suite "pages on the pedal: core0":
     std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "fx", "label": "MAIN",
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "main"}]},
       "light": {"while": "down", "color": 2}}))
-    let (prog, blob) = default_upload(d)
+    let up = upload(d)
+    check up.error == ""
+    let prog = up.program
+    let blob = up.config
     check prog.len > 0
     discard app.send_all(host_frames(TARGET_RULES, prog))
     discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
@@ -154,7 +162,10 @@ suite "pages on the pedal: core0":
       "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}]}))
     std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "fx", "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}}))
-    let (prog, blob) = default_upload(d)
+    let up = upload(d)
+    check up.error == ""
+    let prog = up.program
+    let blob = up.config
     discard app.send_all(host_frames(TARGET_RULES, prog))
     discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
     discard app.out_frames()
@@ -286,7 +297,9 @@ suite "exclusive groups":
           $groups["group_2"]["exclusive"] == "2"
     check splits_back(c)
     # Through the pedal with its source (as the editor reads it): the rig's own names and gear.
-    let (_, blob) = default_upload(std_json.parse_json(GROUPED_RIG))
+    let up = upload(std_json.parse_json(GROUPED_RIG))
+    check up.error == ""
+    let blob = up.config
     var cfg = default_config()
     check load_config_blob(blob, cfg)
     let back = document.merge(controls_to_json(cfg), document.source_json(cfg.advanced_src),

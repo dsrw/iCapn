@@ -282,7 +282,7 @@ suite "the tuner on the pedal":
          "on": {"press": [{"op": "if", "cond": {"on": "pedal", "part": "tuner"},
                            "then": [{"op": "turn", "gear": "pedal", "part": "tuner", "on": false},
                                     {"op": "send", "midi": [{"cc": 5, "value": 1}], "channel": 2}]}]}}]}""")
-    let up = default_upload(doc)
+    let up = upload(doc)
     check up.program.len > 0
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)

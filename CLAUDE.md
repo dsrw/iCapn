@@ -53,7 +53,8 @@ Two layers (see memory `icaptain-binding-layers`):
   editor (`web/editor/app/`, Nim with Karax (vendored in `web/vendor/karax`), design in
   `ADVANCED-EDITOR.md`) is tested by `nim c -r --hints:off tests/test_editor_model.nim` (its
   document model runs natively); `web/editor/index.html` is an internal text editor for the
-  document (`?dev` on the editor links to it; never point users at it). The pedal drawing
+  document (`?dev` on the editor links to it; never point users at it; its `icapn.js` and
+  `examples.js` are build.sh's, not in git). The pedal drawing
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
@@ -132,15 +133,14 @@ Two layers (see memory `icaptain-binding-layers`):
   default, so the firmware runs dual-core as on silicon (`ICAP_SIM_DUAL=0`, `?dual=0`: one
   core; `sim/bench_dual.sh` times both). With one core it must match stock rp2040js
   (`ICAP_SIM_ENGINE=js`): the hashes of `node sim/emu_bench.mjs --nemu` and
-  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
-  ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
+  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`.
   A second engine, the host engine (`sim/host/`, built by `sim/host/build.sh`, which
   `sim/web/build.sh` runs), emulates no CPU: the firmware's own code built to wasm over
   `hal/hal_host.nim` (`-d:sim_host`), both cores' passes taken in turn in one thread, for
   boards on other chips, and the editor's. `?engine=host` on the sim page (the editor's default),
   `ICAP_SIM_ENGINE=host` for node tools; `node sim/host/compare.mjs` checks it against the
   emulator. It has no heap or stack limits of the pedal's: the editor refuses a rig bigger than
-  the pedal's flash regions (`web/editor/app/check.nim`), and `upload_heap_selftest` checks on
+  the pedal's flash regions (`src/icaptain/rules/upload.nim`), and `upload_heap_selftest` checks on
   the emulator that rigs that size fit the pedal's heap.
   Mirror mode (`MIRROR.md`: core1 alone, replaying a recorded pedal) is checked by
   `node sim/host/mirror_selftest.mjs`. It doesn't model

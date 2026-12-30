@@ -23,9 +23,10 @@ const NAMED_GROUPS_RIG = """{"icapn": 1, "name": "Grouped",
      "light": {"when": {"on": "fx", "part": "b"}, "color": 5}}]}"""
 
 proc named_groups_config(text = NAMED_GROUPS_RIG): Config =
-  let (_, blob) = default_upload(std_json.parse_json(text))
+  let up = upload(std_json.parse_json(text))
+  check up.error == ""
   result = default_config()
-  check load_config_blob(blob, result)
+  check load_config_blob(up.config, result)
 
 proc read_back(cfg: Config): JsonNode =
   ## The pedal's config read into a document, as the editor reads a connected pedal's.

@@ -1,6 +1,6 @@
 ## The demo rigs the firmware carries (Setup > Rig > Load rig lists them after the saved
 ## rigs): each a document in dsl/examples, made into what the editor would send a pedal
-## (`pedal_upload`: the config's binary form and the program) and written into
+## (`rules/upload`: the config's binary form and the program) and written into
 ## src/icaptain/demo_rigs_data.nim as a saved rig's bundle (the config's length, the
 ## config, the program: `rig_store`), deflated by zlib (`zlib_raw`): the pedal inflates
 ## one only when it's loaded. Run it whenever a demo or the config's or program's
@@ -8,7 +8,7 @@
 ##
 ##   nim c -r --hints:off tools/demo_rigs.nim
 import std/[json, os, strutils]
-import ../web/editor/app/check
+import ../src/icaptain/rules/upload
 
 const DEMOS* = ["clovis-comet", "band-rig", "demo-pedal"]
   ## In the order Load rig lists them.
@@ -42,7 +42,7 @@ when is_main_module:
   var total_raw, total_stored = 0
   for name in DEMOS:
     let d = demo_doc(name)
-    let up = pedal_upload(d)
+    let up = upload(d)
     if up.error != "": quit name & ": " & up.error
     let raw = bundle(up.config, up.program)
     let stored = deflate_raw(raw)

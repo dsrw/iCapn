@@ -860,9 +860,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode, all_program = false): Split 
   ## the same: tests/test_both_ways.nim). Raises DocumentError, LowerError or
   ## CompileError.
   if doc == nil or doc.kind != JObject: fail("the document isn't an object")
-  if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
-  let old = old_keys(doc)
-  if old != "": raise new_exception(LowerError, OLD_FORMAT & " (" & old & ")")
+  let bad = version_error(doc)
+  if bad != "": raise new_exception(LowerError, bad)
   check_document(doc)               # (a document of standard switches is never lowered)
   var ctl = if base_controls != nil: base_controls.copy else: new_j_object()
   for key in ["switches", "expression"]:
@@ -1286,12 +1285,8 @@ proc merge*(controls_json: string, source: JsonNode,
   ## standard since is left out and listed in `dropped`. Standard records
   ## become controls naming gear. `system` is the pedal's system.json.
   let ctl = parse_json(controls_json)
-  var source = source
-  if source != nil:                       # one stored before forms that are gone: as they are now
-    source = source.copy
-    upgrade(source)
-  if source != nil and old_keys(source) != "":
-    raise new_exception(ValueError, "the pedal's rig was " & OLD_FORMAT & " (" & old_keys(source) & ")")
+  if source != nil and version_error(source) != "":
+    raise new_exception(ValueError, "the pedal's rig: " & version_error(source))
   var doc = %*{"icapn": 1, "name": system{"name"}.get_str("My rig"), "gear": {}}
   if source != nil:
     for k, v in source.pairs:
