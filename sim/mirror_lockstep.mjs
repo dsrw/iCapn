@@ -52,11 +52,11 @@ const run = (ms) => {
   }
   if (core.faulted) throw new Error('the pedal faulted: ' + core.faulted);
 };
-async function settle(promise, ms = 5000) {
+async function settle(promise, ms = 5000, step = () => run(4)) {
   let done = false, err = null, value;
   promise.then((v) => { done = true; value = v; }, (e) => { done = true; err = e; });
   const until = core.clock.nanos + ms * 1e6;
-  while (!done && core.clock.nanos < until) { run(4); await null; }
+  while (!done && core.clock.nanos < until) { step(); await null; }
   if (err) throw err;
   if (!done) throw new Error('no answer');
   return value;
@@ -168,6 +168,33 @@ await check('drifted: a CHECK, and a new stream');
 if (view.losses !== losses + 1) { failed++; console.log(`FAIL the drift went unnoticed (${view.why})`); }
 run(5000);
 await check('idle after it all');
+// A MIDI flood with the mirror off, and a new stream asked for in the middle of it:
+// the log runs on while the stream's preloads go. The stream must come whole (its
+// SYNC), keep coming, and be the same after (FIRMWARE-CHANGES 103: a real pedal's
+// stalled before its SYNC under ~900 CCs a second). The flood is 3000 a second: the
+// emulator's tap takes the pedal's MIDI as fast as it's made, where a real pedal's
+// USB, the EVENT stream on it too, leaves the mirror a fraction of that, so its
+// preloads take longer and the log runs on further.
+await settle(view.stop());
+run(500);
+const FLOOD_CCS = [1, 2, 3, 20, 10, 11, 12, 13, 14, 15];
+let floodN = 0;
+const flood = (ms) => {
+  for (let k = 0; k < ms / 4; k++) {
+    for (let j = 0; j < 12; j++, floodN++) core.sendMidi([0xB0, FLOOD_CCS[floodN % 10], (floodN >> 4) & 0x7f]);
+    run(4);
+  }
+};
+flood(1500);
+const startsBefore = view.starts;
+await settle(view.attach(link, 0), 5000, () => flood(4));
+flood(6000);
+const bytesAtFloodEnd = view.bytes;
+await check('a new stream under a MIDI flood');
+if (view.starts !== startsBefore + 1) { failed++; console.log(`FAIL ${view.starts - startsBefore} streams taken up under the flood (1 wanted)`); }
+if (!(view.bytes > bytesAtFloodEnd)) { failed++; console.log('FAIL the stream stopped coming'); }
+run(3000);
+await check('after the flood');
 
 if (view.checked < 20) { failed++; console.log(`FAIL only ${view.checked} CHECKs agreed`); }
 const secs = core.clock.nanos / 1e9;

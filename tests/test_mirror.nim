@@ -362,6 +362,43 @@ suite "mirror: a stream's start (SYNC) and CHECK":
     var t = 0'u32
     check play_sync(r.out_bytes[pre .. ^1], b, t) == SR_BAD
 
+  test "a stream started with the log full and a MIDI flood coming in: its SYNC still comes":
+    # (On the pedal: a second stream under ~900 CCs a second sent its preloads, then
+    # nothing. The log ran on while LOGFILL sent it, and a SYNC carrying the entries
+    # newer than LOGFILL's never fit the ring.)
+    fresh_ring()
+    var a = model_of(0)
+    var t = 100_000'u32
+    for k in 0 ..< EVENT_LOG_CAP:      # (full before the stream starts)
+      a.view.log.push(EV_MIDI_IN, MidiMsg(kind: MIDI_CC, channel: 1, data1: uint8(k and 0x7F), data2: 1), t)
+    recorder = Recorder(ring: addr mirror_ring)
+    session = Session()
+    set_mirror_want(3)
+    var raw: seq[uint8]
+    var synced = false
+    var pass = 0
+    while not synced and pass < 5000:  # (20 s of 4 ms passes)
+      t += 4
+      a.view.ticks_ms = t
+      for k in 0 ..< 4:                # (1000 a second)
+        a.view.log.push(EV_MIDI_IN, MidiMsg(kind: MIDI_CC, channel: 1, data1: uint8(k), data2: uint8(pass and 0x7F)), t)
+      synced = session_begin(a, STD10.name, t) == BR_SYNCED
+      if synced: recorder.rec_end()
+      let n = min(48, ring_avail(mirror_ring))   # (core0 sends ~12 KB/s of it meanwhile)
+      for k in 0 ..< (if synced: ring_avail(mirror_ring) else: n): raw.add ring_peek(mirror_ring, k)
+      ring_take(mirror_ring, (if synced: ring_avail(mirror_ring) else: n))
+      inc pass
+    check synced
+    check raw.len > 2 and raw[0] == RING_SEGMENT
+    var bytes = raw[2 .. ^1]
+    for b in bytes: check b < 0x80        # (no gap)
+    var b = UiApp.init(STD10, default_config())
+    var at = 0'u32
+    check play_sync(bytes, b, at) == SR_OK
+    check at == t
+    check model_hash(b) == model_hash(a)
+    set_mirror_want(0)
+
   test "core1's session: nothing till wanted, then a stream from a SYNC; a gap starts another":
     fresh_ring()
     set_mirror_want(0)

@@ -86,7 +86,9 @@ after a gap. Core1, before a pass (nothing taken yet):
 1. A marker with the new epoch (core0's: the next frame is at offset 0).
 2. Its configs not yet sent, a 1 KB piece a pass (CFGFILL), and its log's
    entries, 64 a pass (LOGFILL), each only with 1 KB of the ring to spare.
-   The passes meanwhile aren't recorded.
+   The passes meanwhile aren't recorded. The log runs on meanwhile (a MIDI
+   flood: ~1000 entries a second): LOGFILL goes on up to where it stands until
+   at most 128 entries are newer, so the SYNC that carries them fits the ring.
 3. The snapshot (SYNC): the stream's layout hash (below), the model's shape
    (its types' and fields' names) and the board's name, then the whole
    `UiApp`, field by field (`put_model`, generic: numbers as varints,
@@ -210,8 +212,9 @@ sender, so the EVENT stream and ACKs keep their room.
 
 - `tests/test_mirror.nim` (in test_all): the codec, the ring and sender
   (whole passes, gaps, no room in USB), MIRROR_SUB, a snapshot's round trip
-  (preloads, the log, a cut-short or foreign one), core1's session (nothing
-  till wanted, a SYNC, a gap and a new stream, CHECKs).
+  (preloads, the log, the log flooded meanwhile, a cut-short or foreign
+  one), core1's session (nothing till wanted, a SYNC, a gap and a new stream,
+  CHECKs).
 - `node sim/host/mirror_selftest.mjs`: two host engines, A a pedal and B a
   mirror fed A's stream; from B's start, after every pass, the frame
   signature, a hash of every field of core1's state
@@ -223,7 +226,8 @@ sender, so the EVENT stream and ACKs keep their room.
   nemu runs the uf2, the mirror is fed its MIRROR frames; at settled points
   the two screens must be the same pixel for pixel. It joins with the pedal
   in a menu, then a frame is dropped, one garbled, and the mirror's model
-  nudged: each must be noticed and the mirror the same again after.
+  nudged: each must be noticed and the mirror the same again after. Last, a
+  new stream is asked for in a MIDI flood: it must come whole and keep coming.
 - `node sim/editor_connect_selftest.mjs`: the editor connected to a
   simulated pedal shows its screen, the same pixels, turned from the editor,
   dimmed with its backlight.

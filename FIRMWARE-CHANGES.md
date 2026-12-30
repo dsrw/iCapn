@@ -2004,3 +2004,17 @@ toe (11) and the boot message (31).
    owner's pedal (16 minutes of CC and PITCH floods, screens cycled, uploads and saved rigs under
    load: no fault, no reply missed); the owner's own check by hand is still to come.
 
+
+103. **A mirror stream started under a MIDI flood comes whole** (the real pedal, 2026-12-29: a
+   stream asked for while ~900 CCs a second came in sent its first ~9 KB, then nothing, flood
+   over or not, till a new MIRROR_SUB 2; the first stream after boot never did). A stream's
+   start sends the log ahead (LOGFILL) as it stood when it started, and its SYNC carries the
+   entries since. Under a flood the log ran on while those went (with the EVENT stream on USB
+   too, the mirror gets a fraction of it), so the SYNC carried most of a full log (1000 entries,
+   ~7 KB): it never fit the 4 KB ring, and core1 tried it again every pass, sending nothing.
+   Now the LOGFILLs go on up to where the log stands until a SYNC would carry at most 128 of its
+   entries (`SYNC_LOG_MAX`, `mirror.nim`'s `preload_step`: ~1.4 KB at worst). The stream's
+   format is the same. `tests/test_mirror.nim` starts a stream with the log full and 1000
+   entries a second coming in, and `sim/mirror_lockstep.mjs` asks for a new stream in a flood on
+   the emulator (3000 CCs a second there: its tap takes the pedal's MIDI as fast as it's made)
+   and checks the mirror the same, during it and after.

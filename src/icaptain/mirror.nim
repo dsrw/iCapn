@@ -63,6 +63,8 @@ const
   FILL_ROOM = 1024       ## a preload leaves this much of the ring free
   FILL_MAX = 64          ## entries a LOGFILL carries at most
   FILL_CHUNK = 1024      ## a config's bytes a CFGFILL carries at most
+  SYNC_LOG_MAX = 128     ## a SYNC carries this many of the log's entries at most (newer
+                         ## than LOGFILL's; ~1.4 KB at worst): more go in LOGFILLs first
   INLINE_MAX* = 2048     ## a config this big at most goes in the pass that takes it; a
                          ## bigger one starts the stream over (preloaded, with a SYNC)
 
@@ -526,7 +528,8 @@ proc blob_window(ctx: pointer, s: open_array[char]) {.nimcall.} =
 
 proc preload_step*[M](r: var Recorder, model: M): bool =
   ## Before a SYNC, the model's configs (CFGFILL) and its log's entries
-  ## (LOGFILL) a run at a time, as room allows: true once all are sent.
+  ## (LOGFILL) a run at a time, as room allows: true once all are sent (the
+  ## log's all but its newest `SYNC_LOG_MAX` at most: the SYNC carries those).
   var cfgs: array[KNOWN_CONFIGS, ptr Config]
   var n = 0
   configs_into(model, cfgs, n)
@@ -569,7 +572,12 @@ proc preload_step*[M](r: var Recorder, model: M): bool =
     r.log_end = log[].writes
     r.log_next = oldest
   if r.log_next < oldest: r.log_next = oldest    # (pushed out meanwhile)
-  if r.log_next > r.log_end: return true
+  if r.log_next > r.log_end:
+    # The SYNC carries the entries since: few enough, it's next. Under a MIDI flood
+    # the log runs on while these go, and a SYNC with the whole log in it wouldn't
+    # fit the ring, ever: more LOGFILLs first, up to where it stands now.
+    if log[].writes - r.log_end <= SYNC_LOG_MAX: return true
+    r.log_end = log[].writes
   if r.ring != nil and r.ring[].ring_room(r.ring[].ring_head) < FILL_ROOM + FILL_MAX * 12:
     return false
   let take = min(uint32(FILL_MAX), r.log_end - r.log_next + 1)
@@ -585,7 +593,7 @@ proc preload_step*[M](r: var Recorder, model: M): bool =
   r.count(RK_FILL, at)
   inc r.fills
   r.log_next += take
-  r.log_next > r.log_end
+  r.log_next > r.log_end and log[].writes - r.log_end <= SYNC_LOG_MAX
 
 proc record_sync*[M](r: var Recorder, model: M, board_name: string, t: uint32): bool =
   ## The snapshot that starts a stream (SYNC): core1's whole model as pass `t`
