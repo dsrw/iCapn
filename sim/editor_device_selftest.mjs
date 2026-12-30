@@ -63,7 +63,8 @@ const H = `window.__t = {
   jacks: () => document.querySelectorAll('#left .exps > *').length,
   enc: () => !!document.querySelector('#left .encctl'),
   screen: () => !document.querySelector('.sim .noscreen'),
-  head: () => document.querySelector('#left .pedalhead h6')?.textContent ?? '',
+  // (the section says Pedal; the device, the Device menu beside it, a board described in full by its name)
+  head: () => { const m = document.querySelector('#left .devmenu select'); return m?.selectedOptions[0]?.textContent ?? ''; },
   board: () => __sims.at(-1)?.board?.name ?? '',
 }; 1`;
 
@@ -88,9 +89,44 @@ async function scenario(base) {
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await drawnFor(null);
     check('a rig that names no device: an STD10 (10 switches in rows of five, 2 jacks, the encoder, the screen; "Pedal")',
-          await until(`__t.sws() === 10 && __t.cols() === '5' && __t.jacks() === 2 && __t.enc() && __t.screen() && __t.head() === 'Pedal'`, 10000),
+          await until(`__t.sws() === 10 && __t.cols() === '5' && __t.jacks() === 2 && __t.enc() && __t.screen() && __t.head() === 'STD10'`, 10000),
           JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
     check('...the simulator as an STD10', await until(`/STD10/.test(__t.board())`, 10000), await ev(`__t.board()`));
+    // This rig: a chip first in the Gear row, whatever the device, saying what's in it; it opens the
+    // rig's own steps and parts. The pedal's body opens the device's own panel (ADVANCED-EDITOR.md, "The Pedal").
+    const chip = `document.querySelector('#left .chips').firstElementChild`;
+    check('This rig: the Gear row\'s first chip, with what it has ("None yet", "2 steps, 1 timer")',
+          await ev(`${chip}.classList.contains('thisrig') && ${chip}.dataset.t === 'rig' && /^This rig/.test(${chip}.textContent) &&
+                    /^(None yet|\d+ [a-zA-Z ]+(, \d+ [a-zA-Z ]+)*)$/.test(${chip}.querySelector('small')?.textContent ?? '')`),
+          await ev(`${chip}.outerHTML.slice(0, 300)`));
+    await ev(`${chip}.click(); 1`);
+    check('...clicked: its panel, the rig\'s own steps and its parts', await until(`document.querySelector('.form .title')?.textContent === 'This rig' &&
+          [...document.querySelectorAll('.form h3')].map((h) => h.textContent).join() === 'Rig steps,Its parts' && ${chip}.classList.contains('sel')`, 3000),
+          await ev(`[...document.querySelectorAll('.form h3')].map((h) => h.textContent).join()`));
+    await ev(`(() => { const p = document.querySelector('#left .pedal'); const r = p.getBoundingClientRect();
+      p.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + 3, clientY: r.top + 3 })); return 1; })()`);
+    check('...the pedal\'s body: The pedal, the device\'s own (no rig steps), pointing at This rig',
+          await until(`document.querySelector('.form .title')?.textContent === 'The pedal' && !document.querySelector('.form h3') &&
+                       /This rig/.test(document.querySelector('.form').textContent) && document.querySelector('#left .pedal').classList.contains('picked')`, 3000),
+          await ev(`document.querySelector('.form')?.textContent?.slice(0, 200)`));
+    await ev(`[...document.querySelectorAll('.form .btn')].find((x) => /Open This rig/.test(x.textContent)).click(); 1`);
+    check('...Open This rig →: This rig', await until(`document.querySelector('.form .title')?.textContent === 'This rig'`, 3000));
+    check('...Settings has no Rig steps any more', await ev(`(() => { [...document.querySelectorAll('button')].find((x) => /Settings/.test(x.textContent))?.click();
+          return true; })()`) && await until(`document.querySelector('.form .title')?.textContent === 'Settings' &&
+          ![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'Rig steps')`, 3000));
+    // A gear with one on and off: the table's row, as with several, its details open to begin with (⋯ closes them).
+    await ev(`document.querySelector('#left [data-t="gear"][data-id="drive"]').click(); 1`);
+    const rows = `document.querySelectorAll('.form table.kinds tbody.kindrow')`;
+    check('one on and off: a row of the table, its details open (On when the pedal starts in them), no ✕ by the heading',
+          await until(`${rows}.length === 1 && !!document.querySelector('.form table.kinds tr.more') &&
+                       /On when the pedal starts/.test(document.querySelector('.form table.kinds tr.more').textContent) &&
+                       ![...document.querySelectorAll('.form h4.sech')].some((h) => !!h.querySelector('.x'))`, 3000),
+          await ev(`document.querySelector('.form')?.textContent?.slice(0, 300)`));
+    check('...its ✕ says Remove this toggle', await ev(`document.querySelector('.form table.kinds tbody.kindrow .x')?.title === 'Remove this toggle'`));
+    await ev(`document.querySelector('.form table.kinds .btn.more').click(); 1`);
+    check('...⋯ closes them', await until(`!document.querySelector('.form table.kinds tr.more')`, 3000));
+    await ev(`document.querySelector('.form table.kinds .btn.more').click(); 1`);
+    check('...and opens them again', await until(`!!document.querySelector('.form table.kinds tr.more')`, 3000));
     await drawnFor({ key: 's3_supermini' });
     check('the SuperMini: six switches in rows of three, no jacks, encoder or screen, its name heading it',
           await until(`__t.sws() === 6 && __t.cols() === '3' && __t.order() === '1,2,3,4,5,6' && __t.jacks() === 0 && !__t.enc() && !__t.screen() &&

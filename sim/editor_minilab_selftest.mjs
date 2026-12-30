@@ -387,9 +387,10 @@ async function scenario(engine, base) {
     check('...still folded after a reload', !(await ev(`!!document.querySelector('#left .pedal') || !!document.querySelector('#left .padrow .lab')`)));
     await ev(`${labFold}.click(); ${pedFold}.click(); 1`);
     check('...unfolded: both drawn again', await until(`!!document.querySelector('#left .pedal') && !!document.querySelector('#left .padrow .lab')`, 3000));
-    // Pages, the MiniLab's own (the pedal's are separate): added in its panel, tabs on its drawing; pad 2
-    // the same on every page as it starts, its own on each when the box is off (each a copy); knob 2,
-    // which mirrors knob 1, then mirrors the page's knob 1 it was made so on.
+    // Pages, the MiniLab's own (the pedal's are separate): added in its panel, tabs on its drawing; knob 1
+    // and pad 2 each page's own as they start (the owner's rule: a fader, as an expression pedal, the same
+    // on every page), the same on every page when the box is on, each page's again (each a copy) when it's
+    // off; knob 2, which mirrors knob 1 on whatever page, then the page's knob 1 it was made its own on.
     await ev(`__t.setting('edit')`);
     await until(`!__t.play()`, 2000);
     const pedalPages = await ev(`(__t.doc().pages || []).length`);
@@ -405,19 +406,35 @@ async function scenario(engine, base) {
     check('...no Pages in its gear panel (as the pedal\'s own panel)', await ev(`(() => { __t.hit(document.querySelector('#left .padrow .lab'));
           return ![...document.querySelectorAll('.form button')].some((x) => x.textContent === '+ Page'); })()`));
     const box = `[...document.querySelectorAll('.form label.field')].find((l) => /Same on every page/.test(l.textContent))?.querySelector('input')`;
+    const setBox = (on) => ev(`(() => { const i = ${box}; i.checked = ${on}; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
     await ev(`__t.hit(__t.dial('k1'))`);
-    check('...knob 1 (knob 2 mirrors it): the same on every page, and can be otherwise', await until(`__t.title() === 'Knob 1' && ${box}?.checked === true &&
-          ${box}?.disabled === false`, 3000), await ev(`__t.title() + ' ' + (${box}?.checked) + ' ' + (${box}?.disabled)`));
-    await ev(`(() => { const i = ${box}; i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    check('...knob 1 (knob 2 mirrors it): its own on each page as it starts (the first page\'s), and can be otherwise',
+          await until(`__t.title() === 'Knob 1' && ${box}?.checked === false && ${box}?.disabled === false &&
+                       (__t.doc().controls || []).filter((c) => c.part === 'k1').map((c) => c.page).join() === __t.doc().gear.lab.pages[0].id &&
+                       !(__t.doc().controls || []).find((c) => c.part === 'k2')?.page &&
+                       !(__t.doc().controls || []).find((c) => c.part === 'k2')?.same_as?.page`, 3000),
+          await ev(`__t.title() + ' ' + (${box}?.checked) + ' ' + JSON.stringify((__t.doc().controls || []).filter((c) => c.part === 'k2' || c.part === 'k1'))`));
+    await ev(`${tabs}[0].click(); 1`);                       // (from the first page, whose it is: the box makes this page's the same on every page)
+    await until(`${tabs}[0].classList.contains('on') && __t.title() === 'Knob 1'`, 3000);
+    await setBox(true);
+    check('...the box on, on the first page: its knob the same on every page', await until(`(__t.doc().controls || []).filter((c) => c.part === 'k1').length === 1 &&
+          !(__t.doc().controls || []).find((c) => c.part === 'k1').page && (__t.doc().controls || []).find((c) => c.part === 'k1').on?.change?.[0]?.part === 'level'`, 3000),
+          JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.part === 'k1')`)));
+    await ev(`${tabs}[1].click(); 1`);
+    await until(`${tabs}[1].classList.contains('on')`, 3000);
+    await setBox(false);
     const first = await ev(`${tabs}.find((x) => x.classList.contains('on')).dataset.page`);
     check('...its own on each: knob 2 mirrors the one on the page shown', await until(`(__t.doc().controls || []).filter((c) => c.part === 'k1').length === 2 &&
           (__t.doc().controls || []).find((c) => c.part === 'k2')?.same_as?.page === ${JSON.stringify(first)}`, 3000),
           JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.part === 'k2' || c.part === 'k1')`)));
     await ev(`__t.hit(__t.pad('p2'))`);
-    check('...pad 2\'s panel: the same on every page', await until(`__t.title() === 'Pad Pad 2' && ${box}?.checked === true && !${box}.disabled`, 3000),
+    check('...pad 2\'s panel: its own on each page as it starts', await until(`__t.title() === 'Pad Pad 2' && ${box}?.checked === false && !${box}.disabled &&
+          (__t.doc().controls || []).filter((c) => c.kind === 'pad' && c.part === 'p2').length === 1`, 3000),
           await ev(`__t.title() + ' ' + (${box}?.checked)`));
     const here = await ev(`${tabs}.find((x) => x.classList.contains('on'))?.textContent ?? ''`);
-    await ev(`(() => { const i = ${box}; i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    await setBox(true);
+    check('...the same on every page', await until(`(__t.doc().controls || []).filter((c) => c.kind === 'pad' && c.part === 'p2').every((c) => !c.page)`, 3000));
+    await setBox(false);
     check('...turned off: its own on each page, each a copy', await until(`(__t.doc().controls || []).filter((c) => c.kind === 'pad' && c.part === 'p2' && !!c.page).length === 2 &&
           / · /.test(document.querySelector('.form .kind').textContent)`, 3000), JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.part === 'p2')`)));
     await ev(`${tabs}.find((x) => !x.classList.contains('on')).click(); 1`);
