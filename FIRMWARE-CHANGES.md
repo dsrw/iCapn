@@ -2028,3 +2028,6 @@ toe (11) and the boot message (31).
    kept, the rest dropped), SysEx and system common ending the running status (whole SysEx
    messages are the SysexAssembler's), channel pressure, poly aftertouch and stray data bytes
    dropped. `tests/test_all.nim` tests it once. The app is 328 B smaller.
+   With it, the `-d:rules_demo` build goes (`io_core.nim`: the demo pedal's program and config
+   built in, run when flash held none, for the simulator and benches before rigs could be sent
+   to it): nothing used it any more, and the demo pedal is a demo rig (Load rig) on every build.

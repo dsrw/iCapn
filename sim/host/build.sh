@@ -5,9 +5,9 @@
 #
 #   sim/host/build.sh     # -> build/host.wasm (sim/web/build.sh ships it: sim/web/pack.mjs)
 #
-# NIM_EXTRA passes extra Nim switches (e.g. NIM_EXTRA=-d:rules_demo, as for
-# build_pico.sh). Toolchain: brew install llvm lld wasi-libc wasi-runtimes
-# binaryen; override the locations with LLVM=, LLD=, WASI_SYSROOT=, WASI_RT=.
+# NIM_EXTRA passes extra Nim switches (as for build_pico.sh). Toolchain: brew
+# install llvm lld wasi-libc wasi-runtimes binaryen; override the locations
+# with LLVM=, LLD=, WASI_SYSROOT=, WASI_RT=.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"

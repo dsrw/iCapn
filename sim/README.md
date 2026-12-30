@@ -242,7 +242,6 @@ writes, the other reads, in turn. Time is the host's: the JS advances it.
 
 ```sh
 host/build.sh     # -> ../build/host.wasm; web/build.sh runs it (and ships it: web/assets/)
-NIM_EXTRA=-d:rules_demo host/build.sh   # the demo pedal's program built in, as for the uf2
 ```
 
 `host/host-core.mjs`'s `HostCore` has the emulator pedal's API (inputs,

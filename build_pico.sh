@@ -15,8 +15,7 @@
 #      hand; csource/build/icaptain_{a,b}.bin are the slot images, and
 #      icap_updater.bin the updater (SYSEX-DFU.md, "Growing the slots")
 #
-# Extra Nim switches: NIM_EXTRA, e.g. NIM_EXTRA=-d:rules_demo (the sim runs
-# the demo pedal's rules program when flash holds none).
+# Extra Nim switches: NIM_EXTRA.
 # The slots' size is src/icaptain/dfu/layout.nim's ICAP_SLOT_KB (one line);
 # ICAP_SLOT_KB=704 overrides it for one build. ICAP_BUILD_DIR builds elsewhere
 # than csource/build (and leaves sim/ alone), e.g. a second firmware for the

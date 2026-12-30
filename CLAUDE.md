@@ -132,8 +132,7 @@ Two layers (see memory `icaptain-binding-layers`):
   default, so the firmware runs dual-core as on silicon (`ICAP_SIM_DUAL=0`, `?dual=0`: one
   core; `sim/bench_dual.sh` times both). With one core it must match stock rp2040js
   (`ICAP_SIM_ENGINE=js`): the hashes of `node sim/emu_bench.mjs --nemu` and
-  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
-  ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
+  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`.
   A second engine, the host engine (`sim/host/`, built by `sim/host/build.sh`, which
   `sim/web/build.sh` runs), emulates no CPU: the firmware's own code built to wasm over
   `hal/hal_host.nim` (`-d:sim_host`), both cores' passes taken in turn in one thread, for
