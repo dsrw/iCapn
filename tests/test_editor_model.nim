@@ -1885,6 +1885,53 @@ suite "Send MIDI steps":
     c.steps[1]["midi"] = %[]
     check d.problems.any_it(it.text == "Step 2 sends nothing.")
 
+  test "Make it an action: its messages an action of gear's, it and the same elsewhere Trigger it, sending the same":
+    var d = fx()
+    d["gear"]["keys"] = %*{"name": "Keys", "channel": 1}
+    proc send_on(ch, cc: int): JsonNode = %*{"op": "send", "midi": [{"cc": cc, "value": 127}], "channel": ch}
+    proc ctl(i: int): JsonNode = d.ensure_control(Slot(kind: "switch", index: i))
+    proc sent(d: JsonNode, n: int): seq[(int, int, int)] =
+      let up = upload(d)
+      check up.error == ""
+      var bytes = up.program
+      var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len))
+      for i in 1 .. n:
+        rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+        rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+      rt.sent.map_it((int(it.channel), int(it.number), int(it.value)))
+    ctl(1).steps.add send_on(3, 115)
+    ctl(2).steps.add send_on(3, 115)
+    ctl(3).steps.add send_on(4, 115)                                 # another channel: not the same
+    ctl(4).steps.add %*{"op": "if", "cond": {"not": {"on": "fx", "part": "rotary"}}, "then": [send_on(3, 115)]}
+    d.doc_steps("do_on:fx/rotary").add %*{"op": "send", "midi": [{"cc": 115, "value": 127}]}   # on FX's channel, 3
+    let xs = d.send_steps
+    check xs.len == 5 and xs.all_it(it.can_make_action)
+    let k = d.send_index(ctl(1)["on"]["press"][0])
+    check k >= 0 and d.send_index(send_on(3, 115)) == -1               # (that step, not one like it)
+    check d.same_sends(k).len == 3 and xs[k].words == "Step 1" and d.same_sends(k).all_it(xs[it].channel == 3)
+    check d.action_gear_for(xs[k]) == @["fx"]                         # the gear on its channel
+    let on_part = xs.filter_it(it.gear == "fx")
+    check on_part.len == 1 and d.action_gear_for(on_part[0]) == @["fx"]
+    check d.action_gear_for(xs[d.send_index(ctl(3)["on"]["press"][0])]).len == 0   # none on 4
+    let before = d.sent(4)
+    check before == @[(3, 115, 127), (3, 115, 127), (4, 115, 127), (3, 115, 127)]
+    let aid = d.make_action(k, "fx", "Play", d.same_sends(k))
+    check aid == "play" and d.gear("fx")["actions"] == %*[{"id": "play", "name": "Play", "send": [{"cc": 115, "value": 127}]}]
+    let trig = %*{"op": "trigger", "gear": "fx", "part": "play"}
+    check ctl(1)["on"]["press"][0] == trig and ctl(2)["on"]["press"][0] == trig and ctl(4)["on"]["press"][0]["then"][0] == trig
+    check d.doc_steps("do_on:fx/rotary")[0] == trig and ctl(3)["on"]["press"][0] == send_on(4, 115)
+    check d.problems.len == 0 and d.sent(4) == before                   # what the pedal sends: the same
+    # On gear on another channel: the action keeps the step's (each message says it); no let-go guessed.
+    check d.make_action(0, "keys", "") == "action_1"
+    check d.gear("keys")["actions"][0] == %*{"id": "action_1", "name": "Action 1", "send": [{"cc": 115, "value": 127, "channel": 4}]}
+    check ctl(3)["on"]["press"][0] == %*{"op": "trigger", "gear": "keys", "part": "action_1"} and d.sent(4) == before
+    check d.send_steps.len == 0
+    # A value read as it runs (or no channel) can't be an action's.
+    ctl(1).steps.add %*{"op": "send", "midi": [{"cc": 7, "value": {"input": "position"}}], "channel": 3}
+    ctl(2).steps.add %*{"op": "send", "midi": [{"cc": 7, "value": 1}]}
+    check d.send_steps.len == 2 and not d.send_steps.any_it(it.can_make_action)
+    check d.make_action(0, "fx", "X") == "" and d.gear("fx")["actions"].len == 1
+
 suite "If with Else ifs":
   proc fx(): JsonNode =
     result = new_doc()

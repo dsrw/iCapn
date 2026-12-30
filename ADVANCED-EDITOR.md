@@ -309,6 +309,18 @@ ordinary steps, which can then be seen and edited like any others.
     MIDI steps (nothing in an If) is still a switch the pedal runs by
     itself: they're the switch record's messages, and the pedal's menus'
     come back as them, a step per run on one channel.
+  - **Make it an action…** (2026-12-30, behind a Send MIDI step's ⋯): its
+    messages become an action of a gear's (a name, typed or "Action n"), and
+    the step "Trigger <name>" (`model.make_action`). It asks which gear: the
+    one whose part's steps hold it, else the one on its channel, first; with
+    none on its channel, any gear (the action keeps the step's channel, each
+    message saying it) or "+ New gear on channel n". The other Send MIDI steps
+    sending exactly the same on that channel are listed, all ticked, to
+    Trigger it too (`same_sends`). One edit: one Undo takes it all back.
+    Messages to send when let go are never guessed: the action's Held, added
+    afterwards. Offered for messages of plain numbers on a channel (not a
+    value heard). The action's message and a Send MIDI step's say the same:
+    CC, Program change, Note on (and Note off, a step's).
 
   The step list starts Turn on, Turn off, Toggle (2026-12-18: "Turn on and off" became
   Toggle, third). A new step is a Toggle where a switch acts on gear (each press flips

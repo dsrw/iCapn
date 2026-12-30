@@ -482,6 +482,19 @@ const
 var adding: Adding                ## Add gear, open
 var replacing: Replacing          ## Change…'s choice, to confirm
 var updating: Updating            ## Update to the list's map, open
+
+type Making = ref object
+  ## Make it an action…, open: the Send MIDI step (its place among `send_steps`), the
+  ## action's name, the gear it goes on ("": none picked; NEW_GEAR: new gear on its
+  ## channel), the other steps sending the same and those ticked to switch too.
+  k: int
+  name: string
+  gid: string
+  others: seq[int]
+  picked: seq[int]
+
+const NEW_GEAR = "\u0001new"
+var making: Making                ## Make it an action…, open
 var adding_all = false            ## every result shown
 var sim_board = ""                 ## the board the simulator runs as ("": the STD10)
 
@@ -4862,6 +4875,120 @@ proc msgs_editor(ms: JsonNode, aria: string, upd: MsgsEdit): VNode =
         let last = if ms.len > 0: ms[^1] else: %*{"cc": 19}
         ms.add(if last{"cc"} != nil: %*{"cc": last["cc"].get_int + 1, "value": 127} else: last.copy)), "btn small")
 
+proc open_making(a: JsonNode) =
+  ## Make it an action… for this Send MIDI step: unnamed (Action n, unless typed), on the
+  ## likeliest gear (the one whose part's steps hold it, else the one on its channel), the
+  ## others sending the same all ticked.
+  let k = doc.send_index(a)
+  if k < 0: return
+  let s = doc.send_steps[k]
+  let gs = doc.action_gear_for(s)
+  let others = doc.same_sends(k)
+  making = Making(k: k, gid: (if gs.len > 0: gs[0] else: ""), others: others, picked: others)
+
+proc send_more(a: JsonNode, key: string): VNode =
+  ## A Send MIDI step's ⋯: Make it an action….
+  let menu = "send:" & key
+  let k = doc.send_index(a)
+  let ok = k >= 0 and doc.send_steps[k].can_make_action
+  build_html(span(class = "menuwrap")):
+    button(class = "btn small more" & (if open_menu == menu: " on" else: ""), title = "More"):
+      text "⋯"
+      proc onclick(ev: Event, v: VNode) = open_menu = (if open_menu == menu: "" else: menu)
+    if open_menu == menu:
+      tdiv(class = "menu narrow"):
+        button(class = "item", disabled = not ok,
+               title = (if ok: "Its messages become an action of a gear's, which this step (and others sending the same) Triggers"
+                        else: "It needs a channel, and messages of plain numbers")):
+          text "Make it an action…"
+          proc onclick(ev: Event, v: VNode) =
+            open_menu = ""
+            open_making(a)
+
+proc msg_words(m: JsonNode): string =
+  ## A message as words: "CC 115 at 127", "Program change 3", "Note on 60 at 100", "Note off 60".
+  case m.msg_kind
+  of "pc": "Program change " & $m["pc"].get_int
+  of "note": "Note on " & $m["note"].get_int & " at " & $m{"velocity"}.get_int(127)
+  of "note_off": "Note off " & $m["note_off"].get_int
+  else: "CC " & $m{"cc"}.get_int & " at " & $m{"value"}.get_int(127)
+
+proc send_place(s: SendAt): string =
+  ## Where a Send MIDI step is, as the Problems list says it: "Footswitch 3 · DLY, When let go, step 1".
+  let (sel, _) = problem_sel(Problem(what: s.what))
+  (if sel.t != "": sel_label(sel) else: s.what) & ", " & s.words
+
+proc making_view(): VNode =
+  let m = making
+  let xs = doc.send_steps
+  if m.k notin 0 ..< xs.len:
+    making = nil
+    return build_html(span())
+  let s = xs[m.k]
+  let ch = s.channel
+  let gs = doc.action_gear_for(s)
+  var opts: seq[(string, string)]
+  if m.gid == "": opts.add ("", "Pick gear…")
+  for id in doc.own_gear_ids:
+    let c = doc.gear(id){"channel"}.get_int(1)
+    opts.add (id, doc.gear(id).name_of(id) & " (channel " & $c & ")")
+  opts.add (NEW_GEAR, "+ New gear on channel " & $ch)
+  let shown = if m.name.strip != "": m.name.strip
+              elif m.gid notin ["", NEW_GEAR]: "Action " & $(doc.gear(m.gid).parts(ACTIONS).len + 1) else: "Action 1"
+  build_html(tdiv(class = "scrim")):
+    tdiv(class = "dialog change making", role = "dialog", `aria-modal` = "true", `aria-label` = "Make it an action"):
+      h3: text "Make it an action"
+      p: text "What it sends (" & s.step["midi"].get_elems.map_it(it.msg_words).join(", ") & ", on channel " & $ch &
+              ") becomes an action of a gear's, and the step Triggers it: the same messages, named, kept with the gear."
+      label(class = "field"):
+        text "Name"
+        input(class = "in", value = m.name, placeholder = shown, `aria-label` = "The action's name"):
+          proc oninput(ev: Event, n: VNode) = m.name = $ev.value_of
+      label(class = "field"):
+        text "On"
+        choice(m.gid, opts, "The gear it belongs to", proc (v: string) = m.gid = v)
+      if gs.len == 0:
+        p(class = "hint"): text "No gear is on channel " & $ch & ": the gear picked keeps its own channel, the action " &
+                                "sends on " & $ch & "; or new gear on it."
+      elif m.gid notin ["", NEW_GEAR] and doc.gear(m.gid){"channel"}.get_int(1) != ch:
+        p(class = "hint"): text "That gear is on channel " & $doc.gear(m.gid){"channel"}.get_int(1) &
+                                ": the action sends on " & $ch & ", as the step did."
+      if m.others.len > 0:
+        h6: text "These send the same, on channel " & $ch & ", and Trigger it too:"
+        tdiv(class = "uitems"):
+          for n in m.others:
+            let x = n
+            label(class = "uitem"):
+              input(`type` = "checkbox", checked = x in m.picked):
+                proc onchange(ev: Event, v: VNode) =
+                  if ev.checked_of:
+                    if x notin m.picked: m.picked.add x
+                  else: m.picked.keep_it_if(it != x)
+              span: text send_place(xs[x])
+      p(class = "hint"): text "Anything to send when the switch is let go is the action's own to add, afterwards (its Held)."
+      tdiv(class = "choices row"):
+        button(class = "btn"):
+          text "Cancel"
+          proc onclick(ev: Event, v: VNode) = making = nil
+        button(class = "btn primary", disabled = m.gid == ""):
+          text "Make it an action"
+          proc onclick(ev: Event, v: VNode) =
+            let (k, gid0, name, picked) = (m.k, m.gid, m.name, m.picked)
+            making = nil
+            var gid = gid0
+            var aid = ""
+            edit(proc (d: JsonNode) =                  # (one edit: one Undo takes all of it back)
+              if gid == NEW_GEAR:
+                gid = d.add_gear()
+                d.gear(gid)["channel"] = %ch
+              aid = d.make_action(k, gid, name, picked))
+            if aid != "":
+              let n = 1 + picked.len
+              say(doc.gear(gid).name_of(gid) & " has the action " & doc.gear(gid).find_part(aid).name_of(aid) & " now: " &
+                  (if n == 1: "the step Triggers it." else: $n & " steps Trigger it."), undo)
+    proc onclick(ev: Event, n: VNode) =
+      if ev.on_self: making = nil
+
 proc channel_choices(own: int, a: JsonNode): seq[(string, string)] =
   ## A Send MIDI step's channels: its gear's (in a part's own steps), 1..16.
   if own > 0: result.add ("", "its gear's channel (" & $own & ")")
@@ -4968,6 +5095,7 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
               proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["value"] = f(d, x{"value"})))
             if is_builtin_part(sg, sp) and a{"value"}.kind == JInt: text "%"
         else: discard
+    if kind == "send": send_more(a, key)
     button(class = "x", title = "Remove this step"):
       text "✕"
       proc onclick(ev: Event, v: VNode) =
@@ -6261,7 +6389,7 @@ proc action_row(id: string, n: int): VNode =
     if x.action_custom:
       td(colspan = "4"): span(class = "hint"): text "Sends " & $x{"send"}.len & " messages"
     else:
-      td: choice(kind, @[("cc", "CC"), ("pc", "PC"), ("note", "Note")], "Sends", proc (v: string) =
+      td: choice(kind, @[("cc", "CC"), ("pc", "Program change"), ("note", "Note on")], "Sends", proc (v: string) =
         message(v, num, value, held))
       td(class = "n"): num_in(num, "Number", proc (v: int) = message(kind, v, value, held))
       td(class = "n"):
@@ -7372,6 +7500,7 @@ proc render(): VNode =
     if adding != nil: gear_picker()
     if replacing != nil: replace_view()
     if updating != nil: update_view()
+    if making != nil: making_view()
     if sync_open: sync_view()
     if fw_dlg != nil: firmware_view()
     if learn_gear != "": learn_view()
@@ -7413,7 +7542,7 @@ proc native_state(): string =
        "mode": (if click_use == CLICK_PLAY: "play" else: "select"), "panelOpen": panel_open,
        "title": (if sel.t == "": "" else: sel_label(sel)), "problems": problems,
        "pedal": ped, "unavailable": why,
-       "busy": picking != nil or group_edit != "" or sync_open or fw_dlg != nil or learn_gear != ""})
+       "busy": picking != nil or group_edit != "" or sync_open or fw_dlg != nil or learn_gear != "" or making != nil})
 
 proc native_after_render() =
   panel_attach()
@@ -7609,6 +7738,7 @@ proc start() =
         else: adding = nil
       elif replacing != nil: replacing = nil
       elif updating != nil: updating = nil
+      elif making != nil: making = nil
       elif learn_gear != "": learn_close()
       elif drag.on: drag_cancel()
       elif picking != nil: picking = nil
