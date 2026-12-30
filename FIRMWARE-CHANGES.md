@@ -2079,7 +2079,7 @@ toe (11) and the boot message (31).
 107. **576 KB slots, and slots that shrink** (the owner, 2026-12-30: "smaller slots, so a 2 MB board
    has more room for saved rigs"). `ICAP_SLOT_KB` is 576: B at 0x0A0000, the saved rigs from 0x130000,
    776 KB on 2 MB (194 sectors, 32 more than 640 KB slots left; on an 8 MB chip the 6 MB past 2 MB
-   besides, as before). The app is 546,428 B of 589,824 (42 KB to spare), the updater 58,620 B; the
+   besides, as before). The app is 546,428 B of 589,824 (42 KB to spare; 550,660 with 104 and 105 merged), the updater 58,620 B; the
    704 KB build (`ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704`) stays the one the tests grow to.
    `RIGS_OFFSET` (`dfu/layout.nim`) is now the lowest the floor ever goes, fixed (0x130000), not the
    end of this build's B: a firmware reads every rig wherever its slots are, and the floor in the slot

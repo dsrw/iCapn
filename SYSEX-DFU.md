@@ -188,7 +188,7 @@ chip's answer isn't sensible (not 2-16 MB) or the board doesn't say
 answers as a 2 MB one (`flashLog2` with `flashWrites` says otherwise; without
 `flashWrites` it doesn't answer, as stock rp2040js, and the pedal takes 2 MB).
 The build declares a 16 MB part to the SDK (`PICO_FLASH_SIZE_BYTES`, whose erase
-and program refuse anything past it) and links the app to its slot. The app is ~534 KB of a
+and program refuse anything past it) and links the app to its slot. The app is ~538 KB of a
 576 KB slot (the build says how much is to spare, and the link fails if it
 outgrows one: `csource/CMakeLists.txt`). Rules and config don't move, so a
 pedal keeps its rig and settings through updates, and through the change of
@@ -259,9 +259,9 @@ erased before it's used.
   nothing on trial, rules, config, saved rigs and kept state as they were.
   mkimage fails if A would reach the saved rigs, an image isn't linked for its
   slot or outgrows it, or the updater outgrows 160 KB, and prints each size.
-- Sizes (576 KB slots): the app 546,428 bytes (92%, 42 KB to spare), the
+- Sizes (576 KB slots): the app 550,660 bytes (93%, 38 KB to spare), the
   updater 58,620 (57 KB of its 160), the bootloader 28,372 (27 KB of 64). With
-  704 KB slots the app has 170 KB to spare.
+  704 KB slots the app has 166 KB to spare.
 
 ## The slot record (`dfu/meta.nim`)
 

@@ -15,7 +15,7 @@ and the program (its change running the steps). Not yet: logged on the owner's w
 
 ## Smaller slots
 
-Done on the emulator (FIRMWARE-CHANGES 106, 107): the app is 534 KB of 576 KB slots, the
+Done on the emulator (FIRMWARE-CHANGES 106, 107): the app is 538 KB of 576 KB slots, the
 rigs from 0x130000 (194 sectors on 2 MB), and a pedal on 640 KB slots shrinks to them through
 the editor's update, its floor lowered once the new firmware's confirmed. Left: the owner's
 pedal updated so (from 640 KB, through the editor) and checked (INFO's floor 0x130000, Load
