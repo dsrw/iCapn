@@ -41,11 +41,10 @@ proc snapshot(app: var IoApp, what: string): Step =
   result.page = app.page
 
 var virtual_ms = 0
-  ## The pedal's clock, the test's alone (real time passing between passes
-  ## would move a blink's phase one way and not the other).
+  ## The pedal's clock, the test's alone (the host HAL's never moves by itself).
 
 proc at_virtual(app: var IoApp) =
-  app.hal.start = get_mono_time() - init_duration(milliseconds = virtual_ms)
+  app.hal.start = sim_epoch - init_duration(milliseconds = virtual_ms)
 
 proc vtick(app: var IoApp) =
   app.at_virtual()

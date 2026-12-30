@@ -33,7 +33,12 @@ type
     gear_attached*, gear_midi*: bool   ## the device on the port, in gear mode (tests set it)
     gear_name*: string
     gear_change_count*: uint32    ## bumped by the tests with each change
-    start*: MonoTime
+    start*: MonoTime              ## the clock's zero: `ticks_ms` is sim_epoch - start (tests move it back)
+
+let sim_epoch* = get_mono_time()
+  ## The host HAL's clock stands still: a Hal's `ticks_ms` is how far a test has
+  ## moved its `start` back from this (0 as it starts), never real time, so a
+  ## test sees the same times on a slow machine as on a fast one.
 
 var sim_usb_at_power_on* = true
   ## USB up as the next Hal starts (tests: plugged in later).
@@ -51,7 +56,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   result.battery_pct = 82
   result.usb_mounted = sim_usb_at_power_on
   result.backlight_pct = 100
-  result.start = get_mono_time()
+  result.start = sim_epoch
 
 proc deinit*(self: var Hal) = discard
 
@@ -65,7 +70,7 @@ proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] =
   if self.gear: (self.gear_attached, self.gear_midi, self.gear_name) else: (false, false, "")
 
 proc ticks_ms*(self: Hal): uint32 =
-  uint32((get_mono_time() - self.start).in_milliseconds)
+  uint32((sim_epoch - self.start).in_milliseconds)
 
 proc read_switches*(self: Hal): seq[bool] = self.sw_down
 

@@ -32,7 +32,7 @@ proc send(app: var IoApp, frame: seq[uint8]): seq[Frame] =
   app.out_frames()
 
 proc later(app: var IoApp, ms: int) =
-  ## Move the pedal's clock on (the host HAL's is the real one).
+  ## Move the pedal's clock on (the host HAL's moves only so).
   app.hal.start = app.hal.start - init_duration(milliseconds = ms)
 
 proc events(frames: seq[Frame]): seq[StreamEvent] =
