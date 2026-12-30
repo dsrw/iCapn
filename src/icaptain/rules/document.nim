@@ -24,7 +24,7 @@ import ./[compiler, program, v1, learn_table]
 import ../config_json
 import ./source_pack
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src,
-                            MAX_PAGES
+                            MAX_PAGES, trim_group_names, default_group_name
 from ../models/palette import FULL_LEVEL, DEFAULT_OFF_LEVEL
 from ../models/controls import MAX_SWITCH_GROUPS, MAX_EXTRA_MESSAGES
 
@@ -810,6 +810,16 @@ proc stamp*(program: var seq[uint8], stored: string) =
 proc merge*(controls_json: string, source: JsonNode,
             system: JsonNode = nil, palette: JsonNode = nil): tuple[doc: JsonNode, dropped: seq[string]]
 
+proc group_names_of(doc: JsonNode): seq[string] =
+  ## The exclusive groups' names as the pedal holds them (`SystemConfig.group_names`): each
+  ## numbered group's, by number, one named as the pedal names it anyway ("Group n") as none.
+  for id, g in doc{"groups"}.get_fields:
+    let n = g.pedal_group
+    if n notin 1 .. MAX_SWITCH_GROUPS: continue
+    while result.len < n: result.add ""
+    result[n - 1] = g{"name"}.get_str(id)
+  trim_group_names(result)
+
 proc records_say_it_all(doc: JsonNode, controls_json, encoder_use, boot_message: string,
                         boot: bool): bool =
   ## Nothing in the document but what the pedal's records bring back: its
@@ -825,6 +835,7 @@ proc records_say_it_all(doc: JsonNode, controls_json, encoder_use, boot_message:
        not (k == "start" and boot): return false
   var system = %*{"encoder_use": if encoder_use != "": encoder_use else: "midi"}
   if boot_message != "": system["boot_message"] = parse_json(boot_message)
+  system["group_names"] = %doc.group_names_of     # (as `system_for` sends them)
   let back = merge(controls_json, nil, system).doc
   let mine = if doc{"gear"} != nil: doc["gear"] else: new_j_object()
   let groups = if doc{"groups"}.get_fields.len > 0: doc["groups"] else: nil   # (the records' own: Group n)
@@ -1066,6 +1077,10 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   result["log_midi"] = %(if lm in ["both", "in", "out", "none"]: lm else: "both")
   result.drop "boot_message"
   if sp.boot_message != "": result["boot_message"] = parse_json(sp.boot_message)
+  # The exclusive groups' names, by number (what the document says, never what the pedal had).
+  result.drop "group_names"
+  let names = doc.group_names_of
+  if names.len > 0: result["group_names"] = %names
 
 proc record_channel(rec: JsonNode): int =
   ## A record's channel, as the pedal reads it (anything but 1..16 is 1).
@@ -1536,6 +1551,17 @@ proc merge*(controls_json: string, source: JsonNode,
     s[g][p] = %false
     emptied.keep_it_if(it != gid)
   for id in emptied: doc["groups"].delete id
+  # A group's name edited on the pedal (Setup > Rig > Groups): the pedal's, by number ("" or
+  # none: "Group n"), where it isn't what the document sent it (`system_for`).
+  if system != nil:
+    let names = system{"group_names"}.get_elems
+    for id, gr in doc{"groups"}.get_fields:
+      let n = gr.pedal_group
+      if n notin 1 .. MAX_SWITCH_GROUPS: continue
+      let had = gr{"name"}.get_str(id)
+      let sent = if had == default_group_name(n): "" else: had
+      let now = if n <= names.len: names[n - 1].get_str("") else: ""
+      if now != sent: gr["name"] = %(if now == "": default_group_name(n) else: now)
   if doc{"groups"} != nil and doc["groups"].len == 0: doc.drop "groups"
   result.doc = doc
 

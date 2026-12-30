@@ -10,7 +10,7 @@ from ../src/icaptain/rules/document import palette_for, merge, source_json, blob
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
 from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
-from ../src/icaptain/models/config import default_config, advanced_src
+from ../src/icaptain/models/config import default_config, advanced_src, group_name, set_group_name
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
@@ -2951,9 +2951,20 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     var cfg = default_config()
     load_config_blob(up.config, cfg)
     check cfg.switches[0].group == 3 and cfg.switches[1].group == 3 and cfg.switches[2].group == 3
+    check cfg.system.group_names.len == 0 and cfg.group_name(3) == "Group 3"   # (named as the pedal names it)
     let back = merge(controls_to_json(cfg), nil, parse_json(system_to_json(cfg.system))).doc
     check back["groups"].len == 1 and back["groups"]["group_3"]["exclusive"] == %3 and   # (gear of its own: no source)
           back["groups"]["group_3"]["sets"].len == 3
+    # Named in the editor: the pedal's Group 3 has the name; renamed on the pedal, the editor's has that.
+    d.group(gid)["name"] = %"Amp channel"
+    var named = default_config()
+    load_config_blob(pedal_upload(d).config, named)
+    check named.system.group_names == @["", "", "Amp channel"] and named.group_name(3) == "Amp channel"
+    named.set_group_name(3, "Amps")
+    let renamed = merge(controls_to_json(named), source_json(named.advanced_src),
+                        parse_json(system_to_json(named.system))).doc
+    check renamed["groups"][gid]["name"] == %"Amps"
+    d.group(gid)["name"] = %"Group 3"
     # Taken out: a group made for switches, left with nothing, goes.
     for c in cs: d.set_exclusive_group(c, "")
     check d{"groups"}.get_fields.len == 0

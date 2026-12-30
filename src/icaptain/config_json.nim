@@ -108,6 +108,10 @@ proc system_to_json*(s: SystemConfig): string =
     let bm = jarr()
     for m in s.boot_message: bm.add midi_to_j(m)
     o["boot_message"] = bm
+  if s.group_names.len > 0:
+    let gn = jarr()
+    for n in s.group_names: gn.add jstr(n)
+    o["group_names"] = gn
   if s.rig_id.len > 0: o["rig_id"] = jstr(s.rig_id)
   if s.rig_version != 0: o["rig_version"] = jstr(to_hex(s.rig_version))
   if s.rig_edited: o["rig_edited"] = jbool(true)
@@ -152,6 +156,10 @@ proc load_system*(text: open_array[char]): SystemConfig =
   if bm != nil and bm.kind == JArray:
     result.boot_message = @[]
     for m in bm.items: result.boot_message.add midi_from_j(m)
+  let gn = o.get("group_names")
+  if gn != nil and gn.kind == JArray:
+    for n in gn.items: result.group_names.add(if n.kind == JString: n.sval else: "")
+    trim_group_names(result.group_names)
   result.rig_id = o.get_str("rig_id", "")
   for c in o.get_str("rig_version", ""):    # 8 hex digits (a JSON int can't hold it on the pedal)
     let d = (if c in '0'..'9': ord(c) - ord('0') elif c in 'a'..'f': ord(c) - ord('a') + 10

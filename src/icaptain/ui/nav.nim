@@ -132,6 +132,8 @@ proc kbd_commit(self: var Ui, cfg: var Config) =
     cfg.palette.set_hue(self.color_detail_index, parse_hex(buf))
   elif self.kbd.page_name:
     if self.page_pick < cfg.pages.len: cfg.pages[self.page_pick].name = buf.strip
+  elif self.kbd.group_name:
+    cfg.set_group_name(self.group_pick, buf.strip)                    # empty: "Group n"
   elif self.kbd.label:
     cfg.on_page_var(self.page, self.edit_index).label = buf           # empty: the switch's number
 
@@ -143,7 +145,8 @@ proc kbd_activate(self: var Ui, cfg: var Config) =
   elif k == "BKSP":
     if self.kbd.buffer.len > 0: self.kbd.buffer.set_len(self.kbd.buffer.len - 1)
   else:
-    let maxlen = if self.kbd.hex: 6 elif self.kbd.page_name: PAGE_NAME_CHARS else: self.label_chars
+    let maxlen = if self.kbd.hex: 6 elif self.kbd.page_name: PAGE_NAME_CHARS
+                 elif self.kbd.group_name: GROUP_NAME_CHARS else: self.label_chars
     if self.kbd.buffer.len < maxlen: self.kbd.buffer.add k
 
 proc open_color_pick(self: var Ui, cfg: Config, for_act: ItemAct, cur: int) =
@@ -327,6 +330,17 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_NAV_PAGES:
     self.stack.add NavEntry(screen: SC_PAGES, sel: 0)
     self.skip_leading_notes(cfg)
+  of AC_NAV_GROUPS:
+    self.stack.add NavEntry(screen: SC_GROUPS, sel: 0)
+    self.skip_leading_notes(cfg)
+  of AC_GROUP_OPEN:
+    let ns = cfg.groups_in_use
+    if self.sel in 0 ..< ns.len:
+      self.group_pick = ns[self.sel]
+      self.stack.add NavEntry(screen: SC_GROUP, sel: 0)
+  of AC_GROUP_NAME:
+    self.open_keyboard(false, cfg.group_name(self.group_pick))
+    self.kbd.group_name = true
   of AC_PAGE_OPEN:
     self.page_pick = self.sel
     self.stack.add NavEntry(screen: SC_PAGE, sel: 0)

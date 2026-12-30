@@ -447,7 +447,12 @@ the group's others off; turned off, it sends only if it was on), and its
 switches with it. In the editor: a switch's **Group** (Nothing,
 the rig's groups that are, a Group n for each free number, made when picked)
 and a group's **One at a time**. On the pedal: Controls > a switch > Group
-(none, 1..8).
+(none, or a group by its name), and Setup > Rig > Groups: each group a switch is in, its
+name to edit and its footswitches.
+
+Each numbered group's name goes to the pedal too, run there or not (`SystemConfig.group_names`,
+by number; one named "Group n" as none; the pedal's keyboard makes up to 12 characters), and comes back the same:
+renamed on the pedal, `merge` gives the document's group the new name (cleared, "Group n").
 
 ## Work, roughly in order
 

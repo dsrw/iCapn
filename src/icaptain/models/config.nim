@@ -68,6 +68,8 @@ type
     usb_role*: UsbRole         ## what USB connects to, from the next power-on (def computer)
     boot_message*: seq[MidiMsg] ## one-shot message(s) emitted once at boot
                                 ## (def none; Clovis = the CC119 Loopy resync ping)
+    group_names*: seq[string]  ## the exclusive groups' names, by number (Group 1's first): what the
+                               ## pedal shows for each ("" or none: "Group n"; UNIFIED-CONFIG.md)
     # Which rig this is, for the editor's sync (PEDAL-CONNECT.md): neither the
     # rig's content nor a pedal setting, and kept by core0 (`io_core`).
     rig_id*: string            ## the document's `editor.id` ("" = none)
@@ -107,6 +109,9 @@ type
 const MAX_PAGES* = 8
   ## The most pages a rig has: each paged switch has a record a page, and the
   ## config is copied a few times (the engine, the saved copy, the menus).
+
+const GROUP_NAME_CHARS* = 12
+  ## The longest group name the pedal's keyboard makes (a page's too: `PAGE_NAME_CHARS`).
 
 proc default_system*(): SystemConfig =
   SystemConfig(
@@ -225,6 +230,46 @@ proc color_used*(c: Config, index: int): bool =
     for s in pg.switches:
       if s.color == index or s.off_color == index: return true
   false
+
+# --- exclusive groups' names -------------------------------------------------------
+
+proc default_group_name*(n: int): string = "Group " & $n
+  ## What group n is called when it has no name of its own.
+
+proc group_name*(c: Config, n: int): string =
+  ## Group n's name as the pedal shows it (1..MAX_SWITCH_GROUPS): its own, else "Group n".
+  if n in 1 .. c.system.group_names.len and c.system.group_names[n - 1].len > 0:
+    c.system.group_names[n - 1]
+  else: default_group_name(n)
+
+proc trim_group_names*(names: var seq[string]) =
+  ## No more than MAX_SWITCH_GROUPS, none named as it is anyway ("Group n": ""), and no
+  ## empty ones at the end: one list of names for one set of groups.
+  if names.len > MAX_SWITCH_GROUPS: names.set_len(MAX_SWITCH_GROUPS)
+  for k in 0 ..< names.len:
+    if names[k] == default_group_name(k + 1): names[k] = ""
+  while names.len > 0 and names[^1].len == 0: names.set_len(names.len - 1)
+
+proc set_group_name*(c: var Config, n: int, name: string) =
+  ## Group n's own name ("" or "Group n": none).
+  if n notin 1 .. MAX_SWITCH_GROUPS: return
+  while c.system.group_names.len < n: c.system.group_names.add ""
+  c.system.group_names[n - 1] = name
+  trim_group_names(c.system.group_names)
+
+proc group_members*(c: Config, n: int): seq[int] =
+  ## The switches (0-based) whose record on some page is in group n.
+  for i, s in c.switches:
+    var inside = not s.advanced and s.group == n
+    if not inside and s.paged and not s.advanced:
+      for p in 1 ..< c.pages.len:
+        if i < c.pages[p].switches.len and c.pages[p].switches[i].group == n: inside = true
+    if inside: result.add i
+
+proc groups_in_use*(c: Config): seq[int] =
+  ## The groups (1..MAX_SWITCH_GROUPS) a switch is in, in order: the ones the pedal's Groups lists.
+  for n in 1 .. MAX_SWITCH_GROUPS:
+    if c.group_members(n).len > 0: result.add n
 
 proc fit_pages*(c: var Config) =
   ## Each page past the first has a record for every switch (a new switch's,

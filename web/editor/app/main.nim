@@ -6942,7 +6942,7 @@ proc group_panel(id: string): VNode =
       text "One at a time"
     if gr.is_exclusive:
       hint("One of its toggles turning on turns the others off (they send what they send for off), however it's turned on. " &
-           (if gr.pedal_number > 0: "On the pedal it's Group " & $gr.pedal_number & ": a switch's Group there puts it in or takes it out."
+           (if gr.pedal_number > 0: "On the pedal it's Group " & $gr.pedal_number & ", by this name (Setup > Rig > Groups renames it): a switch's Group there puts it in or takes it out."
             else: "The pedal has 8 Groups, all taken, so the switches in it run in the rig's program."))
     label(class = "field"):
       input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):

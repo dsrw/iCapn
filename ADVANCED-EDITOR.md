@@ -855,7 +855,8 @@ connected to leave each from the side facing the other, at the nearest point of 
   (2026-12-29: no groups of the pedal's own; UNIFIED-CONFIG.md, "Exclusive
   groups"). Any group can be: its panel's **One at a time** (its number the
   lowest free; with all 8 taken, its switches the program's). A switch with
-  steps in one is fine: the program does it.
+  steps in one is fine: the program does it. The pedal calls a group by its name (Setup >
+  Rig > Groups renames it there, and the editor's group takes the new one).
 - **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's
   flash, or a program needing more working memory than the pedal gives one:
   "The rig needs too much memory on the pedal: its memories and timers take

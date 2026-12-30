@@ -164,6 +164,7 @@ proc normal(e: Expression, j: int): Expression =
 
 proc normal(s: SystemConfig): SystemConfig =
   result = s
+  trim_group_names(result.group_names)
   result.off_level = clamp(s.off_level, 0, 100)
   result.brightness = clamp(s.brightness, 0, 100)
   result.max_brightness = clamp(s.max_brightness, 0, 100)
