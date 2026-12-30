@@ -57,6 +57,11 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         webView.backgroundColor = view.backgroundColor
         webView.scrollView.backgroundColor = view.backgroundColor
         webView.allowsLinkPreview = false
+        // The page scrolls inside itself (its left); the web view's own scroll view never does. Left to
+        // adjust for the bars it took them as insets and scrolled by them too, two scrolls in one (the
+        // page leaves room at its end for what covers it: `tellBelow`).
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.bounces = false
         #if DEBUG
         if #available(iOS 16.4, macCatalyst 16.4, *) { webView.isInspectable = true }
         #endif
@@ -315,7 +320,21 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
             s.prefersScrollingExpandsWhenScrolledToEdge = false
         }
         sheet = nav
-        present(nav, animated: true) { [weak self] in self?.tellBelow() }
+        present(nav, animated: true) { [weak self, weak nav] in
+            guard let self, let nav else { return }
+            // The sheet moves (its heights, down to close) from its bar and grabber only: a drag that
+            // starts on the page is the page's (a scroll, the screen turning the encoder).
+            var at: UIView? = nav.view
+            let container = nav.presentationController?.containerView
+            while let v = at {
+                for g in v.gestureRecognizers ?? [] where g is UIPanGestureRecognizer && g !== self.panel.pageDrag {
+                    g.require(toFail: self.panel.pageDrag)
+                }
+                if v === container { break }
+                at = v.superview
+            }
+            self.tellBelow()
+        }
     }
 
     private func dismissSheet(keepPanel: Bool = false) {
@@ -376,6 +395,23 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         ]))
         add.accessibilityLabel = "Add"
         add.isEnabled = !state.busy
+        // Picking (the page's banner): its words over the title, Cancel (or Done) for the + menu, and a +
+        // that makes what the pick wants (new gear for a step, a new group), if it takes one.
+        navigationItem.prompt = state.pick.isEmpty ? nil : state.pick
+        var adds = [add]
+        if !state.pick.isEmpty {
+            let end = UIBarButtonItem(title: state.pickEnd, primaryAction: UIAction { [weak self] _ in self?.perform("end_pick") })
+            end.style = .done
+            adds = [end]
+            if !state.pickAdd.isEmpty {
+                let what = state.pickAdd
+                let plus = UIBarButtonItem(systemItem: .add, primaryAction: UIAction { [weak self] _ in
+                    self?.perform(what == "group" ? "add_group" : "add_gear")
+                })
+                plus.accessibilityLabel = what == "group" ? "New group" : "New gear"
+                adds = [plus, end]
+            }
+        }
         // The panel's icon is where it comes from: a column at the right, or (a phone) a sheet from below.
         let panelIcon = compact ? "rectangle.bottomhalf.inset.filled" : "sidebar.right"
         let panelButton = UIBarButtonItem(image: UIImage(systemName: panelIcon), style: .plain,
@@ -393,11 +429,11 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
             navigationItem.leftBarButtonItems = [connect]
             navigationItem.rightBarButtonItems = [panelButton] + (problems.map { [$0] } ?? [])
             let flex = UIBarButtonItem(systemItem: .flexibleSpace)
-            toolbarItems = [undo, redo, flex, mode, flex, add]
+            toolbarItems = [undo, redo, flex, mode, flex] + adds
             navigationController?.setToolbarHidden(false, animated: false)
         } else {
             navigationItem.leftBarButtonItems = [undo, redo]
-            navigationItem.rightBarButtonItems = [panelButton, add, mode, connect] + (problems.map { [$0] } ?? [])
+            navigationItem.rightBarButtonItems = [panelButton] + adds.reversed() + [mode, connect] + (problems.map { [$0] } ?? [])
             toolbarItems = nil
             navigationController?.setToolbarHidden(true, animated: false)
         }

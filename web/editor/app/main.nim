@@ -1554,6 +1554,12 @@ proc enc_up() =
     enc_push(grab, true)
     discard set_timeout(proc () = enc_push(grab, false), 60)
 
+proc enc_cancel() =
+  ## A touch on an encoder taken from the page (the browser's or the system's): let go, no click.
+  if enc_grab == "": return
+  if enc_pushed: enc_push(enc_grab, false)
+  enc_grab = ""
+
 const
   SCROLL_DETENT_PX = 12.0       ## a scroll this far over the pedal's screen is one detent
   SCROLL_MAX_STEPS = 6          ## at most this many from one scroll event (a wheel's notch)
@@ -3766,7 +3772,7 @@ proc screen_view(): VNode =
       tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
     else:
       canvas(id = "screenbig", class = "lcd", width = "240", height = "240",
-             title = "The pedal's screen: scroll to turn, click to press, hold for setup (or to go back)")
+             title = "The pedal's screen: scroll or drag to turn, click to press, hold for setup (or to go back)")
     tdiv(class = "enc"):
       button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
         verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)
@@ -7879,12 +7885,22 @@ proc native_state(): string =
   let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
   let ped = if pedal == nil and fw_pedal == nil: (if pedal_state == "connecting": "connecting" else: "none")
             elif pedal_state == "": "connected" else: pedal_state
+  # Picking, or a group's gear chosen (the page's banner, which the app's bars stand for): what to do,
+  # its button (Cancel, Done), and what + makes for it ("gear", "group", or nothing).
+  let (pick, pick_end, pick_add) =
+    if picking != nil:
+      (picking.prompt, "Cancel",
+       if picking.ctl_ok != nil: "" elif picking.want == W_GROUP: "group" else: "gear")
+    elif group_edit != "":
+      ("Pick gear to add it to " & doc.group(group_edit).name_of("the group") & " or take it out.", "Done", "")
+    else: ("", "", "")
   $(%*{"type": "state", "rig": doc.rig_name, "rigId": doc.rig_id, "rigs": rigs, "examples": examples,
        "canUndo": past.len > 0, "canRedo": future.len > 0,
        "mode": (if click_use == CLICK_PLAY: "play" else: "select"), "panelOpen": panel_open,
        "title": (if sel.t == "": "" else: sel_label(sel)), "problems": problems,
        "pedal": ped, "unavailable": why,
-       "busy": picking != nil or group_edit != "" or sync_open or fw_dlg != nil or learn_gear != "" or making != nil})
+       "busy": picking != nil or group_edit != "" or sync_open or fw_dlg != nil or learn_gear != "" or making != nil,
+       "pick": pick, "pickEnd": pick_end, "pickAdd": pick_add})
 
 proc native_after_render() =
   panel_attach()
@@ -7910,6 +7926,9 @@ proc icap_app_do(action, arg: cstring) {.exportc.} =
   of "play_mode": to_play()
   of "add_group": add_group_clicked()
   of "add_gear": add_gear_clicked()
+  of "end_pick":                          # (the app's Cancel or Done: the banner's)
+    if picking != nil: picking = nil
+    elif group_edit != "": group_edit = ""
   of "panel": panel_open = a == "1"
   of "rig": (if a != doc.rig_id: open_rig(a))
   of "pedal_rig":                         # one only on the pedal, by its serial
@@ -8012,7 +8031,9 @@ proc start() =
     if ev.inside("#left .encctl") and ev.click_of.press and not choosing(): enc_down("pedal", ev.client_y)
     let toe_j = ev.closest_data("[data-toe]", "toe")
     if toe_j != "": toe(parse_int($toe_j), true)
-    if ev.closest_data("[data-push]", "push") != "" or ev.inside("#screenbig"): push(true)
+    if ev.closest_data("[data-push]", "push") != "": push(true)
+    if ev.inside("#screenbig"):         # (the panel's screen, as the encoder: dragged, turned; pressed, pushed)
+      enc_down("pedal", ev.client_y)
     if ev.closest_data("[data-hold]", "hold") != "": sim_hold()
     let dir = ev.closest_data("[data-turn]", "turn")
     if dir != "": turn(parse_int($dir)))
@@ -8118,6 +8139,7 @@ proc start() =
   listen("pointerup", drag_up)
   listen("pointercancel", proc (ev: Event) =
     dial_drag = ""                          # (a touch that became a scroll: no knob turning on)
+    enc_cancel()
     drag_cancel()
     redraw())
   listen("touchmove", proc (ev: Event) =

@@ -8,11 +8,16 @@ simulator); what's around them is UIKit:
   (a menu: your rigs, Rename, New, Duplicate, Delete, Examples, Open a file, Save as a file),
   Undo and Redo, Connect (a menu once connected: Update, Disconnect), Select or Play (a
   segmented control), + (Group, Gear), what keeps a rig from the pedal (a menu of problems),
-  and the panel. On an iPhone, Undo, Redo, Select/Play and + go in a bottom toolbar.
+  and the panel. On an iPhone, Undo, Redo, Select/Play and + go in a bottom toolbar. Picking
+  (the page's banner): its words over the title and Cancel (a group's gear: Done) in place of +,
+  with a + beside it when the pick can take something new (gear for a step, a group).
 - **The panel** (what's selected; the pedal's screen is on the left, in the pedal's drawing, and larger at the top of the Pedal's panel) is a web view of its own in a native
   container: a column that springs in and out at the right on an iPad or a Mac, a sheet on an
   iPhone (half height with the pedal still usable above it, or full; its bar is what's selected,
-  and Done), up when something's selected, as the page's own panel did over the pedal.
+  and Done), up when something's selected, as the page's own panel did over the pedal. The sheet
+  moves (its heights, down to close) from its bar only: a drag that starts on the page scrolls it,
+  or on its screen turns the encoder. Neither web view scrolls itself (no insets of its own): the
+  page does, inside.
 - **MIDI** is CoreMIDI (`MIDIBridge.swift`), given to the page as Web MIDI (`midi-shim.js`), so
   `pedal.js` connects as it does in Chrome; WKWebView has no Web MIDI of its own.
 - **Save as a file** goes to the system's file exporter; links out open in the browser.

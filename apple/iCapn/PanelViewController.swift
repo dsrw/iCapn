@@ -11,6 +11,9 @@ final class PanelViewController: UIViewController {
 
     private var webView: WKWebView?
     private let edge = UIView()
+    /// A drag that starts on the page: the page's, never the sheet's (EditorViewController's
+    /// `presentSheet` has the sheet's drags wait for it to fail). It takes no touch from the page.
+    let pageDrag = UIPanGestureRecognizer()
 
     /// Whether it's in a sheet (Done in its bar; no edge).
     var closeShown = false {
@@ -33,6 +36,11 @@ final class PanelViewController: UIViewController {
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in
             self?.onClose?()
         })
+        pageDrag.cancelsTouchesInView = false
+        pageDrag.delaysTouchesBegan = false
+        pageDrag.delaysTouchesEnded = false
+        pageDrag.delegate = self
+        view.addGestureRecognizer(pageDrag)
         updateChrome()
     }
 
@@ -53,11 +61,23 @@ final class PanelViewController: UIViewController {
         loadViewIfNeeded()
         web.translatesAutoresizingMaskIntoConstraints = false
         view.insertSubview(web, belowSubview: edge)
+        // The page scrolls inside itself (its .right); the web view's own scroll view never does. Left
+        // to adjust for the sheet's bar, it took the bar's height as an inset and scrolled by it: the
+        // end cut off, then the page's top out of reach. So: no inset, and the web view between the bars.
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.bounces = false
         NSLayoutConstraint.activate([
-            web.topAnchor.constraint(equalTo: view.topAnchor),
-            web.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            web.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            web.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
+    }
+}
+
+extension PanelViewController: UIGestureRecognizerDelegate {
+    /// Alongside the page's own (its scrolling), never instead of it.
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        other.view?.isDescendant(of: view) ?? false
     }
 }

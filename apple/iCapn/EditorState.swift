@@ -43,9 +43,13 @@ struct EditorState: Decodable, Equatable {
     var pedal = "none"             // "none", "connecting", "connected", "lost", "firmware"
     var unavailable = ""           // why Connect can't (empty: it can)
     var busy = false               // the editor's own dialog or a pick is open: no new things
+    var pick = ""                  // picking (or a group's gear chosen): what to do ("": not)
+    var pickEnd = ""               // its button: "Cancel" or "Done"
+    var pickAdd = ""               // what + makes for the pick: "gear", "group" or nothing
 
     enum CodingKeys: String, CodingKey {
         case rig, rigId, rigs, examples, canUndo, canRedo, mode, panelOpen, title, problems, pedal, unavailable, busy
+        case pick, pickEnd, pickAdd
     }
 
     init() {}
@@ -65,5 +69,8 @@ struct EditorState: Decodable, Equatable {
         pedal = try c.decodeIfPresent(String.self, forKey: .pedal) ?? "none"
         unavailable = try c.decodeIfPresent(String.self, forKey: .unavailable) ?? ""
         busy = try c.decodeIfPresent(Bool.self, forKey: .busy) ?? false
+        pick = try c.decodeIfPresent(String.self, forKey: .pick) ?? ""
+        pickEnd = try c.decodeIfPresent(String.self, forKey: .pickEnd) ?? ""
+        pickAdd = try c.decodeIfPresent(String.self, forKey: .pickAdd) ?? ""
     }
 }

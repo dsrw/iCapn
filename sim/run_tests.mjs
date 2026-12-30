@@ -83,7 +83,7 @@ const TESTS = [
   t('slow', 'upload_heap_selftest.mjs', [...ENGINES, 'elf'], { lane: 'bridge' }),
   t('slow', 'mirror_lockstep.mjs', [...ENGINES, 'rulesc']),
 
-  ...['app', 'connect', 'device', 'gear_change', 'gear_picker', 'minilab', 'onemode', 'pads', 'plugin', 'sync']
+  ...['app', 'connect', 'device', 'gear_change', 'gear_picker', 'minilab', 'onemode', 'pads', 'plugin', 'rigs', 'sync']
     .map((n) => t('chrome', `editor_${n}_selftest.mjs`, [...ENGINES, 'bundle', 'editor'])),
 
   // The emulator one core at a time matches stock rp2040js (CLAUDE.md), and two repeat themselves.

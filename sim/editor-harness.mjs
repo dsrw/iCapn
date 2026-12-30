@@ -9,7 +9,7 @@
 // it can't outlive the test either.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { readFile, readFileSync, rmSync } from 'node:fs';
+import { readFile, readFileSync, rmSync, openSync, closeSync } from 'node:fs';
 import { join, normalize, extname, resolve } from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,14 +49,20 @@ export function server(root) {
 export async function chrome(path, profile, extra = []) {
   let said = '';
   for (let attempt = 1; attempt <= 3; attempt++) {
+    // (Its stderr to a file, not a pipe: a pipe kept open would keep node from exiting when idle.)
+    const log = `${profile}.log`;
+    const fd = openSync(log, 'w');
     const proc = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-      '--no-first-run', '--no-default-browser-check', ...extra, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+      '--no-first-run', '--no-default-browser-check', ...extra, 'about:blank'], { stdio: ['ignore', 'ignore', fd] });
+    closeSync(fd);
     let exited = false;
-    said = '';
-    proc.stderr.on('data', (d) => { said = (said + d).slice(-2000); });
     // The profile goes with Chrome: ~170 MB each, and the tests run often.
     // Its helpers can still be writing as it exits (ENOTEMPTY): retry, and never fail a test over it.
-    proc.on('exit', () => { exited = true; try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });
+    proc.on('exit', () => {
+      exited = true;
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {}
+      try { rmSync(log, { force: true }); } catch {}
+    });
     for (let i = 0; i < 300 && !exited; i++) {
       await sleep(100);
       let port;
@@ -66,11 +72,10 @@ export async function chrome(path, profile, extra = []) {
         if (!page) continue;
         const ws = new WebSocket(page.webSocketDebuggerUrl);
         await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
-        proc.stderr.removeAllListeners('data');
-        proc.stderr.resume();
         return { proc, ws };
       } catch {}
     }
+    try { said = readFileSync(log, 'utf8').slice(-2000); } catch {}
     proc.kill();
     await new Promise((r) => (exited ? r() : proc.once('exit', r)));
     console.log(`  (Chrome didn't start, try ${attempt} of 3${exited ? ', it exited' : ''})`);
