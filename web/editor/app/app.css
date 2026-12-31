@@ -358,11 +358,12 @@ table.t td.n{width:4.6em}
 .mrow.stack .mctl>:is(.mset,.mknob){display:contents}
 .mrow.stack .mctl>:not(.mset,.mknob){grid-column:1/-1}
 .mrow.stack .mctl>.mknob.set{color:var(--ink)}
+.mrow.stack .mctl .seg{justify-self:start}
 .mknobs{display:flex;flex-wrap:wrap;gap:4px 12px}
 .mknob{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim)}
-.mknob .in{width:4.4em;min-height:28px}
 .mknob.set{color:var(--ink)}
-.mknob.set .in{border-color:var(--accent)}
+.kseg .in{width:4.6em;min-height:30px;border:0;border-radius:0;background:none;padding:2px 8px;border-right:1px solid var(--line)}
+.kseg .in:focus{outline:2px solid var(--accent);outline-offset:-2px}
 .mrow+.mrow{border-top:1px solid var(--line)}
 .used{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13px}
 .used li{color:var(--dim)}

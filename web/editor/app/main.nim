@@ -7273,45 +7273,68 @@ proc member_toggle(grp, gid, pid: string): VNode =
   let g = doc.gear(gid)
   let v = doc.group(grp)["sets"][gid]{pid}
   proc put(x: JsonNode) = edit(proc (d: JsonNode) = d.set_member_part(grp, gid, pid, x))
+  let yes_no = g.is_memory and pid != PEDAL_TUNER        # (the Pedal's remembered ones; its tuner's on or off)
   build_html(span(class = "mset")):
     member_label(g, g.toggle_part(pid), TOGGLES)
     tdiv(class = "seg"):
       button(class = if v != nil and v.get_bool: "on" else: ""):
-        text(if g.is_memory: "Yes" else: "On")
+        text(if yes_no: "Yes" else: "On")
         proc onclick(ev: Event, n: VNode) = put(%true)
       button(class = if v != nil and not v.get_bool: "on" else: ""):
-        text(if g.is_memory: "No" else: "Off")
+        text(if yes_no: "No" else: "Off")
         proc onclick(ev: Event, n: VNode) = put(%false)
       button(class = if v == nil: "on" else: "", title = "The group leaves it as it is"):
         text "Leave"
         proc onclick(ev: Event, n: VNode) = put(nil)
 
+proc seg_button(name: string, on: bool, value: string, put: proc (v: string)): VNode =
+  build_html(button(class = if on: "on" else: "")):
+    text name
+    proc onclick(ev: Event, n: VNode) = put(value)
+
 proc member_list(grp, gid, lid: string): VNode =
   let g = doc.gear(gid)
   let l = g.list_part(lid)
   let v = doc.group(grp)["sets"][gid]{lid}
+  let gone = v != nil and v.kind == JString and l.option(v.get_str) == nil   # (its option went)
+  proc put(x: string) = edit(proc (d: JsonNode) = d.set_member_part(grp, gid, lid, (if x == "": nil else: %x)))
+  # (A few short options: buttons, as a switch's On, Off, Leave; more, a menu.)
+  var chars = 0
+  for o in l.options: chars += o.name_of("?").len
+  let few = l.options.len <= 3 and chars <= 18 and not gone
   build_html(span(class = "mset")):
     member_label(g, l, LISTS)
-    let gone = v != nil and v.kind == JString and l.option(v.get_str) == nil   # (its option went)
-    choice((if gone: "\u0001" else: v.get_str("")),
+    if few:
+      tdiv(class = "seg"):
+        for (oid, name) in option_pairs(l): seg_button(name, v.get_str("") == oid, oid, put)
+        button(class = if v == nil: "on" else: "", title = "The group leaves it as it is"):
+          text "Leave"
+          proc onclick(ev: Event, n: VNode) = put("")
+    else: choice((if gone: "\u0001" else: v.get_str("")),
            (if gone: @[("\u0001", "Pick one…")] else: @[]) & @[("", "Leave")] & option_pairs(l),
-           l.name_of(g.name_of("?")), proc (x: string) =
-      edit(proc (d: JsonNode) = d.set_member_part(grp, gid, lid, (if x == "": nil else: %x))))
+           l.name_of(g.name_of("?")), put)
 
 proc member_knob(grp, gid, kid: string): VNode =
   let k = doc.gear(gid).knob(kid)
   let v = doc.group(grp)["sets"][gid]{kid}
+  # (A number, or Leave lit: as a switch's On, Off, Leave.)
   build_html(label(class = if v != nil: "mknob set" else: "mknob")):
     text k.name_of(kid)
-    input(class = "in num", `type` = "number", min = $k.knob_lo, max = $k.knob_hi, placeholder = "leave",
-          value = (if v != nil: $v.get_int else: "")):
-      proc onchange(ev: Event, n: VNode) =
-        let t = ($ev.value_of).strip
-        var x: JsonNode = nil
-        if t != "":
-          try: x = %clamp(parse_int(t), k.knob_lo, k.knob_hi)
-          except ValueError: return
-        edit(proc (d: JsonNode) = d.set_member_part(grp, gid, kid, x))
+    tdiv(class = "seg kseg"):
+      input(class = "in num", `type` = "number", min = $k.knob_lo, max = $k.knob_hi,
+            placeholder = $k.knob_lo & "–" & $k.knob_hi, value = (if v != nil: $v.get_int else: "")):
+        proc onchange(ev: Event, n: VNode) =
+          let t = ($ev.value_of).strip
+          var x: JsonNode = nil
+          if t != "":
+            try: x = %clamp(parse_int(t), k.knob_lo, k.knob_hi)
+            except ValueError: return
+          edit(proc (d: JsonNode) = d.set_member_part(grp, gid, kid, x))
+      button(class = if v == nil: "on" else: "", title = "The group leaves it as it is"):
+        text "Leave"
+        proc onclick(ev: Event, n: VNode) =
+          ev.prevent_default                    # (in a label: not a click on its field too)
+          edit(proc (d: JsonNode) = d.set_member_part(grp, gid, kid, nil))
 
 proc member_row(grp, gid: string): VNode =
   ## What a group sets one piece of gear's parts to.
@@ -7334,7 +7357,7 @@ proc member_row(grp, gid: string): VNode =
             edit(proc (d: JsonNode) =
               for a in d.gear(gid).actions: d.set_member_part(grp, gid, a.part_id, nil)
               if v != "": d.set_member_part(grp, gid, v, %true)))
-        if g.does_nothing:
+        if rows == 0 and g.use_parts(KNOBS, PU_SET).len == 0:
           span(class = "hint"): text "Nothing to set"
         if rows > 1:                                # (in the table, under its switches)
           for k in g.use_parts(KNOBS, PU_SET): member_knob(grp, gid, k.part_id)
