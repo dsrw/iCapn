@@ -2676,10 +2676,12 @@ suite "changing a switch's mode keeps its steps":
                                      {"op": "knob", "gear": "amp", "part": "vol", "value": 100}]
     check c["on"]["release"] == %*[{"op": "knob", "gear": "amp", "part": "vol", "value": 10}]
     uploads(d)
-    d.to_states(c, true)                                 # Back to Off when let go: letting go chooses Off
-    check c["states"][0]["do"][^1] == %*{"op": "knob", "gear": "amp", "part": "vol", "value": 10}
-    check c.states_mode == "momentary"
+    d.to_states(c, true)                                 # Momentary: let go chooses Off, then its own When let go
+    check c["states"][0]["do"].len == 2 and c.states_mode == "momentary" and c.release_skip == 1 and
+          c["on"]["release"][1] == %*{"op": "knob", "gear": "amp", "part": "vol", "value": 10}
     uploads(d)
+    d.to_states(c, false)                                # and not: its When let go as it was
+    check c.states_mode == "states" and c["on"]["release"] == %*[{"op": "knob", "gear": "amp", "part": "vol", "value": 10}]
 
   test "Tap or hold: its other steps stay, and holding it no longer edits knobs":
     var d = two_gear()
@@ -3529,3 +3531,28 @@ suite "State from (ADVANCED-EDITOR.md, \"State from\")":
     check d.user_steps(c) == 2
     d.set_state_from(c, "none")                           # two states' would all run on every press: none
     check c["on"]{"press"}.get_elems.len == 0 and d.user_steps(c) == 0
+
+  test "State from is written down: no other edit changes it":
+    var d = new_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
+      "toggles": [{"id": "drive", "name": "Drive", "cc": 20}, {"id": "boost", "name": "Boost", "cc": 21}]}
+    let c1 = d.ensure_control(sw(1))                     # None, then a Toggle step and the light that follows it
+    d.pin_state_from(c1)
+    c1.steps.add %*{"op": "toggle", "gear": "amp", "part": "drive"}
+    d.auto_light(c1)
+    check c1["state_from"] == %"none" and d.state_from(c1).kind == "none"
+    let c2 = d.ensure_control(sw(2))                     # read from its shape alone: External (a toggle)
+    c2.steps.add %*{"op": "toggle", "gear": "amp", "part": "drive"}
+    d.auto_light(c2)
+    check d.state_from(c2).kind == "toggle"
+    d.pin_state_from(c2)
+    c2.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}   # a step after it
+    c2.drop "light"                                      # and no LED
+    check c2["state_from"] == %"external" and d.state_from(c2) == StateFrom(kind: "toggle", gear: "amp", part: "drive")
+    let c3 = d.ensure_control(sw(3))                     # Internal, its states turning one toggle off and on
+    d.set_state_from(c3, "internal")
+    c3["states"][0]["do"] = %*[{"op": "turn", "gear": "amp", "part": "boost", "on": false}]
+    c3["states"][1]["do"] = %*[{"op": "turn", "gear": "amp", "part": "boost", "on": true}]
+    check d.state_from(c3).kind == "internal" and c3.link_skip == 0 and c3.following_toggle[0] == ""
+    check d.problems.len == 0
+    uploads(d)

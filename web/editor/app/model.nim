@@ -1813,13 +1813,20 @@ proc state_steps_from_press(c: JsonNode): (string, string) =
   if a == nil or a.step_kind notin ["toggle", "on", "off"]: return ("", "")
   a.subject
 
+proc drop_release_head(c: JsonNode) =
+  ## When let go's first step goes (a momentary's back to the first state); its others stay.
+  let o = c{"on"}
+  if o{"release"}.get_elems.len == 0: return
+  o["release"].elems.delete 0
+  if o["release"].len == 0: o.drop "release"
+
 proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
   ## A control with states: from steps, two (Off, On). A press turning a
   ## toggle on and off becomes the states turning it off and on, in its
   ## light's colors (lit: On, off: Off), its other steps in both (each
   ## press still does them); any other press's steps become On's. When let
-  ## go stays (momentary: it's Off's, the state letting go chooses). Already
-  ## with states: just how a press steps through them.
+  ## go stays where it is (momentary: after its first step, back to the first state, never
+  ## shown: `release_skip`). Already with states: just how a press steps through them.
   if not c.has_states:
     let (g, p) = c.state_steps_from_press
     let k = light_colors(c)
@@ -1842,14 +1849,14 @@ proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
     c.drop "light"
   let o = c.obj("on")
   if momentary and c["states"].len >= 2:
-    if c.states_mode != "momentary" and o{"release"}.get_elems.len > 0:   # its When let go: the first state's
-      let first = c["states"][0]
-      for a in o["release"]: first.arr("do").add a
+    if c.states_mode != "momentary":
+      var rel = %*[c.pick_own(0)]
+      for a in o{"release"}.get_elems: rel.add a
+      o["release"] = rel
     o["press"] = %*[c.pick_own(1)]
-    o["release"] = %*[c.pick_own(0)]
     c.drop "start"                            # let go: back to the first, where it starts
   else:
-    if c.states_mode == "momentary": o.drop "release"
+    if c.states_mode == "momentary": c.drop_release_head
     o["press"] = %*[c.next_own]
 
 proc from_states*(d: JsonNode, c: JsonNode) =
@@ -1871,7 +1878,7 @@ proc from_states*(d: JsonNode, c: JsonNode) =
   c.drop "start"
   let o = c.obj("on")
   o["press"] = steps
-  if momentary: o.drop "release"
+  if momentary: c.drop_release_head
   if c.switch_like and on_look{"color"}.get_int(0) > 0:
     var k = look_of(nil)
     k.color = on_look["color"].get_int
@@ -3037,8 +3044,9 @@ proc untap_or_hold*(c: JsonNode) =
   if c["on"]["release"].len == 0: c["on"].drop "release"
 
 proc release_skip*(c: JsonNode): int =
-  ## How many of When let go's first steps are Hold: Momentary's (1 or 0): the editor shows the rest.
-  if c.is_tap_or_hold: 1 else: 0
+  ## How many of When let go's first steps are Hold: Momentary's or a momentary's (back to the first
+  ## state) (1 or 0): the editor shows the rest.
+  if c.is_tap_or_hold or c.states_mode == "momentary": 1 else: 0
 
 proc tap_or_hold*(d: JsonNode, c: JsonNode): bool =
   ## Hold: Momentary: a tap turns it on and off (or to its next state); held past the rig's hold
@@ -3095,10 +3103,9 @@ proc set_holding*(d: JsonNode, c: JsonNode, what: string): bool =
   true
 
 proc set_mode*(d: JsonNode, c: JsonNode, mode: string) =
-  ## How a press works: "toggle" (Acts on gear: its steps), "states"
-  ## (Remembers its own state), "momentary" (states, Back to the first when
-  ## let go). What holding it does stays where it can: Keeps it only while held
-  ## is written again for the new mode; momentary has no Holding it (it goes).
+  ## How a press works: "toggle" (no states: its steps; a jack's Switch use), "states" (states of
+  ## its own: a press, the next), "momentary" (states: pressed the second, let go the first). Hold
+  ## stays where it can: Hold: Momentary is written again for the new way; a momentary has no Hold.
   let h = c.holding
   c.untap_or_hold
   case mode
@@ -3121,24 +3128,48 @@ type StateFrom* = object
   mirror*: bool          ## control: it mirrors that one (`same_as`)
 
 proc state_from*(d: JsonNode, c: JsonNode): StateFrom =
-  ## Where a control's state comes from, read from its shape.
+  ## Where a control's state comes from: its `state_from` ("none", "internal", "external": the
+  ## editor writes it), then its shape says what it follows; with none written (a file, the pedal's
+  ## records), its shape alone.
   result.kind = "none"
   if c == nil: return
   if c.same_as != nil: return StateFrom(kind: "control", mirror: true)
+  let sf = c{"state_from"}.get_str
   if c.has_states:
-    let (tg, tp, _) = c.following_toggle
+    let (tg, tp, _) = c.following_toggle           # (not when "internal": parts.nim)
     if tg != "": return StateFrom(kind: "toggle", gear: tg, part: tp)
     let (lg, lp, _) = c.following_list
     if lg != "":
       if lg == PEDAL_ID and d.states_control(lp) != nil: return StateFrom(kind: "control", gear: lg, part: lp)
       return StateFrom(kind: "list", gear: lg, part: lp)
     return StateFrom(kind: "internal")
+  if sf in ["none", "internal"]: return
   let p = c{"on"}{"press"}
-  if p != nil and p.len >= 1 and c{"light"} != nil and d.follows(c):   # (the plain shape: a press, its light following)
+  if p != nil and p.len >= 1 and (sf == "external" or c{"light"} != nil and d.follows(c)):
+    # (the plain shape: a press turning a toggle, steps after it, or applying a group; read alone,
+    # its light following and the toggle's press nothing else)
     let (g, q) = p[0].subject
-    if p.len == 1 and p[0]{"op"}.get_str == "toggle" and g != "": return StateFrom(kind: "toggle", gear: g, part: q)
+    if p[0]{"op"}.get_str == "toggle" and g != "" and (p.len == 1 or sf == "external"):
+      return StateFrom(kind: "toggle", gear: g, part: q)
     if p[0]{"op"}.get_str == "apply" and p[0]{"group"}.kind == JString:
       return StateFrom(kind: "group", part: p[0]["group"].get_str)
+
+proc pin_state_from*(d: JsonNode, c: JsonNode) =
+  ## Its State from written down (`state_from`: "none", "internal", "external") as it reads now,
+  ## if it isn't: read from its shape alone, an edit could change it (a first step that toggles and a
+  ## light following it reading as External; two states turning one toggle as following it).
+  if c == nil or c{"state_from"} != nil or c.same_as != nil or
+     c{"kind"}.get_str notin ["switch", "pad", "expression", "encoder"]: return
+  let k = d.state_from(c).kind
+  c["state_from"] = %(if k in ["none", "internal"]: k else: "external")
+
+proc control_of_root*(d: JsonNode, root: string): JsonNode =
+  ## The control whose state's steps `root` is ("do:pedal/<its states>/<state>"), else nil.
+  let pre = "do:" & PEDAL_ID & "/"
+  if not root.starts_with(pre): return nil
+  let rest = root[pre.len .. ^1]
+  let k = rest.find('/')
+  if k > 0: d.states_control(rest[0 ..< k]) else: nil
 
 proc link_skip*(c: JsonNode): int =
   ## How many of each state's first steps are its link to where its state comes from (1, following a
@@ -3288,6 +3319,7 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
     d.auto_light(c)
   else: discard
   if kind notin ["toggle", "list", "control"]: c.drop "every_change"
+  c["state_from"] = %(if kind in ["none", "internal"]: kind else: "external")
   if h == "while_held": discard d.tap_or_hold(c)
 
 proc sync_following*(d: JsonNode) =

@@ -71,16 +71,16 @@ const
     ("timer", @[k"id", k"name", k"ms", k("do", SH_STEPS)]),
     # controls (§5), by kind
     ("switch", @[k"kind", k"index", k"id", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "switch on"),
-                 k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"every_change",
+                 k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"every_change", k"state_from",
                  k("edit_knobs", SH_LIST, "edit knob"), k"edit_arrows", k("blink", SH_EXPR), k"pedal",
                  k("same_as", SH_OBJ, "same as")]),   # (mirroring another control: CONTROLLERS.md, "Mirroring")
     ("encoder", @[k"kind", k"id", k"page", k"turn", k("knob", SH_OBJ, "knob ref"), k"range", k"relative",
-                  k("on", SH_OBJ, "encoder on"), k("states", SH_LIST, "state"), k"start", k"every_change", k"pedal",
+                  k("on", SH_OBJ, "encoder on"), k("states", SH_LIST, "state"), k"start", k"every_change", k"state_from", k"pedal",
                   k("same_as", SH_OBJ, "same as")]),
     ("expression", @[k"kind", k"index", k"id", k"page", k"range", k("on", SH_OBJ, "expression on"),
-                     k("states", SH_LIST, "state"), k"start", k"every_change", k"pedal", k("same_as", SH_OBJ, "same as")]),
+                     k("states", SH_LIST, "state"), k"start", k"every_change", k"state_from", k"pedal", k("same_as", SH_OBJ, "same as")]),
     ("pad control", @[k"kind", k"gear", k"part", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
-              k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"every_change", k("blink", SH_EXPR),
+              k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"every_change", k"state_from", k("blink", SH_EXPR),
               k("same_as", SH_OBJ, "same as")]),
       # (a pad on a controller the pedal plays, CONTROLLERS.md: its gear's pad, a switch's steps and light)
     ("dial control", @[k"kind", k"gear", k"part", k"page", k("on", SH_OBJ, "dial control on"), k"range",

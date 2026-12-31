@@ -681,13 +681,13 @@ proc pick_own*(c: JsonNode, k: int): JsonNode =
   %*{"op": "pick", "gear": PEDAL_ID, "part": states_list_id(c), "option": c["states"][k]["id"]}
 
 proc states_mode*(c: JsonNode): string =
-  ## "momentary" (pressed: the second state, let go: the first), "states"
-  ## (any other control with states: a press goes to the next), "".
+  ## "momentary" (pressed: the second state, let go: the first, then any other When let go steps),
+  ## "states" (any other control with states: a press goes to the next), "".
   if c == nil or not c.has_states: return ""
   let p = c{"on"}{"press"}
   let r = c{"on"}{"release"}
   if c["states"].len >= 2 and p != nil and p.len == 1 and p[0] == c.pick_own(1) and
-     r != nil and r.len == 1 and r[0] == c.pick_own(0): "momentary"
+     r != nil and r.len >= 1 and r[0] == c.pick_own(0): "momentary"
   else: "states"
 
 proc control_targets*(c: JsonNode): seq[(string, string)] =

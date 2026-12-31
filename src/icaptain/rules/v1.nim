@@ -1120,7 +1120,8 @@ proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
       result["params"] = x["params"]
       break
   for k, v in low[0][1].pairs:  # (what's the control's own, not its page's: a pad's note, its controller)
-    if k notin ["id", "kind", "index", "on", "color", "label", "blink", "params", "exp_mode", "states"] and
+    if k notin ["id", "kind", "index", "on", "color", "label", "blink", "params", "exp_mode", "states",
+                 "state_from", "every_change"] and
        not result.has_key(k):
       result[k] = v
 

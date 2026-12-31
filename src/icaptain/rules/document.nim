@@ -501,7 +501,7 @@ proc tuner_switch_record(ct, base: JsonNode): JsonNode =
 proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
   let paged = ct{"page"} != nil and ct["page"].kind == JString and ct["page"].get_str in page_ids(doc)
   if (ct{"page"} != nil and not paged) or
-     not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states", "page"]) or
+     not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states", "page", "state_from"]) or
      not ct.plain_label: return nil
   if not ct.has_states and ct{"on"}{"press"}{0}{"gear"}.get_str == PEDAL_ID and
      ct{"on"}{"press"}{0}{"part"}.get_str == PEDAL_PAGE:
@@ -659,7 +659,7 @@ proc standard_switch*(doc: JsonNode, g, p: string): int =
     if rec != nil and rec{"send_mode"}.get_str == "toggle": return ct{"index"}.get_int(0)
 
 proc expression_record(doc, ct, base: JsonNode): JsonNode =
-  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "pedal", "states"]): return nil
+  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "pedal", "states", "state_from"]): return nil
   var lo, hi = -1                  # what heel and toe send (continuous only)
   if ct{"range"} != nil:
     let r = ct["range"]
@@ -704,7 +704,7 @@ proc expression_record(doc, ct, base: JsonNode): JsonNode =
 
 proc encoder_records(doc, ct, base_enc, base_push: JsonNode): tuple[enc, push: JsonNode, use: string] =
   ## The encoder's and its push's records, and its System setting; enc nil = advanced.
-  if not ct.only_keys(["kind", "turn", "knob", "range", "relative", "on", "pedal", "states"]): return
+  if not ct.only_keys(["kind", "turn", "knob", "range", "relative", "on", "pedal", "states", "state_from"]): return
   let on = ct{"on"}
   if on != nil and not on.only_keys(["press", "release"]): return
   var push = if base_push != nil: base_push.copy else: new_j_object()
@@ -976,7 +976,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode, all_program = false): Split 
         result.advanced.add describe(ct)
         for c in cts: adv.add c
       if std == nil and kind == "expression" and cts.len == 1 and
-         (ct{"on"} == nil or ct["on"].len == 0) and ct.only_keys(["kind", "index", "pedal"]):
+         (ct{"on"} == nil or ct["on"].len == 0) and ct.only_keys(["kind", "index", "pedal", "state_from"]):
         # nothing to do: it sends nothing
         result.advanced.set_len(result.advanced.len - 1)
         adv.elems.set_len(adv.len - 1)

@@ -235,7 +235,7 @@ proc following_toggle*(c: JsonNode): tuple[gear, part: string, on: int] =
   ## "State from"). `on` is the state that turns it on (0 or 1); ("", "", -1) for any other control.
   result.on = -1
   let st = c{"states"}.get_elems
-  if st.len != 2: return
+  if st.len != 2 or c{"state_from"}.get_str == "internal": return    # (its own states, said so)
   var gp: array[2, (string, string)]
   var ons: array[2, bool]
   for k, x in st:
@@ -267,7 +267,7 @@ proc following_list*(c: JsonNode): tuple[gear, part: string, picks: seq[string]]
   ## control's states), however it's chosen (dsl/SCHEMA-V1.md, "State from"). `picks`: the option each
   ## state picks; ("", "", @[]) for any other control.
   let st = c{"states"}.get_elems
-  if st.len < 2: return
+  if st.len < 2 or c{"state_from"}.get_str == "internal": return     # (its own states, said so)
   var g, p = ""
   var picks: seq[string]
   for x in st:
@@ -319,6 +319,7 @@ proc pedal_gear*(doc: JsonNode): JsonNode =
   for c in doc{"controls"}.get_elems:
     if c.kind == JObject and c.has_states:
       lists.add %*{"id": states_list_id(c), "name": states_list_name(doc, c), "control": true,
+                   "follows": c.following_toggle[0] != "" or c.following_list[0] != "",
                    "options": c["states"]}
 
 proc parts*(g: JsonNode, kind: string): seq[JsonNode] =

@@ -460,7 +460,10 @@ has the names (the pedal says "Reverb on").
 
   **State from** (2026-12-31: where a control's states come from, the editor's first setting on
   a switch, pad, jack used as a switch and the encoder's press; ADVANCED-EDITOR.md, "State
-  from"). No new keys: the shapes say it. Two states whose first steps turn one toggle off and
+  from"). The shapes say it; **`state_from`** (on the control: "none", "internal", "external";
+  the editor writes it) keeps it so whatever else changes: "internal" never follows (states
+  shaped as following are its own), "none" and "internal" without states never read as a plain
+  toggle switch; left out, the shapes alone. Two states whose first steps turn one toggle off and
   on (Off then On or On then Off: which is which is read from each `turn`; steps of their own
   may follow) follow the toggle (`following_toggle`); two or more whose first steps each pick a
   different option of one list (a gear's, a Pedal list, another control's states) follow the

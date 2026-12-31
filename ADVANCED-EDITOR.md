@@ -295,7 +295,11 @@ ordinary steps, which can then be seen and edited like any others.
 
   Only one can be chosen, so they can't clash. The states' **Momentary**
   (back to the first state on release: a true momentary, every press) is a press option, not
-  a hold: Hold isn't offered then. Changing the mode keeps the choice
+  a hold: Hold isn't offered then. Its When let go stays its own: the step back to the first
+  state comes first, never shown (`release_skip`); unticked, that step goes and the rest stay.
+  Three options are called Momentary, each the standard word where it is (CLAUDE.md, "Editor
+  and pedal wording"): the states' (only while held), Hold's (a tap latches, a hold springs
+  back), a gear action's (sends again when let go); each ⓘ says which. Changing the mode keeps the choice
   where it fits (`set_mode`: Momentary written again for the
   new mode; the states' momentary drops it). A file with two at once (knobs and When held
   steps, say) is a problem, with "Untick its knobs".
@@ -619,7 +623,8 @@ and its light again; other states' second state's steps become the press's.
   pad's, a jack's used as a switch (its Continuous / Switch / Mirror stay) and the encoder's
   press first setting: **None** (no state: each press runs its steps, its LED of its own),
   **Internal** (its own states: what Cycle states was, with Momentary and Initial state), or
-  **Gear**, picked on the left as a group's gear is (`pick_source`: gear with a toggle or a
+  **External** (named Gear at first: it also picks switches, pads, groups and the Pedal's
+  variables), picked on the left as a group's gear is (`pick_source`: gear with a toggle or a
   list, the pedal's body for the Pedal's, a group, or a control on the drawing; itself and what
   can't be dimmed). Gear with several toggles and lists asks **Which** beside it. Then what was
   picked decides the rest: a toggle or a list, the states are its Off and On or its options,
@@ -631,10 +636,19 @@ and its light again; other states' second state's steps become the press's.
   (Runs on every change too; that control's own state steps are its own), with **Mirror** (`same_as`: pressing it presses that one; a control without
   states can only be mirrored, so picking one mirrors it). A group: each press applies it, lit
   while the rig matches it. A press turning a toggle with its light following (the plain shape)
-  reads as Gear too, its toggle step hidden; "+ A color and steps for each state" makes it the
+  reads as External too, its toggle step hidden; "+ A color and steps for each state" makes it the
   states. Each state's link (its first step, the turn or pick) is never shown (`StepList.skip`,
-  `link_skip`). Changing it keeps what fits (the states' colors and steps by id with the same
-  source, else by place; another control's colors for new states) and says what went, with Undo.
+  `link_skip`). Changing it keeps what fits (the states' steps by id with the same source, else
+  by name, never by place; one state's steps alone to None or a group; another control's colors
+  for new states) and says how many steps had nowhere to go, with Undo. It's written down
+  (`state_from`, `pin_state_from` before any edit of the control and of its states' steps), so
+  no other edit changes it: a first step that toggles and a light following it stay None,
+  steps after a plain toggle or another LED stay External, two Internal states turning one
+  toggle stay Internal. A following control's states can't name a group (that would stop it
+  following); the drawing's pickers don't offer a following control's states (it's what it
+  follows); a control's panel says what follows it (**Followed by**, beside Mirrored by);
+  Cap'n's **Controls with states** says "follows X" for them. A new step in a state's or an
+  option's When chosen is Turn on.
 - **Switch modes, smaller** (2026-12-17; named 2026-12-31; State from above replaced the modes):
   **Run steps** (each press runs its steps, its LED following what they turn on), **Cycle
   states**. Momentary went into Cycle states as its **Momentary**, offered with two

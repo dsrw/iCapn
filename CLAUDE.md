@@ -207,6 +207,17 @@ Two layers (see memory `icaptain-binding-layers`):
   editor reaches the pedal. `node sim/usb_role_selftest.mjs` checks it power-on to power-on on
   the emulator (which has no USB: not a device).
 
+## Editor and pedal wording
+
+- **Standard names first:** call a thing by the standard, well-understood name guitarists and MIDI
+  users already know (Momentary, Latching, Radio group, Program Change, Expression, Tap tempo),
+  even where a plainer phrase seems friendlier. The friendly description goes in the option's ⓘ
+  text. Make up a name only when no standard one exists.
+- **Show only what applies:** an option that depends on something the rig hasn't got (groups,
+  pages, pads) stays hidden until it has one. With no groups, "+ Group" is all there is of them.
+- **A choice never writes or moves steps the owner can see.** If a setting needs steps, store
+  the setting and let the lowering, or steps that are never shown, do the work.
+
 ## Design notes (moved from the old README)
 
 - `SPEC.md` is the original design spec and `ui-prototype.html` the original
