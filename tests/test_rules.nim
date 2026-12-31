@@ -1766,7 +1766,11 @@ suite "editing knobs from the footswitches":
     check pl.edit_rgb(pl.layout.knobs[1], 0) == 0xFF2B2B
     check knob_shorts(@["Level - TS", "Level - Muff"]) == @["TS", "Muff"]
     check knob_shorts(@["Mix", "Time"]) == @["Mix", "Time"] and knob_shorts(@["Muff Tone"]) == @["Muff Tone"]
-    check knob_shorts(@["Delay Mix", "Delay"]) == @["Delay Mix", "Delay"]   # each keeps a word
+    check knob_shorts(@["Delay Mix", "Delay"]) == @["Mix", "Delay"]   # each keeps a word: its own
+    # Two starting with the same word (a label cut to fit shows that): the word only it has.
+    check knob_shorts(@["TS Level", "TS Gain", "TS Tone", "Muff Level"]) == @["TS Level", "Gain", "Tone", "Muff Level"]
+    check knob_shorts(@["TS Gain", "TS Tone"]) == @["Gain", "Tone"]   # (the common head, as before)
+    check knob_shorts(@["Amp Bass", "Amp Treble", "Cab Mix"]) == @["Bass", "Treble", "Cab Mix"]
 
   test "each knob's switch has its knob's color: the selected one full, the others dim":
     for k in 0 ..< KNOB_RGBS.len: check knob_rgb(k) == KNOB_RGBS[k]     # in order from the first knob

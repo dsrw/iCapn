@@ -170,8 +170,9 @@ proc knob_shorts*(names: seq[string]): seq[string] =
   ## What each of a switch's knobs is called on its switch, unless the rig
   ## names it: its name without the words every one of them starts or ends
   ## with ("Muff - Tone", "Muff - Level": Tone, Level; "Level - TS",
-  ## "Level - Muff": TS, Muff), each keeping a word at least. One knob: its
-  ## name.
+  ## "Level - Muff": TS, Muff), each keeping a word at least; two that would
+  ## start with the same word, the word only it has ("TS Gain", "TS Tone",
+  ## "Muff Level": Gain, Tone, Muff Level). One knob: its name.
   var words: seq[seq[string]]
   for n in names: words.add name_words(n)
   if names.len >= 2:
@@ -186,6 +187,28 @@ proc knob_shorts*(names: seq[string]): seq[string] =
     var tail = 0
     while head + tail < fewest - 1 and all_same(proc (w: seq[string]): string = w[w.high - tail]): inc tail
     for w in words.mitems: w = w[head ..< w.len - tail]
+  # Two that would start with the same word (what a switch's label shows first, cut to fit) each
+  # keep the word only it has instead, the last one ("TS Gain", "TS Tone", "Muff Level": Gain,
+  # Tone; Muff Level as it is). One with no word of its own keeps them all.
+  var all_words: seq[seq[string]]
+  for n in names: all_words.add name_words(n)
+  proc has(k: int, w: string): bool =
+    for x in all_words[k]:
+      if same_word(x, w): return true
+  let firsts = words
+  for k in 0 ..< words.len:
+    if words[k].len < 2: continue
+    var clash = false
+    for j in 0 ..< words.len:
+      if j != k and firsts[j].len > 0 and same_word(firsts[j][0], words[k][0]): clash = true
+    if not clash: continue
+    for i in countdown(words[k].high, 1):
+      var own = true
+      for j in 0 ..< names.len:
+        if j != k and has(j, words[k][i]): own = false
+      if own:
+        words[k] = @[words[k][i]]
+        break
   for k, n in names:
     var s = ""
     for w in words[k]: s.add (if s.len > 0: " " else: "") & w
