@@ -114,36 +114,198 @@
         });
       },
       onChange(fn) { listeners.push(fn); },
-      // The other ports (not a pedal's), by name: {name, input, output, open(onMessage) -> {send, close, gone}},
-      // for passing a controller's MIDI to and from the pedal (`setThru`). An input and an output of one
-      // name are one device.
-      others() {
-        const live = (p) => !match.test(p.name || '') && p.state !== 'disconnected';
-        const ins = [...access.inputs.values()].filter(live), outs = [...access.outputs.values()].filter(live);
-        const names = [...new Set([...ins, ...outs].map((p) => p.name || ''))].filter((n) => n);
-        return names.map((name) => {
-          const inp = ins.find((p) => p.name === name), out = outs.find((p) => p.name === name);
-          return {
-            name, input: !!inp, output: !!out,
-            open(onMessage) {
-              const handler = (m) => onMessage(m.data);
-              let closed = false;
-              if (inp) inp.onmidimessage = handler;
-              return {
-                send(bytes) { if (!closed && out && out.state !== 'disconnected') out.send(bytes); },
-                close() { closed = true; if (inp && inp.onmidimessage === handler) inp.onmidimessage = null; },
-                gone() { return (inp && inp.state === 'disconnected') || (out && out.state === 'disconnected'); },
-              };
-            },
-          };
-        });
-      },
+      // The other ports (not a pedal's), by name, for passing a controller's MIDI to and from the
+      // pedal (`setThru`): `othersOf`.
+      others() { return othersOf(access, match); },
     };
   }
 
   // The pedal's own SysEx (F0 7D: the editor's link, the stream) and active sensing stay
   // where they are: never passed to or from another device.
   const ownMessage = (d) => (d[0] === 0xF0 && d[1] === 0x7D) || d[0] === 0xFE;
+
+  // The ports of a MIDIAccess that aren't a pedal's (`match`), by name: {name, input, output,
+  // open(onMessage) -> {send, close, gone}}. An input and an output of one name are one device.
+  function othersOf(access, match = NAME) {
+    const live = (p) => !match.test(p.name || '') && p.state !== 'disconnected';
+    const ins = [...access.inputs.values()].filter(live), outs = [...access.outputs.values()].filter(live);
+    const names = [...new Set([...ins, ...outs].map((p) => p.name || ''))].filter((n) => n);
+    return names.map((name) => {
+      const inp = ins.find((p) => p.name === name), out = outs.find((p) => p.name === name);
+      return {
+        name, input: !!inp, output: !!out,
+        open(onMessage) {
+          const handler = (m) => onMessage(m.data);
+          let closed = false;
+          if (inp) inp.onmidimessage = handler;
+          return {
+            send(bytes) { if (!closed && out && out.state !== 'disconnected') out.send(bytes); },
+            close() { closed = true; if (inp && inp.onmidimessage === handler) inp.onmidimessage = null; },
+            gone() { return (inp && inp.state === 'disconnected') || (out && out.state === 'disconnected'); },
+          };
+        },
+      };
+    });
+  }
+
+  // Bytes as the messages in them (what the simulator sent comes as one run of bytes): each
+  // whole, the ones cut short or with no status (running status, a stray byte) left out.
+  function messagesOf(bytes) {
+    const out = [];
+    for (let i = 0; i < bytes.length;) {
+      const st = bytes[i];
+      if (st < 0x80 || st === 0xF7 || st === 0xF4 || st === 0xF5 || st === 0xF9 || st === 0xFD) { i++; continue; }
+      if (st === 0xF0) {
+        let e = i + 1;
+        while (e < bytes.length && bytes[e] < 0x80) e++;
+        if (e < bytes.length && bytes[e] === 0xF7) { out.push(Array.from(bytes.slice(i, e + 1))); e++; }
+        i = e;                       // (cut short by another status: from that one on)
+        continue;
+      }
+      const n = st >= 0xF8 || st === 0xF6 ? 1 : (st & 0xE0) === 0xC0 || st === 0xF1 || st === 0xF3 ? 2 : 3;
+      let k = 1;
+      while (k < n && i + k < bytes.length && bytes[i + k] < 0x80) k++;
+      if (k === n) out.push(Array.from(bytes.slice(i, i + n)));
+      i += k;
+    }
+    return out;
+  }
+
+  // Devices on this computer passed to and from what plays the rig (a "MIDI thru"): a connected
+  // pedal (`Pedal.setThru`) or, with none, the editor's simulator (`LocalMidi`). `others()` lists
+  // the devices (`othersOf`'s); what one sends goes to `deliver(bytes)`, a message at a time;
+  // `send(bytes)` (one message or a run of them) goes to every device passed. Never the pedal's own
+  // SysEx with the editor or active sensing; SysEx out only where `sysex()` says it may go. A device
+  // that sends back what it was just sent (an echo, a loopback port: ECHO_MS) isn't heard again,
+  // so nothing goes round and round.
+  const ECHO_MS = 300;
+  class Thru {
+    constructor(others, deliver, { sysex = () => true, now = () => Date.now() } = {}) {
+      this.others = others;
+      this.deliver = deliver;
+      this.sysex = sysex;
+      this.now = now;
+      this.open = new Map();       // name -> {port, sent: [[bytes as text, when]]}
+    }
+
+    ports() {
+      return this.others().map((p) => ({ name: p.name, input: p.input, output: p.output, on: this.open.has(p.name) }));
+    }
+
+    // These, and no others (cheap to call often: only what changed opens or closes; ports that
+    // went come back).
+    set(names) {
+      const want = new Set(names);
+      for (const [n, t] of this.open) if (!want.has(n) || t.port.gone()) { t.port.close(); this.open.delete(n); }
+      for (const p of this.others()) {
+        if (!want.has(p.name) || this.open.has(p.name)) continue;
+        const t = { port: null, sent: [] };
+        t.port = p.open((data) => { if (!ownMessage(data) && !this._echo(t, data)) this.deliver(data); });
+        this.open.set(p.name, t);
+      }
+    }
+
+    send(bytes) {
+      if (!this.open.size) return;
+      const at = this.now();
+      for (const m of messagesOf(bytes)) {
+        if (ownMessage(m) || (m[0] === 0xF0 && !this.sysex())) continue;
+        const key = m.join();
+        for (const t of this.open.values()) {
+          this._prune(t, at);
+          if (t.sent.length < 256) t.sent.push([key, at]);
+          try { t.port.send(m); } catch { /* (a port that went meanwhile, or refused it) */ }
+        }
+      }
+    }
+
+    _prune(t, at) {
+      while (t.sent.length && at - t.sent[0][1] > ECHO_MS) t.sent.shift();
+    }
+
+    _echo(t, data) {
+      if (!t.sent.length) return false;
+      this._prune(t, this.now());
+      const key = Array.from(data).join(), k = t.sent.findIndex((x) => x[0] === key);
+      if (k < 0) return false;
+      t.sent.splice(k, 1);
+      return true;
+    }
+  }
+
+  // MIDI devices on this computer for the editor's simulator, while no pedal's connected
+  // (CONTROLLERS.md, "On the computer instead"): its own Web MIDI access, never asked for
+  // unasked. `check()` (on load) takes it at once where it's already allowed (the permission
+  // granted, or the app's MIDI, which asks nothing: `requestMIDIAccess.icapNoPrompt`), else says
+  // 'ask'; `allow()` (a button) asks, without SysEx (a pedal's connection asks for its own). Then
+  // `thruPorts()` and `setThru(names)` as a Pedal's, `send(bytes)` as `Thru`'s, what the devices send to
+  // `onMessage(bytes)`. `state`: 'unknown' (not checked), 'checking', 'none' (no Web MIDI here:
+  // `reason`, as `available`'s), 'ask', 'asking', 'denied', 'ready'. `onChange()` as it changes.
+  class LocalMidi {
+    constructor({ env = root, match = NAME, onMessage = null, onChange = null } = {}) {
+      this.env = env;
+      this.match = match;
+      this.onMessage = onMessage;
+      this.onChange = onChange;
+      this.state = 'unknown';
+      this.reason = '';
+      this.access = null;
+      this.thru = null;
+    }
+
+    _set(state) {
+      if (this.state !== state) {
+        this.state = state;
+        try { this.onChange?.(state); } catch (e) { console.error(e); }   // (its state's its own, whatever that does)
+      }
+      return state;
+    }
+
+    async check() {
+      if (this.state !== 'unknown') return this.state;
+      const a = available(this.env);
+      if (!a.ok) { this.reason = a.reason; return this._set('none'); }
+      const nav = this.env.navigator;
+      if (nav.requestMIDIAccess.icapNoPrompt) return this._open(true, false);
+      this._set('checking');
+      const query = async (sysex) => {
+        try { return await nav.permissions.query({ name: 'midi', sysex }); } catch { return null; }
+      };
+      if ((await query(true))?.state === 'granted') return this._open(true, false);
+      const plain = await query(false);
+      if (plain?.state === 'granted') return this._open(false, false);
+      if (plain) {
+        // Allowed later in the browser's site settings: taken then.
+        plain.onchange = () => {
+          if (plain.state === 'granted' && (this.state === 'ask' || this.state === 'denied')) this._open(false, false);
+          else if (plain.state === 'denied' && this.state === 'ask') this._set('denied');
+          else if (plain.state === 'prompt' && this.state === 'denied') this._set('ask');
+        };
+      }
+      return this._set(plain?.state === 'denied' ? 'denied' : 'ask');
+    }
+
+    allow() {
+      if (this.state === 'ask' || this.state === 'denied') return this._open(false, true);
+      return Promise.resolve(this.state);
+    }
+
+    async _open(sysex, asked) {
+      this._set(asked ? 'asking' : 'checking');
+      try {
+        this.access = await this.env.navigator.requestMIDIAccess({ sysex });
+      } catch {
+        return this._set(asked ? 'denied' : 'ask');
+      }
+      this.thru = new Thru(() => othersOf(this.access, this.match), (d) => this.onMessage?.(Array.from(d)),
+                           { sysex: () => !!this.access.sysexEnabled });
+      return this._set('ready');
+    }
+
+    thruPorts() { return this.thru ? this.thru.ports() : []; }
+    setThru(names) { this.thru?.set(names); }
+    send(bytes) { this.thru?.send(bytes); }
+  }
 
   async function midiAccess(env = root) {
     const a = available(env);
@@ -221,7 +383,10 @@
       this.uniqueId = '';
       this.leds = [];
       this._midiOut = [];
-      this._thru = new Map();      // name -> its open ports: a device passed to and from the pedal
+      // The devices on this computer passed to and from the pedal (`setThru`).
+      this._thru = new Thru(() => this.transport.others?.() ?? [], (data) => {
+        if (this.state === 'connected' && this._conn) this._conn.send(data);
+      });
       this._listeners = new Set();
       this._conn = null;
       this._raw = null;            // the PedalLink of this connection
@@ -290,23 +455,11 @@
     // A controller plugged into this computer rather than into the pedal (a MiniLab 3, an MPK): while
     // connected, everything it sends goes to the pedal and everything the pedal sends (but its own
     // SysEx with the editor) goes to it, as if it were plugged into the pedal's USB host
-    // (CONTROLLERS.md). `thruPorts()`: [{name, input, output, on}]; `setThru(names)`: these, and no
+    // (CONTROLLERS.md; `Thru`: an echo isn't heard back). With no pedal, the editor passes them to
+    // its simulator instead (`LocalMidi`). `thruPorts()`: [{name, input, output, on}]; `setThru(names)`: these, and no
     // others (cheap to call often: only what changed opens or closes; ports that went come back).
-    thruPorts() {
-      return (this.transport.others?.() ?? []).map((p) => ({ name: p.name, input: p.input, output: p.output,
-                                                           on: this._thru.has(p.name) }));
-    }
-
-    setThru(names) {
-      const want = new Set(names);
-      for (const [n, t] of this._thru) if (!want.has(n) || t.gone()) { t.close(); this._thru.delete(n); }
-      for (const p of this.transport.others?.() ?? []) {
-        if (!want.has(p.name) || this._thru.has(p.name)) continue;
-        this._thru.set(p.name, p.open((data) => {
-          if (this.state === 'connected' && this._conn && !ownMessage(data)) this._conn.send(data);
-        }));
-      }
-    }
+    thruPorts() { return this._thru.ports(); }
+    setThru(names) { this._thru.set(names); }
 
     // Where its screen is drawn (an ImageData the page paints, its canvas's id).
     attachScreen(imageData, canvasId = '') {
@@ -687,9 +840,7 @@
         // no SysEx). Arturia's header: F0 00 20 6B 7F 42.
         if (data.length > 6 && data[0] === 0xF0 && data[1] === 0x00 && data[2] === 0x20 && data[3] === 0x6B &&
             data[4] === 0x7F && data[5] === 0x42 && this._conn?.key === candidate.key) this._midiOut.push(...data);
-        if (this._conn?.key === candidate.key && this.state === 'connected' && !ownMessage(data)) {
-          for (const t of this._thru.values()) t.send(data);
-        }
+        if (this._conn?.key === candidate.key && this.state === 'connected') this._thru.send(data);
         if (link) link.receive(data);
       });
       link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs, tries: this.tries });
@@ -911,6 +1062,9 @@
 
   Pedal.available = available;
   Pedal.webMidiTransport = webMidiTransport;
+  Pedal.LocalMidi = LocalMidi;
+  Pedal.Thru = Thru;
+  Pedal.messagesOf = messagesOf;
   Pedal.PedalConnectError = PedalConnectError;
   Pedal.MESSAGES = MESSAGES;
   root.IcapPedal = Pedal;

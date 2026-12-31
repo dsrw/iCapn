@@ -471,6 +471,106 @@ async function thru(engine) {
   leftOver('...nothing left running');
 }
 
+// With no pedal connected, the same devices passed to and from the editor's simulator (pedal.js:
+// LocalMidi): MIDI access taken at once only where it's already allowed, else asked for when the
+// button says (without SysEx); what the simulator sends reaches the ticked device (not one unticked,
+// nor SysEx without SysEx access), what it sends reaches the simulator, and an echo goes no further.
+async function localThru(engine) {
+  console.log(`-- a device on the computer, passed to and from the simulator (${engine})`);
+  cores.clear();
+  const core = boot(engine);
+  const n = portCount++;
+  const access = fakeAccess();
+  const labIn = new FakePort('input', 'Minilab3 MIDI', n), labOut = new FakePort('output', 'Minilab3 MIDI', n);
+  const synthIn = new FakePort('input', 'Some Synth', n + 1), synthOut = new FakePort('output', 'Some Synth', n + 1);
+  const pedalOut = new FakePort('output', PORT, n + 2);
+  const toLab = [], toSynth = [], toPedal = [];
+  labOut.to = (b) => toLab.push(b);
+  synthOut.to = (b) => toSynth.push(b);
+  pedalOut.to = (b) => toPedal.push(b);
+  for (const p of [labIn, synthIn]) access.inputs.set(p.id, p);
+  for (const p of [labOut, synthOut, pedalOut]) access.outputs.set(p.id, p);
+  const asked = [];
+  const envWith = (perm, extra = {}) => ({
+    isSecureContext: true,
+    navigator: {
+      requestMIDIAccess: Object.assign(async (o) => { asked.push(o); return access; }, extra),
+      permissions: perm && { query: async (d) => ({ state: perm(d), onchange: null }) },
+    },
+  });
+
+  let m = new Pedal.LocalMidi({ env: envWith(() => 'prompt') });
+  check('not yet allowed: it asks nothing as it loads', (await m.check()) === 'ask' && asked.length === 0);
+  check('...no permissions to ask about: the same', (await new Pedal.LocalMidi({ env: envWith(null) }).check()) === 'ask' &&
+        asked.length === 0);
+  check('...refused before: said so, still unasked', (await new Pedal.LocalMidi({ env: envWith(() => 'denied') }).check()) === 'denied' &&
+        asked.length === 0);
+  check('...no Web MIDI here: none', (await new Pedal.LocalMidi({ env: { navigator: {}, isSecureContext: true } }).check()) === 'none');
+  check('allowed already: taken at once, without SysEx', (await new Pedal.LocalMidi({ env: envWith((d) => (d.sysex ? 'prompt' : 'granted')) }).check()) === 'ready' &&
+        asked.length === 1 && asked[0].sysex === false, JSON.stringify(asked));
+  check('...with SysEx where that is', (await new Pedal.LocalMidi({ env: envWith(() => 'granted') }).check()) === 'ready' &&
+        asked.length === 2 && asked[1].sysex === true, JSON.stringify(asked));
+  check('the app\'s MIDI (it asks nothing): taken at once', (await new Pedal.LocalMidi({ env: envWith(null, { icapNoPrompt: true }) }).check()) === 'ready' &&
+        asked.length === 3);
+  asked.length = 0;
+  const into = [];
+  m = new Pedal.LocalMidi({ env: envWith(() => 'prompt'), onMessage: (b) => { into.push(b); core.sendMidi(b); } });
+  await m.check();
+  check('the button: asked, without SysEx', (await m.allow()) === 'ready' && asked.length === 1 && asked[0].sysex === false);
+  const ports = m.thruPorts();
+  check('...the devices listed (not a pedal), none passed yet', ports.length === 2 && ports.every((p) => !p.on && p.input && p.output) &&
+        !ports.some((p) => p.name === PORT), JSON.stringify(ports));
+
+  // The simulator, as the editor runs it: what it sends goes on to the devices passed.
+  const events = [];
+  core.link.subscribe((e) => events.push(e));
+  const doc = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
+  doc.editor = { id: 'rig-local' };
+  const up = C.upload(doc);
+  check('a rig on the simulator', (await core.link.upload({ program: Uint8Array.from(up.program), config: up.config })).ok);
+  const pump = setInterval(() => { const b = core.takeMidi(); if (b.length) m.send(b); }, 5);
+  const press = async (i) => { core.switchDown(i); await wait(80); core.switchUp(i); await wait(300); };
+  await wait(300);
+  await press(3);
+  check('...not passed: the device hears nothing', toLab.length === 0 && toSynth.length === 0);
+  m.setThru(['Minilab3 MIDI']);
+  m.setThru(['Minilab3 MIDI']);              // (again: nothing opened twice)
+  check('...ticked: passed', m.thruPorts().find((p) => p.name === 'Minilab3 MIDI').on);
+  await core.link.readInfo();                // (the editor's own SysEx with the simulator: never passed)
+  await press(3);
+  await until(() => toLab.some((x) => x[0] >> 4 === 0xB && x[1] === 72), 2000);
+  check('...what the simulator sends reaches it', toLab.some((x) => x[0] >> 4 === 0xB && x[1] === 72), JSON.stringify(toLab));
+  check('...a message at a time, each whole', toLab.every((x) => x[0] >= 0x80 && (x[0] === 0xF0 ? x.at(-1) === 0xF7 : x.length <= 3)));
+  check('...never the editor\'s own SysEx, nor the pedal\'s port or one unticked', !toLab.some((x) => x[0] === 0xF0 && x[1] === 0x7D) &&
+        toPedal.length === 0 && toSynth.length === 0);
+  m.send([0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0xF7]);
+  check('...no SysEx without SysEx access', !toLab.some((x) => x[0] === 0xF0));
+  access.sysexEnabled = true;
+  m.send([0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0xF7, 0xF0, 0x7D, 0x01, 0xF7]);
+  check('...with it, SysEx too (never the pedal\'s own)', toLab.filter((x) => x[0] === 0xF0).length === 1 &&
+        toLab.some((x) => x[0] === 0xF0 && x[1] === 0x00));
+  access.sysexEnabled = false;
+  events.length = 0;
+  labIn.onmidimessage?.({ data: Uint8Array.from([0xB0, 86, 70]) });
+  await until(() => events.some((e) => e.type === 'midi' && e.dir === 'in'), 2000);
+  check('...and what it sends reaches the simulator', events.some((e) => e.type === 'midi' && e.dir === 'in' &&
+        e.bytes[1] === 86 && e.bytes[2] === 70), JSON.stringify(events.filter((e) => e.type === 'midi')));
+  // A device that sends back everything it's sent (a loopback): heard once, never round again.
+  into.length = 0;
+  labOut.to = (b) => { toLab.push(b); labIn.onmidimessage?.({ data: Uint8Array.from(b) }); };
+  toLab.length = 0;
+  await press(3);
+  await wait(300);
+  check('an echo isn\'t heard back', toLab.length > 0 && into.length === 0, JSON.stringify({ toLab, into }));
+  labOut.to = (b) => toLab.push(b);
+  m.setThru([]);
+  check('...unticked: its input let go', labIn.onmidimessage === null && m.thruPorts().every((p) => !p.on));
+  toLab.length = 0;
+  await press(3);
+  check('...and it hears nothing more', toLab.length === 0);
+  clearInterval(pump);
+}
+
 // Let go while it's looking for the pedal again (plugged back in, not
 // answering yet): it stays let go, even when the pedal answers after.
 async function letGoWhileLooking(engine) {
@@ -592,6 +692,7 @@ try {
   await lease(engines.includes('host') ? 'host' : engines[0]);
   await letGoWhileLooking(engines.includes('host') ? 'host' : engines[0]);
   await thru(engines.includes('host') ? 'host' : engines[0]);
+  await localThru(engines.includes('host') ? 'host' : engines[0]);
 } catch (e) {
   failed++;
   console.log('FAIL', e.stack);

@@ -235,6 +235,15 @@ proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.boa
 proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
 proc thru_ports_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.thruPorts ? p.thruPorts() : []))(#)".}
 proc set_thru(p: JsSim, names: seq[cstring]) {.importjs: "((p, n) => p.setThru && p.setThru(n))(#, #)".}
+proc new_local_midi(on_message: proc (bytes: seq[int]), on_change: proc ()): JsSim {.
+  importjs: "new IcapPedal.LocalMidi({onMessage: (b) => #(b), onChange: () => #()})".}
+  ## The devices on this computer for the simulator, with no pedal connected (pedal.js: `LocalMidi`):
+  ## `check` never asks; `allow` does (a button).
+proc local_check(m: JsSim) {.importjs: "#.check()".}
+proc local_allow(m: JsSim) {.importjs: "#.allow()".}
+proc local_state(m: JsSim): cstring {.importjs: "#.state".}
+proc local_reason(m: JsSim): cstring {.importjs: "#.reason".}
+proc local_send(m: JsSim, bytes: seq[int]) {.importjs: "#.send(#)".}
 proc set_interval(cb: proc (), ms: int): int {.importjs: "setInterval(#, #)".}
 proc has_mirror(p: JsSim): bool {.importjs: "!!#.hasScreen".}
 proc screen_filter(p: JsSim): cstring {.importjs: "((p) => p.screenFilter ? p.screenFilter() : '')(#)".}
@@ -389,6 +398,8 @@ var
   sim_states: seq[tuple[id: string, names: seq[string]]]   ## the running program's memories, by number
   midi_log: seq[string]           ## newest last
   pedal: JsSim                    ## a real pedal, connected or coming back (nil: the simulator)
+  local_midi: JsSim               ## the MIDI devices on this computer for the simulator (pedal.js: LocalMidi;
+                                  ## nil: none here, or the plugin's)
   pedal_state = ""                ## "connecting" | "connected" | "lost" | ""
   pedal_ready = false             ## synced since it connected: edits go to it
   pedal_listening = false         ## pedal_event is on its stream
@@ -1392,6 +1403,7 @@ proc sim_frame(t: float) =
     if dirty: sim.clear_dirty
     let bytes = sim.take_midi
     if bytes.len > 0:
+      if sim != pedal and local_midi != nil: local_midi.local_send(bytes)   # (to the devices passed: `sync_thru`)
       heard(bytes)
       redraw()
   if has_element("tunerpv"): paint_tuner("tunerpv")
@@ -4321,7 +4333,8 @@ proc pedal_input(kind: string, index, value: int) =
   else: discard
   redraw()
 
-# --- controllers plugged into this computer, passed to and from the pedal (pedal.js: setThru) ---------
+# --- MIDI devices on this computer, passed to and from the pedal (pedal.js: setThru) or, with none ----------
+# connected, the simulator (pedal.js: LocalMidi) ----------------------------------------------------------------
 
 var
   thru_ports: seq[(string, bool, bool)]   ## (name, has an input, has an output): the other ports, as last seen
@@ -4347,21 +4360,30 @@ proc thru_on(name: string): bool =
   let c = thru_choices(){name}
   if c != nil and c.kind == JBool: c.get_bool else: thru_by_default(name)
 
+proc sim_plays(): bool =
+  ## The simulator plays the rig: no pedal connected or being looked for (nor the plugin's, whose
+  ## MIDI is its host's).
+  pedal == nil and local_midi != nil
+
 proc sync_thru() =
-  ## Every second while connected (and as the rig or a choice changes): the ports passed, and
-  ## the Settings list kept up with what's plugged in.
-  if pedal == nil or pedal_state != "connected":
-    thru_ports = @[]
-    return
+  ## Every second (and as the rig or a choice changes): the ports passed to whichever plays the rig,
+  ## never both, and the Settings list kept up with what's plugged in.
   var ports: seq[(string, bool, bool)]
+  let on_pedal = pedal != nil and pedal_state == "connected"
+  let json =
+    if on_pedal: $pedal.thru_ports_of
+    elif sim_plays() and $local_midi.local_state == "ready": $local_midi.thru_ports_of
+    else: "[]"
   try:
-    for x in parse_json($pedal.thru_ports_of):
+    for x in parse_json(json):
       ports.add (x{"name"}.get_str, x{"input"}.get_bool, x{"output"}.get_bool)
   except: discard
   var want: seq[cstring]
   for (n, i, o) in ports:
     if i and o and thru_on(n): want.add cstring(n)
-  pedal.set_thru(want)
+  # (The one not playing let go first: the app's MIDI gives both the same ports.)
+  if local_midi != nil: local_midi.set_thru(if sim_plays(): want else: @[])
+  if on_pedal: pedal.set_thru(want)
   let seen = ports.map_it(it[0]).join("\n")
   thru_ports = ports
   if seen != thru_seen:
@@ -4374,20 +4396,48 @@ proc set_thru_choice(name: string, on: bool) =
   if c.len == 0: storage_drop(THRU_KEY) else: storage_set(THRU_KEY, cstring($c))
   sync_thru()
 
+proc start_local_midi() =
+  ## The devices for the simulator: taken at once only where MIDI's already allowed (never asked on load).
+  if not have_pedal_js() or in_plugin(): return
+  local_midi = new_local_midi(
+    proc (bytes: seq[int]) =
+      if sim_plays() and sim != nil: discard sim.send_midi(bytes),
+    proc () =
+      sync_thru()
+      redraw())
+  discard set_timeout(proc () = local_midi.local_check, 0)   # (once the page has drawn)
+
 proc thru_section(): VNode =
+  let state = if pedal_state == "connected" or local_midi == nil: "ready" else: $local_midi.local_state
   build_html(tdiv):
-    h4: text "Controllers on this computer"
-    hint("Ticked, it works as if plugged into the pedal, while the editor's connected.")
-    var any = false
-    for (n, i, o) in thru_ports:
-      if not (i and o): continue
-      any = true
-      let name = n
-      label(class = "field"):
-        input(`type` = "checkbox", checked = thru_on(name)):
-          proc onchange(ev: Event, v: VNode) = set_thru_choice(name, ev.checked_of)
-        text name
-    if not any: hint("None plugged in.")
+    h4:
+      text "MIDI devices on this computer"
+      info("Ticked, a device gets the MIDI the pedal sends, and what it sends plays the pedal, as if " &
+           "plugged into it: the connected pedal or, with none, the simulator.")
+    case state
+    of "none":
+      hint(if $local_midi.local_reason == "insecure": "Needs the editor over https."
+           else: "Needs Chrome or Edge.")
+    of "ask", "asking", "denied":
+      if state == "denied":
+        hint("MIDI isn't allowed for this site: allow it in the browser's site settings.")
+      else:
+        hint("The browser asks before the editor can reach them.")
+      button(class = "btn small", disabled = state == "asking"):
+        text "Allow MIDI"
+        proc onclick(ev: Event, v: VNode) = local_midi.local_allow
+    of "ready":
+      var any = false
+      for (n, i, o) in thru_ports:
+        if not (i and o): continue
+        any = true
+        let name = n
+        label(class = "field"):
+          input(`type` = "checkbox", checked = thru_on(name)):
+            proc onchange(ev: Event, v: VNode) = set_thru_choice(name, ev.checked_of)
+          text name
+      if not any: hint("None plugged in.")
+    else: discard
 
 proc pedal_changed(state: cstring, p: JsSim) =
   case $state
@@ -4492,6 +4542,7 @@ proc disconnect() =
   if p != nil: p.halt()
   sim = nil
   restart_sim()
+  sync_thru()                               # (the devices passed to the simulator now)
   redraw()
 
 proc sync_choice_button(k: int, c: SyncChoice): VNode =
@@ -8223,7 +8274,7 @@ proc settings_panel(): VNode =
       hint("The pedal’s own, whatever rig it has (the battery meter's in Screen).")
       for r in pedal_rows:
         if r.key notin SCREEN_SETTINGS: pedal_setting(r)
-    if pedal_state == "connected": thru_section()
+    if pedal_state == "connected" or sim_plays(): thru_section()
     hint((if own: "The rest goes" else: "These go") & " with this rig.")
     h4: text "Hold time"
     label(class = "field"):
@@ -8501,10 +8552,11 @@ proc after_render() =
 # --- start ------------------------------------------------------------------------------------------
 
 proc start() =
-  discard set_interval(sync_thru, 1000)    # (controllers on this computer, passed to and from a pedal)
+  discard set_interval(sync_thru, 1000)    # (MIDI devices on this computer, passed to and from what plays the rig)
   mac = on_mac()
   dev = dev_flag()
   start_rigs()
+  start_local_midi()
   if have_pedal_js() and $pedal_unavailable() == "" and
      ($storage_get("icapn-pedal-id") != "" or in_plugin()) and   # (the plugin's engine always there)
      $storage_get(PEDAL_OFF_KEY) != "1":

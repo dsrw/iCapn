@@ -134,7 +134,7 @@ Two layers (see memory `icaptain-binding-layers`):
   Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
   tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
   cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`; with a controller on the
-  computer passed to and from the pedal: CONTROLLERS.md, "Finding the controller"). The sim
+  computer passed to and from the pedal, and with none connected the simulator: CONTROLLERS.md, "Finding the controller"). The sim
   runs on its own emulator (`sim/nemu/`, rp2040js ported to Nim, built to wasm by
   `sim/nemu/build.sh`, which `sim/web/build.sh` runs; it needs the wasm toolchain:
   `brew install llvm lld wasi-libc wasi-runtimes binaryen`). It emulates both cores by

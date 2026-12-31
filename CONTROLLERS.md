@@ -432,19 +432,34 @@ controller's pads, knobs, faders or encoders:
   the simulator, with nothing to answer, shows "?" too.
 
 **On the computer instead.** A controller plugged into the computer running the
-editor, not into the pedal or the phone (the MiniLab beside a pedal on a desk):
-while a pedal's connected, the editor passes its MIDI to the pedal and the
-pedal's back to it, everything both ways but the pedal's own SysEx with the
-editor (`F0 7D`) and active sensing, as if it were plugged into the pedal
-(`pedal.js`: `thruPorts`, `setThru`; PEDAL-CONNECT.md). Settings lists the
-computer's other devices (those with an input and an output of one name) under
-**Controllers on this computer**, a box each; one named as a controller in the
-rig is passed at first (a MiniLab 3's "Minilab3 MIDI", an "MPK mini IV"), never
-one named THRU, DIN, MCU, HUI or ALV (a MiniLab's other ports), and a box
-changed is kept in the browser (`icapn-thru`). The editor's simulator isn't
-passed to (yet): only a connected pedal. Checked by `node sim/connect_selftest.mjs`
-(the pedal and a fake MiniLab: both ways, none of the editor's SysEx, let go)
-and `node sim/editor_connect_selftest.mjs` (Settings' box, kept, its DIN THRU never).
+editor, not into the pedal or the phone (the MiniLab beside a pedal on a desk), or
+gear the editor alone should play (a Helix over USB): while a pedal's connected,
+the editor passes its MIDI to the pedal and the pedal's back to it, everything
+both ways but the pedal's own SysEx with the editor (`F0 7D`) and active sensing,
+as if it were plugged into the pedal (`pedal.js`: `thruPorts`, `setThru`;
+PEDAL-CONNECT.md). With no pedal connected the editor's simulator takes its place
+(`LocalMidi`): what the simulator sends goes to the device, what the device sends
+plays the simulator. Only ever one of them: connecting moves the devices to the
+pedal, Disconnect back to the simulator. (The simulator runs while the editor's
+tab shows, so a hidden tab passes nothing.) A device's echo of a message it was
+sent in the last 300 ms (a loopback port such as an IAC bus) goes no further, so
+nothing goes round and round (`Thru`).
+Settings lists the computer's other devices (those with an input and an output of
+one name) under **MIDI devices on this computer**, a box each; one named as a
+controller in the rig is passed at first (a MiniLab 3's "Minilab3 MIDI", an "MPK
+mini IV"), never one named THRU, DIN, MCU, HUI or ALV (a MiniLab's other ports),
+and a box changed is kept in the browser (`icapn-thru`). With no pedal, the
+editor never asks for MIDI as it loads: it takes it at once where it's already
+allowed (the browser's permission granted, or the app's MIDI, which asks
+nothing: `midi-shim.js`), else the list is an **Allow MIDI** button that asks
+(without SysEx: a pedal's connection asks for its own; SysEx, a MiniLab's screen
+and pad colors, reaches a device from the simulator only where SysEx is already
+allowed). Checked by `node sim/connect_selftest.mjs` (the pedal and a fake
+MiniLab: both ways, none of the editor's SysEx, let go; then the simulator and
+the MiniLab: allowed or asked, both ways, SysEx, an echo, let go) and
+`node sim/editor_connect_selftest.mjs` (Settings' box with no pedal: asked by the
+button, the simulator both ways; connecting moves it to the pedal, Disconnect
+back; kept, its DIN THRU never).
 
 These resends aren't in the pedal's MIDI log or the editor's (only a light
 that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both

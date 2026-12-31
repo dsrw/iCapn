@@ -437,8 +437,14 @@ devices ({name, input, output, on}; the transport's `others()`), and
 `setThru(names)` passes those to and from the pedal while it's connected (only
 what changed opens or closes, so the editor calls it every second, as devices
 come and go): everything but the pedal's own SysEx (`F0 7D`) and active sensing,
-each way. Let go (`close`), none are. A controller on the computer rather than
-the pedal (CONTROLLERS.md, "Finding the controller").
+each way, and never a device's echo of what it was just sent (`Thru`). Let go
+(`close`), none are. With no pedal connected, `IcapPedal.LocalMidi` passes the
+same devices to and from the editor's simulator (its `takeMidi()` out to them,
+theirs in by `sendMidi`), on its own Web MIDI access: `check()` takes it only
+where it's already allowed (never a prompt as the page loads), `allow()` asks
+(Settings' Allow MIDI; without SysEx). The editor moves the devices to whichever
+plays the rig, never both. A controller on the computer rather than the pedal
+(CONTROLLERS.md, "Finding the controller").
 
 **Colors.** A real pedal's LED colors come from the stream as shown, dimmed
 by the pedal's own brightness. Don't send the simulator's `brightness: 100`
