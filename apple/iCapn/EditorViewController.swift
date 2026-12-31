@@ -306,6 +306,8 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard webView === self.webView else { return }
+        notch = (-1, -1)
+        tellNotch()
         tellCompact()
         tellTextSize()
         below = -1
@@ -445,6 +447,25 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
         tellBelow()
+        tellNotch()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        tellNotch()
+    }
+
+    private var notch = (left: CGFloat(-1), right: CGFloat(-1))
+
+    /// The page's sides kept clear of the notch (app.css `--notch-l` / `--notch-r`): the web view's safe
+    /// area at the side it's on only (`obstructedSides`), not the same again at the other.
+    private func tellNotch() {
+        guard isViewLoaded, webView != nil else { return }
+        let n = obstructedSides(webView.safeAreaInsets, of: view)
+        let now = (left: n.left.rounded(), right: n.right.rounded())
+        guard now != notch else { return }
+        notch = now
+        webView.evaluateJavaScript("window.icapNotch && icapNotch(\(Int(now.left)), \(Int(now.right))); 1")
     }
 
     /// The gear panel's drag goes alongside the page's own (its scrolling), never instead of it.
@@ -676,5 +697,17 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         installScripts()
         webView.reload()
+    }
+}
+
+/// Of a view's safe area at its sides, the part something is in: a phone on its side reports the
+/// notch's inset at both sides (to keep things centered), but only the side the notch is at is covered:
+/// the left when it's turned with its top to the left (`.landscapeRight`), the right the other way.
+/// Upright, or on an iPad or a Mac, the insets as they are (at the sides, none).
+func obstructedSides(_ insets: UIEdgeInsets, of view: UIView) -> (left: CGFloat, right: CGFloat) {
+    switch view.window?.windowScene?.interfaceOrientation {
+    case .landscapeRight: return (insets.left, 0)
+    case .landscapeLeft: return (0, insets.right)
+    default: return (insets.left, insets.right)
     }
 }

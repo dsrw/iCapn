@@ -65,7 +65,7 @@
 // icapListen); elsewhere (a browser) there's one document and these are the usual calls.
 (() => {
   // In the app, the page reaches under a phone's notch and corners, its sections' backgrounds too; what's
-  // in them stays inside the safe area (app.css: the left's gutters, env(safe-area-inset-*)).
+  // in them clear of the notch (app.css: the left's gutters, icapNotch below).
   if (window.icapNative) {
     const vp = document.querySelector('meta[name="viewport"]');
     if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
@@ -101,6 +101,11 @@
     textSize = `${pct}%`;
     docs().forEach((d) => { d.documentElement.style.webkitTextSizeAdjust = textSize; });
     if (window.icap_app_redraw) window.icap_app_redraw();
+  };
+  // The notch's inset at the side it's at (EditorViewController.tellNotch; app.css's gutters).
+  window.icapNotch = (l, r) => {
+    document.documentElement.style.setProperty('--notch-l', `${l}px`);
+    document.documentElement.style.setProperty('--notch-r', `${r}px`);
   };
   window.icapTextSizeOn = (d) => { if (textSize) d.documentElement.style.webkitTextSizeAdjust = textSize; };
   // The panel's over the pedal: a narrow window, or in the app, a sheet (the app says).

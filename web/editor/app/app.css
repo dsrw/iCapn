@@ -66,7 +66,7 @@ a:hover{text-decoration:underline}
 /* The left's side gutters: 20px, and in the app at least the safe area (a phone on its side: the notch, the
    corners), its sections' bands still reaching the edges (native.js: viewport-fit=cover) */
 .left{--gut-l:20px;--gut-r:20px}
-.app.native>.left{--gut-l:max(20px,env(safe-area-inset-left));--gut-r:max(20px,env(safe-area-inset-right))}
+.app.native>.left{--gut-l:max(20px,var(--notch-l,0px));--gut-r:max(20px,var(--notch-r,0px))}   /* (the notch's side only: native.js icapNotch) */
 .left{position:relative;overflow:hidden auto;display:flex;flex-direction:column;gap:0;padding:12px var(--gut-r) 20px var(--gut-l);container-type:inline-size}
 .bar{display:flex;align-items:center;gap:10px}
 /* the left's top bar stays at the top as the rest scrolls (Select / Play, Connect at hand): drawn over
@@ -762,7 +762,7 @@ html.panel-doc .panelhead{display:none}
    title bars hidden), its drawing scaled to fit the height (`icapFitShort`) ---- */
 .shorttabs{display:none}
 .app.short .left{--gut-l:12px;--gut-r:12px;padding:6px var(--gut-r) 8px var(--gut-l)}
-.app.native.short>.left{--gut-l:max(12px,env(safe-area-inset-left));--gut-r:max(12px,env(safe-area-inset-right))}   /* (a phone on its side: the notch) */
+.app.native.short>.left{--gut-l:max(12px,var(--notch-l,0px));--gut-r:max(12px,var(--notch-r,0px))}   /* (a phone on its side: the notch) */
 .app.short .left>.bar{top:-6px;margin:-6px calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));padding:6px var(--gut-r) 4px var(--gut-l);gap:6px;row-gap:4px;flex-wrap:wrap}
 .app.short .bar .btn{min-height:28px;padding:2px 9px;font-size:13px}
 .app.short .bar .btn.icon{min-width:28px}
