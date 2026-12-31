@@ -56,9 +56,11 @@ if(EXISTS "${Imports}")
   set(NC ${CMAKE_BINARY_DIR}/nimcache)
   set(LV ${LVGL_DIR}/src)
   set(SDK ${PICO_SDK_PATH}/src/rp2_common)
-  set(HotNim                       # the Nim runtime, the LED colors, the I/O pass, the UI model
-    ${NC}/@psystem.nim.c ${NC}/@micaptain@smodels@spalette.nim.c ${NC}/@micaptain@sio_core.nim.c
-    ${NC}/@micaptain@shal@shal.nim.c ${NC}/@micaptain@sengine.nim.c ${NC}/@micaptain@sui@smodel.nim.c)
+  # (io_core and ui/model left these for -Os: 23 KB for about 4% more instructions on core0 and
+  # under 1% on core1, in proportion to what they save; FIRMWARE-CHANGES 114.)
+  set(HotNim                       # the Nim runtime, the LED colors, the HAL's reads
+    ${NC}/@psystem.nim.c ${NC}/@micaptain@smodels@spalette.nim.c
+    ${NC}/@micaptain@shal@shal.nim.c ${NC}/@micaptain@sengine.nim.c)
   set(HotLvgl                      # drawing: blending, glyphs, masks, styles, the object tree
     ${LV}/draw/sw/lv_draw_sw_blend.c ${LV}/draw/sw/lv_draw_sw_letter.c ${LV}/draw/lv_draw_mask.c
     ${LV}/misc/lv_style.c ${LV}/misc/lv_color.c ${LV}/misc/lv_tlsf.c
