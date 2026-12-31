@@ -1888,10 +1888,11 @@ proc drawing_offers(): bool =
     let (t, id) = drawn_at(c)
     if control_pick(t, id)[0] != "": return true
 
-proc control_member(t, id: string): string =
-  ## Choosing a group's gear: the Pedal's list a control's states are ("": none).
-  let c = control_at(t, id)
-  if c != nil and c.has_states: states_list_id(c) else: ""
+proc control_settings(t, id: string): seq[(string, string, JsonNode)] =
+  ## Choosing a group's gear: what a drawn control stands for (`member_settings`).
+  let s = Sel(t: t, id: id)
+  let c = if t == "dial": ctl_of(s) else: control_at(t, id)
+  doc.member_settings(c, page_of(slot_of_sel(s)))
 
 proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)], many: bool,
                 done: proc (t, id: string), no_memory = false, use = PU_READ,
@@ -1950,18 +1951,17 @@ proc click_item(t, id: string) =
     else: say("Pick one of the ones marked on the left, or Esc to stop.")
     return
   if group_edit != "":
-    let pid = if is_control(t): control_member(t, id) else: ""
-    if t == "gear": edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
+    if t == "gear":
+      if doc.gear(id).group_sets_any: edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
+      else: say(doc.gear(id).name_of(id) & " has nothing a group sets itself: click its pads, knobs or faders.")
     elif t == "rig": edit(proc (d: JsonNode) = d.toggle_member(group_edit, PEDAL_ID))
-    elif pid != "": edit(proc (d: JsonNode) = d.toggle_member_part(group_edit, PEDAL_ID, pid))
-    elif is_control(t) and (let c = control_at(t, id); c != nil):
-      # (A switch without states: what its light follows, set as a press would when needed.)
-      let (g, p, v) = doc.light_member(c)
-      if g != "": edit(proc (d: JsonNode) = d.toggle_member_setting(group_edit, g, p, v))
-      else:
-        let label = c{"label"}.get_str(doc.describe(c).split('@')[0])
-        say(label & "'s light follows nothing a group can set: add the gear it acts on instead.")
-    else: say("Click gear, a switch or the pedal to add or remove it; then Done.")
+    elif mirrorable(t):
+      # (A control: what it stands for, `member_settings`: its states, what its light follows, the
+      # knobs it turns; set as a press or a turn would.)
+      let xs = control_settings(t, id)
+      if xs.len > 0: edit(proc (d: JsonNode) = d.toggle_member_settings(group_edit, xs))
+      else: say("That sets nothing a group can: add the gear it acts on instead.")
+    else: say("Click gear, a control or the pedal to add or remove it; then Done.")
     return
   select(t, id)
 
@@ -1996,14 +1996,12 @@ proc item_class(t, id: string, rel: seq[(string, string)]): string =
     if not pick_ok(t, id): return "dimmed"
     return if (t, id) in picking.current: "target current" else: "target"
   if group_edit != "":
-    if is_control(t):
-      let pid = control_member(t, id)
-      if pid != "": return if doc.group(group_edit){"sets"}{PEDAL_ID}{pid} != nil: "member" else: "out"
-      let c = control_at(t, id)
-      let (g, p, _) = if c != nil: doc.light_member(c) else: ("", "", JsonNode(nil))
-      if g == "": return "dimmed"
-      return if doc.group(group_edit){"sets"}{g}{p} != nil: "member" else: "out"
-    if t != "gear": return "dimmed"
+    if mirrorable(t):
+      let xs = control_settings(t, id)
+      if xs.len == 0: return "dimmed"
+      let sets = doc.group(group_edit){"sets"}
+      return if xs.all_it(sets{it[0]}{it[1]} != nil): "member" else: "out"
+    if t != "gear" or not doc.gear(id).group_sets_any: return "dimmed"
     return if doc.group(group_edit){"sets"}{id} != nil: "member" else: "out"
   if sel.t == t and sel.id == id: return "sel"
   if quiet(): return ""

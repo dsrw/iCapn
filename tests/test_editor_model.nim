@@ -2153,6 +2153,19 @@ suite "picking on the pedal drawing":
     check d.light_member(c) == ("gear", d.gear("gear")["knobs"][0]["id"].get_str, %64)
     c["light"] = %*{"while": "down"}
     check d.light_member(c)[0] == ""
+    # a controller: a pad the same as a switch stands for what it does, a knob for the gear knob it
+    # turns (at its middle: one with a CC starts unknown); the controller itself sets nothing
+    let ctl = proc (pid: string): JsonNode =
+      for x in d["controls"]:
+        if x{"gear"}.get_str == "gear_5" and x{"part"}.get_str == pid: return x
+    check d.member_settings(ctl("p3")) == @[("gear_3", "on", %true)]        # pad 3: the same as ECHO
+    check d.member_settings(ctl("k1")) == @[("gear", "knob_4", %64)]        # Knob 1: TH-U Guitar's knob 4
+    check d.member_settings(ctl("p1"))[0][0] == PEDAL_ID                      # pad 1: VERB's states
+    check not d.gear("gear_5").group_sets_any and d.gear("gear").group_sets_any
+    d.toggle_member_settings(g, d.member_settings(ctl("k1")))
+    check d.group(g)["sets"]["gear"] == %*{"knob_4": 64}
+    d.toggle_member_settings(g, d.member_settings(ctl("k1")))
+    check d.group(g)["sets"]{"gear"} == nil
 
   test "a switch's states' steps are what it acts on (lines, its knobs to edit)":
     var d = fx()
