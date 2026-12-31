@@ -489,7 +489,7 @@ proc check_sidecar*(sc: JsonNode, file: string, om: OpenMidi): seq[string] =
   for m in sc.openmidi_models:
     if om.find(brand, m) < 0: result.add bad("OpenMIDI has no " & brand & "/" & m)
   if o{"model"}.get_str == "" and o{"why"}.get_str == "":
-    result.add bad("no OpenMIDI model, and no \"why\" (missing upstream: drafted in db/openmidi-contrib/?)")
+    result.add bad("no OpenMIDI model, and no \"why\" (missing upstream: drafted in db/upstream/?)")
   if brand == "":
     for dv in om.devices:
       if dv.brand_name.to_lower_ascii == sc{"maker"}.get_str.to_lower_ascii:
