@@ -855,6 +855,7 @@ type Live = ref object
                           ## menus are free: it changes nothing there but its synced version)
   seen: string            ## the fingerprint a real pedal said it held when last in step (INFO)
   retry: int              ## someone's using its menus: sent again then (a timer; 0 none)
+  told_busy: bool         ## ...said so, once for the wait (till an upload goes through)
   took_at: float          ## the last change taken from it, and the document it made:
   took: string            ## a run of them is one undo step
 
@@ -1051,9 +1052,13 @@ proc live_send(l: Live) =
     if not l.is_sim:
       dec pedal_uploads
       if pedal_live != l and pedal_uploads == 0: send_to_pedal()   # (another's, held back by this one)
-    if to != l.to or not l.live_ok: return
+    if to != l.to or not l.live_ok:
+      l.again = false                        # (it's in step again by connecting: nothing queued)
+      l.told_busy = false
+      return
     case status
     of 1:
+      l.told_busy = false
       l.sent = fp
       l.base = pu.config
       l.mark = false
@@ -1066,12 +1071,14 @@ proc live_send(l: Live) =
       if not l.is_sim:                       # (another rig on it: the one it played may be saved since)
         if id != listed_for: load_pedal_saved() else: keep_on_pedal()
     of 2:
-      if l.retry == 0 and not l.is_sim and fp != l.sent:   # (not for saying they're in step)
+      if not l.told_busy and not l.is_sim and fp != l.sent:   # (not for saying they're in step)
         say("The pedal's menus are open: this change goes once they close.")
+        l.told_busy = true
       l.retry = set_timeout(proc () =
         l.retry = 0
         l.live_send(), RETRY_MS)
     else:
+      l.told_busy = false
       if l.is_sim:
         restart_sim()
         return
@@ -1125,7 +1132,10 @@ proc live_take(l: Live) =
   let seen = if l.is_sim: "" else: to.pedal_rig.fingerprint
   to.read_rig(proc (config, program: seq[int], ok: bool) =
     l.taking = false
-    if to != l.to or not l.live_ok: return
+    if to != l.to or not l.live_ok:
+      l.take_again = false                   # (`moved` stays: taken once it's live again)
+      if not l.uploading: l.again = false    # (one queued behind this read: an upload's own, its end's)
+      return
     if ok: l.seen = seen                     # (a change since: its event says so)
     let theirs = blob_of(config)
     let fp = if ok: fp_hex(blob_fingerprint(theirs)) else: ""
