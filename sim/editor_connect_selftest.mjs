@@ -37,7 +37,7 @@ const SHIM = `(() => {
   const access = { inputs: new Map(), outputs: new Map(), onstatechange: null };
   let sim = null, inp = null, out = null;
   function make() {
-    sim = new IcapSim({ imageData: new ImageData(240, 240), onLeds: () => {}, board: window.__fakeBoard });
+    sim = window.__pedalSim = new IcapSim({ imageData: new ImageData(240, 240), onLeds: () => {}, board: window.__fakeBoard });
     sim.bootFast();
     sim.start();
     inp = { type: 'input', name: NAME, id: 'in-0', state: 'connected', onmidimessage: null };
@@ -67,8 +67,24 @@ const SHIM = `(() => {
   access.outputs.set('out-din', { type: 'output', name: 'Minilab3 DIN THRU', id: 'out-din', state: 'connected', send(b) { window.__din.push(Array.from(b)); } });
   window.__labIn = labIn;
   const set = (st) => { for (const p of [inp, out]) { p.state = st; access.onstatechange?.({ port: p }); } };
+  window.__asks = [];               // (each time MIDI's asked for: never as the page loads)
   Object.defineProperty(navigator, 'requestMIDIAccess',
-    { configurable: true, value: async () => { if (!sim) make(); return access; } });
+    { configurable: true, value: async (o) => { window.__asks.push(o); if (!sim) make(); return access; } });
+  // Every simulator made (the editor's, and the fake pedal's): what the editor's are sent, in their __in.
+  window.__sims = [];
+  let S;
+  Object.defineProperty(window, 'IcapSim', { configurable: true, get: () => S, set(v) {
+    S = function (o) {
+      const s = new v(o), send = s.sendMidi.bind(s);
+      s.__in = [];
+      s.sendMidi = (m = []) => { if (s !== window.__pedalSim) s.__in.push(Array.from(m)); return send(m); };
+      window.__sims.push(s);
+      return s;
+    };
+    Object.assign(S, v);
+  } });
+  // The editor's simulator, the newest.
+  window.__esim = () => window.__sims.filter((s) => s !== window.__pedalSim).at(-1);
   // The editor's connection, to ask the pedal what it holds (its own link's
   // answers go down the fake cable).
   let P = null;
@@ -158,6 +174,40 @@ async function scenario(engine, base) {
     check('Connect is offered', await ev(`!document.querySelector('.btn.connect').disabled`));
     const docBefore = await ev(`__t.doc().name`);
 
+    // No pedal: the MIDI devices on this computer are passed to and from the simulator (pedal.js:
+    // LocalMidi), once MIDI's allowed (never asked for as the page loads).
+    const labBox = `[...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Minilab3 MIDI')`;
+    const allowBtn = `[...document.querySelectorAll('.rbody button')].find((b) => b.textContent.trim() === 'Allow MIDI')`;
+    const labCC = (cc, v) => `(__labIn.onmidimessage && __labIn.onmidimessage({ data: Uint8Array.from([0xB0, ${cc}, ${v}]) }), 1)`;
+    const simHeard = (cc, v) => `(__esim()?.__in ?? []).some((m) => m[0] === 0xB0 && m[1] === ${cc} && m[2] === ${v})`;
+    check('no MIDI asked for as the page loads', (await ev(`__asks.length`)) === 0, JSON.stringify(await ev(`__asks`)));
+    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    check('no pedal: Settings has the MIDI devices on this computer, and a button to allow MIDI',
+          await until(`/MIDI devices on this computer/.test(__t.text('.rbody h4')) && !!${allowBtn}`, 4000) &&
+          !(await ev(`!!${labBox}`)), await ev(`__t.text('.rbody').slice(0, 300)`));
+    await ev(`${allowBtn}.click(); 1`);
+    check('...allowed: asked once, without SysEx; the MiniLab listed (its DIN THRU not), not passed (not the rig\'s)',
+          await until(`!!${labBox}`, 4000) && JSON.stringify(await ev(`__asks`)) === '[{"sysex":false}]' &&
+          !(await ev(`${labBox}.querySelector('input').checked`)) && !/DIN THRU/.test(await ev(`__t.text('.rbody')`)) &&
+          (await ev(`__labIn.onmidimessage === null`)), JSON.stringify(await ev(`__asks`)));
+    await until(`!!__esim()`, 8000);
+    await ev(`window.__lab.length = 0; __esim().switchDown(1); setTimeout(() => __esim().switchUp(1), 100); 1`);
+    await sleep(600);
+    check('...unticked: the simulator\'s MIDI doesn\'t reach it', (await ev(`__lab.length`)) === 0, JSON.stringify(await ev(`__lab.slice(0, 4)`)));
+    await ev(`${labBox}.querySelector('input').click(); 1`);
+    check('...ticked: passed, and kept so', await until(`__labIn.onmidimessage !== null`, 4000) &&
+          /"Minilab3 MIDI":true/.test(await ev(`localStorage.getItem('icapn-thru')`)));
+    await ev(`window.__lab.length = 0; __esim().switchDown(1); setTimeout(() => __esim().switchUp(1), 100); 1`);
+    check('...what the simulator sends reaches it (its SysEx with the editor never, its DIN THRU nothing)',
+          await until(`__lab.some((m) => (m[0] & 0xF0) === 0xB0)`, 4000) && !(await ev(`__lab.some((m) => m[0] === 0xF0)`)) &&
+          (await ev(`__din.length`)) === 0, JSON.stringify(await ev(`__lab.slice(0, 6)`)));
+    await ev(labCC(86, 70));
+    check('...and what it sends reaches the simulator', await until(simHeard(86, 70), 3000),
+          JSON.stringify(await ev(`(__esim()?.__in ?? []).slice(-4)`)));
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);   // (nothing selected: the log)
+    check('...the MIDI log as ever (what the simulator sent)', await until(`/CC/.test(__t.text('.rbody .intro .log .lines'))`, 3000),
+          await ev(`__t.text('.rbody').slice(0, 300)`));
+
     // The fake pedal boots as it came: connecting sends this rig, no questions.
     await ev(`__pedal.sim; 1`);
     await sleep(500);
@@ -183,6 +233,16 @@ async function scenario(engine, base) {
       await ev(`Object.keys(window).filter((k) => /^(pedal_|sync_|syncing)[a-z_]*_\\d+$/.test(k) && typeof window[k] !== 'function').map((k) => k + '=' + JSON.stringify(window[k]).slice(0, 60)).join(' ')`));
     check('the pedal has this rig, and the rig notes the sync', synced,
           JSON.stringify(await ev(`__editorPedal.link.readInfo().then((i) => ({ rig: i.rig, synced: __t.doc().editor.synced }))`)));
+    { // The MiniLab ticked: passed to the pedal now, never the simulator too.
+      check('connected: the device ticked is passed to the pedal', await until(`(__editorPedal.thruPorts().find((p) => p.name === 'Minilab3 MIDI') || {}).on === true`, 4000));
+      await ev(`window.__ev.length = 0; ${labCC(87, 71)}`);
+      check('...what it sends reaches the pedal, not the simulator', await until(`__ev.some((e) => e.type === 'midi' && e.dir === 'in' && e.bytes[1] === 87 && e.bytes[2] === 71)`, 4000) &&
+            !(await ev(`__sims.some((s) => s !== __pedalSim && s.__in.some((m) => m[1] === 87 && m[2] === 71))`)),
+            JSON.stringify(await ev(`__ev.filter((e) => e.type === 'midi').slice(-4)`)) + ' ' +
+            JSON.stringify(await ev(`__sims.map((s) => s === __pedalSim ? 'pedal' : s.__in.slice(-3))`)));
+      await ev(`localStorage.removeItem('icapn-thru'); 1`);
+      check('...the tick cleared: not passed', await until(`!(__editorPedal.thruPorts().find((p) => p.name === 'Minilab3 MIDI') || {}).on && __labIn.onmidimessage === null`, 4000));
+    }
     await b.shot(`${engine}-connected`);
 
     // The pedal plays, always: a switch pressed there never selects here, in Select or Play
@@ -260,7 +320,6 @@ async function scenario(engine, base) {
 
     // A MiniLab 3 on the computer (pedal.js setThru): listed; this rig names none, so not passed until checked.
     const thruOn = `(__editorPedal.thruPorts().find((p) => p.name === 'Minilab3 MIDI') || {}).on === true`;
-    const labBox = `[...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Minilab3 MIDI')`;
     check('a MiniLab on the computer: listed in Settings (its DIN THRU, an output alone, not), not passed (not the rig\'s)',
           await until(`!!${labBox}`, 4000) && !(await ev(`${labBox}.querySelector('input').checked`)) && !(await ev(thruOn)) &&
           !/DIN THRU/.test(await ev(`__t.text('.rbody')`)), JSON.stringify(await ev(`__editorPedal.thruPorts()`)));
@@ -410,6 +469,12 @@ async function scenario(engine, base) {
     // Disconnect: the simulator's back.
     await ev(`__t.click('.pedalconn button')`);
     check('disconnected: the simulator again', await until(`!document.querySelector('.pedalconn') && !!document.getElementById('screen') && !!document.querySelector('.btn.connect')`));
+    await ev(`localStorage.setItem('icapn-thru', '{"Minilab3 MIDI":true}'); 1`);
+    await until(`__labIn.onmidimessage !== null`, 4000);
+    await ev(labCC(88, 72));
+    check('...the device ticked passed to it again, not to the pedal let go', await until(simHeard(88, 72), 4000) &&
+          (await ev(`__editorPedal.thruPorts().every((p) => !p.on)`)), JSON.stringify(await ev(`__editorPedal.thruPorts()`)));
+    await ev(`localStorage.removeItem('icapn-thru'); 1`);
     check('the rigs kept are still there', (await ev(rigs)).some((r) => r.id === made.id) && docBefore !== '', JSON.stringify(await ev(rigs)));
     // Disconnected, then reloaded: it stays disconnected.
     await b.send('Page.reload');

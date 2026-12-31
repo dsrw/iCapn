@@ -58,4 +58,6 @@
     ready = resolve;
     post({ op: 'open' });
   });
+  // CoreMIDI asks the owner nothing: the editor may take it as it loads (pedal.js's LocalMidi).
+  navigator.requestMIDIAccess.icapNoPrompt = true;
 })();
