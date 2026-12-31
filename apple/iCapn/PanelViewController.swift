@@ -63,14 +63,15 @@ final class PanelViewController: UIViewController {
         view.insertSubview(web, belowSubview: edge)
         // The page scrolls inside itself (its .right); the web view's own scroll view never does. Left
         // to adjust for the sheet's bar, it took the bar's height as an inset and scrolled by it: the
-        // end cut off, then the page's top out of reach. So: no inset, and the web view between the bars.
+        // end cut off, then the page's top out of reach. So: no inset, and the web view between the bars,
+        // and inside the safe area at the sides (the panel's color under the notch).
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
         NSLayoutConstraint.activate([
             web.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             web.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            web.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),   // (a phone on its side:
+            web.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor), // clear of the notch)
         ])
     }
 }
