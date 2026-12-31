@@ -1113,6 +1113,16 @@ What it costs, today:
    a pedal's calibration stays the pedal's own (the document leaves it out,
    and `rules/document.split` keeps the stored one). Advanced ones show
    their steps as sentences for now.
+   A continuous expression pedal's panel has **Calibration** while a pedal or the
+   simulator runs (FIRMWARE-CHANGES 114): what the pedal keeps ("Not calibrated: the
+   full range", or "Heel at 10%, toe at 90%"), **Calibrate…** ("Rock it heel to toe,
+   then Save": the reading and the heel and toe found so far, live; Save once they're
+   an eighth of the range apart, Cancel) and **Reset to full range**; ⓘ: what it's
+   for, and that it's the pedal's, not the rig's. Over SysEx: CALIBRATE and SETTINGS
+   11.. (SYSEX.md, "Calibrating a jack"). On the simulator its slider is the jack's
+   reading (the ADC's 12 bits), so dragging it part way calibrates as rocking a real
+   pedal does; the editor keeps the simulator's calibration and puts it back each time
+   the simulator restarts with the rig (it isn't the rig's, so the restart drops it).
 3. Steps and patterns. **Built, first pass:**
    - Each "when…" lists its steps as items (`model.step_items`), common jobs
      folded with their pickers in place: flip / turn on / turn off an effect,

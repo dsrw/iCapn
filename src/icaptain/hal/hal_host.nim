@@ -76,9 +76,9 @@ proc show_pixels*(self: var Hal) =
       host_io.pixels_dirty = true
 
 proc read_adc*(self: Hal, channel: int): int =
-  ## Expression channel -> 0..127, as hal_pico's 16-sample average scales it.
+  ## Expression channel -> the ADC's 12-bit counts (0..4095), as hal_pico's.
   if channel < 0 or channel >= host_io.exp_raw.len: return 0
-  clamp(host_io.exp_raw[channel], 0, ADC_FULL) * 127 div ADC_FULL
+  clamp(host_io.exp_raw[channel], 0, ADC_FULL)
 
 proc read_battery_mv*(self: Hal): int =
   if not self.board.battery_adc.is_known: return 0

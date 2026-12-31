@@ -15,7 +15,7 @@ import ../dfu/crc32
 
 const
   SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
-  PROTOCOL_VERSION* = 17         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  PROTOCOL_VERSION* = 18         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
                                  ## 11: saved rigs (RIGS, target 5, READ and CLEAR of 32 + slot), and the
@@ -31,6 +31,8 @@ const
                                  ## config CRC the one the blob stores (before, always CRC-32's residue)
                                  ## 17: EVENT 14 is 1 plus a bit for each dialect answering: 1 Akai's, 2
                                  ## Arturia's (a MiniLab 3: CONTROLLERS.md); an MPK answering is still 2
+                                 ## 18: CALIBRATE and EVENT 15 (a jack calibrated), SETTINGS 11..18 (each jack's
+                                 ## calibration, the ADC's counts); INPUT 4 a position as the rig reads it
   CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -62,6 +64,8 @@ const
   CMD_RIGS* = 0x2B'u8          ## from serial(5) -> RIG_LIST: the saved rigs (protocol 11; 14: by serial)
   CMD_ROOM* = 0x2D'u8          ## below(5) -> ACK rigs left (0: done) / NAK 13: the saved rigs moved up
                                ## out of the way of bigger firmware slots, a few a call (protocol 15)
+  CMD_CALIBRATE* = 0x2E'u8     ## jack, on (1) / off (0) -> ACK / NAK 8: EVENT 15 says its reading, lowest
+                               ## and highest while on (protocol 18); SETTINGS 11.. keep a calibration
   CMD_PITCH* = 0x2C'u8         ## note, cents(2) (hundredths, offset binary), or nothing (no pitch): a tuner
                                ## reading, read only while the tuner's up; never answered (TUNER.md, protocol 13)
   # device -> host
@@ -89,7 +93,7 @@ const
   INPUT_SWITCH* = 1'u8         ## index, value 1 down / 0 up
   INPUT_TURN* = 2'u8           ## value: detents + 8192 (signed)
   INPUT_PUSH* = 3'u8           ## value 1 down / 0 up
-  INPUT_JACK* = 4'u8           ## index, value 0..127 (as the pedal reads it, before calibration)
+  INPUT_JACK* = 4'u8           ## index, value 0..127 (as the rig reads it: after calibration, protocol 18)
   INPUT_HOLD* = 5'u8           ## what holding the push does, at once (protocol 10)
   TURN_BIAS* = 8192
 

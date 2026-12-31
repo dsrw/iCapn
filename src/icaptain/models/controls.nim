@@ -110,11 +110,15 @@ type
     mode*: ExpressionMode
     channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
-    cal_min*: int                 ## raw ADC calibration (SPEC §4d, default full)
-    cal_max*: int
+    cal_min*: int                 ## calibration: the jack's heel and toe as the ADC reads them
+    cal_max*: int                 ## (12-bit counts, 0..JACK_FULL; full range by default; the
+                                  ## pedal's own, never the rig's: `jack_input.nim`)
     min*, max*: int               ## continuous: what heel and toe send (0, 127 by default;
                                   ## either way round), the knob's range
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
+
+const JACK_FULL* = 4095
+  ## An expression jack's reading at the toe end: the ADC's 12-bit counts (every HAL's `read_adc`).
 
 const MAX_SWITCH_GROUPS* = 8
   ## Exclusive groups a rig's switches can be in (Switch.group).

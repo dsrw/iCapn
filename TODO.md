@@ -35,9 +35,9 @@ mid- and high-end controller has these, and users ask for a clear blink.
 From the market survey (item 5): calibration is a real pain point (pedals that
 won't reach 0 or 127), curves and sweeps are asked for now and then.
 
-- **Calibration:** heel and toe learned on the pedal (Setup: rock it end to end),
-  kept with the pedal, not the rig. Check what `Expression` calibration does today
-  first: it may only need a friendlier way in.
+- **Calibration:** done (2026-12-31, FIRMWARE-CHANGES 114): Calibrate in an expression
+  pedal's settings on the pedal and in the editor's panel (CALIBRATE, SETTINGS 11..), on the
+  ADC's 12-bit counts, kept with the pedal.
 - **Curves:** linear, log, exponential, reversed, per expression pedal (and per
   knob it drives), applied before the knob's range.
 - **Sweeps:** a step that moves a knob from where it is to a value over a time

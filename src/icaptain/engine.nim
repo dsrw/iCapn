@@ -85,17 +85,6 @@ proc send*(self: var Engine, m: MidiMsg, output = OUT_BOTH) =
   ## FIRMWARE-CHANGES 42).
   self.emit(m, ports_of(output))
 
-proc calibrated(e: Expression, raw: int): int =
-  ## Map a raw 0..127 reading through calibration to 0..127.
-  if e.cal_max <= e.cal_min: return clamp(raw, 0, 127)
-  let span = e.cal_max - e.cal_min
-  clamp(((raw - e.cal_min) * 127) div span, 0, 127)
-
-proc edit_position*(self: Engine, jack, raw: int): int =
-  ## Jack's position as its own job would read it (calibrated), 0..127.
-  if jack < 0 or jack >= self.config.expression.len: clamp(raw, 0, 127)
-  else: calibrated(self.config.expression[jack], raw)
-
 # --- incoming MIDI ------------------------------------------------------------
 
 proc runs_rules*(self: Engine, i: int): bool =

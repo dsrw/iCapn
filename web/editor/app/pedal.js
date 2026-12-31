@@ -258,6 +258,8 @@
         push(d) { return self._call((l) => l.push(d)); },
         hold() { return self._call((l) => l.hold()); },
         move(j, f) { return self._call((l) => l.move(j, f)); },
+        calibrate(j, on) { return self._call((l) => l.calibrate(j, on)); },
+        get calibrating() { return self._raw?.calibrating ?? null; },
         upload(items) { return self.upload(items); },
         savedRigs() { return self._call((l) => l.savedRigs()); },
         readSavedRig(serial) { return self._call((l) => l.readSavedRig(serial)); },

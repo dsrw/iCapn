@@ -2206,3 +2206,40 @@ toe (11) and the boot message (31).
    of what a device lacks). No format change; a rig sized to its board runs as before. Test:
    `tests/test_pages.nim` ("a rig for more switches than the board has": switch 1 runs the
    program on the SuperMini while switch 9 is the program's too; fails without the fix).
+
+114. **Expression pedals calibrated, heel to toe** (the owner, 2026-12-31, from the market survey:
+   pedals that won't reach 0 or 127). The jack's calibration (`Expression.cal_min`, `cal_max`, the
+   pedal's own, never the rig's) existed but nothing set it, and the jack was read at 7 bits before
+   it: a pedal reading 10..115 stretched to 0..127 skipped a value in ten. Now every HAL's
+   `read_adc` gives the ADC's 12-bit counts and `jack_input.nim` takes them through the
+   calibration to the 0..127 position the rig reads (rounded; 0 and 4095 is the full range, as
+   before); a calibration is kept only with its toe at least an eighth of the range past its heel
+   (`MIN_CAL_SPAN`). Both a standard pedal's record and the program read the calibrated position
+   now (an advanced pedal read it raw), and an advanced pedal's record keeps its calibration in
+   the blob (it was reset to the default). Knob editing from a pedal reads it too.
+   - **On the pedal:** an expression pedal's settings (continuous, or advanced) have **Calibrate**:
+     "Rock it heel to toe", Now (the reading, as a percentage of the ADC's range) and Heel to toe
+     (the lowest and highest so far), then **Save** (once they're far enough apart) or **Cancel**,
+     and **Reset to full range** while it's calibrated. Core0 sends core1 the jack's counts while
+     Calibrate is up (as for Controls' sweep); it's a pedal setting (the config's stream event says
+     its own settings changed).
+   - **Over SysEx (protocol 18):** CALIBRATE (jack, on/off) has the stream say the jack's reading,
+     lowest and highest since (EVENT 15, the ADC's counts), the jack quiet meanwhile; SETTINGS 11 +
+     2j and 12 + 2j are jack j's heel and toe (read, and written all or none: NAK 6 for one too
+     narrow). INPUT 4's position is now as the rig reads it (after calibration; a controller's
+     mirror of a jack too), so a dial the same as a jack doesn't go through it twice; the stream's
+     jack is still as read (before calibration). SYSEX.md, "Calibrating a jack".
+   - **In the editor:** a continuous expression pedal's panel has Calibration while a pedal or
+     the simulator runs: what's kept, Calibrate… (live reading, Save / Cancel), Reset to full range
+     (ADVANCED-EDITOR.md). The simulator's slider is the jack's 12-bit reading, so it calibrates as
+     a real pedal does; the editor puts the simulator's calibration back each time it restarts.
+   - **Format:** the config blob's format is 2 (`CONFIG_FORMAT`: the calibration's units changed),
+     so a config from an earlier build is refused and sent again; the rig's fingerprint holds the
+     calibration at the new full range (0, 4095).
+   Tests: `tests/test_expression.nim` (in `test_all`: the math, every position reached, a standard
+   pedal's knob, the blob, SETTINGS and CALIBRATE, the menus' Calibrate, Save, Cancel, Reset),
+   `sim/expression_selftest.mjs` (both engines: calibrated over SysEx from 20%..80% of the jack,
+   every value reached, a narrow one refused, reset), `sim/editor_expression_selftest.mjs`
+   (Chrome: the panel's Calibrate… on the simulator's slider, Save, kept through a change and a
+   restart, not in the rig, Reset). The app is 4.0 KB bigger (534988 B, now
+   538988 B of the 589824 B slot).

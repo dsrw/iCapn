@@ -30,11 +30,13 @@
 import ./core
 import ./models/[config, controls, palette, midi, learn]
 import ./dfu/crc32
+import ./jack_input
 from ./rules/program import fnv_add, FNV_BASIS
 
 const
   MAX_SWITCH_RECORDS = 64  ## the most switches a page's records name
-  CONFIG_FORMAT* = 1'u8   ## the blob's format; `layout` says the rest
+  CONFIG_FORMAT* = 2'u8   ## the blob's format; `layout` says the rest (2: a jack's calibration
+                          ## in the ADC's 12-bit counts, FIRMWARE-CHANGES 114)
   CONFIG_MAGIC = "ICB"
   HEAD_LEN = 8            ## magic, format, layout
   TRAIL_LEN = 4           ## the CRC
@@ -155,8 +157,12 @@ proc normal(e: Expression, j: int): Expression =
   if e.advanced:
     result = default_expression(uint8(25 + j), EXP_CONTINUOUS)
     result.advanced = true
-    return
-  result = e
+  else:
+    result = e
+  # (its calibration: the pedal's own, whoever runs it; one that can't be is the full range)
+  (result.cal_min, result.cal_max) = (e.cal_min, e.cal_max)
+  if not valid_calibration(e.cal_min, e.cal_max): (result.cal_min, result.cal_max) = (0, JACK_FULL)
+  if e.advanced: return
   result.channel = clamp(e.channel, 1, 16)
   result.cc = min(e.cc, 127)
   result.min = clamp(e.min, 0, 127)

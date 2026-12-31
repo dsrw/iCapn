@@ -32,6 +32,9 @@ const
   EV_BACKLIGHT* = 12'u8        ## the screen's backlight, 0..100 % (0: dark)
   EV_SCREEN* = 13'u8           ## the screen: 0 home, 1 elsewhere or editing knobs (what a hold does: setup, or back)
   EV_PADS* = 14'u8             ## the rig's controllers (CONTROLLERS.md): 0 none played; else 1, plus 1 while Akai's answer, plus 2 while Arturia's
+  EV_CAL* = 15'u8              ## a jack being calibrated (CALIBRATE, protocol 18): index, its reading, lowest, highest
+                               ## since (num2 each: the ADC's counts, 0..4095)
+  CAL_DEADBAND* = 8            ## ...its reading sent when it moves this far (or a new lowest or highest)
   STATE_BIAS* = 1 shl 20
 
   ROUTE_OUT* = 0x08'u8         ## EV_MIDI's route: set = sent, clear = heard;
@@ -48,6 +51,7 @@ proc event_len*(kind: uint8): int =
   of EV_LED, EV_STATE: 6
   of EV_MIDI: 5
   of EV_CONFIG: 7
+  of EV_CAL: 8
   else: 0
 
 type
@@ -67,6 +71,7 @@ type
     bl_now, bl_sent: int       ## the backlight (%; -1: not yet)
     home_now, home_sent: int   ## the screen: 1 home, 0 elsewhere (-1: not yet)
     pads_now, pads_sent: int   ## the pads' controller (EV_PADS; -1: not yet)
+    cal_now, cal_sent: array[4, int]  ## a jack calibrating: index, reading, lowest, highest (index -1: none)
     states_now, states_sent: seq[int32]
     states_unsent: seq[bool]
 
@@ -89,6 +94,8 @@ proc start*(s: var EventStream, leds, jacks: int) =
   s.home_sent = -1
   s.pads_now = -1
   s.pads_sent = -1
+  s.cal_now[0] = -1
+  s.cal_sent[0] = -1
 
 proc stop*(s: var EventStream) =
   s = EventStream(seq_no: s.seq_no)
@@ -121,6 +128,10 @@ proc add_push*(s: var EventStream, down, driven: bool) =
 
 proc set_jack*(s: var EventStream, j, pos: int) =
   if s.on and j < s.jacks_now.len: s.jacks_now[j] = clamp(pos, 0, 127)
+
+proc set_cal*(s: var EventStream, j, raw, lo, hi: int) =
+  ## Jack j is being calibrated (CALIBRATE): its reading now, its lowest and highest.
+  if s.on: s.cal_now = [j, raw, lo, hi]
 
 proc set_led*(s: var EventStream, i: int, rgb: int32) =
   if s.on and i < s.leds_now.len: s.leds_now[i] = rgb and 0xFFFFFF
@@ -186,6 +197,12 @@ proc take*(s: var EventStream, now: uint32): seq[uint8] =
     if was < 0 or abs(p - was) >= JACK_DEADBAND or (p != was and p in [0, 127]):
       s.buf.add [EV_JACK, uint8(j), uint8(p)]
       s.jacks_sent[j] = p
+  let c = s.cal_now
+  if c[0] >= 0 and (c[0] != s.cal_sent[0] or c[2] != s.cal_sent[2] or c[3] != s.cal_sent[3] or
+                    abs(c[1] - s.cal_sent[1]) >= CAL_DEADBAND):
+    s.buf.add [EV_CAL, uint8(c[0] and 0x7F)]
+    for v in c[1 .. 3]: s.buf.put_num(uint32(clamp(v, 0, 0x3FFF)), 2)
+    s.cal_sent = c
   if s.page_now != s.page_sent:
     s.buf.add EV_PAGE
     s.buf.put_num(uint32(s.page_now), 2)
@@ -236,6 +253,7 @@ type
                                ## EV_STATE: the memory's value (index: its number);
                                ## EV_LED: 0xRRGGBB; EV_DROPPED: count; EV_CONFIG: fingerprint
                                ## EV_BACKLIGHT: %; EV_SCREEN: 0 home, 1 elsewhere; EV_PADS: 0..2
+    lo*, hi*: int              ## EV_CAL: the lowest and highest reading (value: the reading now)
     route*: uint8              ## EV_MIDI
     bytes*: seq[uint8]         ## EV_MIDI: the message
     rig*, settings*: bool      ## EV_CONFIG
@@ -279,6 +297,11 @@ proc decode_events*(body: open_array[uint8]): seq[StreamEvent] =
       e.value = int(get_num(body, i + 3, 3)) - STATE_BIAS
     of EV_BACKLIGHT, EV_SCREEN, EV_PADS:
       e.value = int(body[i + 1])
+    of EV_CAL:
+      e.index = int(body[i + 1])
+      e.value = int(get_num(body, i + 2, 2))
+      e.lo = int(get_num(body, i + 4, 2))
+      e.hi = int(get_num(body, i + 6, 2))
     else: discard
     result.add e
     i += n

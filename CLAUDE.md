@@ -131,6 +131,9 @@ Two layers (see memory `icaptain-binding-layers`):
   The tuner (`TUNER.md`: its screen fed our PITCH SysEx (the AUv3), Fractal's message, or note + pitch bend from other trackers, the Pedal's `tuner` and its own steps (`gear.pedal.tuner`, Screen's Tuner),
   TUNER on every output): `tests/test_tuner.nim` (in `test_all`) and `node sim/tuner_selftest.mjs`
   (both engines); the app's AUv3 (`apple/iCapnTuner`, its code `apple/TunerKit`): `swift test` there.
+  Expression pedals (calibrated on the ADC's 12-bit counts, the pedal's own: `jack_input.nim`, Setup's
+  Calibrate, the editor's panel; SYSEX.md, "Calibrating a jack"): `tests/test_expression.nim` (in
+  `test_all`), `node sim/expression_selftest.mjs` (both engines), `node sim/editor_expression_selftest.mjs` (Chrome).
   Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
   tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
   cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`; with a controller on the

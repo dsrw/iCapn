@@ -418,6 +418,19 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.ask_confirm("Delete this rig?",
       "\"" & quoted_label(self.saved_pick.name) & "\" is gone from this pedal for good.", AC_DO_DELETE_RIG)
   of AC_SYS_PROBE: self.stack.add NavEntry(screen: SC_PROBE, sel: 0)
+  of AC_EX_CALIBRATE:
+    (self.cal_now, self.cal_lo, self.cal_hi) = (-1, -1, -1)
+    self.stack.add NavEntry(screen: SC_CALIBRATE, sel: 0)
+    self.skip_leading_notes(cfg)
+  of AC_CAL_SAVE:
+    let e = addr cfg.expression[self.edit_index]
+    (e.cal_min, e.cal_max) = (self.cal_lo, self.cal_hi)
+    self.pop()
+  of AC_CAL_CANCEL: self.pop()
+  of AC_CAL_RESET:
+    let e = addr cfg.expression[self.edit_index]
+    (e.cal_min, e.cal_max) = (0, JACK_FULL)
+    self.pop()
   of AC_SYS_FACTORY:
     self.ask_confirm("Factory reset?",
       "The rig back to the factory rig (" & FACTORY_RIG_NAME & ") and this pedal's own settings back to the defaults. Saved rigs stay.",
