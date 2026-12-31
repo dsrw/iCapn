@@ -410,12 +410,13 @@ ordinary steps, which can then be seen and edited like any others.
   off too: Turn on picks its lit state, Turn off its off one, Turn on and
   off is Next, and those steps show so (written as `pick` / `next` on its
   list). Choosing a state runs its steps. Choosing a group's gear, a switch
-  with states adds its list to the group, the body the Pedal's other parts, a switch acting on
-  gear what its light follows (a toggle on, a list's option, a knob's number: set as a press would,
-  when needed; the same setting as that gear's part, shown under it), a controller's knob or fader
-  or an expression pedal the knobs it turns (at their start, else their middle; a fader catches up),
-  a control the same as another what that one stands for (`member_settings`). A controller itself
-  sets nothing: its chip is out of it, saying to click its pads, knobs or faders.
+  with states adds its list to the group, the body the Pedal's other parts, any other control
+  goes in as itself, under its own gear (a footswitch under the Pedal, a controller's pad, knob or
+  fader under the controller: 2026-12-30, the owner, "I'd like the gear I clicked to go into the
+  group, not the thing it maps to"), set as what it stands for takes (dsl/SCHEMA-V1.md §3: On / Off /
+  Leave, its states, a number), Leave taking it out. Two that come to the same part differently (pad 3
+  On, Space Echo Off) can't run, saying which. A controller itself sets nothing: its chip is out of
+  it, saying to click its pads, knobs or faders.
   What a control's lines pointed at on the Pedal's chip they point at on the
   drawing: the switch whose states it names (or the body, highlighted).
   A switch's states' steps count as what it acts on (its lines, its knobs

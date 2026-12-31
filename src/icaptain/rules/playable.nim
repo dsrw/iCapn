@@ -886,3 +886,152 @@ proc playable*(doc: JsonNode): JsonNode =
         if l != nil and v.kind == JString and l.option(v.get_str) == nil: gone.add pid
       for pid in gone: s.delete pid
   d
+
+# --- a group's controls (dsl/SCHEMA-V1.md §3) -------------------------------------------------------
+# A group sets gear's parts, and controls too, named as they're clicked: a footswitch under the Pedal
+# (`sw3`, its states list's id though it has none; `sw3_fx` on a page of its own), a controller's pad,
+# knob or fader under the controller (its part). Each stands for what the control does, and is set to
+# it (`resolved_sets`): two that come to the same part differently can't both be.
+
+type Stands* = object
+  ## What a control stands for in a group: `kind` "states" (its states list, `list`: a value is one of
+  ## them), "onoff" (what its light follows: `targets`, the values lighting it; off only when that's
+  ## a toggle, `can_off`), "knob" (the knobs it turns, `targets`, the first leading: a value in its
+  ## range, `lo` .. `hi`, the others following over theirs), "" nothing a group sets.
+  kind*: string
+  list*: JsonNode
+  targets*: seq[(string, string, JsonNode)]
+  can_off*: bool
+  lo*, hi*: int
+
+proc same_control*(d: JsonNode, t: JsonNode): JsonNode =
+  ## The control `same_as` names (one on no page of its own first).
+  for c in d{"controls"}.get_elems:
+    if c{"kind"}.get_str != t{"kind"}.get_str: continue
+    let hit = case t{"kind"}.get_str
+      of "switch", "expression": c{"index"}.get_int(0) == t{"index"}.get_int(-1)
+      of "encoder": c{"gear"}.get_str == t{"gear"}.get_str and c{"part"}.get_str == t{"part"}.get_str
+      else: c{"gear"}.get_str == t{"gear"}.get_str and c{"part"}.get_str == t{"part"}.get_str
+    if hit and (c{"page"} == nil or result == nil): result = c
+    if hit and c{"page"} == nil: return
+
+proc entry_control*(d: JsonNode, gid, pid: string): JsonNode =
+  ## The control a group's entry names, when it isn't one of the gear's own parts a group sets:
+  ## a footswitch (the Pedal's `sw3`), a controller's pad, knob or fader (its part).
+  let g = d.gear(gid)
+  if g == nil or g.part_kind(pid) in [TOGGLES, LISTS, KNOBS, ACTIONS]: return nil
+  for c in d{"controls"}.get_elems:
+    if gid == PEDAL_ID:
+      if c{"kind"}.get_str == "switch" and not c.has_states and states_list_id(c) == pid: return c
+    elif c.is_controller_control and c{"gear"}.get_str == gid and c{"part"}.get_str == pid and
+         (c{"page"} == nil or result == nil):
+      result = c
+
+proc stands_for*(d: JsonNode, c: JsonNode, depth = 0): Stands =
+  ## What a control stands for in a group (`Stands`): what it's the same as does; its states; what its
+  ## light follows; the knobs it turns.
+  if c == nil or depth > 4: return
+  let t = c.same_as
+  if t != nil: return d.stands_for(d.same_control(t), depth + 1)
+  if c.has_states:
+    let l = pedal_gear(d).find_part(states_list_id(c))
+    if l != nil: return Stands(kind: "states", list: l)
+    return
+  let w = c{"light"}{"when"}
+  if w != nil and w.kind == JObject:
+    var (g, p, v) = ("", "", JsonNode(nil))
+    if w{"on"} != nil and w{"part"} != nil: (g, p, v) = (w["on"].get_str, w["part"].get_str, %true)
+    elif w{"eq"} != nil and w["eq"].len == 2 and w["eq"][0].kind == JObject:
+      let r = w["eq"][0]
+      if r{"option"} != nil and w["eq"][1].kind == JString: (g, p, v) = (r["option"].get_str, r{"part"}.get_str, w["eq"][1])
+      elif r{"knob"} != nil and w["eq"][1].kind == JInt: (g, p, v) = (r["knob"].get_str, r{"part"}.get_str, w["eq"][1])
+    let gear = d.gear(g)
+    if gear != nil and gear.part_kind(p) in [TOGGLES, LISTS, KNOBS]:
+      return Stands(kind: "onoff", targets: @[(g, p, v)], can_off: gear.part_kind(p) == TOGGLES)
+  var ks: seq[(string, string, JsonNode)]
+  proc knob(gid, pid: string) =
+    let gear = d.gear(gid)
+    if gear != nil and gear.part_kind(pid) == KNOBS and not ks.any_it(it[0] == gid and it[1] == pid):
+      ks.add (gid, pid, gear.find_part(pid))
+  for a in c{"on"}{"change"}.get_elems:
+    if a{"op"}.get_str == "knob": knob(a{"gear"}.get_str, a{"part"}.get_str)
+  if c{"turn"}.get_str == "midi": knob(c{"knob"}{"gear"}.get_str, c{"knob"}{"part"}.get_str)
+  if ks.len > 0: return Stands(kind: "knob", targets: ks, lo: ks[0][2].knob_lo, hi: ks[0][2].knob_hi)
+
+proc entry_start*(st: Stands): JsonNode =
+  ## The value a control's entry starts at in a group: its states' first, on, the leading knob's start
+  ## or middle.
+  case st.kind
+  of "states": (if st.list.option_ids.len > 0: %st.list.option_ids[0] else: nil)
+  of "onoff": %true
+  of "knob":
+    let k = st.targets[0][2]
+    if k{"start"} != nil and k["start"].kind == JInt: k["start"] else: %((st.lo + st.hi + 1) div 2)
+  else: nil
+
+proc entry_label*(d: JsonNode, gid, pid, own: string): string =
+  ## A controller's control in a group as its row says it: mirroring a footswitch with a label, that
+  ## label (MUFF, not Pad 1); else its own name (`own`).
+  let c = d.entry_control(gid, pid)
+  let t = if c != nil: c.same_as else: nil
+  let m = if t != nil: d.same_control(t) else: nil
+  if m != nil and m{"label"}.get_str != "": m["label"].get_str else: own
+
+proc entry_name*(d: JsonNode, gid, pid: string): string =
+  ## A group's entry as the editor says it: "ECHO" (a footswitch: its label), "MiniLab 3's Pad 3",
+  ## "Space Echo's On".
+  let c = d.entry_control(gid, pid)
+  let g = d.gear(gid)
+  if c != nil and gid == PEDAL_ID:
+    return c{"label"}.get_str("Footswitch " & $c{"index"}.get_int(0))
+  let p = if g != nil: g.find_part(pid) else: nil
+  (if g != nil: g.name_of(gid) else: gid) & "'s " & d.entry_label(gid, pid, if p != nil: p.name_of(pid) else: pid)
+
+proc resolve_entry*(d: JsonNode, gid, pid: string, v: JsonNode): (seq[(string, string, JsonNode)], string) =
+  ## What one of a group's entries sets (gear, part, value), or why it can't: a part, itself; a
+  ## control, what it stands for (`stands_for`), as a press or a turn would.
+  let c = d.entry_control(gid, pid)
+  if c == nil: return (@[(gid, pid, v)], "")
+  let st = d.stands_for(c)
+  let who = d.entry_name(gid, pid)
+  case st.kind
+  of "states":
+    if v.kind != JString or v.get_str notin st.list.option_ids: return (@[], who & " is one of its states")
+    (@[(PEDAL_ID, st.list{"id"}.get_str, v)], "")
+  of "onoff":
+    if v.kind != JBool: return (@[], who & " is on or off")
+    let (g, p, lit) = st.targets[0]
+    if v.get_bool: (@[(g, p, lit)], "")
+    elif st.can_off: (@[(g, p, %false)], "")
+    else: (@[], who & " can only be on: what lights it isn't something to turn off")
+  of "knob":
+    if v.kind != JInt: return (@[], who & " is a number")
+    let x = v.get_int.clamp(st.lo, st.hi)
+    var r: seq[(string, string, JsonNode)]
+    for k, (g, p, kn) in st.targets:
+      if k == 0: r.add (g, p, %x)
+      else:                              # (the others follow, each over its own range)
+        let (lo, hi) = (kn.knob_lo, kn.knob_hi)
+        let y = if st.hi == st.lo: lo else: lo + ((x - st.lo) * (hi - lo) + (st.hi - st.lo) div 2) div (st.hi - st.lo)
+        r.add (g, p, %y)
+    (r, "")
+  else: (@[], who & " sets nothing a group can")
+
+proc resolved_sets*(d: JsonNode, gr: JsonNode): (JsonNode, string) =
+  ## A group's `sets` with its controls set to what they stand for (`resolve_entry`), or why it can't
+  ## be: an entry that can't, or two that set the same part differently.
+  var res = new_jobject()
+  var by: Table[string, (JsonNode, string)]
+  for gid, s in gr{"sets"}.get_fields:
+    for pid, v in s.get_fields:
+      let (xs, err) = d.resolve_entry(gid, pid, v)
+      if err != "": return (nil, err)
+      for (g, p, x) in xs:
+        let key = g & "." & p
+        let who = d.entry_name(gid, pid)
+        if key in by and by[key][0] != x:
+          return (nil, by[key][1] & " and " & who & " set " & d.entry_name(g, p) & " differently")
+        if key notin by: by[key] = (x, who)
+        if res{g} == nil: res[g] = new_jobject()
+        res[g][p] = x
+  (res, "")

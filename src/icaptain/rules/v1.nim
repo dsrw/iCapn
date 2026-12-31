@@ -17,6 +17,7 @@ import ../models/palette
 import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ./gestures import DOUBLETAP_MS
+from ./playable import resolved_sets
 from ../models/config import default_palette
 from ./program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../models/controls import MAX_SWITCH_GROUPS
@@ -1856,6 +1857,11 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   var numbers: seq[int]
   for id, g in doc{"groups"}.get_fields:
     if id in l.gear: fail("'" & id & "' is both gear and a group")
+    # (its controls, a footswitch's or a controller's, set to what they stand for: dsl/SCHEMA-V1.md §3)
+    let (sets, why) = resolved_sets(doc, g)
+    if why != "": fail("group '" & id & "': " & why)
+    var g = g.copy
+    g["sets"] = sets
     l.groups[id] = g
     let ex = g{"exclusive"}
     if ex == nil or ex == %false: continue

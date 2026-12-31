@@ -1888,11 +1888,17 @@ proc drawing_offers(): bool =
     let (t, id) = drawn_at(c)
     if control_pick(t, id)[0] != "": return true
 
-proc control_settings(t, id: string): seq[(string, string, JsonNode)] =
-  ## Choosing a group's gear: what a drawn control stands for (`member_settings`).
-  let s = Sel(t: t, id: id)
-  let c = if t == "dial": ctl_of(s) else: control_at(t, id)
-  doc.member_settings(c, page_of(slot_of_sel(s)))
+proc drawn_control(t, id: string): JsonNode =
+  ## The control a drawn item is, a controller's knob or fader too.
+  if t == "dial": ctl_of(Sel(t: t, id: id)) else: control_at(t, id)
+
+proc group_entry_class(t, id: string): string =
+  ## Choosing a group's gear: a control in the group ("member"), one a click adds ("out"), or one
+  ## that stands for nothing a group sets ("dimmed").
+  let c = drawn_control(t, id)
+  let (g, p) = doc.control_entry(c)
+  if g == "" or doc.stands_for(c).kind == "": return "dimmed"
+  if doc.group(group_edit){"sets"}{g}{p} != nil: "member" else: "out"
 
 proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)], many: bool,
                 done: proc (t, id: string), no_memory = false, use = PU_READ,
@@ -1956,10 +1962,11 @@ proc click_item(t, id: string) =
       else: say(doc.gear(id).name_of(id) & " has nothing a group sets itself: click its pads, knobs or faders.")
     elif t == "rig": edit(proc (d: JsonNode) = d.toggle_member(group_edit, PEDAL_ID))
     elif mirrorable(t):
-      # (A control: what it stands for, `member_settings`: its states, what its light follows, the
-      # knobs it turns; set as a press or a turn would.)
-      let xs = control_settings(t, id)
-      if xs.len > 0: edit(proc (d: JsonNode) = d.toggle_member_settings(group_edit, xs))
+      # (A control: in the group as itself, under its own gear, standing for what it does:
+      # dsl/SCHEMA-V1.md §3.)
+      if group_entry_class(t, id) != "dimmed":
+        let c = drawn_control(t, id)
+        edit(proc (d: JsonNode) = d.toggle_entry(group_edit, c))
       else: say("That sets nothing a group can: add the gear it acts on instead.")
     else: say("Click gear, a control or the pedal to add or remove it; then Done.")
     return
@@ -1996,12 +2003,10 @@ proc item_class(t, id: string, rel: seq[(string, string)]): string =
     if not pick_ok(t, id): return "dimmed"
     return if (t, id) in picking.current: "target current" else: "target"
   if group_edit != "":
-    if mirrorable(t):
-      let xs = control_settings(t, id)
-      if xs.len == 0: return "dimmed"
-      let sets = doc.group(group_edit){"sets"}
-      return if xs.all_it(sets{it[0]}{it[1]} != nil): "member" else: "out"
-    if t != "gear" or not doc.gear(id).group_sets_any: return "dimmed"
+    if mirrorable(t): return group_entry_class(t, id)
+    if t != "gear": return "dimmed"
+    if not doc.gear(id).group_sets_any:             # (a controller: in it while its controls are)
+      return if doc.group(group_edit){"sets"}{id} != nil: "member" else: "dimmed"
     return if doc.group(group_edit){"sets"}{id} != nil: "member" else: "out"
   if sel.t == t and sel.id == id: return "sel"
   if quiet(): return ""
@@ -7344,14 +7349,71 @@ proc member_knob(grp, gid, kid: string): VNode =
           ev.prevent_default                    # (in a label: not a click on its field too)
           edit(proc (d: JsonNode) = d.set_member_part(grp, gid, kid, nil))
 
+proc member_entry(grp, gid, pid: string): VNode =
+  ## A control in a group, under its own gear (a footswitch, a controller's pad, knob or fader): set
+  ## as what it stands for takes (`stands_for`: on or off, one of its states, a number); Leave takes
+  ## it out.
+  let c = doc.entry_control(gid, pid)
+  let st = doc.stands_for(c)
+  let v = doc.group(grp)["sets"][gid]{pid}
+  let name = if gid == PEDAL_ID: doc.entry_name(gid, pid)
+             else: doc.entry_label(gid, pid, doc.gear(gid).find_part(pid).name_of(pid))   # (mirroring: MUFF, not Pad 1)
+  proc put(x: JsonNode) =
+    edit(proc (d: JsonNode) =
+      let s = d.group(grp).obj("sets")
+      if x != nil: s.obj(gid)[pid] = x
+      elif s{gid} != nil:
+        s[gid].drop pid
+        if s[gid].len == 0: s.delete gid)
+  proc leave(): VNode =
+    build_html(button(title = "Out of the group")):
+      text "Leave"
+      proc onclick(ev: Event, n: VNode) =
+        ev.prevent_default
+        put(nil)
+  case st.kind
+  of "knob":
+    build_html(label(class = "mknob set")):
+      text name
+      tdiv(class = "seg kseg"):
+        input(class = "in num", `type` = "number", min = $st.lo, max = $st.hi,
+              placeholder = $st.lo & "–" & $st.hi, value = (if v != nil and v.kind == JInt: $v.get_int else: "")):
+          proc onchange(ev: Event, n: VNode) =
+            let t = ($ev.value_of).strip
+            if t == "": return
+            try: put(%clamp(parse_int(t), st.lo, st.hi))
+            except ValueError: discard
+        leave()
+  of "states":
+    build_html(span(class = "mset")):
+      span(class = "mpart"): text name
+      tdiv(class = "seg"):
+        for (oid, oname) in option_pairs(st.list): seg_button(oname, v.get_str("") == oid, oid, proc (x: string) = put(%x))
+        leave()
+  else:
+    build_html(span(class = "mset")):
+      span(class = "mpart"): text name
+      tdiv(class = "seg"):
+        button(class = if v == %true: "on" else: ""):
+          text "On"
+          proc onclick(ev: Event, n: VNode) = put(%true)
+        if st.can_off:
+          button(class = if v == %false: "on" else: ""):
+            text "Off"
+            proc onclick(ev: Event, n: VNode) = put(%false)
+        leave()
+
 proc member_row(grp, gid: string): VNode =
-  ## What a group sets one piece of gear's parts to.
+  ## What a group sets one piece of gear's parts to, and its controls in the group (`member_entry`).
   let g = doc.gear(gid)
   let m = doc.group(grp)["sets"][gid]
   var did = ""
   for a in g.actions:
     if m{a.part_id}.get_bool(false) and did == "": did = a.part_id
-  let rows = g.use_parts(TOGGLES, PU_SET).len + g.lists.len + (if g.actions.len > 0: 1 else: 0)
+  var entries: seq[string]
+  for pid, _ in m.get_fields:
+    if doc.entry_control(gid, pid) != nil: entries.add pid
+  let rows = g.use_parts(TOGGLES, PU_SET).len + g.lists.len + (if g.actions.len > 0: 1 else: 0) + entries.len
   # (More than one thing to set: the gear's name above them and its knobs too, in a table; one: beside it.)
   build_html(tdiv(class = if rows > 1: "mrow stack" else: "mrow")):
     tdiv(class = "mtop"):
@@ -7365,6 +7427,7 @@ proc member_row(grp, gid: string): VNode =
             edit(proc (d: JsonNode) =
               for a in d.gear(gid).actions: d.set_member_part(grp, gid, a.part_id, nil)
               if v != "": d.set_member_part(grp, gid, v, %true)))
+        for pid in entries: member_entry(grp, gid, pid)
         if rows == 0 and g.use_parts(KNOBS, PU_SET).len == 0:
           span(class = "hint"): text "Nothing to set"
         if rows > 1:                                # (in the table, under its switches)

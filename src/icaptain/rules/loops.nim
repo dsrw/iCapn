@@ -15,6 +15,7 @@
 
 import std/[json, tables, sets]
 import ./parts
+from ./playable import resolved_sets
 
 type
   Node* = object
@@ -31,7 +32,8 @@ proc list_values(doc: JsonNode, gid, pid: string): seq[string] =
 
 proc group_nodes(doc: JsonNode, id: string, clear: bool, into: var seq[Node]) =
   ## What applying (or clearing) a group gives a value to.
-  for gid, s in doc{"groups"}{id}{"sets"}.get_fields:
+  let (sets, _) = resolved_sets(doc, doc{"groups"}{id})     # (its controls: what they stand for)
+  for gid, s in sets.get_fields:
     let g = doc.gear_of(gid)
     for pid, v in s.get_fields:
       case g.part_kind(pid)

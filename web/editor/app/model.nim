@@ -176,7 +176,7 @@ proc to_j(xs: seq[JsonNode]): JsonNode =
   result = new_j_array()
   for x in xs: result.add x
 
-proc obj(n: JsonNode, k: string): JsonNode =
+proc obj*(n: JsonNode, k: string): JsonNode =
   ## n[k], made an object if missing.
   if n{k} == nil or n[k].kind != JObject: n[k] = new_j_object()
   n[k]
@@ -2261,65 +2261,27 @@ proc toggle_member_part*(d: JsonNode, gid, gear_id, pid: string) =
     let v = part_start(g, g.find_part(pid))
     if v != nil: s.obj(gear_id)[pid] = v
 
-proc light_member*(d: JsonNode, c: JsonNode): (string, string, JsonNode) =
-  ## What a switch without states stands for in a group: the one thing its light follows (gear, part,
-  ## and the value that lights it: a toggle on, a list's option, a knob's number), so setting the switch
-  ## in a group sets that, as a press would when needed. ("", "", nil): its light follows nothing, or
-  ## something a group can't set (a group, a pad, its being held).
-  let w = c{"light"}{"when"}
-  if c == nil or c.has_states or w == nil or w.kind != JObject: return ("", "", nil)
-  var (g, p, v) = ("", "", JsonNode(nil))
-  if w{"on"} != nil and w{"part"} != nil:
-    (g, p, v) = (w["on"].get_str, w["part"].get_str, %true)
-  elif w{"eq"} != nil and w["eq"].len == 2 and w["eq"][0].kind == JObject:
-    let r = w["eq"][0]
-    if r{"option"} != nil and w["eq"][1].kind == JString: (g, p, v) = (r["option"].get_str, r{"part"}.get_str, w["eq"][1])
-    elif r{"knob"} != nil and w["eq"][1].kind == JInt: (g, p, v) = (r["knob"].get_str, r{"part"}.get_str, w["eq"][1])
-  let gear = d.gear(g)
-  if gear == nil or p == "" or gear.find_part(p) == nil: return ("", "", nil)
-  (g, p, v)
+proc control_entry*(d: JsonNode, c: JsonNode): (string, string) =
+  ## The entry a control is in a group (dsl/SCHEMA-V1.md §3): a footswitch or an expression pedal
+  ## the Pedal's (`sw3`: its states list's id, which it is with states), a controller's pad, knob or
+  ## fader its gear's part. ("", ""): none (the encoder).
+  if c == nil: return ("", "")
+  case c{"kind"}.get_str
+  of "switch", "expression": (PEDAL_ID, states_list_id(c))
+  of "pad", "dial", "fader": (if c{"gear"} != nil: (c["gear"].get_str, c{"part"}.get_str) else: ("", ""))
+  else: ("", "")
 
-proc member_settings*(d: JsonNode, c: JsonNode, page = "", depth = 0): seq[(string, string, JsonNode)] =
-  ## What a control stands for in a group (gear, part, the value it's added at): what it's the same
-  ## as stands for; a control with states, its list; else what its light follows (`light_member`);
-  ## else each knob it turns (a controller's knob or fader, an expression pedal, the encoder), at its
-  ## start or its middle. None: nothing a group can set.
-  if c == nil or depth > 4: return
-  let t = c.same_as
-  if t != nil: return d.member_settings(d.control(t.same_slot, page), page, depth + 1)
-  if c.has_states:
-    let pid = states_list_id(c)
-    let pedal = d.gear(PEDAL_ID)
-    let p = if pedal != nil: pedal.find_part(pid) else: nil
-    if p != nil and part_start(pedal, p) != nil: result.add (PEDAL_ID, pid, part_start(pedal, p))
-    return
-  let (g, p, v) = d.light_member(c)
-  if g != "": return @[(g, p, v)]
-  proc knob(r: var seq[(string, string, JsonNode)], gid, pid: string) =
-    let gear = d.gear(gid)
-    let k = if gear != nil: gear.find_part(pid) else: nil
-    if k == nil or gear.part_kind(pid) != KNOBS or r.any_it(it[0] == gid and it[1] == pid): return
-    let v = part_start(gear, k)
-    r.add (gid, pid, if v != nil: v else: %((k.knob_lo + k.knob_hi + 1) div 2))
-  for a in c{"on"}{"change"}.get_elems:
-    if a{"op"}.get_str == "knob": result.knob(a{"gear"}.get_str, a{"part"}.get_str)
-  if c{"turn"}.get_str == "midi": result.knob(c{"knob"}{"gear"}.get_str, c{"knob"}{"part"}.get_str)
-
-proc toggle_member_settings*(d: JsonNode, gid: string, xs: seq[(string, string, JsonNode)]) =
-  ## A control's settings (`member_settings`) in a group or out: all set already, they're left again
-  ## (gear going with its last part); else the ones missing set.
+proc toggle_entry*(d: JsonNode, gid: string, c: JsonNode) =
+  ## A control in a group or out, as it's clicked (`control_entry`): in, at its start
+  ## (`entry_start`); out, its gear going with its last entry.
+  let (g, p) = d.control_entry(c)
+  let st = d.stands_for(c)
+  if g == "" or st.kind == "": return
   let s = d.group(gid).obj("sets")
-  if xs.all_it(s{it[0]}{it[1]} != nil):
-    for (g, p, _) in xs:
-      s[g].delete p
-      if s[g].len == 0: s.delete g
-  else:
-    for (g, p, v) in xs:
-      if s{g}{p} == nil: s.obj(g)[p] = v
-
-proc toggle_member_setting*(d: JsonNode, gid, gear_id, pid: string, v: JsonNode) =
-  ## One setting in a group or out (`toggle_member_settings`).
-  d.toggle_member_settings(gid, @[(gear_id, pid, v)])
+  if s{g}{p} != nil:
+    s[g].delete p
+    if s[g].len == 0: s.delete g
+  elif st.entry_start != nil: s.obj(g)[p] = st.entry_start
 
 proc group_sets_any*(g: JsonNode): bool =
   ## Gear a group can set something on itself (a toggle, a list, a knob, an action), not only
@@ -2333,7 +2295,8 @@ proc matches*(d: JsonNode, gid: string, on: Table[string, bool], option: Table[s
   let g = d.group(gid)
   if g == nil: return false
   var checked = 0
-  for id, s in g{"sets"}.get_fields:
+  let (sets, _) = d.resolved_sets(g)                 # (its controls: what they stand for)
+  for id, s in sets.get_fields:
     let gd = d.gear(id)
     if gd == nil: continue
     for pid, v in s.get_fields:

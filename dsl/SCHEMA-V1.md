@@ -291,6 +291,16 @@ scene or snapshot.
 - `sets` is by gear, then by part id: a toggle `true` or `false`, a list's
   option id, a knob's value, an action `true` (done). A group sets only what
   it lists; every other part is left alone.
+- A group names controls too, as they were added: a footswitch or an expression
+  pedal under `pedal` by its states list's id (`sw3`, `sw3_fx` on a page of its
+  own; with states it is that list), a controller's pad, knob or fader under the
+  controller by its part (`"lab": {"p3": true, "k1": 64}`). Each stands for what
+  the control does (`playable.stands_for`): what it's the same as does; its
+  states (a value is one of them); what its light follows (`true` sets that, as
+  a press would when needed; `false` only when that's a toggle); the knobs it
+  turns (a number in the first's range, the others following over theirs).
+  Lowering sets that (`resolved_sets`); two entries coming to the same part
+  with different values can't run, the error naming both.
 - `exclusive`: its toggles go on one at a time: one turning on (however:
   a switch, a step, the group applied) turns the others that are on off,
   each sending what it sends for off, before its own on; turned off, one only sends if it's on

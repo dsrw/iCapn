@@ -2136,36 +2136,36 @@ suite "picking on the pedal drawing":
     d.toggle_member(g, PEDAL_ID)
     check d.group(g)["sets"][PEDAL_ID].len == 1 and d.group(g)["sets"][PEDAL_ID]{"sw5"} == nil
 
-  test "a group takes a switch acting on gear as what its light follows":
+  test "a group takes controls as clicked, under their own gear, standing for what they do":
     var d = parse_json(read_file("dsl/examples/clovis-comet.json"))
     let g = d.add_group()
-    let echo = d.control(sw(3))
-    check d.light_member(echo) == ("gear_3", "on", %true)          # ECHO: lit while Space Echo's on
-    d.toggle_member_setting(g, "gear_3", "on", %true)
-    check d.group(g)["sets"]["gear_3"] == %*{"on": true}         # the same as Space Echo's On in the group
-    d.toggle_member_setting(g, "gear_3", "on", %true)
-    check d.group(g)["sets"]{"gear_3"} == nil
-    check d.light_member(d.control(sw(1)))[0] == ""  # (with states: its list, as before)
-    # a list's option, a knob's number: that set; a light on nothing a group sets: none
-    var c = %*{"kind": "switch", "light": {"when": {"eq": [{"option": "gear", "part": "nope"}, "x"]}}}
-    check d.light_member(c)[0] == ""
-    c["light"] = %*{"when": {"eq": [{"knob": "gear", "part": d.gear("gear")["knobs"][0]["id"]}, 64]}}
-    check d.light_member(c) == ("gear", d.gear("gear")["knobs"][0]["id"].get_str, %64)
-    c["light"] = %*{"while": "down"}
-    check d.light_member(c)[0] == ""
-    # a controller: a pad the same as a switch stands for what it does, a knob for the gear knob it
-    # turns (at its middle: one with a CC starts unknown); the controller itself sets nothing
     let ctl = proc (pid: string): JsonNode =
       for x in d["controls"]:
         if x{"gear"}.get_str == "gear_5" and x{"part"}.get_str == pid: return x
-    check d.member_settings(ctl("p3")) == @[("gear_3", "on", %true)]        # pad 3: the same as ECHO
-    check d.member_settings(ctl("k1")) == @[("gear", "knob_4", %64)]        # Knob 1: TH-U Guitar's knob 4
-    check d.member_settings(ctl("p1"))[0][0] == PEDAL_ID                      # pad 1: VERB's states
+    # a footswitch acting on gear: the Pedal's sw3, on, standing for Space Echo's On (what lights it)
+    let echo = d.control(sw(3))
+    check d.control_entry(echo) == (PEDAL_ID, "sw3")
+    d.toggle_entry(g, echo)
+    check d.group(g)["sets"][PEDAL_ID] == %*{"sw3": true}
+    check d.resolved_sets(d.group(g)) == (%*{"gear_3": {"on": true}}, "")
+    # the MiniLab's: under it; pad 3 (the same as ECHO) the same thing, Knob 1 TH-U Guitar's knob 4
+    d.toggle_entry(g, ctl("p3"))
+    d.toggle_entry(g, ctl("k1"))
+    check d.group(g)["sets"]["gear_5"] == %*{"p3": true, "k1": 64}
+    check d.resolved_sets(d.group(g))[0] == %*{"gear_3": {"on": true}, "gear": {"knob_4": 64}}
+    # two ways to the same part, differently: can't be, saying which
+    d.group(g)["sets"]["gear_5"]["p3"] = %false
+    let (_, why) = d.resolved_sets(d.group(g))
+    check "MiniLab 3's ECHO" in why and "differently" in why   # (pad 3 named as the switch it mirrors)
+    d.toggle_entry(g, ctl("p3"))                                     # (out again)
+    check d.group(g)["sets"]["gear_5"] == %*{"k1": 64}
+    # with states: its list, as before; the controller itself: nothing of its own
+    check d.control_entry(d.control(sw(1))) == (PEDAL_ID, "sw1") and d.stands_for(d.control(sw(1))).kind == "states"
     check not d.gear("gear_5").group_sets_any and d.gear("gear").group_sets_any
-    d.toggle_member_settings(g, d.member_settings(ctl("k1")))
-    check d.group(g)["sets"]["gear"] == %*{"knob_4": 64}
-    d.toggle_member_settings(g, d.member_settings(ctl("k1")))
-    check d.group(g)["sets"]{"gear"} == nil
+    # it runs: the group applied turns Space Echo on (pad 3 out) and sets the knob
+    check check_doc(d) == ""
+    d.group(g)["sets"]["gear_5"]["p3"] = %false              # (the clash: the rig can't run, saying why)
+    check "differently" in check_doc(d)
 
   test "a switch's states' steps are what it acts on (lines, its knobs to edit)":
     var d = fx()
