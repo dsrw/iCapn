@@ -5,12 +5,12 @@ for that work (e.g. `OVERNIGHT.md`, `CLAUDE.md`).
 
 ## Smaller slots
 
-Done on the emulator (FIRMWARE-CHANGES 106, 107, 114): the app is 507,204 B (495 KB) of 576 KB slots, the
+Done on the emulator (FIRMWARE-CHANGES 106, 107, 114, 115): the app is 505,900 B (494 KB) of 576 KB slots, the
 rigs from 0x130000 (194 sectors on 2 MB), and a pedal on 640 KB slots shrinks to them through
 the editor's update, its floor lowered once the new firmware's confirmed. Left: the owner's
 pedal updated so (from 640 KB, through the editor) and checked (INFO's floor 0x130000, Load
 rig's capacity, every saved rig there). Smaller again before v1 if wanted: the app fits a 512 KB
-slot now with 17 KB to spare (114), the same path, nothing new; the owner's call.
+slot now with 18 KB to spare (114, 115), the same path, nothing new; the owner's call.
 
 ## Clock, tap tempo and a tempo blink
 

@@ -167,6 +167,26 @@ type
     led_one_color*: Color
     busy*: bool           ## someone's using the menus: an editor's upload waits (`UiApp.busy`)
 
+proc `==`*(a, b: Status): bool =
+  ## Field by field, as Nim's own `==` on an object, but an array of plain
+  ## values (names, serials, colors: most of the block's ~1.7 KB) compared as
+  ## memory at once, not an element at a time: core0 compares the status it
+  ## builds with the last one sent every pass (`publish_status`), and Nim's
+  ## `==` was ~15% of its instructions (FIRMWARE-CHANGES 115). Equal
+  ## elements are equal bytes for these types (no padding, bools 0 or 1);
+  ## the padding between fields is never compared.
+  template plain(T: typedesc): bool = T is SomeInteger | char | bool
+  template flat(x: untyped): bool =
+    when x is array:
+      when typeof(x[0]) is array: plain(typeof(x[0][0])) else: plain(typeof(x[0]))
+    else: false
+  for x, y in fields(a, b):
+    when flat(x):
+      if not equal_mem(unsafe_addr x, unsafe_addr y, sizeof(x)): return false
+    else:
+      if x != y: return false
+  true
+
 
 # --- single-producer / single-consumer ring -------------------------------------
 

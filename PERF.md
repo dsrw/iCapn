@@ -112,9 +112,13 @@ too (23 KB; their cost in proportion: core0 3.8% more instructions over
 runtime (`system`), the LED colors (`models/palette`), the HAL (`hal/hal`)
 and `engine`. Under LTO (FIRMWARE-CHANGES 102) GCC keeps each function's
 level wherever it's inlined; `-Oz` builds the same code as `-Os` here, and one
-LTO partition a bigger app. The heaviest single cost on core0 is
+LTO partition a bigger app. The heaviest single cost on core0 was
 `publish_status`'s `Status` comparison (about 15% of the session's
-instructions), then the program's `word_of` (11%).
+instructions): since FIRMWARE-CHANGES 115 its arrays are compared as memory
+(core0 13.7% fewer instructions over the dual-core session, `bench.mjs`'s idle
+pass 53 k). Left: the program's `word_of` (11%: how often the program's
+tables are read each pass) and the comparison's `memcmp` (5.5%: a byte at a
+time at the names' unaligned offsets).
 
 ## Not verified on silicon
 
