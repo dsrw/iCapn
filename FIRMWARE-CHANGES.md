@@ -2233,12 +2233,33 @@ toe (11) and the boot message (31).
      the same code as `-Os` for the RP2040 (GCC 15.3); one LTO partition (`-flto-partition=one`) makes
      the app 4.6 KB bigger. The icons' masks (already packed, 816 B, 106) as 4-bit alpha would save at
      most a few hundred bytes and change their edges; the CRC-32 is a nibble at a time since 106.
-   - Found, not changed: `publish_status`'s comparison of the status block with the last one sent
-     (Nim's `==` on `Status`, field by field, each name a char at a time) is about 15% of the
-     instructions of `emu_bench.mjs`'s session (12 k a pass), the program's `word_of` 11%: the
-     cheapest place to win back core0's time if it's ever wanted.
+   - Found: `publish_status`'s comparison of the status block with the last one sent (Nim's `==` on
+     `Status`, field by field, each name a char at a time) is about 15% of the instructions of
+     `emu_bench.mjs`'s session (12 k a pass), the program's `word_of` 11%. The first is 115.
    Screens compared pixel for pixel on the emulator before and after (130 shots of a session with the
    factory rig and band-rig: home, every switch, holds, the encoder, Setup's menus, knob editing with
    its arrows, the log; and 72 of every Setup menu entered, each row edited and turned): the same, but
    for what moves with time (a ring's fill, a blink, the log's clock), as the instructions a pass
    take moved.
+
+115. **core0 a tenth lighter: the status block compared as memory** (the owner, 2026-12-31, after 114's
+   finding). Every pass core0 builds the status block core1 shows (`publish_status`) and sends it if
+   it differs from the last one sent. Nim's own `==` on `Status` compared it field by field and each
+   array (the switches' labels, the saved rigs' names and serials, the knobs' names: most of its
+   ~1.7 KB) an element at a time, about 15% of everything `emu_bench.mjs`'s session ran. `xcore.==`
+   on `Status` compares the same fields, but an array of plain values (integers, chars, bools, or
+   arrays of them) as memory at once (`equal_mem`): equal elements are equal bytes for those types,
+   and the padding between fields is never compared, so what's sent, and when, is as before. The app
+   is 1,304 B smaller too (505,900 B: 83,924 B to spare in 576 KB, 18,388 B under 512 KB).
+   - Measured on the emulator (`emu_bench.mjs`): two cores, core0 450.0 M instructions over the
+     session, 13.7% fewer than 114's 521.6 M and 10.5% fewer than before it (502.7 M), core1 the same
+     (174.2 M); one core, busy 300.6 M to 277.0 M, idle 151.0 M to 132.9 M. `bench.mjs` (one core):
+     the idle pass 60.3 k to 53.1 k instructions (core0 busy 12.1% to 10.6%), a switch to its MIDI
+     the same (median 662 µs). The comparison is now newlib's `memcmp`, 5.5% of the session (it goes
+     a byte at a time where the names sit at offsets not a multiple of 4).
+   - Not changed: the program's `word_of` (`rules/program.nim`, 11%: about 7 M calls over the
+     session) is a few instructions a call, out of line under `-Os`; its cost is how often the
+     program's tables are read each pass, not the helper, so no change there is obviously cheap.
+   Screens compared pixel for pixel as in 114 (130 + 72 shots): the same, but for the log's clock.
+   Test: `tests/test_all.nim` ("the status block's ==": a change in any one field, down to an
+   array's last element, makes two unequal, as Nim's `==` says; equal copies are equal).

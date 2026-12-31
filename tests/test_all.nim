@@ -1585,3 +1585,39 @@ suite "the regular fonts (csource/icap_font_*.c, tools/make_fonts.sh)":
       let have = font_points(ROOT / "csource/icap_font_" & size & ".c")
       for c in to_seq(0x20 .. 0x7E) & @[0xB0, 0x2022] & symbols:
         check c in have
+
+from ../src/icaptain/xcore import Status, `==`
+
+suite "the status block's ==":
+  ## `xcore.==` on `Status` compares its arrays as memory (FIRMWARE-CHANGES 115):
+  ## it must say what Nim's own `==` on an object says.
+
+  proc changed[T](x: var T) =
+    ## x, a little different: an array's last element (or its last element's last).
+    when x is array: changed(x[high(x)])
+    elif x is bool: x = not x
+    elif x is enum: x = (if x == high(T): low(T) else: succ(x))
+    elif x is char: x = char(ord(x) + 1)
+    elif x is object:
+      for f in fields(x): changed(f); break
+    else: x = x + 1
+
+  test "a change in any field, and only one, makes two unequal; equal copies are equal":
+    var a: Status
+    a.sw_label[3][2] = 'x'
+    a.saved_name[5][0] = 'R'
+    a.local_seq = 7
+    var b = a
+    check a == b
+    check system.`==`(a, b)
+    var k = 0
+    for name, _ in field_pairs(a):
+      var c = a
+      var i = 0
+      for n2, f in field_pairs(c):
+        if i == k: changed(f)
+        inc i
+      check not (a == c)
+      check not system.`==`(a, c)
+      inc k
+    check k > 40
