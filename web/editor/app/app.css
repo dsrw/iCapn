@@ -756,8 +756,9 @@ html.panel-doc .panelhead{display:none}
    less): a thin top bar, and under it a row of tabs, the left's sections one at a time (their own
    title bars hidden), its drawing scaled to fit the height (`icapFitShort`) ---- */
 .shorttabs{display:none}
-.app.short .left{padding:6px 12px 8px}
-.app.short .left>.bar{top:-6px;margin:-6px -12px 0;padding:6px 12px 4px;gap:6px;row-gap:4px;flex-wrap:wrap}
+.app.short .left{--gut-l:12px;--gut-r:12px;padding:6px var(--gut-r) 8px var(--gut-l)}
+.app.native.short>.left{--gut-l:max(12px,env(safe-area-inset-left));--gut-r:max(12px,env(safe-area-inset-right))}   /* (a phone on its side: the notch) */
+.app.short .left>.bar{top:-6px;margin:-6px calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));padding:6px var(--gut-r) 4px var(--gut-l);gap:6px;row-gap:4px;flex-wrap:wrap}
 .app.short .bar .btn{min-height:28px;padding:2px 9px;font-size:13px}
 .app.short .bar .btn.icon{min-width:28px}
 .app.short .bar>.barstart{min-height:30px}     /* (Select / Play's height: the first row as tall on two rows as on one) */
@@ -776,10 +777,10 @@ html.panel-doc .panelhead{display:none}
 .shorttabs .tab.offers{background:var(--accent-soft);color:var(--accent-ink);border:1px dashed var(--accent);padding:3px 9px}
 .shorttabs .tab.on.offers,.shorttabs .tab.on.none{background:var(--accent-fill);color:#1a0019;border:1px solid var(--accent);padding:3px 9px}
 .shorttabs .tab.none:not(.on){opacity:.45}
-.app.short .bar>.banner{margin:2px -12px -4px;padding:5px 12px;font-size:12px}
+.app.short .bar>.banner{margin:2px calc(-1 * var(--gut-r)) -4px calc(-1 * var(--gut-l));padding:5px var(--gut-r) 5px var(--gut-l);font-size:12px}
 .app.short .bandhead{display:none}
 .app.short .band.away{display:none}
-.app.short .band{margin:0 -12px;padding:6px 12px 0;background:none}
+.app.short .band{margin:0 calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));padding:6px var(--gut-r) 0 var(--gut-l);background:none}
 .app.short .band .pages{margin-top:4px}
 /* In Select, an expression pedal's slider takes no pointer: a click there selects it, as one on a
    switch selects that (in Play the slider's the pedal; picking, its pick) */
