@@ -77,12 +77,14 @@ final class PanelViewController: UIViewController {
             leading, trailing,
         ])
         fitNotch()
+        NotificationCenter.default.removeObserver(self, name: .icapTurned, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(fitNotch), name: .icapTurned, object: nil)
     }
 
     private var webLeading: NSLayoutConstraint?
     private var webTrailing: NSLayoutConstraint?
 
-    private func fitNotch() {
+    @objc private func fitNotch() {
         guard let webLeading, let webTrailing else { return }
         let n = obstructedSides(view.safeAreaInsets, of: view)
         if webLeading.constant != n.left { webLeading.constant = n.left }

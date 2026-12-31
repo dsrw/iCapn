@@ -33,4 +33,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
     }
+
+    /// A turn of the phone, a half turn too (side to side: the safe area the same, so nothing's laid out
+    /// again, but the notch is at the other side: `obstructedSides`).
+    func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: UICoordinateSpace,
+                     interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
+                     traitCollection previousTraitCollection: UITraitCollection) {
+        guard windowScene.interfaceOrientation != previousInterfaceOrientation else { return }
+        NotificationCenter.default.post(name: .icapTurned, object: windowScene)
+    }
+}
+
+extension Notification.Name {
+    static let icapTurned = Notification.Name("icapTurned")
 }

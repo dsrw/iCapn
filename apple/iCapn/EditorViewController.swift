@@ -41,6 +41,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         view.backgroundColor = UIColor.black   // the editor's --bg
         NotificationCenter.default.addObserver(self, selector: #selector(tellTextSize),
                                                name: UIContentSizeCategory.didChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(tellNotch), name: .icapTurned, object: nil)
         overrideUserInterfaceStyle = .dark
 
         let config = WKWebViewConfiguration()
@@ -459,7 +460,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
 
     /// The page's sides kept clear of the notch (app.css `--notch-l` / `--notch-r`): the web view's safe
     /// area at the side it's on only (`obstructedSides`), not the same again at the other.
-    private func tellNotch() {
+    @objc private func tellNotch() {
         guard isViewLoaded, webView != nil else { return }
         let n = obstructedSides(webView.safeAreaInsets, of: view)
         let now = (left: n.left.rounded(), right: n.right.rounded())
