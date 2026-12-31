@@ -36,6 +36,20 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 | step | action |
 | when… | event (`on` key) |
 
+(That table is the first design's.) **Its terms now** (2026-12-31, the owner: "specific, well
+known terms", with an ⓘ for the fuller story, friendly even if a little long). A label is the
+term; the ⓘ beside it (`info` in main.nim: over it with a mouse, a click or a tap; Esc or a click
+elsewhere closes it) says what it does. Terms: **Radio group** (a group's toggles one at a time),
+**Show in status**, **Global** (the same on every page), **Run steps** / **Cycle states** /
+**Mirror** (a switch's modes), **On press**, **On release**, **On double-tap**, **On hold (N s)**,
+**Hold**: None / Edit knobs / Run steps / Momentary, a states switch's **Momentary**, **LED** (a
+switch's or pad's light), **Dim level** (off brightness), **Initial state** / **Initial value** /
+**Initial option** / **Initially on**, **MIDI feedback** (gear that follows), **Toggle** / **List** (gear's
+parts), **MIDI Learn**, **Min** / **Max**, **Encoding** (a controller's knobs), **Pickup** (a
+fader's soft takeover), **Variables** (the Pedal's memories: On/off, List, Number), **On startup**,
+**On any input**, **On power change**, **On MIDI in**, **On page enter**, **Unchanged** (a group
+leaving a part as it is). The pedal's own menus keep theirs for now.
+
 ## Layout
 
 - **No header over the panel:** the panel's own title says what's selected (with
@@ -255,41 +269,41 @@ the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
 plain steps, not from features of their own. A convenience only writes
 ordinary steps, which can then be seen and edited like any others.
 
-- **A switch's lists.** "When pressed" comes first. Below it, "+ When…" adds
+- **A switch's lists.** "On press" comes first. Below it, "+ Event…" adds
   these, each in a box with its own ✕:
-  - **When let go** (`on.release`). (Momentary is two states now, below.)
-  - **When double-tapped** (`on.doubletap`). Its box says the switch's press
+  - **On release** (`on.release`). (Momentary is two states now, below.)
+  - **On double-tap** (`on.doubletap`). Its box says the switch's press
     now waits 0.3 s.
 
 - **Holding a switch** (2026-12-29, after the review: holding did five jobs on
-  two timers, with hints for their clashes). One choice, **Holding it**, on
+  two timers, with hints for their clashes). One choice, **Hold**, on
   every switch and pad, below its lists (`model.holding`, `set_holding`):
-  - **Nothing** (the default): a hold is just a press.
-  - **Edits its knobs** (footswitches): the list below (`edit_knobs`). No list
-    is Nothing: the editor writes the first three knobs of the gear it acts on
+  - **None** (the default): a hold is just a press.
+  - **Edit knobs** (footswitches): the list below (`edit_knobs`). No list
+    is None: the editor writes the first three knobs of the gear it acts on
     when it's chosen, and a list that loses its last knob gets the first of
     what it acts on then.
-  - **Its own steps**: **When held for N s** (`on.held: [{ms?, do}]`) under it,
-    and "+ When held longer" for another, a second past the last (the first
+  - **Run steps**: **On hold (N s)** (`on.held: [{ms?, do}]`) under it,
+    and "+ Longer hold" for another, a second past the last (the first
     at the rig's hold time, no `ms`). A file's `hold` steps read as this too.
-  - **Keeps it only while held**: a tap latches it, a hold lasts while it's
+  - **Momentary**: a tap latches it, a hold lasts while it's
     down. Written as ordinary steps: acting on gear, When pressed turns it on
     and off and When let go, if it's been held at least the hold time, again;
     remembering its own state, its press goes to the next state and When let
     go, if held, to the one before (`prev`). It was the mode Tap or hold.
 
-  Only one can be chosen, so they can't clash. "Back to <its first state>
-  when let go" (a true momentary, every press) is a press option, not
-  holding: Holding it isn't offered then. Changing the mode keeps the choice
-  where it fits (`set_mode`: Keeps it only while held written again for the
-  new mode; momentary drops it). A file with two at once (knobs and When held
+  Only one can be chosen, so they can't clash. The states' **Momentary**
+  (back to the first state on release: a true momentary, every press) is a press option, not
+  a hold: Hold isn't offered then. Changing the mode keeps the choice
+  where it fits (`set_mode`: Momentary written again for the
+  new mode; the states' momentary drops it). A file with two at once (knobs and When held
   steps, say) is a problem, with "Untick its knobs".
 
   **One hold time**, the rig's (`hold_ms`, 1 s unless it says; Settings):
-  When held, Keeps it only while held, "it's been held at least", and knob
+  On hold, Momentary, "it's been held at least", and knob
   editing (the program's `param_edit.hold_ms`: no setting of its own).
 
-  **Edits its knobs** is one list, a row per knob of the gear it acts on:
+  **Edit knobs** is one list, a row per knob of the gear it acts on:
   `[x] (color) Gear - Knob [name]`. It ticks up to 7 (the first three when
   chosen); a ticked knob's color dot opens the palette (and Automatic: the
   color its place gets, `knob_rgb`);
@@ -601,15 +615,14 @@ and its light again; other states' second state's steps become the press's.
   part, an option, a page, a group or a Pedal number leaves what used it with
   an empty pick (a problem to fix), never something else in its place.
   **Clearing a shared switch clears it on every page** (Undo brings it back).
-- **Switch modes, smaller** (2026-12-17): **Acts on gear** (Steps: each press
-  does its steps, its light following what they turn on), **Remembers its
-  own state** (States). Momentary went into Remembers its
-  own state as "Back to <its first state> when let go", offered with two
-  states (it's still the two states, pressed into the second, let go into
-  the first). **Starts at** (without Back to… when let go) picks the state
+- **Switch modes, smaller** (2026-12-17; named 2026-12-31): **Run steps** (each press
+  runs its steps, its LED following what they turn on), **Cycle states**. Momentary went into
+  Cycle states as its **Momentary**, offered with two
+  states (it's still the two states, pressed into the second, released into
+  the first). **Initial state** (without Momentary) picks the state
   it's in at power-on, shown without running its steps: by default the one
   state shown off, else the first; for two states turning a toggle, where
-  the toggle starts (its "On when the pedal starts"). The jacks and the
+  the toggle starts (its "Initially on"). The jacks and the
   push have Acts on gear and Remembers its own state too.
 - Cap'n's panel lists **Footswitches with states** (the list, its states,
   "open" to the switch). Anything reads and sets them as it does any list:
@@ -890,7 +903,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   own: the footswitches, the encoder, a controller's pads, knobs and encoder.
   The first page added makes what there is the first page's, and a new page's
   do nothing till they're set up (a pad dark, a knob turning nothing). A
-  control's **Same on every page** (a footswitch's, the encoder's, a pad's, a
+  control's **Global** (a footswitch's, the encoder's, a pad's, a
   knob's, a fader's) changes it: on, every page takes this page's (each page's
   own kept meanwhile); off, each page its own, from what it had before, else a
   copy of this one (as the pedal's menu does). Two stay the same on every page
@@ -918,10 +931,10 @@ connected to leave each from the side facing the other, at the nearest point of 
   another page or "On whatever page … is on". What it mirrors made the same
   on every page, it mirrors that; made its own on each again, the page that
   was shown's. A page deleted takes the mirrors of its controls with it.
-- **A group one at a time** (UNIFIED-CONFIG.md, "Exclusive groups") is made in the group: its
-  panel's **One at a time**, its footswitches clicked in as any group's (each the toggle it turns;
+- **A radio group** (UNIFIED-CONFIG.md, "Exclusive groups") is made in the group: its
+  panel's **Radio group**, its footswitches clicked in as any group's (each the toggle it turns;
   its number on the pedal the lowest free, never shown; with all 8 taken, the program's). A
-  switch's panel says the group it's in, linked, or that one would turn the others off
+  switch's panel says the radio group it's in, linked, or None (its ⓘ: how to put it in one)
   (2026-12-30, the owner: no Group menu on a switch, the pedal's numbered groups the pedal's only). A switch with
   steps in one is fine: the program does it. The pedal calls a group by its name (Setup >
   Rig > Groups renames it there, and the editor's group takes the new one).

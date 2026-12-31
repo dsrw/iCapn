@@ -32,7 +32,7 @@ const
                 ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
                 ("store", "Store in group"),
                 ("trigger", "Trigger"), ("press", "Press a pad"), ("send", "Send MIDI"),
-                ("light", "Set a light"), ("clear_lights", "Clear lights"),
+                ("light", "Set an LED"), ("clear_lights", "Clear LEDs"),
                 ("start", "Start a timer"), ("stop", "Stop a timer"),
                 ("if", "If…")]
   COND_KINDS* = [("is", "Something is…"), ("group", "The rig matches a group"),
@@ -1568,10 +1568,10 @@ proc hears_text*(h: JsonNode): string =
   let ev = h{"event"}.get_str("note")
   let what = case ev
     of "cc": "a CC"
-    of "pc": "a program change"
+    of "pc": "a Program Change"
     else: "a note"
   let c = h{"cases"}{0}
-  result = "When it hears " & (if c{"match"} != nil: what & " " & $c["match"].get_int else: what)
+  result = "On MIDI in, " & (if c{"match"} != nil: what & " " & $c["match"].get_int else: what)
   if h{"channel"} != nil: result &= " on channel " & $h["channel"].get_int
 
 # --- lights --------------------------------------------------------------------------------
@@ -2958,25 +2958,25 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
             for b in a + 1 ..< names.len:
               let la = knob_label(shorts[a], label_chars)
               if la == knob_label(shorts[b], label_chars):
-                result.add Problem(what: what, text: "Holding it, " & names[a] & " and " & names[b] &
-                  " both show as " & la & " on the pedal: give one a name of its own under Holding it.")
+                result.add Problem(what: what, text: "Its hold edits " & names[a] & " and " & names[b] &
+                  ", which both show as " & la & " on the pedal: give one a name of its own under Hold.")
                 break same
     d.step_problems(c{"on"}{"press"}, what, "", result)
-    d.step_problems(c{"on"}{"release"}, what, "When let go,", result)
-    d.step_problems(c{"on"}{"doubletap"}, what, "When double-tapped,", result)
+    d.step_problems(c{"on"}{"release"}, what, "On release,", result)
+    d.step_problems(c{"on"}{"doubletap"}, what, "On double-tap,", result)
     for k, h in c{"on"}{"held"}.get_elems:
-      d.step_problems(h{"do"}, what, "When held for " & secs_text(d.held_ms(c, k)) & ",", result)
+      d.step_problems(h{"do"}, what, "On hold (" & secs_text(d.held_ms(c, k)) & "),", result)
     if c{"kind"}.get_str == "switch" and c{"edit_knobs"}.get_elems.len > 0:   # (from a file: the editor makes one)
       case c.hold_used
       of "held":
-        result.add Problem(what: what, text: "Holding it does its When held steps and edits its knobs too: pick one under Holding it.")
+        result.add Problem(what: what, text: "Its hold runs steps and edits knobs too: pick one under Hold.")
       of "momentary":
-        result.add Problem(what: what, text: "Holding it keeps it in its second state, so it can't edit knobs too: " &
-                           "untick its knobs, or untick Back to " & c["states"][0].name_of("the first") & " when let go.")
+        result.add Problem(what: what, text: "Its hold is momentary, so it can't edit knobs too: " &
+                           "untick its knobs, or its states' Momentary.")
       of "checks":
-        result.add Problem(what: what, text: "Its steps check how long it's held, so holding it can't edit knobs too: untick its knobs.")
+        result.add Problem(what: what, text: "Its steps check how long it's held, so its hold can't edit knobs too: untick its knobs.")
       of "hold":
-        result.add Problem(what: what, text: "Holding it does its hold steps and edits its knobs too: pick one under Holding it.")
+        result.add Problem(what: what, text: "Its hold runs steps and edits knobs too: pick one under Hold.")
       else: discard
     for a in c{"on"}{"change"}.get_elems:
       let k = d.gear(a{"gear"}.get_str).knob(a{"part"}.get_str)
@@ -3048,17 +3048,18 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
                            $x["color"].get_int & ", which the palette doesn't have.")
     for e in c{"edit_knobs"}.get_elems:
       if e{"color"}.get_int(0) > n:
-        result.add Problem(what: d.describe(c), text: "Holding it, " & d.ref_text(e{"gear"}.get_str, e{"part"}.get_str) &
-                           " is color " & $e["color"].get_int & ", which the palette doesn't have.")
-  for id, gr in d{"groups"}.get_fields:        # one at a time, setting two toggles on
+        result.add Problem(what: d.describe(c), text: "Its hold edits " & d.ref_text(e{"gear"}.get_str, e{"part"}.get_str) &
+                           " in color " & $e["color"].get_int & ", which the palette doesn't have.")
+  for id, gr in d{"groups"}.get_fields:        # a radio group setting two toggles on (its footswitches: theirs)
     if not gr.is_exclusive: continue
     var ons: seq[string]
-    for gid, s in gr{"sets"}.get_fields:
+    let (sets, _) = d.resolved_sets(gr)
+    for gid, s in sets.get_fields:
       let g = d.gear(gid)
       for pid, v in s.get_fields:
         if g != nil and g.toggle_part(pid) != nil and v == %true: ons.add d.ref_text(gid, pid)
     if ons.len >= 2:
-      result.add Problem(what: "group " & id, text: gr.name_of(id) & " is one at a time, but turns on " &
+      result.add Problem(what: "group " & id, text: gr.name_of(id) & " is a radio group, but turns on " &
                          ons[0 ..< ^1].join(", ") & " and " & ons[^1] & ": only the last stays on.")
   for p in d.pages:
     if not d.goes_elsewhere(p{"id"}.get_str):
@@ -3255,10 +3256,10 @@ proc send_steps*(d: JsonNode): seq[SendAt] =
   for c in d{"controls"}.get_elems:
     let what = d.describe(c)
     d.collect_sends(c{"on"}{"press"}, what, "", 0, "", result)
-    d.collect_sends(c{"on"}{"release"}, what, "When let go,", 0, "", result)
-    d.collect_sends(c{"on"}{"doubletap"}, what, "When double-tapped,", 0, "", result)
+    d.collect_sends(c{"on"}{"release"}, what, "On release,", 0, "", result)
+    d.collect_sends(c{"on"}{"doubletap"}, what, "On double-tap,", 0, "", result)
     for k, h in c{"on"}{"held"}.get_elems:
-      d.collect_sends(h{"do"}, what, "When held for " & secs_text(d.held_ms(c, k)) & ",", 0, "", result)
+      d.collect_sends(h{"do"}, what, "On hold (" & secs_text(d.held_ms(c, k)) & "),", 0, "", result)
 
 proc send_index*(d: JsonNode, step: JsonNode): int =
   ## Where a Send MIDI step is among `send_steps` (-1: not there).

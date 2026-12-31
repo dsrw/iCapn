@@ -625,7 +625,7 @@ async function scenario(engine, base) {
     // The encoder, in a rig with pages: Same on every page (its own on each now as it starts, unless it does one
     // of the pedal's own jobs); the band rig's, from before, is the same on every page.
     await ev(`__t.hit(__t.item('enc', '0'))`);
-    const encBox = `[...document.querySelectorAll('.form label.field')].find((l) => /Same on every page/.test(l.textContent))?.querySelector('input')`;
+    const encBox = `[...document.querySelectorAll('.form label.field')].find((l) => /^Global/.test(l.textContent))?.querySelector('input')`;
     check('the encoder: Same on every page (on, as the band rig has it)', await until(`__t.sel() === 'Encoder' && ${encBox}?.checked === true && !${encBox}.disabled`, 3000),
           await ev(`__t.sel() + ' ' + ${encBox}?.checked`));
     await ev(`(() => { const i = ${encBox}; i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
@@ -777,8 +777,8 @@ async function words(base) {
     await ev(`__t.tab('Effects', 'sel')`);
     await frame();
     const pg = await panel();
-    check('a page\'s panel: "Whenever the pedal goes to this page"',
-          /Whenever the pedal goes to this page/.test(pg) && !/Steps going to this page does/.test(pg), await ev(`__t.sel()`));
+    check('a page\'s panel: "On page enter", run whenever the pedal goes to this page',
+          /On page enter[\s\S]*Runs whenever the pedal goes to this page/.test(pg) && !/Steps going to this page does/.test(pg), await ev(`__t.sel()`));
 
     // the words rig
     await ev(`icap_app_do('open_text', ${JSON.stringify(JSON.stringify(WORDS_RIG))}); 1`);
@@ -804,12 +804,12 @@ async function words(base) {
           (await ev(`__t.text('.notice button')`)) === 'Undo', await ev(`__t.text('.notice')`));
     await ev(`__t.click('.notice button', 'Undo')`);
     check('...Undo: it\'s back', await until(`__t.doc().gear.thu.lists[0].options.length === 2`, 3000));
-    // Keeps it only while held: Holding it says so, and how it's written
+    // Hold: Momentary says what it does, and how it's written
     await ev(`__t.sw(2)`);
     await frame();
-    check('Keeps it only while held: Holding it says what it does',
-          /A tap turns it on or off; held \(1 s\), it goes back when let go/.test(await panel()) &&
-          (await ev(`[...document.querySelectorAll('select')].find((s) => s.getAttribute('aria-label') === 'Holding it' || s.title === 'Holding it')?.value ?? 'none'`)) === 'while_held',
+    check('Hold: Momentary says what it does',
+          /A tap turns it on or off; held \(1 s\), it goes back on release/.test(await panel()) &&
+          (await ev(`[...document.querySelectorAll('select')].find((s) => s.getAttribute('aria-label') === 'Hold' || s.title === 'Hold')?.value ?? 'none'`)) === 'while_held',
           (await panel()).slice(0, 600));
     // an Else if: its condition as big as an If's, its ✕ on the same line
     await ev(`__t.sw(3)`);

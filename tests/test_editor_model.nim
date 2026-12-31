@@ -537,7 +537,7 @@ suite "switches":
     check p.control(sw(4))["on"]["press"].len == 1
     uploads(d)
 
-  test "Holding it: Nothing, Edits its knobs (the first three of the first gear), Its own steps, Keeps it only while held":
+  test "Hold: None, Edit knobs (the first three of the first gear), Run steps, Momentary":
     let d = example("band-rig")
     let c = d.control(sw(4), "main")                            # Delay: mix, time
     check c.holding == "knobs"
@@ -759,7 +759,7 @@ suite "toggle and momentary":
     check playable(d).control(sw(1), "main"){"edit_knobs"} == nil
     uploads(d)
     c["edit_knobs"] = %*[{"gear": "drive", "part": "level"}]   # (one of its own: a problem)
-    check d.problems.any_it(it.what == "switch 1@main" and "keeps it in its second state" in it.text)
+    check d.problems.any_it(it.what == "switch 1@main" and "Its hold is momentary" in it.text)
     check playable(d).control(sw(1), "main"){"edit_knobs"} == nil
 
   test "an expression jack: several knobs, or a momentary switch":
@@ -940,7 +940,7 @@ suite "editing knobs from the footswitches":
     check d.problems(4).len == d.problems(0).len             # Mix and Time: told apart
     delay["knobs"][0]["name"] = %"Presence"
     delay["knobs"][1]["name"] = %"Preset"
-    check d.problems(4).any_it(it.text == "Holding it, Presence and Preset both show as PRES on the pedal: give one a name of its own under Holding it.")
+    check d.problems(4).any_it(it.text == "Its hold edits Presence and Preset, which both show as PRES on the pedal: give one a name of its own under Hold.")
     check not d.problems(0).any_it("both show as" in it.text)  # (no board: nothing to check)
     for c in d["controls"]:                                    # a name of its own on the switch: told apart
       if d.edit_knobs(c).len >= 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay":
@@ -1406,7 +1406,7 @@ suite "the Pedal, the rig's events, and patterns":
     check parse_secs("0.5") == 500 and parse_secs("2 s") == 2000 and parse_secs("150ms") == 150 and parse_secs("x") == -1
     # a note lights the switch it names, in a color by its number, as bright as it's played
     let k = d.add_hears("note")
-    check hears_text(d["on_midi"][k]) == "When it hears a note"
+    check hears_text(d["on_midi"][k]) == "On MIDI in, a note"
     let fade = d.add_timer("Fade")
     d.timer(fade)["ms"] = %150
     let xs = d.doc_steps("hears:" & $k)
@@ -1440,7 +1440,7 @@ suite "the Pedal, the rig's events, and patterns":
     # one number on one channel; problems name the list
     d["on_midi"][0]["cases"][0]["match"] = %60
     d["on_midi"][0]["channel"] = %2
-    check hears_text(d["on_midi"][0]) == "When it hears a note 60 on channel 2"
+    check hears_text(d["on_midi"][0]) == "On MIDI in, a note 60 on channel 2"
     d.doc_steps("timer:" & fade).add %*{"op": "start", "timer": ""}
     check d.problems.any_it(it.text == "Timer Fade, step 2 has no timer picked." and it.what.starts_with("timer"))
     check playable(d)["timers"][0]["do"].len == 1
@@ -1459,7 +1459,7 @@ suite "the Pedal, the rig's events, and patterns":
     c.steps("release").add %*{"op": "turn", "gear": "boost", "part": "on", "on": false}
     check c.event_keys == @["press", "release", "doubletap", "held:0", "held:1"]
     check d.default_edit_knobs(c).len == 0                     # holding does its steps instead
-    check d.problems.any_it(it.text == "When held for 2 s, step 1 has no gear picked.")
+    check d.problems.any_it(it.text == "On hold (2 s), step 1 has no gear picked.")
     let p = playable(d).control(sw(2), "main")
     check p["on"]["held"].len == 1 and p{"edit_knobs"} == nil and p["on"]["doubletap"].len == 1
     uploads(d)
@@ -2682,7 +2682,7 @@ suite "the palette: what uses a color":
     d.reset_palette                                     # back to the default: the problems say so
     let ps = d.problems.map_it(it.text)
     check ps.any_it(it == "Its state On uses color " & $(n + 1) & ", which the palette doesn't have.")
-    check ps.any_it(it == "Holding it, FX A is color " & $(n + 2) & ", which the palette doesn't have.")
+    check ps.any_it(it == "Its hold edits FX A in color " & $(n + 2) & ", which the palette doesn't have.")
 
 suite "changing a switch's mode keeps its steps":
   proc two_gear(): JsonNode =
@@ -3161,7 +3161,7 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     check rt.sent.map_it((it.number, it.value)) == @[(20, 0)]
     d.set_member_part(g2, "amp", "clean", %true)               # one at a time, two on: a problem
     d.set_member_part(g2, "amp", "lead", %true)
-    check d.problems.any_it(it.text == "Group is one at a time, but turns on Amp Clean and Amp Lead: only the last stays on.")
+    check d.problems.any_it(it.text == "Group is a radio group, but turns on Amp Clean and Amp Lead: only the last stays on.")
     d.set_exclusive(g2, false)
     check d.group(g2){"exclusive"} == nil
 
