@@ -1039,3 +1039,26 @@ proc resolved_sets*(d: JsonNode, gr: JsonNode): (JsonNode, string) =
         if res{g} == nil: res[g] = new_jobject()
         res[g][p] = x
   (res, "")
+
+proc entry_toggle*(d: JsonNode, gid, pid: string): (string, string) =
+  ## The toggle one of a group's entries is in a group one at a time (UNIFIED-CONFIG.md, "Exclusive
+  ## groups"): a gear's toggle, itself; a footswitch (the Pedal's `sw3`, its states list when it has
+  ## states), the toggle it turns on and off (its two states', or what its light follows); a
+  ## controller's control the same as one, that one's. ("", ""): none.
+  let g = d.gear(gid)
+  if g == nil: return
+  if g.part_kind(pid) == TOGGLES: return (gid, pid)
+  if gid == PEDAL_ID:
+    for c in d{"controls"}.get_elems:
+      if c{"kind"}.get_str == "switch" and c.has_states and states_list_id(c) == pid:
+        let (tg, tp, _) = toggle_states(c)
+        return (tg, tp)
+  let st = d.stands_for(d.entry_control(gid, pid))
+  if st.kind == "onoff" and st.can_off: return (st.targets[0][0], st.targets[0][1])
+
+proc exclusive_toggles*(d: JsonNode, gr: JsonNode): seq[(string, string)] =
+  ## A group's toggles one at a time: each of its entries' (`entry_toggle`), once.
+  for gid, s in gr{"sets"}.get_fields:
+    for pid, _ in s.get_fields:
+      let t = d.entry_toggle(gid, pid)
+      if t[0] != "" and t notin result: result.add t

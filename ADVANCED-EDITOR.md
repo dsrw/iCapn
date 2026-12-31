@@ -918,13 +918,11 @@ connected to leave each from the side facing the other, at the nearest point of 
   another page or "On whatever page … is on". What it mirrors made the same
   on every page, it mirrors that; made its own on each again, the page that
   was shown's. A page deleted takes the mirrors of its controls with it.
-- **Group** (a switch's panel, under its label, for a switch
-  turning something on and off): Nothing, the rig's groups that are one at a
-  time, or Group 1..8 for each number none has (made when picked; one left
-  with nothing goes). It puts the toggle the switch turns into that group
-  (2026-12-29: no groups of the pedal's own; UNIFIED-CONFIG.md, "Exclusive
-  groups"). Any group can be: its panel's **One at a time** (its number the
-  lowest free; with all 8 taken, its switches the program's). A switch with
+- **A group one at a time** (UNIFIED-CONFIG.md, "Exclusive groups") is made in the group: its
+  panel's **One at a time**, its footswitches clicked in as any group's (each the toggle it turns;
+  its number on the pedal the lowest free, never shown; with all 8 taken, the program's). A
+  switch's panel says the group it's in, linked, or that one would turn the others off
+  (2026-12-30, the owner: no Group menu on a switch, the pedal's numbered groups the pedal's only). A switch with
   steps in one is fine: the program does it. The pedal calls a group by its name (Setup >
   Rig > Groups renames it there, and the editor's group takes the new one).
 - **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's

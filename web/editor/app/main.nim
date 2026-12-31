@@ -6253,7 +6253,6 @@ proc followers_block(s: Slot): VNode =
         li: go_link(t, id, slot_name(f.slot_of))
     hint("Each does what it does, as if it were touched.")
 
-proc exclusive_choices(now: string): seq[(string, string)]
 
 proc switch_panel(i: int): VNode =
   let s = sw_slot(i)
@@ -6289,16 +6288,14 @@ proc switch_panel(i: int): VNode =
         mirror_button(s, "the footswitch", true)
       mirror_block(s, "the footswitch")
     else:
-      if c != nil and c.switch_toggle[0] != "":
+      if c != nil and c.switch_toggle[0] != "":   # (a group one at a time it's in: set from the group)
         let now = doc.exclusive_group(c)
-        label(class = "field"):
-          text "Group"
-          choice(now, exclusive_choices(now), "Group", proc (v: string) =
-            edit_ctl(s, proc (d, c: JsonNode) = d.set_exclusive_group(c, v)))
         if now != "":
-          let gr = doc.group(now)
-          hint("Turned on, it turns off the rest of " & gr.name_of(now) &
-               (if gr.pedal_number > 0: " (on the pedal: Group " & $gr.pedal_number & ")." else: "."))
+          p(class = "hint"):
+            text "In "
+            go_link("group", now, doc.group(now).name_of(now))
+            text ", one at a time: turning it on turns the others off."
+        else: hint("In a group set to One at a time, turning it on would turn the others off.")
       let mode = mode_of(c, false)
       let stated = mode in ["states", "momentary"]
       let shown_mode = if mode == "momentary": "states" else: mode
@@ -7436,18 +7433,6 @@ proc member_row(grp, gid: string): VNode =
       tdiv(class = "mknobs"):
         for k in g.use_parts(KNOBS, PU_SET): member_knob(grp, gid, k.part_id)
 
-proc exclusive_choices(now: string): seq[(string, string)] =
-  ## A switch's Group: none, the rig's groups one at a time, then a
-  ## Group n for each of the pedal's numbers no group has (made when it's picked).
-  result = @[("", "Nothing")]
-  for id in doc.group_ids:
-    let gr = doc.group(id)
-    if gr.is_exclusive: result.add (id, gr.name_of(id))
-  var taken: seq[int]
-  for id in doc.group_ids: taken.add doc.group(id).pedal_number
-  for n in 1 .. 8:
-    if n notin taken: result.add ("new:" & $n, "Group " & $n)
-
 proc group_panel(id: string): VNode =
   let gr = doc.group(id)
   build_html(tdiv(class = "form")):
@@ -7476,8 +7461,8 @@ proc group_panel(id: string): VNode =
       text "One at a time"
     if gr.is_exclusive:
       hint("Turning one on turns the others off." &
-           (if gr.pedal_number > 0: " On the pedal: Group " & $gr.pedal_number & "."
-            else: " The pedal's 8 Groups are all taken: this one runs in the rig's program."))
+           (if gr.pedal_number > 0: ""
+            else: " The pedal runs 8 of these itself; this one runs in the rig's program, out of its Groups menu."))
     label(class = "field"):
       input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):
         proc onchange(ev: Event, v: VNode) =

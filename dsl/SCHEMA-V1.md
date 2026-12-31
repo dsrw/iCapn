@@ -702,7 +702,7 @@ What the pedal's menus set, in the document's terms:
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
-| a switch's Group | the group with that `exclusive` number setting its toggle (`false`), made ("Group n") when the rig has none; one emptied goes |
+| a switch's Group | the group with that `exclusive` number holding the switch (`sw3`, its first state) or the toggle it turns (`false`), as it had it; made ("Group n") when the rig has none; one emptied goes |
 | Rig's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
 A standard control's gear must not appear anywhere else in the document (another

@@ -17,7 +17,7 @@ import ../models/palette
 import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ./gestures import DOUBLETAP_MS
-from ./playable import resolved_sets
+from ./playable import resolved_sets, exclusive_toggles
 from ../models/config import default_palette
 from ./program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../models/controls import MAX_SWITCH_GROUPS
@@ -1871,12 +1871,11 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
       if ex.get_int in numbers: fail("group '" & id & "': the pedal's group " & $ex.get_int & " is another group's too")
       numbers.add ex.get_int
     elif ex.kind != JBool: fail("group '" & id & "': `exclusive` is true or the pedal's group, 1.." & $MAX_SWITCH_GROUPS)
-    var members: seq[(string, string)]           # (its toggles, one at a time)
-    for gid, s in g{"sets"}.get_fields:
+    var members: seq[(string, string)]           # (its toggles, one at a time: a footswitch's, the one it turns)
+    for (gid, pid) in exclusive_toggles(doc, doc["groups"][id]):
       let gd = l.gear.get_or_default(gid)
-      if gd == nil: continue
-      for pid, _ in s.get_fields:
-        if gd.find_in(TOGGLES, pid) != nil and not (gid == PEDAL_ID and pid == PEDAL_TUNER): members.add (gid, pid)
+      if gd != nil and gd.find_in(TOGGLES, pid) != nil and not (gid == PEDAL_ID and pid == PEDAL_TUNER):
+        members.add (gid, pid)
     for (gid, pid) in members:
       let m = memory_name(gid, pid)
       var others = l.one_at_a_time.get_or_default(m)

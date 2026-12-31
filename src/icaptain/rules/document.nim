@@ -23,6 +23,7 @@ import std/[json, strutils, sets, tables, sequtils]
 import ./[compiler, program, v1, learn_table]
 import ../config_json
 import ./source_pack
+from ./playable import entry_toggle, exclusive_toggles
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src,
                             MAX_PAGES, trim_group_names, default_group_name
 from ../models/palette import FULL_LEVEL, DEFAULT_OFF_LEVEL
@@ -564,8 +565,10 @@ proc record_groups(doc: JsonNode): tuple[view: JsonNode, grouped: Table[string, 
     if g.pedal_group == 0 or id in named: continue
     var ok = g{"sets"}.get_fields.len > 0
     for gid, s in g{"sets"}.get_fields:
-      for pid, v in s.get_fields:
-        if doc{"gear"}{gid} == nil or doc["gear"][gid].find_in(TOGGLES, pid) == nil or v.kind != JBool: ok = false
+      for pid, v in s.get_fields:              # (a footswitch: the toggle it turns)
+        let (tg, tp) = doc.entry_toggle(gid, pid)
+        if tg == "" or doc{"gear"}{tg} == nil or doc["gear"][tg].find_in(TOGGLES, tp) == nil or
+           v.kind notin {JBool, JString}: ok = false
     if ok: cands.add id
   while true:
     var view = doc.copy
@@ -573,10 +576,9 @@ proc record_groups(doc: JsonNode): tuple[view: JsonNode, grouped: Table[string, 
     var grouped: Table[string, int]
     var group_of: Table[string, string]
     for id in cands:
-      for gid, s in doc["groups"][id]{"sets"}.get_fields:
-        for pid, _ in s.get_fields:
-          grouped[part_key(gid, pid)] = doc["groups"][id].pedal_group
-          group_of[part_key(gid, pid)] = id
+      for (gid, pid) in doc.exclusive_toggles(doc["groups"][id]):
+        grouped[part_key(gid, pid)] = doc["groups"][id].pedal_group
+        group_of[part_key(gid, pid)] = id
     var count: CountTable[string]
     var bad: HashSet[string]
     for ct in doc{"controls"}.get_elems:
@@ -1515,15 +1517,20 @@ proc merge*(controls_json: string, source: JsonNode,
   # Groups one at a time (UNIFIED-CONFIG.md, "Exclusive groups"): the toggles the
   # records turn are theirs to say. Out of every group first (what an advanced
   # switch turns stays); then each into its group by number, made ("Group n")
-  # if the rig has none; a group emptied by that goes.
+  # if the rig has none; a group emptied by that goes. Each goes back as the group had it (the
+  # footswitch, `sw3`, or the toggle it turns); one new to the group, as the footswitch.
   var emptied: seq[string]
+  var kept: Table[string, seq[(string, string, JsonNode)]]   # (each group's entries taken out)
   for id, gr in doc{"groups"}.get_fields:
     if gr.pedal_group == 0 and gr{"exclusive"} != %true: continue
     var had = false
     for gid, s in gr{"sets"}.get_fields:
       var gone: seq[string]
-      for pid, _ in s.get_fields:
-        if part_key(gid, pid) in used: gone.add pid
+      for pid, v in s.get_fields:
+        let (tg, tp) = doc.entry_toggle(gid, pid)
+        if tg != "" and part_key(tg, tp) in used:
+          gone.add pid
+          kept.mget_or_put(id, @[]).add (gid, pid, v)
       for pid in gone: (s.delete pid; had = true)
     var empty: seq[string]
     for gid, s in gr{"sets"}.get_fields:
@@ -1543,9 +1550,13 @@ proc merge*(controls_json: string, source: JsonNode,
       var k = 2
       while gid in doc["groups"] or gid in doc["gear"]: (gid = "group_" & $n & "_" & $k; inc k)
       doc["groups"][gid] = %*{"name": "Group " & $n, "exclusive": n, "sets": {}}
+    var (eg, ep, ev) = (PEDAL_ID, states_list_id(c),
+                        (if c.has_states: c["states"][0]{"id"} else: %false))
+    for (kg, kp, kv) in kept.get_or_default(gid):     # (the toggle itself; a footswitch, as it came back)
+      if (kg, kp) == (g, p): (eg, ep, ev) = (kg, kp, kv)
     let s = doc["groups"][gid]["sets"]
-    if s{g} == nil: s[g] = new_j_object()
-    s[g][p] = %false
+    if s{eg} == nil: s[eg] = new_j_object()
+    s[eg][ep] = ev
     emptied.keep_it_if(it != gid)
   for id in emptied: doc["groups"].delete id
   # A group's name edited on the pedal (Setup > Rig > Groups): the pedal's, by number ("" or

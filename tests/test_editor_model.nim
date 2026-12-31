@@ -3089,7 +3089,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check up.error == "" and "footswitch 6" in up.advanced
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
-  test "a switch's Group: a group like any other, Group n made on use, the pedal's own and back":
+  test "a group one at a time: its footswitches as clicked, each the toggle it turns, the pedal's own and back":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
       "toggles": [{"id": "clean", "name": "Clean", "cc": 20}, {"id": "crunch", "name": "Crunch", "cc": 21},
@@ -3100,11 +3100,13 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
       c.steps.add %*{"op": "toggle", "gear": "amp", "part": p}
       d.auto_light(c)
       cs.add c
-    d.set_exclusive_group(cs[0], "new:3")                  # Group 3, made for it
-    let gid = d.exclusive_group(cs[0])
-    check gid != "" and d.group(gid) == %*{"name": "Group 3", "exclusive": 3, "sets": {"amp": {"clean": false}}}
-    for c in cs[1 .. 2]: d.set_exclusive_group(c, gid)
-    check d.group(gid)["sets"]["amp"].len == 3 and d.free_pedal_number == 1
+    # Made in the group: its footswitches as clicked (the Pedal's, starting off), each the toggle it turns.
+    let gid = d.add_group()
+    d.group(gid)["name"] = %"Group 3"
+    d.group(gid)["exclusive"] = %3                          # (as the pedal makes one)
+    for c in cs: d.toggle_entry(gid, c)
+    check d.group(gid)["sets"] == %*{"pedal": {"sw1": false, "sw2": false, "sw3": false}}
+    check d.exclusive_group(cs[0]) == gid and d.exclusive_group(cs[2]) == gid and d.free_pedal_number == 1
     check d.problems.len == 0
     var up = upload(d)
     check up.error == "" and up.advanced.len == 0           # the pedal runs it: its records' Group 3
@@ -3114,7 +3116,20 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     check cfg.system.group_names.len == 0 and cfg.group_name(3) == "Group 3"   # (named as the pedal names it)
     let back = merge(controls_to_json(cfg), nil, parse_json(system_to_json(cfg.system))).doc
     check back["groups"].len == 1 and back["groups"]["group_3"]["exclusive"] == %3 and   # (gear of its own: no source)
-          back["groups"]["group_3"]["sets"].len == 3
+          back["groups"]["group_3"]["sets"] == %*{"pedal": {"sw1": "off", "sw2": "off", "sw3": "off"}}   # (its states)
+    # Back from the pedal as the group had each: a footswitch as the footswitch (in the states the pedal's
+    # records come back as), a toggle as the toggle; one put in it on the pedal, as the footswitch.
+    d.group(gid)["sets"] = %*{"pedal": {"sw1": false}, "amp": {"crunch": false}}
+    var two = default_config()
+    load_config_blob(upload(d).config, two)
+    check two.switches[0].group == 3 and two.switches[1].group == 3 and two.switches[2].group == 0
+    two.switches[2].group = 3
+    let joined = merge(controls_to_json(two), source_json(two.advanced_src),
+                       parse_json(system_to_json(two.system))).doc
+    check joined["groups"][gid]["sets"] == %*{"pedal": {"sw1": "off", "sw3": "off"}, "amp": {"crunch": false}}
+    let again = upload(joined)                              # (and the pedal's own again)
+    check again.error == "" and again.advanced.len == 0
+    d.group(gid)["sets"] = %*{"pedal": {"sw1": false, "sw2": false, "sw3": false}}
     # Named in the editor: the pedal's Group 3 has the name; renamed on the pedal, the editor's has that.
     d.group(gid)["name"] = %"Amp channel"
     var named = default_config()
@@ -3124,10 +3139,8 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     let renamed = merge(controls_to_json(named), source_json(named.advanced_src),
                         parse_json(system_to_json(named.system))).doc
     check renamed["groups"][gid]["name"] == %"Amps"
-    d.group(gid)["name"] = %"Group 3"
-    # Taken out: a group made for switches, left with nothing, goes.
-    for c in cs: d.set_exclusive_group(c, "")
-    check d{"groups"}.get_fields.len == 0
+    d.delete_group(gid)
+    check d{"groups"}.get_fields.len == 0 and d.exclusive_group(cs[0]) == ""
     # Any group can be one at a time: the lowest number free; with steps of its own, the program's.
     let g2 = d.add_group()
     for p in ["clean", "lead"]: d.set_member_part(g2, "amp", p, %false)

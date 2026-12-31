@@ -315,7 +315,7 @@ suite "exclusive groups":
     check c.switches[0].group == 1 and c.switches[1].group == 1 and c.switches[2].group == 1 and
           c.switches[2].send_mode == SEND_MOMENTARY and c.switches[3].group == 2 and c.switches[4].group == 0
     let groups = c.merged["groups"]
-    check std_json.len(groups) == 2 and std_json.len(groups["group_1"]["sets"]) == 3 and
+    check std_json.len(groups) == 2 and std_json.len(groups["group_1"]["sets"]["pedal"]) == 3 and   # (its footswitches)
           $groups["group_2"]["exclusive"] == "2"
     check splits_back(c)
     # Through the pedal with its source (as the editor reads it): the rig's own names and gear.
@@ -327,14 +327,16 @@ suite "exclusive groups":
     let back = document.merge(controls_to_json(cfg), document.source_json(cfg.advanced_src),
                               std_json.parse_json(system_to_json(cfg.system))).doc
     check $back["groups"] == $std_json.parse_json(GROUPED_RIG)["groups"]
-    # Group changed on the pedal: switch 2 to group 2, switch 4 out of it (the group emptied goes).
+    # Group changed on the pedal: switch 2 to group 2 (new to it: as the footswitch, in its states), switch 4
+    # out of it (the group emptied goes); what stays, as the group had it.
     cfg.switches[1].group = 2
     cfg.switches[3].group = 0
     let moved = document.merge(controls_to_json(cfg), document.source_json(cfg.advanced_src),
                                std_json.parse_json(system_to_json(cfg.system))).doc
     check $moved["groups"] == $std_json.parse_json("""{"amps": {"name": "Amps", "exclusive": 1,
       "sets": {"a": {"on": false}, "c": {"on": false}}}, "solo": {"name": "Group 2", "exclusive": 2,
-      "sets": {"b": {"on": false}}}}""")
+      "sets": {"pedal": {"sw2": "off"}}}}""")
+    check document.split(moved, std_json.parse_json(controls_to_json(cfg))).advanced.len == 0
 
   test "a switch the program runs in one: the group's the program's, its switches too":
     var d = std_json.parse_json(GROUPED_RIG)

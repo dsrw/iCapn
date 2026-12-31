@@ -2069,35 +2069,12 @@ proc switch_toggle*(c: JsonNode): (string, string) =
   if a != nil and a.step_kind in ["toggle", "on", "off"]: return a.subject
 
 proc exclusive_group*(d: JsonNode, c: JsonNode): string =
-  ## The group one at a time its toggle is in ("" for none).
-  let (g, p) = c.switch_toggle
-  if g == "": return
+  ## The group one at a time the toggle a switch turns is in, by the toggle or by the switch
+  ## (`exclusive_toggles`); "" for none.
+  let t = c.switch_toggle
+  if t[0] == "": return
   for id, gr in d{"groups"}.get_fields:
-    if gr.is_exclusive and gr{"sets"}{g}{p} != nil: return id
-
-proc set_exclusive_group*(d: JsonNode, c: JsonNode, to: string) =
-  ## Its toggle into the group one at a time `to` (a group's id, or "new:n":
-  ## Group n, made for it), out of any other; "" out of them all. A group made
-  ## for a switch and left with nothing goes.
-  let (g, p) = c.switch_toggle
-  if g == "": return
-  for id, gr in d{"groups"}.get_fields:
-    if gr.is_exclusive and gr{"sets"}{g}{p} != nil and id != to:
-      gr["sets"][g].delete p
-      if gr["sets"][g].len == 0: gr["sets"].delete g
-  var gone: seq[string]
-  for id, gr in d{"groups"}.get_fields:
-    if gr.is_exclusive and gr{"sets"}.get_fields.len == 0 and gr{"name"}.get_str == "Group " & $gr.pedal_number:
-      gone.add id
-  for id in gone:
-    if id != to: d["groups"].delete id
-  var gid = to
-  if to.starts_with("new:"):
-    let n = parse_int(to[4 .. ^1])
-    gid = d.fresh_id("Group " & $n)
-    d.obj("groups")[gid] = %*{"name": "Group " & $n, "exclusive": n, "sets": {}}
-  if gid != "" and d.group(gid) != nil:
-    d.set_member_part(gid, g, p, %false)
+    if gr.is_exclusive and t in d.exclusive_toggles(gr): return id
 
 # --- what uses what --------------------------------------------------------------------------
 
@@ -2281,6 +2258,7 @@ proc toggle_entry*(d: JsonNode, gid: string, c: JsonNode) =
   if s{g}{p} != nil:
     s[g].delete p
     if s[g].len == 0: s.delete g
+  elif d.group(gid).is_exclusive and st.kind == "onoff" and st.can_off: s.obj(g)[p] = %false   # (starting off)
   elif st.entry_start != nil: s.obj(g)[p] = st.entry_start
 
 proc group_sets_any*(g: JsonNode): bool =
