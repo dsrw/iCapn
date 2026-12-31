@@ -6588,6 +6588,14 @@ proc source_words(f: StateFrom, s: Slot): string =
       if t == nil: "?" else: slot_name(t.slot_of)
   else: ""
 
+proc state_choice(name, value, shown: string, pick: proc ()): VNode =
+  ## One of State's own choices (None, Internal), as a radio group's button.
+  build_html(button(class = (if shown == value: "on" else: ""), `data-v` = value,
+                    `aria-pressed` = (if shown == value: "true" else: "false"))):
+    text name
+    proc onclick(ev: Event, v: VNode) =
+      if shown != value: pick()
+
 proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNode =
   ## State: None, Internal, or Follows (what, picked on the left: a toggle or a list, a
   ## control, a group); then what that one offers.
@@ -6597,36 +6605,40 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
   let shown = if pending or (picking != nil and picking.key == key) or
                  f.kind in ["toggle", "list", "group", "control"]: "gear" else: f.kind
   let own = if c.has_states: states_list_id(c) else: ""
+  let active = picking != nil and picking.key == key
+  let gid = if pending: from_pick.gear elif f.kind in ["toggle", "list"]: f.gear else: ""
+  let which = gid != "" and (pending or source_parts(gid, own).len > 1)   # (which of its parts: under it)
+  let following = shown == "gear" and not (f.kind in ["none", "internal"] and not pending)
+  let pick_words = if not following: "Follows…"
+                   elif which: "Follows " & doc.gear(gid).name_of(gid)
+                   elif f.mirror: "Mirrors " & source_words(f, s)
+                   else: "Follows " & source_words(f, s)
   build_html(tdiv):
     tdiv(class = "field"):
       text "State"
-      choice(shown, @[("none", "None"), ("internal", "Internal"), ("gear", "Follows…")], "State", proc (v: string) =
-        if v == shown: return
-        case v
-        of "none": set_from(s, v)
-        of "internal": set_from(s, v)
-        else: pick_source(s, what, mirrorable))
-      info(STATE_FROM_WORDS)
-    if shown == "gear":
-      tdiv(class = "field"):
-        text(if f.mirror: "Mirrors" else: "Follows")
-        let active = picking != nil and picking.key == key
-        let empty = f.kind in ["none", "internal"] and not pending
-        let gid = if pending: from_pick.gear elif f.kind in ["toggle", "list"]: f.gear else: ""
-        let which = gid != "" and (pending or source_parts(gid, own).len > 1)   # (which of its parts: beside it)
-        button(class = "pickbtn" & (if empty and not pending: " empty" else: "") & (if active: " active" else: ""),
-               title = "Click, then pick on the left", `data-pk` = key):
-          text(if which: doc.gear(gid).name_of(gid) elif empty: "Pick…" else: source_words(f, s))
+      # (A radio group whose last button is the picker: None, Internal, or what it follows, named
+      # once picked; a click on it picks again.)
+      tdiv(class = "seg statefrom", role = "group", `aria-label` = "State"):
+        state_choice("None", "none", shown, proc () = set_from(s, "none"))
+        state_choice("Internal", "internal", shown, proc () = set_from(s, "internal"))
+        button(class = "pick" & (if shown == "gear": " on" else: "") & (if active: " picking" else: ""),
+               `data-v` = "gear", `data-pk` = key, `aria-pressed` = (if shown == "gear": "true" else: "false"),
+               title = (if following: pick_words & ": click, then pick another on the left"
+                        else: "Click, then pick on the left what its state follows")):
+          text pick_words
           proc onclick(ev: Event, v: VNode) = pick_source(s, what, mirrorable)
-        if which:
+      info(STATE_FROM_WORDS)
+      if f.kind == "group" and not pending: go_link("group", f.part, "Open")
+    if shown == "gear":
+      if which:
+        tdiv(class = "field"):
+          text "Which"
           let parts = source_parts(gid, own)
-          block:
-            let now = if pending: "" else: f.part
-            choice(now, (if now == "": @[("", "Which?")] else: @[]) &
-                        parts.map_it((it{"id"}.get_str, it.name_of(it{"id"}.get_str))), "Which", proc (v: string) =
-              if v == "": return
-              set_from(s, (if doc.gear(gid).part_kind(v) == TOGGLES: "toggle" else: "list"), gid, v))
-        if f.kind == "group": go_link("group", f.part, "Open")
+          let now = if pending: "" else: f.part
+          choice(now, (if now == "": @[("", "Which?")] else: @[]) &
+                      parts.map_it((it{"id"}.get_str, it.name_of(it{"id"}.get_str))), "Which", proc (v: string) =
+            if v == "": return
+            set_from(s, (if doc.gear(gid).part_kind(v) == TOGGLES: "toggle" else: "list"), gid, v))
       if f.kind == "control" and mirrorable and not pending:
         let t = if f.mirror: doc.same_of(s, page_of(s)) else: doc.states_control(f.part).slot_of
         let tc = doc.control(t, page_of(t))

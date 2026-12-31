@@ -628,7 +628,9 @@ and its light again; other states' second state's steps become the press's.
   **Follows…** (named Gear, then External, at first: it also picks switches, pads, groups and
   the Pedal's variables; the owner liked Follows), picked on the left as a group's gear is (`pick_source`: gear with a toggle or a
   list, the pedal's body for the Pedal's, a group, or a control on the drawing; itself and what
-  can't be dimmed). Gear with several toggles and lists asks **Which** beside it; the picked one is under **Follows** (**Mirrors** with Mirror). Then what was
+  can't be dimmed). Gear with several toggles and lists asks **Which** beside it. The three are one radio group, its last button the picker: it starts a pick, and once
+  picked names what it follows ("Follows Drive · on", "Mirrors Footswitch 2"); Which, under it,
+  when the gear has more than one. Then what was
   picked decides the rest: a toggle or a list, the states are its Off and On or its options,
   read-only names (no + State, no ✕), each a color and steps of its own, following it however it
   changes (the list's options kept in step: `sync_following` in `prune`); its steps run only when

@@ -272,6 +272,9 @@ svg.lines circle{fill:var(--accent-fill)}
 .seg button{border:0;background:none;padding:4px 12px;min-height:30px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent-fill);color:#1a0019;font-weight:600}
+.seg.statefrom{max-width:100%}
+.seg.statefrom .pick{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* (what it follows, named: cut to fit) */
+.seg.statefrom .pick.picking{outline:2px dashed var(--accent);outline-offset:-4px}
 .back{align-self:flex-start;display:inline-block;margin:-4px 0 10px;font-size:13px;color:var(--dim)}
 .back:hover{color:var(--ink)}
 .sending{font-size:11.5px;color:var(--dim);white-space:nowrap;flex:none;opacity:0;animation:appear .2s .25s forwards}

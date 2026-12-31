@@ -274,8 +274,8 @@ async function scenario(engine, base) {
     await ev(`__t.setting('edit')`);
     await until(`!__t.play()`, 2000);
     await ev(`document.querySelector('#left .sw[data-id="3"]').click(); 1`);
-    if (await until(`!!document.querySelector('.right .pickbtn')`, 3000)) {
-      await ev(`document.querySelector('.right .pickbtn').click(); 1`);
+    if (await until(`!!document.querySelector('.right .pickbtn, .right .seg .pick')`, 3000)) {
+      await ev(`document.querySelector('.right .pickbtn, .right .seg .pick').click(); 1`);
       await until(`!!document.querySelector('.app.picking')`, 2000);
       await sleep(600);
       const p0 = await ev(`__turns`);
@@ -656,15 +656,15 @@ async function scenario(engine, base) {
     await ev(`__t.setting('edit')`);
     await ev(`__t.sw(1)`);
     await until(`__t.sel().startsWith('Footswitch 1')`, 3000);
-    check('State: Follows (it turns DRIVE on and off), From names it', await until(`document.querySelector('.form select[aria-label="State"]')?.value === 'gear' &&
+    check('State: Follows (it turns DRIVE on and off), From names it', await until(`document.querySelector('.form [aria-label="State"] button.on')?.dataset.v === 'gear' &&
           /Drive/.test(document.querySelector('[data-pk^="from:"]')?.textContent)`, 3000),
           await ev(`document.querySelector('[data-pk^="from:"]')?.textContent`));
     await ev(`document.querySelector('[data-pk^="from:"]').click()`);
     check('...From clicked: picking on the left, gear with toggles or lists offered, footswitch 1 itself dimmed',
-          await until(`!!document.querySelector('.pickbtn.active[data-pk^="from:"]') && !!document.querySelector('#left [data-t="gear"].target') &&
+          await until(`!!document.querySelector('.pick.picking[data-pk^="from:"]') && !!document.querySelector('#left [data-t="gear"].target') &&
                        document.querySelector('#left .sw[data-id="1"]').classList.contains('dimmed')`, 3000),
-          await ev(`JSON.stringify({ sel: __t.sel(), from: document.querySelector('.form select[aria-label="State"]')?.value,
-            active: !!document.querySelector('.pickbtn.active[data-pk^="from:"]'),
+          await ev(`JSON.stringify({ sel: __t.sel(), from: document.querySelector('.form [aria-label="State"] button.on')?.dataset.v,
+            active: !!document.querySelector('.pick.picking[data-pk^="from:"]'),
             gear: [...document.querySelectorAll('#left [data-t="gear"]')].map((g) => g.dataset.id + ':' + g.className),
             sw1: document.querySelector('#left .sw[data-id="1"]')?.className })`));
     const fromGear = await ev(`(() => { const g = document.querySelector('#left [data-t="gear"].target'); __t.hit(g); return g.dataset.id; })()`);

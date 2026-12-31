@@ -232,9 +232,9 @@ async function scenario(engine, base) {
       x.querySelector('b')?.textContent === ${JSON.stringify(words)});
       if (!b) return 0; b.click(); return 1; })()`;
     // A switch or pad: State: Follows, picked on the left (one with no states: mirrored).
-    const setFrom = (v) => `(() => { const s = document.querySelector('.form select[aria-label="State"]'); if (!s) return 0;
-      s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`;
-    const fromPicking = `!!document.querySelector('.pickbtn.active[data-pk^="from:"]')`;
+    const setFrom = (v) => `(() => { const b = document.querySelector('.form [aria-label="State"] button[data-v=${JSON.stringify(v)}]');
+      if (!b) return 0; b.click(); return 1; })()`;
+    const fromPicking = `!!document.querySelector('.pick.picking[data-pk^="from:"]')`;
     const mirrorBox = `[...document.querySelectorAll('.form label.field')].find((l) => /^Mirror/.test(l.textContent))?.querySelector('input')`;
     await ev(`__t.hit(__t.pad('p1'))`);
     await until(`__t.title() === 'Pad Pad 1'`, 3000);
@@ -287,7 +287,7 @@ async function scenario(engine, base) {
                        c.same_as.part === 'p2' && !c.on) && document.querySelector('#left .sw[data-id="9"] .samemark')?.textContent === '⇄ Pad 2'`, 3000),
           JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.index === 9)`)));
     check('...its panel: no steps of its own', await ev(`![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'On press')`));
-    check('...its panel: State: Follows, mirroring Pad 2', await ev(`document.querySelector('.form select[aria-label="State"]').value === 'gear' &&
+    check('...its panel: State: Follows, mirroring Pad 2', await ev(`document.querySelector('.form [aria-label="State"] button.on')?.dataset.v === 'gear' &&
           ${mirrorBox}?.checked === true && /Pad 2/.test(document.querySelector('[data-pk^="from:"]').textContent)`));
     await sleep(1500);                              // (the rig to the simulator)
     await ev(`if (__sims.at(-1) !== __esim) { window.__esim = __sims.at(-1);
