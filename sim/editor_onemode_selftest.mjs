@@ -263,6 +263,24 @@ async function scenario(engine, base) {
     await sleep(600);
     await wheel(enc);
     check('...a wheel that starts on it: turned', await until(`__turns > ${t0}`, 2000));
+    // Picking (a switch's gear): the encoder is out of it, and a wheel over it scrolls, never turns it.
+    await ev(`__t.setting('edit')`);
+    await until(`!__t.play()`, 2000);
+    await ev(`document.querySelector('#left .sw[data-id="3"]').click(); 1`);
+    if (await until(`!!document.querySelector('.right .pickbtn')`, 3000)) {
+      await ev(`document.querySelector('.right .pickbtn').click(); 1`);
+      await until(`!!document.querySelector('.app.picking')`, 2000);
+      await sleep(600);
+      const p0 = await ev(`__turns`);
+      await wheel(enc);
+      await sleep(600);
+      await wheel(enc);
+      await sleep(200);
+      check('picking: a wheel on the encoder doesn\'t turn it', (await ev(`__turns`)) === p0, String((await ev(`__turns`)) - p0));
+      await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
+    } else check('picking: a pick button for switch 3', false);
+    await ev(`__t.setting('play')`);
+    await until(`__t.play()`, 2000);
     // A touch that stops a scroll (a flick still moving) presses nothing.
     await ev(`document.getElementById('left').dispatchEvent(new Event('scroll')); 1`);
     const d0 = await ev(`__downs.length`);

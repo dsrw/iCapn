@@ -1954,7 +1954,15 @@ proc click_item(t, id: string) =
     if t == "gear": edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
     elif t == "rig": edit(proc (d: JsonNode) = d.toggle_member(group_edit, PEDAL_ID))
     elif pid != "": edit(proc (d: JsonNode) = d.toggle_member_part(group_edit, PEDAL_ID, pid))
-    else: say("Click gear, a switch with states or the pedal to add or remove it; then Done.")
+    else:
+      # (A switch acting on gear has no state of its own: its gear goes in the group, its light following.)
+      let c = if is_control(t): control_at(t, id) else: nil
+      let gs = if c != nil: doc.edit_knobs_targets(c) else: @[]
+      if gs.len > 0:
+        let label = c{"label"}.get_str(doc.describe(c).split('@')[0])
+        say(label & " acts on " & gs.map_it(doc.gear(it).name_of(it)).join(", ") &
+            ": add that instead (its light follows).")
+      else: say("Click gear, a switch with states or the pedal to add or remove it; then Done.")
     return
   select(t, id)
 
@@ -8193,7 +8201,8 @@ proc start() =
     # A scroll of the page goes on over a knob (or the encoder, or the screen) it reaches: only a
     # wheel that starts there turns it (a pause in the scroll starts over).
     let t = now_ms()
-    let over = ev.inside("#left [data-dial]") or ev.inside(".encctl") or ev.inside("canvas.lcd")
+    # (Picking, or choosing a group's gear: nothing turns; the page scrolls.)
+    let over = not choosing() and (ev.inside("#left [data-dial]") or ev.inside(".encctl") or ev.inside("canvas.lcd"))
     if not over or t - page_wheel_at < 400:
       page_wheel_at = t
       return
