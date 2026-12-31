@@ -1954,8 +1954,9 @@ proc jack_position(self: var IoApp, j: int): int =
     self.drive_jack[j] = -1
   hw
 
-proc tick*(self: var IoApp): bool =
-  ## One core0 pass. True if it sent core1 anything (so it should wake).
+proc tick*(self: var IoApp): bool {.noinline.} =
+  ## One core0 pass. True if it sent core1 anything (so it should wake). Never
+  ## inlined into the main loop: `sim/bench.mjs` counts the passes by its entry.
   self.hal.usb_task()
   let now = self.hal.ticks_ms
   if self.usb_gear: self.track_gear()

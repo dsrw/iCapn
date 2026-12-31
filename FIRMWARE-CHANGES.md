@@ -2206,3 +2206,39 @@ toe (11) and the boot message (31).
    of what a device lacks). No format change; a rig sized to its board runs as before. Test:
    `tests/test_pages.nim` ("a rig for more switches than the board has": switch 1 runs the
    program on the SuperMini while switch 9 is the program's too; fails without the fix).
+
+114. **28 KB off the app** (the owner, 2026-12-30: "the cheap size savings are worth doing", the rest
+   of 101's size review). The app is 507,204 B, 27,784 B less than 534,988 (4d44f7f): 82,620 B to
+   spare in its 576 KB slot, 17,084 B under a 512 KB one (the slot size stays the owner's call: TODO.md,
+   "Smaller slots"). The updater and bootloader are as they were. Nothing on the screen changes:
+   - `io_core` and `ui/model` compiled `-Os`, out of the hot files (`csource/CMakeLists.txt`): 13,888 B
+     and 9,128 B. Measured on the emulator (`emu_bench.mjs`'s session, the instructions each function
+     ran, as PERF.md's "Code size and optimization"): `io_core`'s cost 2.6% more instructions,
+     `ui/model`'s 1.6%, the same instructions per byte saved, so both went. Together: dual-core, core0
+     runs 3.8% more (502.7 M to 521.6 M over the session; about 0.5 M a second, 0.35% of the core) and
+     core1 0.9% more (173.9 M to 175.4 M); one core, the busy phases 3.6% and idle 4.7% more; `bench.mjs`'s
+     idle pass 57.6 k to 60.3 k instructions, a switch to its MIDI the same (median 657 µs to 662 µs,
+     one core), core0's deepest stack 240 B less; `mirror_perf.mjs`'s core1 the same. The costs are
+     mostly calls where `-O3` had inlined (the LED colors' `led_of_look`, the program's `std_is_on`, the
+     UI model's `[]`, memcpy for copies).
+   - `io_core.tick` never inlined (`{.noinline.}`): `-Os` inlined it into each of the main loop's call
+     sites (one core and two): 2,744 B. `sim/bench.mjs` counts the passes by its entry (and now finds
+     its symbols under LTO's `.constprop.0`-style names, which it hadn't since 102).
+   - The bold 14 and 18 compressed as the bold 28 and 40 are (`tools/make_fonts.sh`: lv_font_conv
+     without `--no-compress`; their bitmaps byte for byte what `tools/font_compress.py` makes): 2,048 B.
+     They draw the headers' titles and a value being edited, and cost core1 about 0.2% more over the
+     session.
+   - Not done: the regular 14 and 18 compressed (2,240 B) would cost core1 27% more instructions
+     (173.9 M to 221.4 M) and the one-core busy phases 10%: they draw the lists and the log. `-Oz` builds
+     the same code as `-Os` for the RP2040 (GCC 15.3); one LTO partition (`-flto-partition=one`) makes
+     the app 4.6 KB bigger. The icons' masks (already packed, 816 B, 106) as 4-bit alpha would save at
+     most a few hundred bytes and change their edges; the CRC-32 is a nibble at a time since 106.
+   - Found, not changed: `publish_status`'s comparison of the status block with the last one sent
+     (Nim's `==` on `Status`, field by field, each name a char at a time) is about 15% of the
+     instructions of `emu_bench.mjs`'s session (12 k a pass), the program's `word_of` 11%: the
+     cheapest place to win back core0's time if it's ever wanted.
+   Screens compared pixel for pixel on the emulator before and after (130 shots of a session with the
+   factory rig and band-rig: home, every switch, holds, the encoder, Setup's menus, knob editing with
+   its arrows, the log; and 72 of every Setup menu entered, each row edited and turned): the same, but
+   for what moves with time (a ring's fill, a blink, the log's clock), as the instructions a pass
+   take moved.

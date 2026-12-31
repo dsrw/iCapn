@@ -106,6 +106,16 @@ files at `-O3` the session runs 1% fewer instructions than all `-O3`, and
 core1's work in `mirror_perf.mjs` is 1% lower. When a hot path moves to
 another file, rerun that comparison.
 
+Since FIRMWARE-CHANGES 114 (2026-12-31) `io_core` and `ui/model` are `-Os`
+too (23 KB; their cost in proportion: core0 3.8% more instructions over
+`emu_bench.mjs --dual`'s session, core1 0.9%): the hot Nim files are the
+runtime (`system`), the LED colors (`models/palette`), the HAL (`hal/hal`)
+and `engine`. Under LTO (FIRMWARE-CHANGES 102) GCC keeps each function's
+level wherever it's inlined; `-Oz` builds the same code as `-Os` here, and one
+LTO partition a bigger app. The heaviest single cost on core0 is
+`publish_status`'s `Status` comparison (about 15% of the session's
+instructions), then the program's `word_of` (11%).
+
 ## Not verified on silicon
 
 These were exercised only in the sim (dual-core there too since its emulator

@@ -5,8 +5,10 @@
 #   regular 14/18/28: Jost Medium: ASCII, the degree sign and the bullet, with the FontAwesome
 #     symbols the UI shows (LVGL's woff, the list tools/font_subset.py --keep keeps)
 #   bold 14/18/28/40: Jost Bold, ASCII only (symbols come from the regular fonts)
-# The regular 28 is kept compressed (tools/font_compress.py: the same pixels, a few KB less), the bold
-# 28 and 40 by lv_font_conv.
+# The regular 28 is kept compressed (tools/font_compress.py: the same pixels, a few KB less), every
+# bold one by lv_font_conv (they draw titles, values and the large status, not the lists' and the log's
+# text). The regular 14 and 18 draw most of the text and stay plain: compressed, they'd save 2.2 KB and
+# cost core1 a quarter more instructions drawing (FIRMWARE-CHANGES 114).
 #   tools/make_fonts.sh [dir with Jost-Medium.ttf and Jost-Bold.ttf]   (default ~/Library/Fonts)
 set -e
 cd "$(dirname "$0")/.."
@@ -18,8 +20,7 @@ for s in 14 18 28; do
     --font $fa -r "$syms" --format lvgl --lv-font-name jost_$s --force-fast-kern-format -o csource/icap_font_$s.c
 done
 for s in 14 18 28 40; do
-  compress=--no-compress; [ $s -ge 28 ] && compress=   # the big two compressed (lv_font_conv's own): drawn less often
-  lv_font_conv $compress --bpp 4 --size $s --font "$dir/Jost-Bold.ttf" -r 0x20-0x7E \
+  lv_font_conv --bpp 4 --size $s --font "$dir/Jost-Bold.ttf" -r 0x20-0x7E \
     --format lvgl --lv-font-name jost_bold_$s -o csource/icap_font_bold_$s.c
 done
 python3 tools/font_compress.py csource/icap_font_28.c
