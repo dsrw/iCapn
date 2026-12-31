@@ -350,6 +350,7 @@ var
   panel_open = false        ## a narrow window (a phone): the panel shown, over the pedal
   selects = 0               ## `select` calls: a click on the pedal's side that made none closes the panel
   selects_at_down = 0
+  choosing_at_down = false  ## picking or choosing a group's gear when the click began: it doesn't close the panel
   sim_loading = false       ## its engine being fetched: it starts when that's done
   sim_load_error = ""       ## ...or why it couldn't be
   dev = false
@@ -8092,6 +8093,7 @@ proc start() =
   listen_capture("scroll", proc (ev: Event) = page_scroll_at = now_ms())
   listen("pointerdown", proc (ev: Event) =
     selects_at_down = selects
+    choosing_at_down = choosing()
     mouse_focus(true)
     if ev.button_of != 0: return              # (the right button's kept for a menu)
     # A touch that stops a scroll (a flick still moving) only stops it: nothing pressed or turned.
@@ -8120,9 +8122,9 @@ proc start() =
       turn_held(parse_int($dir), 0))
   # Over the pedal (a narrow window), the panel closes at a click on the pedal's side that
   # selects nothing (in Play, a press; in Select, something that can't be): not the top
-  # bar, a menu or a field.
+  # bar, a menu or a field. Not while choosing (a pick, a group's gear): the panel's back after.
   listen("click", proc (ev: Event) =
-    if panel_open and selects == selects_at_down and narrow() and ev.inside("#left") and
+    if panel_open and selects == selects_at_down and not choosing_at_down and narrow() and ev.inside("#left") and
        not ev.inside("#left .bar, .menu") and not ev.in_field:
       panel_open = false
       redraw())

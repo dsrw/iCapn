@@ -145,6 +145,17 @@ try {
   await app('end_pick');
   check('...Cancel: the sheet back', await until(`(() => { const s = ${last}; return s.panelOpen && s.pick === ''; })()`, 3000),
         JSON.stringify(await ev(`(() => { const s = ${last}; return [s.panelOpen, s.pick]; })()`)));
+  // A group's gear chosen: the sheet down while choosing, back on Done, gear added or not.
+  for (const add of [false, true]) {
+    await ev(`__hit(document.querySelector('#left .pills .pill[data-t="group"]')); 1`);
+    await until(`!![...${P}?.querySelectorAll('.rbody button') || []].find((b) => b.textContent.startsWith('Choose gear'))`, 3000);
+    await ev(`[...${P}.querySelectorAll('.rbody button')].find((b) => b.textContent.startsWith('Choose gear')).click(); 1`);
+    check(`a group's gear${add ? ', one added' : ''}: the sheet down`, await until(`(() => { const s = ${last}; return !s.panelOpen && s.pick !== ''; })()`, 3000));
+    if (add) await ev(`__hit(document.querySelector('#left .chip[data-t="gear"]:not(.member)') || document.querySelector('#left [data-t="gear"]')); 1`);
+    await app('end_pick');
+    check(`...Done: the sheet back`, await until(`(() => { const s = ${last}; return s.panelOpen && s.pick === ''; })()`, 3000),
+          JSON.stringify(await ev(`(() => { const s = ${last}; return [s.panelOpen, s.pick, s.title]; })()`)));
+  }
   await app('panel', '0');
   await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return !s[s.length - 1].panelOpen; })()`);
   await ev(`document.querySelector('#left .scr').click(); 1`);
