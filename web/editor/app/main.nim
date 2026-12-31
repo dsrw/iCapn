@@ -3826,12 +3826,14 @@ proc pedal_rest(): seq[VNode] =
     rest.add v
   if pedal == nil and fw_pedal == nil and up.error == "":     # (the simulator: a real one restarts itself)
     let v = build_html(button(class = "btn small", title = "Restart the pedal with this rig")):
-      text "↻ Restart"
+      text "↻"
+      span(class = "words"): text " Restart"
       proc onclick(ev: Event, n: VNode) = restart_sim()
     rest.add v
   let v = build_html(button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
          title = "The rig's settings, and a connected pedal's")):
-    text "⚙ Settings"
+    text "⚙"
+    span(class = "words"): text " Settings"
     proc onclick(ev: Event, n: VNode) =
       if picking == nil and group_edit == "": select("settings", "0")
   rest.add v

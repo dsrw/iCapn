@@ -197,6 +197,13 @@ a:hover{text-decoration:underline}
 .pedal.cpu.here{flex-direction:column;align-items:center;padding:10px 14px}
 .pedal.cpu.here .scr{width:min(252px,calc(100vw - 60px),max(132px,100vh - 240px));max-width:none}
 .pedal.cpu.here .enc{margin-top:2px}
+/* The drawing's own words (its labels, ENC, ALL PAGES) are the pedal's: sized with the drawing, never
+   with the app's text size, so a label's four letters always fit their column */
+.sws .sw span,.sws .sw .all,.sws .enct{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.sws.hw .sw{padding:5px 2px}
+/* A narrow window: the Cap'n bar's Restart and Settings as their icons (their titles say which), the
+   device menu no wider than it needs */
+@container (max-width:520px){.pedalhead .words{display:none}.pedalhead .devmenu select.in{max-width:8em;field-sizing:content}}
 .sws.hw .encctl{flex-direction:column;gap:3px;max-width:100%;justify-self:center;text-align:center;padding:4px 2px;min-width:0}
 .sws.hw .enct{align-items:center;max-width:100%}
 .sws.hw .enct small{max-width:100%}
