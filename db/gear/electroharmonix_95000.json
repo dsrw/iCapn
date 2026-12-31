@@ -1,0 +1,306 @@
+{
+  "icapn_gear": 1,
+  "id": "electroharmonix_95000",
+  "openmidi": {
+    "brand": "electroharmonix",
+    "model": "95000"
+  },
+  "title": "Electro-Harmonix 95000",
+  "maker": "Electro-Harmonix",
+  "model": "95000 Performance Loop Laboratory",
+  "kind": "looper",
+  "covers": "the 95000 manual (EHX, 40 pages), \"MIDI Controller and Program Messages\" (pp. 35-37)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Electro-Harmonix 95000 manual: \"MIDI CH/SYNC Mode\", \"MIDI Sync\" and \"MIDI Controller and Program Messages\", its MIDI CC tables (p. 36, read from the page image) and PC table (p. 37)",
+      "url": "https://www.ehx.com/wp-content/uploads/2021/01/95000-manual.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "notes": "Program changes 0-99 load loops 00-99 (00-07 listed); 100-127 press its buttons (TRACK, UNDO, RECORD, PLAY/STOP, LOOP DOWN/UP footswitches, the NEW LOOP, REVERSE, OCT, TAP, TRACK 1-6, MIXDOWN, PUNCH, QUANTIZE, PAGE, EXT. CLOCK buttons) or mute and unmute a track (120-126: muted when its level is above 0, else back to its fader or last CC). CC 3 presses the same buttons by value (1-3 the VALUE knob's press, down, up), CC 113 / 114 = 127 step the loop, CC 115 picks loop 0-99. Leave at least 300 ms between button presses. Left out to fit: the track buttons (110-116), PAGE, EXT. CLOCK, the pans (29, 30, 85-90), overdub levels (102-108), dry levels (14, 15), the secondary pages (109-112, 116). It doesn't send CCs or PCs (only MIDI clock, start and stop on its internal clock), and passes MIDI through on an external clock. MIDI channel: 1-16 or OMNI on the MIDI CH/SYNC page (no default printed; the gear takes the rig's).",
+  "gear": {
+    "name": "95000",
+    "lists": [
+      {
+        "id": "loop",
+        "name": "Loop",
+        "send": "pc",
+        "options": [
+          {
+            "id": "l00",
+            "name": "Loop 00",
+            "value": 0
+          },
+          {
+            "id": "l01",
+            "name": "Loop 01",
+            "value": 1
+          },
+          {
+            "id": "l02",
+            "name": "Loop 02",
+            "value": 2
+          },
+          {
+            "id": "l03",
+            "name": "Loop 03",
+            "value": 3
+          },
+          {
+            "id": "l04",
+            "name": "Loop 04",
+            "value": 4
+          },
+          {
+            "id": "l05",
+            "name": "Loop 05",
+            "value": 5
+          },
+          {
+            "id": "l06",
+            "name": "Loop 06",
+            "value": 6
+          },
+          {
+            "id": "l07",
+            "name": "Loop 07",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "master",
+        "name": "Master level",
+        "cc": 7
+      },
+      {
+        "id": "clix",
+        "name": "CLIX level",
+        "cc": 9
+      },
+      {
+        "id": "t1",
+        "name": "Track 1",
+        "cc": 20
+      },
+      {
+        "id": "t2",
+        "name": "Track 2",
+        "cc": 21
+      },
+      {
+        "id": "t3",
+        "name": "Track 3",
+        "cc": 22
+      },
+      {
+        "id": "t4",
+        "name": "Track 4",
+        "cc": 23
+      },
+      {
+        "id": "t5",
+        "name": "Track 5",
+        "cc": 24
+      },
+      {
+        "id": "t6",
+        "name": "Track 6",
+        "cc": 25
+      },
+      {
+        "id": "mixdown",
+        "name": "Mixdown",
+        "cc": 26
+      },
+      {
+        "id": "tempo",
+        "name": "Tempo",
+        "cc": 27
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 28
+      }
+    ],
+    "actions": [
+      {
+        "id": "record",
+        "name": "Record",
+        "send": [
+          {
+            "pc": 102
+          }
+        ]
+      },
+      {
+        "id": "play_stop",
+        "name": "Play/Stop",
+        "send": [
+          {
+            "pc": 103
+          }
+        ]
+      },
+      {
+        "id": "undo",
+        "name": "Undo",
+        "send": [
+          {
+            "pc": 101
+          }
+        ]
+      },
+      {
+        "id": "track",
+        "name": "Track footswitch",
+        "send": [
+          {
+            "pc": 100
+          }
+        ]
+      },
+      {
+        "id": "loop_down",
+        "name": "Loop down",
+        "send": [
+          {
+            "pc": 104
+          }
+        ]
+      },
+      {
+        "id": "loop_up",
+        "name": "Loop up",
+        "send": [
+          {
+            "pc": 105
+          }
+        ]
+      },
+      {
+        "id": "new_loop",
+        "name": "New loop",
+        "send": [
+          {
+            "pc": 106
+          }
+        ]
+      },
+      {
+        "id": "reverse",
+        "name": "Reverse",
+        "send": [
+          {
+            "pc": 107
+          }
+        ]
+      },
+      {
+        "id": "oct",
+        "name": "Octave",
+        "send": [
+          {
+            "pc": 108
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "pc": 109
+          }
+        ]
+      },
+      {
+        "id": "punch",
+        "name": "Punch",
+        "send": [
+          {
+            "pc": 117
+          }
+        ]
+      },
+      {
+        "id": "quantize",
+        "name": "Quantize",
+        "send": [
+          {
+            "pc": 118
+          }
+        ]
+      },
+      {
+        "id": "mute1",
+        "name": "Mute track 1",
+        "send": [
+          {
+            "pc": 120
+          }
+        ]
+      },
+      {
+        "id": "mute2",
+        "name": "Mute track 2",
+        "send": [
+          {
+            "pc": 121
+          }
+        ]
+      },
+      {
+        "id": "mute3",
+        "name": "Mute track 3",
+        "send": [
+          {
+            "pc": 122
+          }
+        ]
+      },
+      {
+        "id": "mute4",
+        "name": "Mute track 4",
+        "send": [
+          {
+            "pc": 123
+          }
+        ]
+      },
+      {
+        "id": "mute5",
+        "name": "Mute track 5",
+        "send": [
+          {
+            "pc": 124
+          }
+        ]
+      },
+      {
+        "id": "mute6",
+        "name": "Mute track 6",
+        "send": [
+          {
+            "pc": 125
+          }
+        ]
+      },
+      {
+        "id": "mute_mix",
+        "name": "Mute mixdown",
+        "send": [
+          {
+            "pc": 126
+          }
+        ]
+      }
+    ]
+  }
+}

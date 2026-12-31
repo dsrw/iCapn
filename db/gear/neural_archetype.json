@@ -1,0 +1,196 @@
+{
+  "icapn_gear": 1,
+  "id": "neural_archetype",
+  "openmidi": {
+    "brand": "neuraldsp",
+    "model": "",
+    "why": "not in OpenMIDI: plugins with no fixed map, mapped by MIDI Learn (this is our proposed scheme, not a fact for upstream)"
+  },
+  "title": "Neural DSP Archetype plugins",
+  "maker": "Neural DSP",
+  "model": "Archetype plugins (and the other Neural DSP plugins), standalone or in a host",
+  "kind": "plugin",
+  "covers": "Neural DSP's \"Setting up MIDI connections\" guide (read 2026-12-31); the messages are our proposed MIDI Learn scheme",
+  "sources": [
+    {
+      "id": "guide",
+      "ref": "Neural DSP, \"Setting up MIDI connections\": CC, PC and note messages; right-click a parameter, Enable MIDI Learn; presets (and the preset arrows) learned the same way; the MIDI Mapping window (the MIDI port icon, bottom left)",
+      "url": "https://neuraldsp.com/getting-started/controlling-plugins-with-midi",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "morningstar",
+      "ref": "Morningstar's help article on Neural DSP plugins (some hosts don't pass CCs to them, notes do; MIDI Learn can need entering by hand in the MIDI Mapping window)",
+      "url": "https://help.morningstar.io/en/article/neural-dsp-plugins-j5vw9y/",
+      "kind": "forum",
+      "confidence": "low"
+    },
+    {
+      "id": "proposal",
+      "ref": "our proposed MIDI Learn scheme: presets on PC 0-7, CC 20-29 for the amp, pedals, effects, tuner and preset arrows, CC 7 and 11 for output and wah / whammy",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "proposal",
+  "setup": "Neural DSP plugins have no fixed MIDI: right-click each part named here, Enable MIDI Learn, and send it from this gear (presets: learn each with its program change). In a DAW the plugin's track must get the MIDI.",
+  "notes": "Nothing is mapped until it's learned: a scheme for any Archetype (amp, pedals, effects, presets), learned per plugin (saved as a MIDI mapping preset in the MIDI Mapping window, to reuse). Presets 1-8 on PC 0-7 (each learned on its preset). Amp: one CC over the amp selector, whose three channels a learned CC spreads across its range (0, 64, 127 here: a guess, low; some have more or fewer amps). Pedals 1-3 and the effects: learn each one's on/off button (127 on, 0 off). The preset arrows: learned as actions (127). Wah or whammy (Petrucci, Cory Wong, Gojira, Tone King) on the expression CC 11. Hosts differ: Morningstar reports hosts where CCs don't reach the plugin but notes do (then learn notes instead). It sends nothing back.",
+  "gear": {
+    "name": "Archetype",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 5
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 6
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "amp",
+        "name": "Amp",
+        "send": {
+          "cc": 21
+        },
+        "confidence": "low",
+        "options": [
+          {
+            "id": "clean",
+            "name": "Clean",
+            "value": 0
+          },
+          {
+            "id": "rhythm",
+            "name": "Rhythm",
+            "value": 64
+          },
+          {
+            "id": "lead",
+            "name": "Lead",
+            "value": 127
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "pedal1",
+        "name": "Pedal 1",
+        "cc": 22,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "pedal2",
+        "name": "Pedal 2",
+        "cc": 23,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "pedal3",
+        "name": "Pedal 3",
+        "cc": 24,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "delay",
+        "name": "Delay",
+        "cc": 25,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "reverb",
+        "name": "Reverb",
+        "cc": 26,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 27,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "wah",
+        "name": "Wah / whammy",
+        "cc": 11
+      },
+      {
+        "id": "output",
+        "name": "Output",
+        "cc": 7
+      }
+    ],
+    "actions": [
+      {
+        "id": "next",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 28,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 29,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

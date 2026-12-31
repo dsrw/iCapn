@@ -98,10 +98,10 @@ suite "the gear library (db/openmidi, db/gear)":
     let errs = check_record(bad, "x")
     check errs.len == 2 and errs.any_it("nowhere" in it) and errs.any_it("confidence" in it)
   test "a converted device names its OpenMIDI file as its source (community, medium)":
-    let rec = lib.entries[known_device("strymon_timeline")].record
+    let rec = lib.entries[known_device("strymon_volante")].record
     check rec["source"].get_str == "openmidi" and rec["sources"].len == 1
     check rec["sources"][0]["kind"].get_str == "community" and rec["sources"][0]["confidence"].get_str == "medium"
-    check rec["sources"][0]["url"].get_str.ends_with("/data/brands/strymon/timeline.yaml")
+    check rec["sources"][0]["url"].get_str.ends_with("/data/brands/strymon/volante.yaml")
   test "a device's gear goes in without the library's sources":
     var d = new_doc()
     let id = d.add_gear()
@@ -110,7 +110,7 @@ suite "the gear library (db/openmidi, db/gear)":
   test "our records win over OpenMIDI's for the devices they name, the variants they cover too":
     check known_device("helix") >= 0 and known_device("line6_helix") < 0 and known_device("line6_helixfloor") < 0
     check parse_json(known_gear_json(known_device("helix"))) == without_sources(sidecars.filter_it(it["id"].get_str == "helix")[0]["gear"])
-    check lib.enriched.len == 27 and "line6/helixlt" in lib.enriched
+    check lib.enriched.len == 36 and "line6/helixlt" in lib.enriched
     check known_device("line6_hxeffects") >= 0                     # no record of ours: OpenMIDI's
     var sc = %*{"icapn_gear": 1, "id": "hx_fx", "openmidi": {"brand": "line6", "model": "hxeffects"},
                 "featured": true, "name": "HX FX", "file": "hx_fx.json"}      # only how it shows
@@ -336,8 +336,8 @@ suite "gear":
     let rest = known_devices[feat.len .. ^1]
     check rest.len > 500 and not rest.any_it(it.featured)
     for k in 1 ..< rest.len: check cmp(rest[k - 1].brand.to_lower_ascii, rest[k].brand.to_lower_ascii) <= 0
-    let st = known_devices[known_device("strymon_timeline")]
-    check st.brand == "Strymon" and st.title == "Strymon Timeline" and st.model == "Timeline" and not st.featured
+    let st = known_devices[known_device("strymon_volante")]
+    check st.brand == "Strymon" and st.title == "Strymon Volante" and st.model == "Volante" and not st.featured
     check known_devices[known_device("helix")].name == "Helix" and known_devices[known_device("helix")].brand == "Line 6"
     check known_devices[known_device("pocket_master")].brand == "Sonicake"
     let groups = known_brands.map_it(it[0])                              # the menu's groups after Featured

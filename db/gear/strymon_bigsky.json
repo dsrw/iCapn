@@ -1,0 +1,333 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_bigsky",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "bigsky"
+  },
+  "title": "Strymon BigSky",
+  "maker": "Strymon",
+  "model": "BigSky",
+  "kind": "pedal",
+  "covers": "User Manual Rev D (2019-05-24), \"MIDI Specification\" (p. 23); MIDI Continuous Controllers and MIDI Patch Change on (Globals)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon BigSky User Manual Rev D, \"Globals Menu\" (p. 22) and \"MIDI Specification\" (p. 23)",
+      "url": "https://www.strymon.net/manuals/BigSky_UserManual_RevD.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "openmidi",
+      "ref": "OpenMIDI, data/brands/strymon/bigsky.yaml: the names of the Type values (the manual gives only the range)",
+      "url": "https://github.com/Morningstar-Engineering/openmidi/blob/7f5899229718c1affda761c85d84ddb709d24beb/data/brands/strymon/bigsky.yaml",
+      "kind": "community",
+      "confidence": "medium"
+    }
+  ],
+  "source": "manual",
+  "notes": "Presets 00A-99C (300) by program change in three MIDI Patch Banks chosen by CC 0 (0: 00A-42B, 1: 42C-85A, 2: 85B-99C), numbered in order (00A 0, 00B 1, 00C 2, 01A 3); it powers up in bank 0. 00A-02B listed. Footswitch CCs (A 80, B 82, the third 81) send 0 as the switch goes down and 127 as it comes up, as pressing it on the pedal; Remote TAP (93) takes any value. The deep edit parameters per machine (the chart lists each with its range) are left out to fit; so are Value encoder (20), MIDI Clock on/off (71) and Phase Reset (125: in OpenMIDI's file, not in Rev D's chart). Persist, Freeze and Expression take 0 / 1. The manual gives no default channel (1 here; Globals, MIDI Channel). The MIDI out sends its own messages with MIDI Through on MERGE or OFF; which (a program change, CCs as knobs turn) the manual doesn't list.",
+  "gear": {
+    "name": "BigSky",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "persist",
+        "name": "Persist",
+        "cc": 22,
+        "on": 1,
+        "off": 0
+      },
+      {
+        "id": "freeze",
+        "name": "Freeze",
+        "cc": 70,
+        "on": 1,
+        "off": 0
+      },
+      {
+        "id": "exp_on",
+        "name": "Expression",
+        "cc": 60,
+        "on": 1,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p00a",
+            "name": "00A",
+            "value": 0
+          },
+          {
+            "id": "p00b",
+            "name": "00B",
+            "value": 1
+          },
+          {
+            "id": "p00c",
+            "name": "00C",
+            "value": 2
+          },
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 3
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 4
+          },
+          {
+            "id": "p01c",
+            "name": "01C",
+            "value": 5
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 6
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "00A-42B",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "42C-85A",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "85B-99C",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "name": "Type",
+        "send": {
+          "cc": 19
+        },
+        "source": "openmidi",
+        "options": [
+          {
+            "id": "room",
+            "name": "Room",
+            "value": 0
+          },
+          {
+            "id": "hall",
+            "name": "Hall",
+            "value": 1
+          },
+          {
+            "id": "plate",
+            "name": "Plate",
+            "value": 2
+          },
+          {
+            "id": "spring",
+            "name": "Spring",
+            "value": 3
+          },
+          {
+            "id": "swell",
+            "name": "Swell",
+            "value": 4
+          },
+          {
+            "id": "bloom",
+            "name": "Bloom",
+            "value": 5
+          },
+          {
+            "id": "cloud",
+            "name": "Cloud",
+            "value": 6
+          },
+          {
+            "id": "chorale",
+            "name": "Chorale",
+            "value": 7
+          },
+          {
+            "id": "shimmer",
+            "name": "Shimmer",
+            "value": 8
+          },
+          {
+            "id": "magneto",
+            "name": "Magneto",
+            "value": 9
+          },
+          {
+            "id": "nonlinear",
+            "name": "Nonlinear",
+            "value": 10
+          },
+          {
+            "id": "reflections",
+            "name": "Reflections",
+            "value": 11
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "decay",
+        "name": "Decay",
+        "cc": 17
+      },
+      {
+        "id": "predelay",
+        "name": "Pre-delay",
+        "cc": 18
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 15
+      },
+      {
+        "id": "tone",
+        "name": "Tone",
+        "cc": 3
+      },
+      {
+        "id": "param1",
+        "name": "Param 1",
+        "cc": 9
+      },
+      {
+        "id": "param2",
+        "name": "Param 2",
+        "cc": 16
+      },
+      {
+        "id": "mod",
+        "name": "Mod",
+        "cc": 14
+      },
+      {
+        "id": "boost",
+        "name": "Boost",
+        "cc": 23,
+        "min": 0,
+        "max": 60
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 93,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_a",
+        "name": "A footswitch",
+        "send": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_b",
+        "name": "B footswitch",
+        "send": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_c",
+        "name": "C footswitch",
+        "send": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "hold",
+        "name": "Press/Hold",
+        "send": [
+          {
+            "cc": 97,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 97,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_timeline",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "timeline"
+  },
+  "title": "Strymon TimeLine",
+  "maker": "Strymon",
+  "model": "TimeLine",
+  "kind": "pedal",
+  "covers": "User Manual Rev H (2021-09-17), \"MIDI Specification\" (pp. 25-26); MIDI CC and Patch Change on (Globals)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon TimeLine User Manual Rev H, \"MIDI Specification\" (pp. 25-26)",
+      "url": "https://www.strymon.net/manuals/TimeLine_UserManual_RevH.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "openmidi",
+      "ref": "OpenMIDI, data/brands/strymon/timeline.yaml: the names of the Type values (the manual gives only the range)",
+      "url": "https://github.com/Morningstar-Engineering/openmidi/blob/7f5899229718c1affda761c85d84ddb709d24beb/data/brands/strymon/timeline.yaml",
+      "kind": "community",
+      "confidence": "medium"
+    }
+  ],
+  "source": "manual",
+  "notes": "Presets 00A-99B (200) by program change in two MIDI Patch Banks chosen by CC 0 (0: 00A-63B, 1: 64A-99B), in order (00A 0, 00B 1, 01A 2); it powers up in bank 0. 00A-03B listed. Footswitch CCs (A 80, B 82, the third 81) send 0 as the switch goes down and 127 as it comes up, as pressing it on the pedal; Remote TAP (93) takes any value. The deep edit parameters per machine (the chart lists each with its range) are left out to fit; so are MIDI Clock on/off (63) and Phase Reset (125, any value). The looper CCs (85-96) take any value (127 sent); it also takes them as notes (Record note 0, Play 2, Stop 4, Reverse 14, Half speed 16, Pre/Post 17, Undo 7, Redo 9; and Reverse 21 / Forward 19, Half 24 / Full 23 as absolute states), left out. Infinite Repeats (97) is 127 held, 0 let go. Persist and Expression take 0 / 1. It syncs its delay time to MIDI clock. The manual gives no default channel (1 here).",
+  "gear": {
+    "name": "TimeLine",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "persist",
+        "name": "Persist",
+        "cc": 22,
+        "on": 1,
+        "off": 0
+      },
+      {
+        "id": "exp_on",
+        "name": "Expression",
+        "cc": 60,
+        "on": 1,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p00a",
+            "name": "00A",
+            "value": 0
+          },
+          {
+            "id": "p00b",
+            "name": "00B",
+            "value": 1
+          },
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 2
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 3
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 4
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 5
+          },
+          {
+            "id": "p03a",
+            "name": "03A",
+            "value": 6
+          },
+          {
+            "id": "p03b",
+            "name": "03B",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "00A-63B",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "64A-99B",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "name": "Type",
+        "send": {
+          "cc": 19
+        },
+        "source": "openmidi",
+        "options": [
+          {
+            "id": "dtape",
+            "name": "dTape",
+            "value": 0
+          },
+          {
+            "id": "dbucket",
+            "name": "dBucket",
+            "value": 1
+          },
+          {
+            "id": "digital",
+            "name": "Digital",
+            "value": 2
+          },
+          {
+            "id": "dual",
+            "name": "Dual",
+            "value": 3
+          },
+          {
+            "id": "pattern",
+            "name": "Pattern",
+            "value": 4
+          },
+          {
+            "id": "reverse",
+            "name": "Reverse",
+            "value": 5
+          },
+          {
+            "id": "ice",
+            "name": "Ice",
+            "value": 6
+          },
+          {
+            "id": "duck",
+            "name": "Duck",
+            "value": 7
+          },
+          {
+            "id": "swell",
+            "name": "Swell",
+            "value": 8
+          },
+          {
+            "id": "trem",
+            "name": "Trem",
+            "value": 9
+          },
+          {
+            "id": "filter",
+            "name": "Filter",
+            "value": 10
+          },
+          {
+            "id": "lo_fi",
+            "name": "Lo-Fi",
+            "value": 11
+          }
+        ]
+      },
+      {
+        "id": "tap_div",
+        "name": "Tap division",
+        "send": {
+          "cc": 21
+        },
+        "source": "openmidi",
+        "options": [
+          {
+            "id": "quarter",
+            "name": "Quarter",
+            "value": 0
+          },
+          {
+            "id": "dotted_8th",
+            "name": "Dotted 8th",
+            "value": 1
+          },
+          {
+            "id": "8th",
+            "name": "8th",
+            "value": 2
+          },
+          {
+            "id": "triplet",
+            "name": "Triplet",
+            "value": 3
+          },
+          {
+            "id": "16th",
+            "name": "16th",
+            "value": 4
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "time",
+        "name": "Time",
+        "cc": 3
+      },
+      {
+        "id": "repeats",
+        "name": "Repeats",
+        "cc": 9
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 14
+      },
+      {
+        "id": "filter",
+        "name": "Filter",
+        "cc": 15
+      },
+      {
+        "id": "grit",
+        "name": "Grit",
+        "cc": 16
+      },
+      {
+        "id": "speed",
+        "name": "Speed",
+        "cc": 17
+      },
+      {
+        "id": "depth",
+        "name": "Depth",
+        "cc": 18
+      },
+      {
+        "id": "loop_level",
+        "name": "Looper level",
+        "cc": 98
+      },
+      {
+        "id": "boost",
+        "name": "Boost",
+        "cc": 23,
+        "min": 0,
+        "max": 60
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 93,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "infinite",
+        "name": "Infinite repeats",
+        "send": [
+          {
+            "cc": 97,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 97,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fs_a",
+        "name": "A footswitch",
+        "send": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_b",
+        "name": "B footswitch",
+        "send": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_tap",
+        "name": "TAP footswitch",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "rec",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 87,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "play",
+        "name": "Looper play",
+        "send": [
+          {
+            "cc": 86,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "stop",
+        "name": "Looper stop",
+        "send": [
+          {
+            "cc": 85,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "undo",
+        "name": "Looper undo",
+        "send": [
+          {
+            "cc": 89,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "redo",
+        "name": "Looper redo",
+        "send": [
+          {
+            "cc": 90,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "reverse",
+        "name": "Looper reverse",
+        "send": [
+          {
+            "cc": 94,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "half",
+        "name": "Looper full/half",
+        "send": [
+          {
+            "cc": 95,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prepost",
+        "name": "Looper pre/post",
+        "send": [
+          {
+            "cc": 96,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

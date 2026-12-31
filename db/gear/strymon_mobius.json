@@ -1,0 +1,357 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_mobius",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "mobius"
+  },
+  "title": "Strymon Mobius",
+  "maker": "Strymon",
+  "model": "Mobius",
+  "kind": "pedal",
+  "covers": "User Manual Rev F (2017-11-15), \"MIDI Specification\" (pp. 24-25); MIDI CC and Patch Change on (Globals)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon Mobius User Manual Rev F, \"MIDI Specification\" (pp. 24-25)",
+      "url": "https://www.strymon.net/manuals/Mobius_UserManual_REVF.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "openmidi",
+      "ref": "OpenMIDI, data/brands/strymon/mobius.yaml: the names of the Type values (the manual gives only the range)",
+      "url": "https://github.com/Morningstar-Engineering/openmidi/blob/7f5899229718c1affda761c85d84ddb709d24beb/data/brands/strymon/mobius.yaml",
+      "kind": "community",
+      "confidence": "medium"
+    }
+  ],
+  "source": "manual",
+  "notes": "Presets 00A-99B (200) by program change in two MIDI Patch Banks chosen by CC 0 (0: 00A-63B, 1: 64A-99B), in order; it powers up in bank 0. 00A-03B listed. Footswitch CCs (A 80, B 82, the third 81) send 0 as the switch goes down and 127 as it comes up, as pressing it on the pedal; Remote TAP (93) takes any value. The deep edit parameters per machine (the chart lists each with its range) are left out to fit; so are MIDI Clock on/off (70) and Phase Reset (125, any value). CC 39 is both the Tap switch's Tap/Speed and Rotary's Tap Select (0-1). Pre/Post (22, 0-1) and Expression (60) take 0 / 1; which of 0 and 1 is pre isn't said (Pre 0 here, from OpenMIDI's order). A MIDI Start resets the modulation phase; it syncs speed to MIDI clock. The manual gives no default channel (1 here).",
+  "gear": {
+    "name": "Mobius",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "exp_on",
+        "name": "Expression",
+        "cc": 60,
+        "on": 1,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p00a",
+            "name": "00A",
+            "value": 0
+          },
+          {
+            "id": "p00b",
+            "name": "00B",
+            "value": 1
+          },
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 2
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 3
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 4
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 5
+          },
+          {
+            "id": "p03a",
+            "name": "03A",
+            "value": 6
+          },
+          {
+            "id": "p03b",
+            "name": "03B",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "00A-63B",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "64A-99B",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "name": "Type",
+        "send": {
+          "cc": 19
+        },
+        "source": "openmidi",
+        "options": [
+          {
+            "id": "chorus",
+            "name": "Chorus",
+            "value": 0
+          },
+          {
+            "id": "flanger",
+            "name": "Flanger",
+            "value": 1
+          },
+          {
+            "id": "rotary",
+            "name": "Rotary",
+            "value": 2
+          },
+          {
+            "id": "vibe",
+            "name": "Vibe",
+            "value": 3
+          },
+          {
+            "id": "phaser",
+            "name": "Phaser",
+            "value": 4
+          },
+          {
+            "id": "filter",
+            "name": "Filter",
+            "value": 5
+          },
+          {
+            "id": "formant",
+            "name": "Formant",
+            "value": 6
+          },
+          {
+            "id": "vintage_trem",
+            "name": "Vintage Trem",
+            "value": 7
+          },
+          {
+            "id": "pattern_trem",
+            "name": "Pattern Trem",
+            "value": 8
+          },
+          {
+            "id": "autoswell",
+            "name": "AutoSwell",
+            "value": 9
+          },
+          {
+            "id": "destroyer",
+            "name": "Destroyer",
+            "value": 10
+          },
+          {
+            "id": "quadrature",
+            "name": "Quadrature",
+            "value": 11
+          }
+        ]
+      },
+      {
+        "id": "tap_div",
+        "name": "Tap division",
+        "send": {
+          "cc": 21
+        },
+        "source": "openmidi",
+        "options": [
+          {
+            "id": "whole",
+            "name": "Whole",
+            "value": 0
+          },
+          {
+            "id": "half",
+            "name": "Half",
+            "value": 1
+          },
+          {
+            "id": "quarter",
+            "name": "Quarter",
+            "value": 2
+          },
+          {
+            "id": "dotted_8th",
+            "name": "Dotted 8th",
+            "value": 3
+          },
+          {
+            "id": "8th",
+            "name": "8th",
+            "value": 4
+          },
+          {
+            "id": "triplet",
+            "name": "Triplet",
+            "value": 5
+          },
+          {
+            "id": "16th",
+            "name": "16th",
+            "value": 6
+          }
+        ]
+      },
+      {
+        "id": "prepost",
+        "name": "Pre/Post",
+        "send": {
+          "cc": 22
+        },
+        "source": "openmidi",
+        "confidence": "low",
+        "options": [
+          {
+            "id": "pre",
+            "name": "Pre",
+            "value": 0
+          },
+          {
+            "id": "post",
+            "name": "Post",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "speed",
+        "name": "Speed",
+        "cc": 17
+      },
+      {
+        "id": "depth",
+        "name": "Depth",
+        "cc": 18
+      },
+      {
+        "id": "level",
+        "name": "Level",
+        "cc": 15
+      },
+      {
+        "id": "param1",
+        "name": "Param 1",
+        "cc": 9
+      },
+      {
+        "id": "param2",
+        "name": "Param 2",
+        "cc": 16
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 93,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_a",
+        "name": "A footswitch",
+        "send": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_b",
+        "name": "B footswitch",
+        "send": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_tap",
+        "name": "TAP footswitch",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "phase",
+        "name": "Phase reset",
+        "send": [
+          {
+            "cc": 125,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

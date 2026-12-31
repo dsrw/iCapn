@@ -1,0 +1,232 @@
+{
+  "icapn_gear": 1,
+  "id": "boss_rc500",
+  "openmidi": {
+    "brand": "boss",
+    "model": "",
+    "why": "missing upstream (drafted: db/upstream/data/brands/boss/rc500.yaml)"
+  },
+  "title": "BOSS RC-500",
+  "maker": "BOSS",
+  "model": "RC-500 Loop Station",
+  "kind": "looper",
+  "covers": "Owner's Manual (RC-500_eng02) and Parameter Guide (RC-500_Parameter_eng01); the CCs are a proposed ASSIGN 1-8 setup (none are fixed)",
+  "sources": [
+    {
+      "id": "guide",
+      "ref": "BOSS RC-500 Parameter Guide (eng01): Memory Settings, ASSIGN1-8 (sources CC#1-31 and CC#64-95, SRC MODE, the targets) and System Settings, MIDI (defaults in bold)",
+      "url": "https://static.roland.com/assets/media/pdf/RC-500_Parameter_eng01_W.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "BOSS's support page puts its downloads behind a license page; this is the same PDF on static.roland.com, read 2026-12-31"
+    },
+    {
+      "id": "manual",
+      "ref": "BOSS RC-500 Owner's Manual (eng02), \"Controlling Devices via MIDI\" (p. 20): memories by program change, bank select ignored, CCs through ASSIGN",
+      "url": "https://static.roland.com/assets/media/pdf/RC-500_eng02_W.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "proposal",
+      "ref": "our proposed ASSIGN setup: CC 80-87 (in CC#64-95, as OpenMIDI's RC-5 uses CC 80-87) on the functions a footswitch most wants, SRC MODE MOMENT",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "manual",
+  "setup": "Its CCs work only through ASSIGN: in each memory set ASSIGN 1-8 to SOURCE CC#80-87 (SRC MODE MOMENT) and the TARGETs named here, then write the memory.",
+  "notes": "Memories 01-99 by program change (Program Change 1-99 in BOSS's numbering, sent 0-98; 01-08 listed); 100-128 aren't received, and bank select (CC 0 / 32) is ignored. No CC does anything until an ASSIGN (1-8, stored per memory) names it as its SOURCE (CC#1-31 or CC#64-95) with a TARGET; the actions here are our proposal (CC 80-87, 127 pressed and 0 let go, for SRC MODE MOMENT): T1 REC/PLY, T1 PLY/STP, T1 CLEAR, T2 REC/PLY, T2 PLY/STP, T2 CLEAR, ALL START, TAP TEMPO. Other targets worth assigning: UNDO/REDO, CUR REC/PLY, TRK SELECT, LOOP FX, RHYTHM P/S, MEMORY INC/DEC, the levels (T1/T2 LEVEL1 as knobs). MIDI channel: RX CTL CH 1 with OMNI on by default (receives on any channel); drum sounds by note on RX NOTE CH 10. It starts all tracks on MIDI Start. What it sends back: a program change when a memory is chosen (PC OUT, on by default), MIDI clock (CLOCK OUT, on by default) with Start and Stop, and CCs only for an ASSIGN whose TARGET is a CC#.",
+  "gear": {
+    "name": "RC-500",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "memory",
+        "name": "Memory",
+        "send": "pc",
+        "options": [
+          {
+            "id": "m01",
+            "name": "01",
+            "value": 0
+          },
+          {
+            "id": "m02",
+            "name": "02",
+            "value": 1
+          },
+          {
+            "id": "m03",
+            "name": "03",
+            "value": 2
+          },
+          {
+            "id": "m04",
+            "name": "04",
+            "value": 3
+          },
+          {
+            "id": "m05",
+            "name": "05",
+            "value": 4
+          },
+          {
+            "id": "m06",
+            "name": "06",
+            "value": 5
+          },
+          {
+            "id": "m07",
+            "name": "07",
+            "value": 6
+          },
+          {
+            "id": "m08",
+            "name": "08",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "t1_rec",
+        "name": "Track 1 rec/play",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "t1_stop",
+        "name": "Track 1 play/stop",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "t1_clear",
+        "name": "Track 1 clear",
+        "send": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "t2_rec",
+        "name": "Track 2 rec/play",
+        "send": [
+          {
+            "cc": 83,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 83,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "t2_stop",
+        "name": "Track 2 play/stop",
+        "send": [
+          {
+            "cc": 84,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 84,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "t2_clear",
+        "name": "Track 2 clear",
+        "send": [
+          {
+            "cc": 85,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 85,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "all_start",
+        "name": "All start",
+        "send": [
+          {
+            "cc": 86,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 86,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 87,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 87,
+            "value": 0
+          }
+        ],
+        "source": "proposal"
+      }
+    ]
+  }
+}
