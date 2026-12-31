@@ -2136,6 +2136,24 @@ suite "picking on the pedal drawing":
     d.toggle_member(g, PEDAL_ID)
     check d.group(g)["sets"][PEDAL_ID].len == 1 and d.group(g)["sets"][PEDAL_ID]{"sw5"} == nil
 
+  test "a group takes a switch acting on gear as what its light follows":
+    var d = parse_json(read_file("dsl/examples/clovis-comet.json"))
+    let g = d.add_group()
+    let echo = d.control(sw(3))
+    check d.light_member(echo) == ("gear_3", "on", %true)          # ECHO: lit while Space Echo's on
+    d.toggle_member_setting(g, "gear_3", "on", %true)
+    check d.group(g)["sets"]["gear_3"] == %*{"on": true}         # the same as Space Echo's On in the group
+    d.toggle_member_setting(g, "gear_3", "on", %true)
+    check d.group(g)["sets"]{"gear_3"} == nil
+    check d.light_member(d.control(sw(1)))[0] == ""  # (with states: its list, as before)
+    # a list's option, a knob's number: that set; a light on nothing a group sets: none
+    var c = %*{"kind": "switch", "light": {"when": {"eq": [{"option": "gear", "part": "nope"}, "x"]}}}
+    check d.light_member(c)[0] == ""
+    c["light"] = %*{"when": {"eq": [{"knob": "gear", "part": d.gear("gear")["knobs"][0]["id"]}, 64]}}
+    check d.light_member(c) == ("gear", d.gear("gear")["knobs"][0]["id"].get_str, %64)
+    c["light"] = %*{"while": "down"}
+    check d.light_member(c)[0] == ""
+
   test "a switch's states' steps are what it acts on (lines, its knobs to edit)":
     var d = fx()
     let five = d.ensure_control(sw(5))

@@ -410,7 +410,9 @@ ordinary steps, which can then be seen and edited like any others.
   off too: Turn on picks its lit state, Turn off its off one, Turn on and
   off is Next, and those steps show so (written as `pick` / `next` on its
   list). Choosing a state runs its steps. Choosing a group's gear, a switch
-  with states adds its list to the group, the body the Pedal's other parts.
+  with states adds its list to the group, the body the Pedal's other parts, and a switch acting on
+  gear what its light follows (a toggle on, a list's option, a knob's number: set as a press would,
+  when needed; the same setting as that gear's part, shown under it).
   What a control's lines pointed at on the Pedal's chip they point at on the
   drawing: the switch whose states it names (or the body, highlighted).
   A switch's states' steps count as what it acts on (its lines, its knobs

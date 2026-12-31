@@ -2261,6 +2261,33 @@ proc toggle_member_part*(d: JsonNode, gid, gear_id, pid: string) =
     let v = part_start(g, g.find_part(pid))
     if v != nil: s.obj(gear_id)[pid] = v
 
+proc light_member*(d: JsonNode, c: JsonNode): (string, string, JsonNode) =
+  ## What a switch without states stands for in a group: the one thing its light follows (gear, part,
+  ## and the value that lights it: a toggle on, a list's option, a knob's number), so setting the switch
+  ## in a group sets that, as a press would when needed. ("", "", nil): its light follows nothing, or
+  ## something a group can't set (a group, a pad, its being held).
+  let w = c{"light"}{"when"}
+  if c == nil or c.has_states or w == nil or w.kind != JObject: return ("", "", nil)
+  var (g, p, v) = ("", "", JsonNode(nil))
+  if w{"on"} != nil and w{"part"} != nil:
+    (g, p, v) = (w["on"].get_str, w["part"].get_str, %true)
+  elif w{"eq"} != nil and w["eq"].len == 2 and w["eq"][0].kind == JObject:
+    let r = w["eq"][0]
+    if r{"option"} != nil and w["eq"][1].kind == JString: (g, p, v) = (r["option"].get_str, r{"part"}.get_str, w["eq"][1])
+    elif r{"knob"} != nil and w["eq"][1].kind == JInt: (g, p, v) = (r["knob"].get_str, r{"part"}.get_str, w["eq"][1])
+  let gear = d.gear(g)
+  if gear == nil or p == "" or gear.find_part(p) == nil: return ("", "", nil)
+  (g, p, v)
+
+proc toggle_member_setting*(d: JsonNode, gid, gear_id, pid: string, v: JsonNode) =
+  ## A switch's setting (`light_member`) in a group or out: its part set to `v`, or left again (the
+  ## gear goes with its last part).
+  let s = d.group(gid).obj("sets")
+  if s{gear_id}{pid} != nil:
+    s[gear_id].delete pid
+    if s[gear_id].len == 0: s.delete gear_id
+  else: s.obj(gear_id)[pid] = v
+
 proc matches*(d: JsonNode, gid: string, on: Table[string, bool], option: Table[string, string],
               knob: Table[string, int]): bool =
   ## The rig is as the group says (given what the pedal last had), each by

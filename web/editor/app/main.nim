@@ -1954,15 +1954,14 @@ proc click_item(t, id: string) =
     if t == "gear": edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
     elif t == "rig": edit(proc (d: JsonNode) = d.toggle_member(group_edit, PEDAL_ID))
     elif pid != "": edit(proc (d: JsonNode) = d.toggle_member_part(group_edit, PEDAL_ID, pid))
-    else:
-      # (A switch acting on gear has no state of its own: its gear goes in the group, its light following.)
-      let c = if is_control(t): control_at(t, id) else: nil
-      let gs = if c != nil: doc.edit_knobs_targets(c) else: @[]
-      if gs.len > 0:
+    elif is_control(t) and (let c = control_at(t, id); c != nil):
+      # (A switch without states: what its light follows, set as a press would when needed.)
+      let (g, p, v) = doc.light_member(c)
+      if g != "": edit(proc (d: JsonNode) = d.toggle_member_setting(group_edit, g, p, v))
+      else:
         let label = c{"label"}.get_str(doc.describe(c).split('@')[0])
-        say(label & " acts on " & gs.map_it(doc.gear(it).name_of(it)).join(", ") &
-            ": add that instead (its light follows).")
-      else: say("Click gear, a switch with states or the pedal to add or remove it; then Done.")
+        say(label & "'s light follows nothing a group can set: add the gear it acts on instead.")
+    else: say("Click gear, a switch or the pedal to add or remove it; then Done.")
     return
   select(t, id)
 
@@ -1999,8 +1998,11 @@ proc item_class(t, id: string, rel: seq[(string, string)]): string =
   if group_edit != "":
     if is_control(t):
       let pid = control_member(t, id)
-      if pid == "": return "dimmed"
-      return if doc.group(group_edit){"sets"}{PEDAL_ID}{pid} != nil: "member" else: "out"
+      if pid != "": return if doc.group(group_edit){"sets"}{PEDAL_ID}{pid} != nil: "member" else: "out"
+      let c = control_at(t, id)
+      let (g, p, _) = if c != nil: doc.light_member(c) else: ("", "", JsonNode(nil))
+      if g == "": return "dimmed"
+      return if doc.group(group_edit){"sets"}{g}{p} != nil: "member" else: "out"
     if t != "gear": return "dimmed"
     return if doc.group(group_edit){"sets"}{id} != nil: "member" else: "out"
   if sel.t == t and sel.id == id: return "sel"
