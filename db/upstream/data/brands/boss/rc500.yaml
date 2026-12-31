@@ -1,0 +1,24 @@
+brand: Boss
+model: RC-500
+device_type: others
+url: 'https://www.boss.info/global/products/rc-500/'
+midi_in: TRS
+midi_thru: 'Yes'
+midi_clock: 'Yes'
+midi_channel:
+  instructions: |+
+    Set in MENU > SETUP > MIDI. Defaults: RX CTL CH 1 with OMNI ON (receives on all channels), RX NOTE CH 10 (drum sounds), TX CH = RX CTL.
+    MIDI IN/OUT are 3.5 mm TRS jacks (BOSS BMIDI-5-35 cable). MIDI THRU / USB THRU is OFF by default.
+    SYNC CLOCK AUTO (default) follows incoming MIDI clock; CLOCK OUT and PC OUT are ON by default; a MIDI Start plays all tracks (SYNC START ALL).
+pc:
+  description: |+
+    Program Change 1-99 (BOSS's numbering, sent as 0-98) select memories 1-99. PC 100-128 are not received; Bank Select (CC 0, CC 32) is ignored.
+    The RC-500 also sends a PC when you switch memories (PC OUT).
+    https://static.roland.com/assets/media/pdf/RC-500_eng02_W.pdf
+midi_mapping:
+  description: |+
+    The RC-500 has no default CC functions. A CC does something only through a memory's ASSIGN 1-8: SOURCE CC#1-31 or CC#64-95,
+    SRC MODE MOMENT or TOGGLE, and a TARGET (T1/T2 REC/PLY, PLY/STP, CLEAR, UND/RED, REVERSE, LEVEL; CUR REC/PLY; TRK SELECT; UNDO/REDO;
+    ALL START; TAP TEMPO; LOOP FX; RHYTHM P/S; MEMORY INC/DEC and more). An ASSIGN TARGET can also be CC#1-31 / CC#64-95, sent from MIDI OUT.
+    https://static.roland.com/assets/media/pdf/RC-500_Parameter_eng01_W.pdf
+cc: []

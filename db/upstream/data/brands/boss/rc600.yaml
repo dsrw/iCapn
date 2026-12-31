@@ -1,0 +1,24 @@
+brand: Boss
+model: RC-600
+device_type: others
+url: 'https://www.boss.info/global/products/rc-600/'
+midi_in: DIN5
+midi_thru: 'Yes'
+midi_clock: 'Yes'
+midi_channel:
+  instructions: |+
+    Set in MENU > MIDI. Defaults: RX CH CTL 1, RX CH RHYTHM 10 (rhythm notes), RX CH VOICE 1 (HARMONIST and VOCODER notes), TX CH = RX CTL.
+    MIDI THRU (MIDI IN, USB IN) is OFF by default. SYNC CLOCK AUTO (default) follows incoming MIDI clock; SYNC OUT and PC OUT are ON by default.
+pc:
+  description: |+
+    Program Change 0-98 select memories 1-99. PC 100-128 are not received; Bank Select (CC 0, CC 32) is ignored.
+    The RC-600 also sends a PC when you switch memories (PC OUT).
+    https://static.roland.com/assets/media/pdf/RC-600_eng05_W.pdf
+midi_mapping:
+  description: |+
+    The RC-600 has no default CC functions. A CC does something only through a memory's ASSIGN 1-16: SOURCE MIDI CC#01-31 or CC#64-95,
+    SOURCE MODE MOMENT or TOGGLE, SOURCE ACT. LO/HI, and a TARGET (TRK1-6 REC/PLY, PLY/STP, STOP, CLEAR, REVERSE, UN/RED, LEVEL;
+    CUR.TRK ...; ALL ST/STP; TAP TEMPO; INPUT FX and TRACK FX on/off and parameters; RHYTHM ST/STP; MEMORY INC/DEC and more).
+    An ASSIGN TARGET can also be MIDI CC#01-31 / CC#64-127, sent from MIDI OUT. (Parameter Guide, Ver. 1.3 and later.)
+    https://static.roland.com/assets/media/pdf/RC-600_Parameter_eng04_W.pdf
+cc: []

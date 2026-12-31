@@ -1,0 +1,283 @@
+{
+  "icapn_gear": 1,
+  "id": "singular_sound_aeros_looper",
+  "openmidi": {
+    "brand": "singular_sound",
+    "model": "aeros_looper"
+  },
+  "title": "Singular Sound Aeros Loop Studio",
+  "maker": "Singular Sound",
+  "model": "Aeros Loop Studio",
+  "kind": "looper",
+  "covers": "firmware 4.1.x and later (Singular Sound's official MIDI commands list for 4.1.x), with their commands sheet (to 5.2.x) for the faders, undo and tap",
+  "sources": [
+    {
+      "id": "post",
+      "ref": "Singular Sound, \"MIDI expansion release 1: official commands list (4.1.x)\", their forum",
+      "url": "https://forum.singularsound.com/t/midi-expansion-release-1-official-commands-list-4-1-x/25861",
+      "kind": "official",
+      "confidence": "high",
+      "note": "Singular Sound's own post; read 2026-12-31"
+    },
+    {
+      "id": "sheet",
+      "ref": "Singular Sound, \"Singular Sound MIDI Commands\" (Google Sheets, linked from their forum), tab \"Aeros MIDI commands\" (to 5.2.x)",
+      "url": "https://docs.google.com/spreadsheets/d/16cNt2v0RL5adPzcpQASpr0PcTM8iEyBzbF6eOaz3j1o/edit",
+      "kind": "official",
+      "confidence": "high",
+      "note": "read 2026-12-31 as CSV"
+    },
+    {
+      "id": "openmidi",
+      "ref": "OpenMIDI, data/brands/singular_sound/aeros_looper.yaml",
+      "url": "https://github.com/Morningstar-Engineering/openmidi/blob/7f5899229718c1affda761c85d84ddb709d24beb/data/brands/singular_sound/aeros_looper.yaml",
+      "kind": "community",
+      "confidence": "medium"
+    }
+  ],
+  "source": "post",
+  "notes": "Every command is one CC with a value (no toggles: it keeps the state). Songs open by bank select CC 0 (MSB 0-127) then a program change, as set in each song's MIDI Song Select (left out: per song). Parts: CC 113 = 101-106 begins the move to part 1-6 per the Change Part setting (1-6 only select one in 6x6 until CC 113 = 0), 126 / 127 previous / next, 125 cancels. Mutes: CC 38 = 1-6 toggles track 1-6's mute; 11-16 / 21-26 mute / unmute per the global setting, 31-36 / 41-46 at the end of the loop, 51-56 / 61-66 at the end of the measure, 71-76 / 81-86 at once. Undo/redo per track (CC 37 = 1-6), faders (CC 20 master, 21-26 tracks: 113 is 0 dB, 127 +6 dB), tap (117) and the rest from Singular Sound's commands sheet, which OpenMIDI's file follows (with the slips in db/upstream/README.md). Left out to fit: screens and lists (35, 36), solo (39), song settings (45), reverse (46), clear part, screenshot. What it sends back: MIDI clock and start / stop as set; nothing about its state.",
+  "gear": {
+    "name": "Aeros",
+    "lists": [
+      {
+        "id": "part",
+        "name": "Part",
+        "send": {
+          "cc": 113
+        },
+        "source": "sheet",
+        "options": [
+          {
+            "id": "part1",
+            "name": "Part 1",
+            "value": 101
+          },
+          {
+            "id": "part2",
+            "name": "Part 2",
+            "value": 102
+          },
+          {
+            "id": "part3",
+            "name": "Part 3",
+            "value": 103
+          },
+          {
+            "id": "part4",
+            "name": "Part 4",
+            "value": 104
+          },
+          {
+            "id": "part5",
+            "name": "Part 5",
+            "value": 105
+          },
+          {
+            "id": "part6",
+            "name": "Part 6",
+            "value": 106
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "rpo1",
+        "name": "Track 1 rec/play/dub",
+        "send": [
+          {
+            "cc": 41,
+            "value": 101
+          }
+        ]
+      },
+      {
+        "id": "rpo2",
+        "name": "Track 2 rec/play/dub",
+        "send": [
+          {
+            "cc": 41,
+            "value": 102
+          }
+        ]
+      },
+      {
+        "id": "rpo",
+        "name": "Selected track rec/play/dub",
+        "send": [
+          {
+            "cc": 41,
+            "value": 100
+          }
+        ]
+      },
+      {
+        "id": "commit",
+        "name": "Play current recording",
+        "send": [
+          {
+            "cc": 41,
+            "value": 20
+          }
+        ]
+      },
+      {
+        "id": "new_track",
+        "name": "Record new track",
+        "send": [
+          {
+            "cc": 41,
+            "value": 0
+          }
+        ],
+        "source": "sheet"
+      },
+      {
+        "id": "start",
+        "name": "Start",
+        "send": [
+          {
+            "cc": 43,
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "stop",
+        "name": "Stop",
+        "send": [
+          {
+            "cc": 43,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "stop_now",
+        "name": "Stop immediately",
+        "send": [
+          {
+            "cc": 43,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_part",
+        "name": "Next part",
+        "send": [
+          {
+            "cc": 113,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_part",
+        "name": "Previous part",
+        "send": [
+          {
+            "cc": 113,
+            "value": 126
+          }
+        ]
+      },
+      {
+        "id": "cancel",
+        "name": "Cancel transition",
+        "send": [
+          {
+            "cc": 113,
+            "value": 125
+          }
+        ]
+      },
+      {
+        "id": "undo1",
+        "name": "Undo/redo track 1",
+        "send": [
+          {
+            "cc": 37,
+            "value": 1
+          }
+        ],
+        "source": "sheet"
+      },
+      {
+        "id": "undo2",
+        "name": "Undo/redo track 2",
+        "send": [
+          {
+            "cc": 37,
+            "value": 2
+          }
+        ],
+        "source": "sheet"
+      },
+      {
+        "id": "mute1",
+        "name": "Mute/unmute track 1",
+        "send": [
+          {
+            "cc": 38,
+            "value": 1
+          }
+        ],
+        "source": "sheet"
+      },
+      {
+        "id": "mute2",
+        "name": "Mute/unmute track 2",
+        "send": [
+          {
+            "cc": 38,
+            "value": 2
+          }
+        ],
+        "source": "sheet"
+      },
+      {
+        "id": "clear",
+        "name": "Clear song",
+        "send": [
+          {
+            "cc": 42,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 117,
+            "value": 127
+          }
+        ],
+        "source": "sheet"
+      }
+    ],
+    "knobs": [
+      {
+        "id": "master",
+        "name": "Master fader",
+        "cc": 20,
+        "source": "sheet"
+      },
+      {
+        "id": "t1",
+        "name": "Track 1 fader",
+        "cc": 21,
+        "source": "sheet"
+      },
+      {
+        "id": "t2",
+        "name": "Track 2 fader",
+        "cc": 22,
+        "source": "sheet"
+      }
+    ]
+  }
+}

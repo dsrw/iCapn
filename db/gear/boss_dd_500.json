@@ -1,0 +1,307 @@
+{
+  "icapn_gear": 1,
+  "id": "boss_dd_500",
+  "openmidi": {
+    "brand": "boss",
+    "model": "dd-500"
+  },
+  "title": "BOSS DD-500",
+  "maker": "BOSS",
+  "model": "DD-500 Digital Delay",
+  "kind": "pedal",
+  "covers": "Owner's Manual (\"MIDI Messages That Can Be Transmitted and Received\", \"... Only Be Received\": its default CCs) and the Ver. 2.00 MIDI Implementation; CC IN on",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "BOSS DD-500 Owner's Manual, \"Parameter List: MIDI\" and \"Synchronizing with a DAW or External MIDI Device\" (pp. 17-21): the default CC of each switch, knob and function",
+      "url": "https://www.adorama.com/col/productManuals/BSDD500.pdf",
+      "kind": "mirror",
+      "confidence": "medium",
+      "note": "a retailer's copy of BOSS's manual; BOSS's own puts it behind a license page and static.roland.com's DD-500_eng0x copies answer 403"
+    },
+    {
+      "id": "imple",
+      "ref": "BOSS DD-500 MIDI Implementation, Ver. 2.00: bank select MSB 0-2, program change through the MIDI PC MAP, CC#1-31 / 64-95, the system MIDI CC settings",
+      "url": "https://static.roland.com/assets/media/pdf/DD-500_Ver-200_MIDI_Imple.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "pcmap",
+      "ref": "the MIDI PC MAP's default taken as patches in order (bank 0 PC 0 = 01A), as BOSS's other 500-series pedals",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "manual",
+  "notes": "Patches (01A-99C, 297) by bank select CC 0 (MSB 0-2; CC 32 is 0) then a program change, through the MIDI PC MAP (which patch each bank and program number loads: settable, its default not printed; taken as in order, 01A-03B listed). The CCs are the defaults of the system MIDI settings (each switch, knob and function has its own CC there, settable to CC#1-31 or 64-95; TIME CONTROL sends and takes the TIME/VALUE knob as pitch bend). CC 21-26 are only received (ON / OFF: 127 / 0 here); the switches send 127 pressed and 0 let go, and act as pressed on the pedal when received. OpenMIDI's CC 28 / 29 (channel A / B in A/B SIMUL) are in neither BOSS document: left out. ASSIGN can also take CC#1-31 / 64-95 as a source for any parameter. What it sends back: a program change (and bank select, MSB or M+L) when a patch is chosen (PC OUT), its switches' and knobs' CCs (CC OUT), MIDI clock. MIDI channel: Rx CHANNEL, 1-16 or OFF (neither document prints its default; 1 here).",
+  "gear": {
+    "name": "DD-500",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "patch",
+        "name": "Patch",
+        "send": "pc",
+        "source": "pcmap",
+        "options": [
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 0
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 1
+          },
+          {
+            "id": "p01c",
+            "name": "01C",
+            "value": 2
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 3
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 4
+          },
+          {
+            "id": "p02c",
+            "name": "02C",
+            "value": 5
+          },
+          {
+            "id": "p03a",
+            "name": "03A",
+            "value": 6
+          },
+          {
+            "id": "p03b",
+            "name": "03B",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "PC map bank",
+        "send": {
+          "cc": 0
+        },
+        "source": "imple",
+        "options": [
+          {
+            "id": "b0",
+            "name": "Bank 0",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "Bank 1",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "Bank 2",
+            "value": 2
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "delay",
+        "name": "Delay",
+        "cc": 21,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop",
+        "name": "Phrase loop",
+        "cc": 22,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "actions": [
+      {
+        "id": "rec",
+        "name": "Loop rec/dub",
+        "send": [
+          {
+            "cc": 23,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 23,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "play",
+        "name": "Loop play",
+        "send": [
+          {
+            "cc": 24,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 24,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "stop",
+        "name": "Loop stop",
+        "send": [
+          {
+            "cc": 25,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 25,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clear",
+        "name": "Loop clear",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 26,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "sw_a",
+        "name": "A switch",
+        "send": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "sw_b",
+        "name": "B switch",
+        "send": [
+          {
+            "cc": 83,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 83,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "TAP/CTL switch",
+        "send": [
+          {
+            "cc": 84,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 84,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "ctl1",
+        "name": "CTL 1",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "ctl2",
+        "name": "CTL 2",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "feedback",
+        "name": "Feedback",
+        "cc": 17
+      },
+      {
+        "id": "e_level",
+        "name": "E. level",
+        "cc": 18
+      },
+      {
+        "id": "tone",
+        "name": "Tone",
+        "cc": 19
+      },
+      {
+        "id": "mod_depth",
+        "name": "Mod depth",
+        "cc": 20
+      },
+      {
+        "id": "exp",
+        "name": "EXP pedal",
+        "cc": 16
+      }
+    ]
+  }
+}

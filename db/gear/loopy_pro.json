@@ -1,0 +1,263 @@
+{
+  "icapn_gear": 1,
+  "id": "loopy_pro",
+  "openmidi": {
+    "brand": "",
+    "model": "",
+    "why": "not in OpenMIDI: an app with no fixed map, mapped by MIDI Learn (this is our proposed scheme, not a fact for upstream)"
+  },
+  "title": "Loopy Pro",
+  "maker": "A Tasty Pixel",
+  "model": "Loopy Pro (iPhone, iPad, Mac)",
+  "kind": "app",
+  "covers": "Loopy Pro manual (loopypro.com/manual, read 2026-12-31): MIDI Learn, triggers, bindings, profiles, MIDI state feedback; the CCs are our proposed bindings",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Loopy Pro manual, \"MIDI Learn\" (13.1), \"Triggers\" (13.2: impulse On is a CC above 0, Off a CC of 0; Hold 500 ms; Double Tap 250 ms), \"Bindings\", \"Profiles\" (13.4), \"MIDI State Feedback\" (13.5); the actions (clip, page, clock, Undo / Redo)",
+      "url": "https://loopypro.com/manual/",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "proposal",
+      "ref": "our proposed bindings: CC 20-27 for clips 1-8 (the pedal's factory rig toggles CC 20-29), CC 28-31 and 85-86 for the global actions, 127 pressed and 0 let go so Hold and Double Tap triggers work",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "proposal",
+  "setup": "Loopy Pro has no fixed CCs: MIDI Learn each clip and action named here (or add them in Control Settings, in a global profile to use them in every project), with the trigger On.",
+  "notes": "Nothing is mapped until it's learned: these are a scheme, not Loopy's. Each action sends 127 pressed and 0 let go (fully momentary, which Loopy needs for Hold and Double Tap triggers; an On trigger fires on the 127). A clip's binding does what tapping it does (record, play, stop; its gestures are set per clip, color or project). Bindings in a global profile follow on-screen order, so Clip n is the nth clip of the page; in a project profile it's that clip. Loopy listens on any channel unless a binding names one. What it sends back: MIDI state feedback, on by default, sends each bound message back on its channel with the state (a clip playing, an effect on), which the pedal's pads or lights can show (PADS.md: set the pedal's Device Type to an APC for its colors). It can send MIDI clock. Program changes can be bound too (not for Hold or Double Tap).",
+  "gear": {
+    "name": "Loopy",
+    "channel": 1,
+    "actions": [
+      {
+        "id": "clip1",
+        "name": "Clip 1",
+        "send": [
+          {
+            "cc": 20,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 20,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clip2",
+        "name": "Clip 2",
+        "send": [
+          {
+            "cc": 21,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 21,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clip3",
+        "name": "Clip 3",
+        "send": [
+          {
+            "cc": 22,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 22,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clip4",
+        "name": "Clip 4",
+        "send": [
+          {
+            "cc": 23,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 23,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clip5",
+        "name": "Clip 5",
+        "send": [
+          {
+            "cc": 24,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 24,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clip6",
+        "name": "Clip 6",
+        "send": [
+          {
+            "cc": 25,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 25,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clip7",
+        "name": "Clip 7",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 26,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "clip8",
+        "name": "Clip 8",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 27,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "undo",
+        "name": "Undo",
+        "send": [
+          {
+            "cc": 28,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 28,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "redo",
+        "name": "Redo",
+        "send": [
+          {
+            "cc": 29,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 29,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "play_stop",
+        "name": "Play/pause clock",
+        "send": [
+          {
+            "cc": 30,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 30,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 31,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 31,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "next_page",
+        "name": "Next page",
+        "send": [
+          {
+            "cc": 85,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 85,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "prev_page",
+        "name": "Previous page",
+        "send": [
+          {
+            "cc": 86,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 86,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

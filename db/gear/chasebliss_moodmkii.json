@@ -1,0 +1,240 @@
+{
+  "icapn_gear": 1,
+  "id": "chasebliss_moodmkii",
+  "openmidi": {
+    "brand": "chasebliss",
+    "model": "moodmkii"
+  },
+  "title": "Chase Bliss MOOD MKII",
+  "maker": "Chase Bliss",
+  "model": "MOOD MKII",
+  "kind": "pedal",
+  "covers": "MOOD MKII MIDI Manual (Chase Bliss, 14 pages)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Chase Bliss MOOD MKII MIDI Manual: presets (p. 2), Control Change Channels (pp. 3-8), Synth Mode (pp. 9-14)",
+      "url": "https://www.chasebliss.com/s/MOOD-MKII_MIDI-Manual_Pedal_Chase-Bliss.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "the CC table marks the Wet and Micro-Looper sides with icons, read from the page image"
+    }
+  ],
+  "source": "manual",
+  "setup": "Its MIDI channel is 2 until set: hold both switches while powering up, then send it a program change on the channel you want.",
+  "notes": "Presets: PC 1-122 recall a slot (empty slots recall nothing; 1 is the preset toggle's right slot, 2 its left; 3-8 listed), PC 0 is Live (the knobs as they are); a PC sent while both switches are held saves to that slot, as does CC 111 (0-122). The switches and hidden-menu CCs are off at 0 and on at 1 or more (127 sent). The three-way toggles: 0 or 1 the first, 2 the middle, 3 or more the last. Left out to fit: the hidden options (24-33: stereo width, ramping waveform, fade, tone, level balance, direct micro-loop, sync, spread, buffer length), the dip switches (61-68, 71-78: 0 off, 1 on), MIDI clock ignore (51), stop ramping (52), clock divisions (53, 54), true bypass mode (55), factory reset (56), MIDI reset (110), and Synth Mode (notes transpose the Clock knob; CC 57-59 octave, output type, exit; 80-84 ADSR and portamento; pitch bend and mod wheel). Synced Time, Length, Clock and Modify values are stepped (the manual's p. 8). It follows MIDI clock unless CC 51 is 0. It sends nothing back.",
+  "gear": {
+    "name": "MOOD MKII",
+    "channel": 2,
+    "toggles": [
+      {
+        "id": "wet",
+        "name": "Wet",
+        "cc": 103,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "looper",
+        "name": "Micro-Looper",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "freeze",
+        "name": "Freeze",
+        "cc": 105,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "overdub",
+        "name": "Overdub",
+        "cc": 106,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "live",
+            "name": "Live",
+            "value": 0
+          },
+          {
+            "id": "slot1",
+            "name": "Right slot",
+            "value": 1
+          },
+          {
+            "id": "slot2",
+            "name": "Left slot",
+            "value": 2
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 3
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 4
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 5
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 6
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 7
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 8
+          }
+        ]
+      },
+      {
+        "id": "wet_mode",
+        "name": "Wet channel",
+        "send": {
+          "cc": 21
+        },
+        "options": [
+          {
+            "id": "reverb",
+            "name": "Reverb",
+            "value": 0
+          },
+          {
+            "id": "delay",
+            "name": "Delay",
+            "value": 2
+          },
+          {
+            "id": "slip",
+            "name": "Slip",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "routing",
+        "name": "Routing",
+        "send": {
+          "cc": 22
+        },
+        "options": [
+          {
+            "id": "in",
+            "name": "In",
+            "value": 0
+          },
+          {
+            "id": "ml_in",
+            "name": "Micro-Looper + In",
+            "value": 2
+          },
+          {
+            "id": "ml",
+            "name": "Micro-Looper",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "looper_mode",
+        "name": "Micro-Looper mode",
+        "send": {
+          "cc": 23
+        },
+        "options": [
+          {
+            "id": "env",
+            "name": "Env",
+            "value": 0
+          },
+          {
+            "id": "tape",
+            "name": "Tape",
+            "value": 2
+          },
+          {
+            "id": "stretch",
+            "name": "Stretch",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "time",
+        "name": "Time",
+        "cc": 14
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 15
+      },
+      {
+        "id": "length",
+        "name": "Length",
+        "cc": 16
+      },
+      {
+        "id": "wet_modify",
+        "name": "Wet modify",
+        "cc": 17
+      },
+      {
+        "id": "clock",
+        "name": "Clock",
+        "cc": 18
+      },
+      {
+        "id": "looper_modify",
+        "name": "Micro-Looper modify",
+        "cc": 19
+      },
+      {
+        "id": "ramp",
+        "name": "Ramp speed",
+        "cc": 20
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 107,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "icapn_gear": 1,
+  "id": "aum",
+  "openmidi": {
+    "brand": "",
+    "model": "",
+    "why": "not in OpenMIDI: an app with no fixed map, mapped in its MIDI Control (this is our proposed scheme, not a fact for upstream)"
+  },
+  "title": "Kymatica AUM",
+  "maker": "Kymatica",
+  "model": "AUM - Audio Mixer (iPhone, iPad, Mac)",
+  "kind": "app",
+  "covers": "AUM's help (kymatica.com/aum/help.html, read 2026-12-31), \"MIDI Control\"; the CCs are our proposed mappings",
+  "sources": [
+    {
+      "id": "help",
+      "ref": "AUM help, \"MIDI Control\": the MIDI Control destination, collections, message types (CC, note, PC), toggles (Cycle on: any non-zero value flips it; off: on above 64), Transport Control's simple items, Preset Load, Session Load, Unsolo",
+      "url": "https://kymatica.com/aum/help.html",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "proposal",
+      "ref": "our proposed mappings: CC 102-114 (undefined in MIDI, apart from Loopy Pro's) on channel 1, sessions by program change",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "proposal",
+  "setup": "Route the pedal to AUM's MIDI Control destination (MIDI matrix), then map each control named here in MIDI CTRL (Learn). Leave Cycle off on the toggles; the sessions are Session Load actions on PC.",
+  "notes": "Nothing is mapped until it's set: these are a scheme. Transport (102-106) are its simple MIDI control items (Toggle play, Toggle record, Rewind, Tap tempo; the metronome a toggle). Slot 1 bypass (107-110) is the bypass toggle of the first plugin on channels 1-4 (with Cycle off, on above 64: 127 / 0 sent); the faders (111-114) are channels 1-4's level. Sessions 1-8 are Session Load actions (saved globally) on program change 0-7; a plugin's Preset Load actions can take program changes the same way, on another channel. AUM also takes MIDI Machine Control (play, stop, record) with Receive MMC on. What it sends back: MIDI clock if Clock Send is on; nothing about its state.",
+  "gear": {
+    "name": "AUM",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "session",
+        "name": "Session",
+        "send": "pc",
+        "options": [
+          {
+            "id": "s1",
+            "name": "Session 1",
+            "value": 0
+          },
+          {
+            "id": "s2",
+            "name": "Session 2",
+            "value": 1
+          },
+          {
+            "id": "s3",
+            "name": "Session 3",
+            "value": 2
+          },
+          {
+            "id": "s4",
+            "name": "Session 4",
+            "value": 3
+          },
+          {
+            "id": "s5",
+            "name": "Session 5",
+            "value": 4
+          },
+          {
+            "id": "s6",
+            "name": "Session 6",
+            "value": 5
+          },
+          {
+            "id": "s7",
+            "name": "Session 7",
+            "value": 6
+          },
+          {
+            "id": "s8",
+            "name": "Session 8",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "metronome",
+        "name": "Metronome",
+        "cc": 106,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "ch1_fx",
+        "name": "Channel 1 slot 1",
+        "cc": 107,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "ch2_fx",
+        "name": "Channel 2 slot 1",
+        "cc": 108,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "ch3_fx",
+        "name": "Channel 3 slot 1",
+        "cc": 109,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "ch4_fx",
+        "name": "Channel 4 slot 1",
+        "cc": 110,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "ch1",
+        "name": "Channel 1 fader",
+        "cc": 111
+      },
+      {
+        "id": "ch2",
+        "name": "Channel 2 fader",
+        "cc": 112
+      },
+      {
+        "id": "ch3",
+        "name": "Channel 3 fader",
+        "cc": 113
+      },
+      {
+        "id": "ch4",
+        "name": "Channel 4 fader",
+        "cc": 114
+      }
+    ],
+    "actions": [
+      {
+        "id": "play",
+        "name": "Toggle play",
+        "send": [
+          {
+            "cc": 102,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 102,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Toggle record",
+        "send": [
+          {
+            "cc": 103,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 103,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "rewind",
+        "name": "Rewind",
+        "send": [
+          {
+            "cc": 104,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 104,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 105,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 105,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "unsolo",
+        "name": "Unsolo channels",
+        "send": [
+          {
+            "cc": 115,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 115,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

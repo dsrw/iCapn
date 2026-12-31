@@ -1,0 +1,328 @@
+{
+  "icapn_gear": 1,
+  "id": "meris_enzo",
+  "openmidi": {
+    "brand": "meris",
+    "model": "enzo"
+  },
+  "title": "Meris Enzo",
+  "maker": "Meris",
+  "model": "Enzo",
+  "kind": "pedal",
+  "covers": "Enzo manual v5, \"MIDI CC Table\" (section 10), and the Meris MIDI I/O manual v1b (program changes); its EXP jack in MIDI mode, through a Meris MIDI I/O",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Meris Enzo manual v5: \"MIDI\" (section 5d), \"Presets in Depth\" (7), \"MIDI CC Table\" (10, receive and transmit values)",
+      "url": "https://meris.us/wp-content/uploads/2018/06/Meris_Enzo_Manual_v5.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "midiio",
+      "ref": "Meris MIDI I/O manual v1b, program changes: PC 0 bypasses a Meris pedal, PC 1-16 select and enable presets 1-16",
+      "url": "https://meris.us/wp-content/uploads/2018/03/Meris_MIDI_IO_Full_Manual_v1b.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "openmidi",
+      "ref": "OpenMIDI, data/brands/meris/enzo.yaml: Global Configuration mode's MIDI settings",
+      "url": "https://github.com/Morningstar-Engineering/openmidi/blob/7f5899229718c1affda761c85d84ddb709d24beb/data/brands/meris/enzo.yaml",
+      "kind": "community",
+      "confidence": "medium"
+    }
+  ],
+  "source": "manual",
+  "setup": "MIDI comes in on its EXP jack through a Meris MIDI I/O: set the jack to MIDI and the channel in Global Configuration (hold the left switch at power-on).",
+  "notes": "Presets 1-16 by program change 1-16 (each selects and turns on its preset; PC 0 bypasses the pedal); a program change then CC 14 = 0 selects a preset bypassed (MIDI I/O manual). The CCs as the table gives them, received and sent: bypass 0-63 off, 64-127 on (127 / 0 sent); the lists send the values it transmits (synth mode 0 / 63 / 95 / 127, envelope 0 / 64, waveshape 0 / 127, filter type at the start of each range: ladder lowpass 0-4, ladder shelving bandpass 5-32, ladder highpass 33-59, state variable lowpass 60-87, bandpass 88-115, highpass 116-127). Pitch (16) is an interval: 56-71 unison, 116-126 an octave up, 0 two octaves down (the table has every step). Tempo (15) in 10 ms steps, 0-120. It syncs to MIDI clock and sends and takes presets as SysEx. What it sends back: these CCs as its knobs turn (MIDI out on the same jack). MIDI channel: settable in Global Configuration (no default printed; the gear takes the rig's). The manual's \"64-127 = mono synth\" for waveshape is square (its transmit column).",
+  "gear": {
+    "name": "Enzo",
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 14,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "source": "midiio",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 1
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 2
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 3
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 4
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 5
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 6
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 7
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 8
+          },
+          {
+            "id": "p9",
+            "name": "Preset 9",
+            "value": 9
+          },
+          {
+            "id": "p10",
+            "name": "Preset 10",
+            "value": 10
+          },
+          {
+            "id": "p11",
+            "name": "Preset 11",
+            "value": 11
+          },
+          {
+            "id": "p12",
+            "name": "Preset 12",
+            "value": 12
+          },
+          {
+            "id": "p13",
+            "name": "Preset 13",
+            "value": 13
+          },
+          {
+            "id": "p14",
+            "name": "Preset 14",
+            "value": 14
+          },
+          {
+            "id": "p15",
+            "name": "Preset 15",
+            "value": 15
+          },
+          {
+            "id": "p16",
+            "name": "Preset 16",
+            "value": 16
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "name": "Synth mode",
+        "send": {
+          "cc": 29
+        },
+        "options": [
+          {
+            "id": "dry",
+            "name": "Dry",
+            "value": 0
+          },
+          {
+            "id": "mono",
+            "name": "Mono",
+            "value": 63
+          },
+          {
+            "id": "arp",
+            "name": "Arp",
+            "value": 95
+          },
+          {
+            "id": "poly",
+            "name": "Poly",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "wave",
+        "name": "Waveshape",
+        "send": {
+          "cc": 30
+        },
+        "options": [
+          {
+            "id": "sawtooth",
+            "name": "Sawtooth",
+            "value": 0
+          },
+          {
+            "id": "square",
+            "name": "Square",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "env",
+        "name": "Envelope",
+        "send": {
+          "cc": 9
+        },
+        "options": [
+          {
+            "id": "triggered",
+            "name": "Triggered",
+            "value": 0
+          },
+          {
+            "id": "follower",
+            "name": "Follower",
+            "value": 64
+          }
+        ]
+      },
+      {
+        "id": "filter_type",
+        "name": "Filter type",
+        "send": {
+          "cc": 23
+        },
+        "options": [
+          {
+            "id": "ladder_lp",
+            "name": "Ladder LP",
+            "value": 0
+          },
+          {
+            "id": "ladder_bp",
+            "name": "Ladder BP",
+            "value": 5
+          },
+          {
+            "id": "ladder_hp",
+            "name": "Ladder HP",
+            "value": 33
+          },
+          {
+            "id": "sv_lp",
+            "name": "SV LP",
+            "value": 60
+          },
+          {
+            "id": "sv_bp",
+            "name": "SV BP",
+            "value": 88
+          },
+          {
+            "id": "sv_hp",
+            "name": "SV HP",
+            "value": 116
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "pitch",
+        "name": "Pitch",
+        "cc": 16
+      },
+      {
+        "id": "filter",
+        "name": "Filter",
+        "cc": 17
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 18
+      },
+      {
+        "id": "sustain",
+        "name": "Sustain",
+        "cc": 19
+      },
+      {
+        "id": "filter_env",
+        "name": "Filter envelope",
+        "cc": 20
+      },
+      {
+        "id": "modulation",
+        "name": "Modulation",
+        "cc": 21
+      },
+      {
+        "id": "portamento",
+        "name": "Portamento",
+        "cc": 22
+      },
+      {
+        "id": "delay_level",
+        "name": "Delay level",
+        "cc": 24
+      },
+      {
+        "id": "ring",
+        "name": "Ring mod",
+        "cc": 25
+      },
+      {
+        "id": "bandwidth",
+        "name": "Filter bandwidth",
+        "cc": 26
+      },
+      {
+        "id": "feedback",
+        "name": "Delay feedback",
+        "cc": 27
+      },
+      {
+        "id": "tempo",
+        "name": "Tempo",
+        "cc": 15,
+        "min": 0,
+        "max": 120
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 4
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 28,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

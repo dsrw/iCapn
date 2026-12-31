@@ -1,0 +1,7 @@
+{
+  "brand": "boss",
+  "add_to_models": [
+    {"name": "RC-500", "value": "rc500"},
+    {"name": "RC-600", "value": "rc600"}
+  ]
+}
