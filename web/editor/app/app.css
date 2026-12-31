@@ -160,6 +160,12 @@ a:hover{text-decoration:underline}
 .sw.target .all,.encctl.target small,.exp.target small{color:inherit}
 .out{opacity:.5}
 .out:hover{opacity:.85}
+/* Choosing a group's gear with a mouse: what a click adds or takes out, the outline Select's hover has */
+@media (hover:hover){
+  .app.picking #left :is(.out,.member):not(.pedal):hover{opacity:1;border-color:var(--accent-fill)!important}
+  .app.picking #left .member:not(.pedal):hover{box-shadow:0 0 0 3px var(--accent-fill)}   /* (in already: its ring, thicker) */
+  .app.picking #left .pedal:is(.out,.member):hover{opacity:1;box-shadow:0 0 0 3px var(--accent-fill)}
+}
 
 /* the pedal (the STD10's, .hw: its screen and encoder among the switches, as on it, wider) */
 .pedal{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:12px 14px;color:var(--metal-ink)}
