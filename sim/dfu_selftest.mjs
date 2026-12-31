@@ -325,7 +325,7 @@ async function pulled() {
   const old = p.info.firmware.build;
   let cut = false;
   const r = await p.update({ log: quiet, onProgress: (a, b) => { if (!cut && a > b * 0.4) { cut = true; usb.unplug(); } } });
-  check('pulled part way: a clear error', !r.ok && /unplugged/.test(r.error), JSON.stringify(r));
+  check('pulled part way: a clear error', !r.ok && /stopped answering|disconnected/.test(r.error), JSON.stringify(r));
   await waitNs(12_000);                     // (its session lapses)
   usb.replug();
   const back = await (async () => { for (let i = 0; i < 200 && p.state !== 'firmware'; i++) await waitNs(100); return p.state; })();
@@ -383,7 +383,7 @@ async function stops() {
   r = await p.update({ log: quiet, onProgress: (a, b) => {
     if (!cut && a > b * 0.4) { cut = true; usb.unplug(); at = usb.data; setTimeout(() => usb.replug(), 20); }
   } });
-  check('pulled and put straight back: the update stops, and says so', !r.ok && /unplugged/.test(r.error), JSON.stringify(r));
+  check('pulled and put straight back: the update stops, and says so', !r.ok && /stopped answering|disconnected/.test(r.error), JSON.stringify(r));
   for (let t = Date.now(); p.state !== 'firmware' && Date.now() - t < 10_000;) await sleep(20);
   check('...found again', p.state === 'firmware', p.state);
   leftOver('...nothing left running');
