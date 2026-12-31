@@ -263,6 +263,13 @@ async function scenario(engine, base) {
     await sleep(600);
     await wheel(enc);
     check('...a wheel that starts on it: turned', await until(`__turns > ${t0}`, 2000));
+    // A trackpad's stream of small events turns it by how far it went (a detent every 36 px), not one per event.
+    await sleep(600);
+    const t1 = await ev(`__turns`);
+    await ev(`{ const e = ${enc}; for (let k = 0; k < 30; k++) e.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 4 })); 1 }`);
+    await sleep(300);
+    const swiped = (await ev(`__turns`)) - t1;
+    check('...a trackpad\'s 30 small events (120 px): 4 detents, not 30', swiped === 4, String(swiped));
     // Picking (a switch's gear): the encoder is out of it, and a wheel over it scrolls, never turns it.
     await ev(`__t.setting('edit')`);
     await until(`!__t.play()`, 2000);

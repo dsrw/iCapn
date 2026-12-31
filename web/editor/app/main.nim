@@ -95,7 +95,8 @@ proc in_field(ev: Event): bool {.importjs: "((e) => !!(e.target && e.target.clos
 proc blur_target(ev: Event) {.importjs: "#.target.blur()".}
 proc checked_of(ev: Event): bool {.importjs: "#.target.checked".}
 proc value_of(ev: Event): cstring {.importjs: "#.target.value".}
-proc delta_y(ev: Event): float {.importjs: "#.deltaY".}
+proc delta_y(ev: Event): float {.importjs: "((e) => e.deltaY * ([1, 16, 400][e.deltaMode] || 1))(#)".}
+  ## (In px: a wheel in lines or pages, as about that many px.)
 proc closest_data(ev: Event, sel, key: cstring): cstring {.
   importjs: "((e, s, k) => { const x = e.target && e.target.closest && e.target.closest(s); return x ? (x.dataset[k] || '') : ''; })(#, #, #)".}
 proc inside(ev: Event, sel: cstring): bool {.importjs: "((e, s) => !!(e.target && e.target.closest && e.target.closest(s)))(#, #)".}
@@ -1614,6 +1615,26 @@ proc screen_scrolled(dy: float) =
     steps += dir
   if abs(scroll_acc) >= SCROLL_DETENT_PX: scroll_acc = 0 # (past the cap: dropped)
   if steps != 0: sim.encoder_turn(if steps > 0: 1 else: -1, abs(steps))
+
+const ENC_SCROLL_PX = 36.0      ## a scroll this far over the encoder is one detent
+
+var enc_scroll = (acc: 0.0, at: 0.0)
+
+proc encoder_scrolled(dy: float) =
+  ## Scrolling over the encoder turns it, by how far (ENC_SCROLL_PX a detent), not by how many
+  ## events (a trackpad sends dozens a second); the first after a pause turns it at once, so a
+  ## wheel's notch is one detent. Down turns it counterclockwise.
+  let t = now_ms()
+  if t - enc_scroll.at > 300:
+    enc_scroll = (acc: 0.0, at: t)
+    turn(if dy > 0: -1 else: 1)
+    return
+  enc_scroll.at = t
+  enc_scroll.acc -= dy
+  if abs(enc_scroll.acc) >= ENC_SCROLL_PX:
+    let dir = if enc_scroll.acc > 0: 1 else: -1
+    enc_scroll.acc = clamp(enc_scroll.acc - float(dir) * ENC_SCROLL_PX, -ENC_SCROLL_PX + 1, ENC_SCROLL_PX - 1)
+    turn(dir)
 
 proc sim_hold() =
   ## What holding the encoder's push does, at once (no ring, no wait): home,
@@ -8344,7 +8365,7 @@ proc start() =
       dial_turn($dl, if ev.delta_y > 0: -1 else: 1)
     elif ev.inside(".encctl"):
       ev.prevent_default()
-      turn(if ev.delta_y > 0: -1 else: 1)
+      if ev.delta_y != 0: encoder_scrolled(ev.delta_y)
     elif ev.inside("canvas.lcd"):         # the screen (either) turns the encoder: down the list is clockwise
       ev.prevent_default()
       screen_scrolled(ev.delta_y))

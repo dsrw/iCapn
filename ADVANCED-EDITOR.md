@@ -969,7 +969,10 @@ connected to leave each from the side facing the other, at the nearest point of 
   anywhere else an arrow (Back) that goes back, or cancels the keyboard or a
   confirm (the pedal's stream says which: SysEx INPUT 5 and EVENT 13); then
   ↺, ● (push; hold for setup) and ↻. MIDI Teach steps through its list there.
-  Scrolling over the drawing's screen turns the encoder too.
+  Scrolling over the drawing's screen turns the encoder too (a detent every
+  12 px), and over the encoder itself (a detent every 36 px, the first at once:
+  by how far a trackpad goes, not how many events it sends; a wheel's notch is
+  one).
 - **Picking on the screen:** while gear is picked for a step or a condition (a
   part at once), the screen stands for what the pedal shows on it: the Pedal's
   Tuner, still a part of the Pedal underneath. It shows the tuner (as the
