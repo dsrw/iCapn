@@ -287,10 +287,11 @@ ordinary steps, which can then be seen and edited like any others.
     and "+ Longer hold" for another, a second past the last (the first
     at the rig's hold time, no `ms`). A file's `hold` steps read as this too.
   - **Momentary**: a tap latches it, a hold lasts while it's
-    down. Written as ordinary steps: acting on gear, When pressed turns it on
-    and off and When let go, if it's been held at least the hold time, again;
-    remembering its own state, its press goes to the next state and When let
-    go, if held, to the one before (`prev`). It was the mode Tap or hold.
+    down. Its press must already go to and fro (a state: State from Internal or Gear; or a
+    first step that toggles; else it says so): nothing of the owner's is rewritten. It writes
+    one step first in When let go, never shown (`release_skip`, as a state's link): if it's
+    been held at least the hold time, toggle again, or back to the state before (`prev`). It
+    was the mode Tap or hold.
 
   Only one can be chosen, so they can't clash. The states' **Momentary**
   (back to the first state on release: a true momentary, every press) is a press option, not
@@ -577,11 +578,9 @@ to the value they give, not only to the press that gives it:
   the pedal only remembers it: the gear reporting its own change, power-on
   (only its messages and Send MIDI steps go out then, with the rest of the
   rig's state), "Pick… without sending".
-- **"Turns on", one at a time:** a list's column (on the Pedal's lists, beside
-  each option), each option a toggle. It
-  writes When chosen steps, first in each option's: turn its own on, every
-  other option's off; its other steps stay. Taking a toggle out of the
-  column takes its turn steps out of every option.
+- **"Turns on", one at a time** (a list's column writing turn steps into every option's When
+  chosen): gone (2026-12-31). A choice never writes steps; an option's When chosen turning its
+  toggle on, the toggles in a Radio group, does it.
 - **A toggle's "When it turns on" / "When it turns off"** (`do_on`,
   `do_off`), under its messages (behind ⋯ when there are several; a Pedal
   yes/no's behind its ⋯): after its CC and messages, however it's turned.

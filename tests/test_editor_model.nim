@@ -223,26 +223,16 @@ suite "examples":
     freeze_controls(false)
 
 suite "gear":
-  test "an option can turn on gear's toggles one at a time, its own listed first (the demo's amp list)":
-    let d = example("demo-pedal")
-    let ch = d.toggles_to_turn_on("helix")
-    check ch[0][0] == ""
-    check ch[1][0] == "helix/reverb"
-    let l = d.gear(PEDAL_ID).list_part("amp")
-    check l.one_at_a_time == @["helix/amp_champ", "helix/amp_jcm800"]
-    for t in l.one_at_a_time: check d.toggles_to_turn_on(PEDAL_ID).any_it(it[0] == t)
-    check d.toggles_to_turn_on("new_gear").any_it(it[0].starts_with("helix/"))
-
   test "a switch's states flip gear's toggles one at a time: one switch, one drive or the other":
     var d = new_doc()
     d["gear"]["thu"] = %*{"name": "TH-U", "channel": 1,
       "toggles": [{"id": "ts", "name": "Tube Screamer", "cc": 20}, {"id": "muff", "name": "Big Muff", "cc": 21}]}
     let c = d.ensure_control(sw(1))
     d.to_states(c, false)
-    d.set_one_at_a_time(PEDAL_ID, "sw1", 0, "thu/ts")
-    d.set_one_at_a_time(PEDAL_ID, "sw1", 1, "thu/muff")
-    check c["states"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true},
-                                     {"op": "turn", "gear": "thu", "part": "muff", "on": false}]
+    c["states"][0]["do"] = %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true},
+                              {"op": "turn", "gear": "thu", "part": "muff", "on": false}]
+    c["states"][1]["do"] = %*[{"op": "turn", "gear": "thu", "part": "muff", "on": true},
+                              {"op": "turn", "gear": "thu", "part": "ts", "on": false}]
     check d.problems.len == 0
     let up = upload(d)
     check up.error == ""
@@ -1469,7 +1459,9 @@ suite "the Pedal, the rig's events, and patterns":
     let c = d.ensure_control(sw(6))
     check not d.tap_or_hold(c)                                     # nothing to turn on and off yet
     c.steps.add %*{"op": "turn", "gear": "reverb", "part": "on", "on": true}
-    check d.tap_or_hold(c) and c.is_tap_or_hold
+    check not d.tap_or_hold(c) and c["on"]["press"][0]["op"] == %"turn"   # a Turn on: never rewritten
+    c["on"]["press"] = %*[{"op": "toggle", "gear": "reverb", "part": "on"}]
+    check d.tap_or_hold(c) and c.is_tap_or_hold and c.release_skip == 1
     check c["on"]["press"] == %*[{"op": "toggle", "gear": "reverb", "part": "on"}]
     check c["on"]["release"] == %*[{"op": "if", "cond": {"held": true}, "then": [{"op": "toggle", "gear": "reverb", "part": "on"}]}]
     var rt = run(d)
@@ -1672,26 +1664,6 @@ suite "When chosen steps, and a toggle's own steps":
       "knobs": [{"id": "mix", "name": "Mix", "cc": 30}],
       "lists": [{"id": "drive", "name": "Drive", "send": "pc", "options": [
         {"id": "ts", "name": "TS", "value": 0}, {"id": "muff", "name": "Muff", "value": 1}, {"id": "none", "name": "None", "value": 2}]}]}
-
-  test "one at a time writes each option's steps: its own on, the others' off, the rest kept":
-    var d = drives()
-    let l = d.gear("thu").list_part("drive")
-    l["options"][1]["do"] = %*[{"op": "knob", "gear": "thu", "part": "mix", "value": 9}]
-    d.set_one_at_a_time("thu", "drive", 0, "thu/ts")
-    d.set_one_at_a_time("thu", "drive", 1, "thu/muff")
-    check l.one_at_a_time == @["thu/ts", "thu/muff", ""]
-    check l["options"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true},
-                                     {"op": "turn", "gear": "thu", "part": "muff", "on": false}]
-    check l["options"][1]["do"] == %*[{"op": "turn", "gear": "thu", "part": "muff", "on": true},
-                                     {"op": "turn", "gear": "thu", "part": "ts", "on": false},
-                                     {"op": "knob", "gear": "thu", "part": "mix", "value": 9}]
-    check l["options"][2]["do"].len == 2                  # none: both off
-    d.set_one_at_a_time("thu", "drive", 1, "")           # muff out of it: its turns go everywhere
-    check l["options"][1]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": false},
-                                     {"op": "knob", "gear": "thu", "part": "mix", "value": 9}]
-    check l["options"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true}]
-    d.set_one_at_a_time("thu", "drive", 0, "")
-    check l["options"][0]{"do"} == nil and l["options"][2]{"do"} == nil
 
   test "a part's steps: kept sound when what they use goes, left out unfinished, checked for problems":
     var d = drives()
@@ -3527,3 +3499,33 @@ suite "State from (ADVANCED-EDITOR.md, \"State from\")":
           c3["light"]["when"] == %*{"group": g}
     check d.problems.len == 0
     uploads(d)
+
+  test "changing what it follows: steps stay with a state of the same name, else go (counted for the toast)":
+    var d = new_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
+      "toggles": [{"id": "drive", "name": "Drive", "cc": 20}, {"id": "boost", "name": "Boost", "cc": 21}],
+      "lists": [{"id": "ch", "name": "Channel", "send": "pc", "options": [
+                  {"id": "clean", "name": "Clean", "value": 0}, {"id": "lead", "name": "Lead", "value": 1}]},
+                {"id": "mod", "name": "Mod", "send": "pc", "options": [
+                  {"id": "chorus", "name": "Chorus", "value": 5}, {"id": "clean", "name": "CLEAN", "value": 6}]}]}
+    let step = %*{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}
+    let c = d.ensure_control(sw(1))
+    d.set_state_from(c, "toggle", "amp", "drive")
+    c["states"][1]["do"].add step                         # On's
+    check d.user_steps(c) == 1
+    d.set_state_from(c, "toggle", "amp", "boost")         # another toggle: On is On
+    check c["states"][1]["do"] == %*[{"op": "turn", "gear": "amp", "part": "boost", "on": true}, step] and
+          d.user_steps(c) == 1
+    d.set_state_from(c, "list", "amp", "ch")              # Off and On aren't Clean and Lead: it goes
+    check d.user_steps(c) == 0 and c["states"].len == 2
+    c["states"][0]["do"].add step                         # Clean's
+    d.set_state_from(c, "list", "amp", "mod")             # by name, not place: Mod's second, "CLEAN"
+    check c["states"][0]["do"].len == 1 and c["states"][1]["do"].len == 2
+    d.set_state_from(c, "none")                           # one state's steps: kept as its press
+    check c["on"]["press"] == %*[step] and d.user_steps(c) == 1
+    d.set_state_from(c, "internal")
+    check c["states"][1]["do"] == %*[step]
+    c["states"][0]["do"] = %*[step]
+    check d.user_steps(c) == 2
+    d.set_state_from(c, "none")                           # two states' would all run on every press: none
+    check c["on"]{"press"}.get_elems.len == 0 and d.user_steps(c) == 0

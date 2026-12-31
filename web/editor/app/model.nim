@@ -538,65 +538,6 @@ proc option_send*(list: JsonNode): string =
   let s = list{"send"}
   if s == nil: "" elif s.kind == JObject: "cc" else: "pc"
 
-proc toggles_to_turn_on*(d: JsonNode, own: string): seq[(string, string)] =
-  ## ("gear/part", name) of every toggle an option could turn on: gear that
-  ## sends, the list's own first (a modeler's amp list turning on its amp blocks).
-  result.add ("", "—")
-  var ids = @[own]
-  for gid, _ in d{"gear"}.get_fields:
-    if gid != own: ids.add gid
-  for gid in ids:
-    let g = d.gear(gid)
-    if g == nil or g.is_memory: continue
-    for t in g.toggles: result.add (gid & "/" & t.part_id, d.ref_text(gid, t.part_id))
-
-proc lead_turns(o: JsonNode): seq[JsonNode] =
-  ## An option's When chosen steps up to the first that isn't a fixed turn
-  ## on or off.
-  for a in o{"do"}.get_elems:
-    if a{"op"}.get_str != "turn" or a{"on"} == nil or a["on"].kind != JBool: break
-    result.add a
-
-proc one_at_a_time*(l: JsonNode): seq[string] =
-  ## Each option's toggle that it turns on, one at a time ("gear/part", ""
-  ## for none): the first toggle its When chosen steps open by turning on.
-  for o in l.options:
-    var pick = ""
-    for a in o.lead_turns:
-      if a["on"].get_bool:
-        pick = a{"gear"}.get_str & "/" & a{"part"}.get_str
-        break
-    result.add pick
-
-proc set_one_at_a_time*(d: JsonNode, gid, lid: string, n: int, pick: string) =
-  ## Option `n` turns `pick` on ("gear/part", "": nothing), and every
-  ## option's When chosen steps start by turning its own on and the others
-  ## off; turn steps for toggles no option picks any more go.
-  let l = d.gear(gid).list_part(lid)
-  var picks = l.one_at_a_time
-  let before = picks
-  picks[n] = pick
-  var now: seq[string]
-  for p in picks:
-    if p != "" and p notin now: now.add p
-  for k, o in l.options:
-    var rest = new_j_array()
-    let lead = o.lead_turns.len
-    for i, a in o{"do"}.get_elems:
-      let t = a{"gear"}.get_str & "/" & a{"part"}.get_str
-      if i < lead and (t in before or t in now): continue
-      rest.add a
-    var xs = new_j_array()
-    if picks[k] != "":
-      let s = picks[k].find('/')
-      xs.add %*{"op": "turn", "gear": picks[k][0 ..< s], "part": picks[k][s + 1 .. ^1], "on": true}
-    for t in now:
-      if t == picks[k]: continue
-      let s = t.find('/')
-      xs.add %*{"op": "turn", "gear": t[0 ..< s], "part": t[s + 1 .. ^1], "on": false}
-    for a in rest: xs.add a
-    if xs.len == 0: o.drop "do" else: o["do"] = xs
-
 # A gear action as one message the editor edits: CC (value), PC or note
 # (velocity), and "held": a release on letting go (CC 0, or note off).
 
@@ -3095,21 +3036,20 @@ proc untap_or_hold*(c: JsonNode) =
   c["on"]["release"].elems.delete 0
   if c["on"]["release"].len == 0: c["on"].drop "release"
 
+proc release_skip*(c: JsonNode): int =
+  ## How many of When let go's first steps are Hold: Momentary's (1 or 0): the editor shows the rest.
+  if c.is_tap_or_hold: 1 else: 0
+
 proc tap_or_hold*(d: JsonNode, c: JsonNode): bool =
-  ## "Keeps it only while held": a tap turns it on and off (or to its next
-  ## state); held past the rig's hold time, only while held. Acting on gear,
-  ## writes When pressed: turn on and off first (its other steps after); with
-  ## states, its press already goes to the next. Then When let go: if held at
-  ## least the hold time, back again, before its own. False if it has nothing
-  ## to turn on and off (acting on gear, a first step that turns something on
-  ## or off). Holding it then does nothing else: a list of knobs goes.
+  ## Hold: Momentary: a tap turns it on and off (or to its next state); held past the rig's hold
+  ## time, only while held. Its press must already do that (a first step that toggles, or its
+  ## states' next: nothing of the owner's is rewritten); When let go then starts with "if held at
+  ## least the hold time, back again" (`release_skip`: never shown). False if its press doesn't.
+  ## Holding it then does nothing else: a list of knobs goes.
   if not c.has_states:
     let a = c{"on"}{"press"}{0}
-    if a == nil or a.step_kind notin ["toggle", "on", "off"]: return false
-    let (g, p) = a.subject
-    if g == "": return false
+    if a == nil or a.step_kind != "toggle" or a.subject[0] == "": return false
     c.untap_or_hold
-    c.obj("on")["press"].elems[0] = on_part("toggle", g, p)
   else:
     if c{"on"}{"press"}{0} != c.next_own: return false
     c.untap_or_hold
@@ -3221,23 +3161,24 @@ proc own_steps(x: JsonNode, skip: int): JsonNode =
 proc linked_states(c: JsonNode, links: seq[(string, string, JsonNode)], same: bool,
                    looks: JsonNode = nil): JsonNode =
   ## States following something: one per (id, name, link step), each keeping the color and steps
-  ## (past its link) of the one with its id (`same`: following what it did), else of the state at
-  ## that place (as many as before); new ones in `looks`' colors (another control's states, by
-  ## id), else lit.
+  ## (past its link) of the one with its id (`same`: following what it did), else of the one with
+  ## its name (Off and On, a list's Clean): steps never land on a state of another name. Colors
+  ## alone also by place (as many as before); new ones in `looks`' colors (another control's
+  ## states, by id), else lit.
   let skip = c.link_skip
   let old = c{"states"}.get_elems
   let k0 = light_colors(c)
   result = new_j_array()
   for k, (id, name, link) in links:
     var was: JsonNode = nil
-    if same:
-      for x in old:
-        if x{"id"}.get_str == id: was = x
-    elif k < old.len and old.len == links.len: was = old[k]
+    for x in old:
+      if (same and x{"id"}.get_str == id) or
+         (not same and x.name_of(x{"id"}.get_str).to_lower_ascii == name.to_lower_ascii): was = x
     var x = %*{"id": id, "name": name, "do": [link]}
     if was != nil:
       for a in was.own_steps(skip).get_elems: x["do"].add a
     var look = was
+    if look == nil and not same and k < old.len and old.len == links.len: look = old[k]
     if look == nil:
       for y in looks.get_elems:
         if y{"id"}.get_str == id: look = y
@@ -3248,9 +3189,32 @@ proc linked_states(c: JsonNode, links: seq[(string, string, JsonNode)], same: bo
       x.set_state_look(if k0.color > 0: k0.color else: DEFAULT_LIT, FULL_LEVEL, k == 0 and links.len == 2)
     result.add x
 
+proc joined_steps(c: JsonNode, skip: int): JsonNode =
+  ## Its states' own steps as one list, when they're one state's (the others have none): whose they
+  ## were can't be lost. Several states' would all run on every press: none (`user_steps` counts
+  ## them for the toast).
+  result = new_j_array()
+  var n = 0
+  for x in c{"states"}.get_elems:
+    if x.own_steps(skip).len > 0:
+      n += 1
+      for a in x.own_steps(skip).get_elems: result.add a
+  if n > 1: result = new_j_array()
+
+proc user_steps*(d: JsonNode, c: JsonNode): int =
+  ## Its steps that are the owner's: its states' past their links, else its press past a link.
+  if c == nil: return 0
+  if c.has_states:
+    let skip = c.link_skip
+    for x in c["states"]: result += x.own_steps(skip).len
+  else:
+    result = c{"on"}{"press"}.get_elems.len
+    if result > 0 and d.state_from(c).kind in ["toggle", "group"]: result -= 1
+
 proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "") =
-  ## Where its state comes from (`StateFrom`), keeping what fits: the states' colors and steps by
-  ## place, the hold (Momentary written again). Not a mirror: the editor sets that (`set_same`).
+  ## Where its state comes from (`StateFrom`), keeping what fits: the states' colors and steps (by
+  ## name: `linked_states`; one state's alone to None or a group), the hold (Momentary written
+  ## again). What doesn't fit goes (`user_steps` before and after: the editor says so). Not a mirror: the editor sets that (`set_same`).
   let h = c.holding
   c.untap_or_hold
   let skip = c.link_skip
@@ -3259,9 +3223,7 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
   case kind
   of "none":
     if c.has_states:
-      var steps = new_j_array()
-      for x in c["states"]:
-        for a in x.own_steps(skip).get_elems: steps.add a
+      let steps = c.joined_steps(skip)
       c.drop "states"
       c.drop "start"
       c.obj("on")["press"] = steps
@@ -3311,8 +3273,7 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
   of "group":
     var steps = new_j_array()
     if c.has_states:
-      for x in c["states"]:
-        for a in x.own_steps(skip).get_elems: steps.add a
+      steps = c.joined_steps(skip)
       c.drop "states"
       c.drop "start"
     elif d.state_from(c).kind in ["toggle", "group"]:
