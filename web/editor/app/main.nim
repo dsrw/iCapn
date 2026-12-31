@@ -1896,6 +1896,10 @@ proc screen_binds(): seq[string] =
   for pid in SCREEN_BINDS:
     if pid notin lacking and doc.part_fits(PEDAL_ID, pid, picking.want, picking.use): result.add pid
 
+proc screen_tuner(): bool =
+  ## Choosing a group's gear, the screen stands for the tuner (the body for the Pedal's own parts).
+  group_edit != "" and drawn.screen and PEDAL_TUNER notin lacking
+
 proc screen_bind(): string =
   ## The one the screen shows and a click on it picks now ("": none: the screen is the pedal's body).
   result = bind_shown(screen_binds(), now_ms())
@@ -1991,7 +1995,14 @@ proc click_item(t, id: string) =
     if t == "gear":
       if doc.gear(id).group_sets_any: edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
       else: say(doc.gear(id).name_of(id) & " has nothing a group sets itself: click its pads, knobs or faders.")
-    elif t == "rig": edit(proc (d: JsonNode) = d.toggle_member(group_edit, PEDAL_ID))
+    elif t == "rig":
+      if not doc.pedal_own_in(group_edit) and member_default(doc.gear(PEDAL_ID)).len == 0 and
+         doc.group(group_edit){"sets"}{PEDAL_ID} != nil:
+        say("The pedal's own settings are already under Pedal in the group's panel; click a switch" &
+            (if screen_tuner(): ", or the screen for the tuner." else: "."))
+      else: edit(proc (d: JsonNode) = d.toggle_pedal_own(group_edit))
+    elif t == "screen" and screen_tuner():
+      edit(proc (d: JsonNode) = d.toggle_member_part(group_edit, PEDAL_ID, PEDAL_TUNER))
     elif mirrorable(t):
       # (A control: in the group as itself, under its own gear, standing for what it does:
       # dsl/SCHEMA-V1.md §3.)
@@ -2637,13 +2648,17 @@ proc enc_button(rel: seq[(string, string)]): VNode
 proc screen_cell(): VNode =
   ## The pedal's screen on its drawing, small, as it is. A click opens its panel (Screen: it larger,
   ## with its buttons), in Play too (it's hard to read here); picking, it shows what it stands for
-  ## (`screen_bind`: the tuner) and a click picks that; a group's gear chosen, it's the pedal's body.
-  let bound = if picking != nil: screen_bind() else: ""
-  let cls = if bound == "": (if sel.t == "screen" and group_edit == "": " sel" else: "")
+  ## (`screen_bind`: the tuner) and a click picks that; a group's gear chosen, the tuner too
+  ## (`screen_tuner`), in the group or out.
+  let bound = if picking != nil: screen_bind() elif screen_tuner(): PEDAL_TUNER else: ""
+  let cls = if group_edit != "" and bound != "":
+              (if doc.group(group_edit){"sets"}{PEDAL_ID}{PEDAL_TUNER} != nil: " member" else: " out")
+            elif bound == "": (if sel.t == "screen" and group_edit == "": " sel" else: "")
             elif picking.part == bound and ("gear", PEDAL_ID) in picking.current: " target current"
             else: " target"
   build_html(tdiv(class = "scr" & cls,
-                  title = (if bound != "": "The pedal's tuner, on its screen: click to pick it"
+                  title = (if group_edit != "" and bound != "": "The pedal's tuner, on its screen: click to add it or take it out"
+                           elif bound != "": "The pedal's tuner, on its screen: click to pick it"
                            else: "The pedal's screen: click for it larger"))):
     # (Its canvases' attributes never change: Karax sets a changed node's attributes afresh,
     # and a canvas's width set again clears it.)
@@ -2655,7 +2670,7 @@ proc screen_cell(): VNode =
     else:
       canvas(id = "screen", class = "lcd", width = "240", height = "240")
     proc onclick(ev: Event, n: VNode) =
-      if picking != nil and screen_bind() != "":
+      if picking != nil and screen_bind() != "" or screen_tuner():
         stop_click(ev)
         click_item("screen", "0")
       elif picking == nil and group_edit == "":
@@ -3791,8 +3806,8 @@ proc start_card(): VNode =
 proc body_class(rel: seq[(string, string)]): string =
   ## The pedal's body: picked, pickable (the Pedal), in a group being chosen.
   if picking != nil: return (if pedal_pickable(): " target" else: "")
-  if group_edit != "":
-    return if doc.group(group_edit){"sets"}{PEDAL_ID} != nil: " member" else: ""
+  if group_edit != "":     # (the Pedal's own parts: its switches' states are on them, its tuner on the screen)
+    return if doc.pedal_own_in(group_edit): " member" else: ""
   if sel.t == "rig": return " picked"
   if not quiet() and ("rig", "0") in rel: return " rel"
   ""
@@ -7728,14 +7743,20 @@ proc member_row(grp, gid: string): VNode =
   var entries: seq[string]
   for pid, _ in m.get_fields:
     if doc.entry_control(gid, pid) != nil: entries.add pid
-  let rows = g.use_parts(TOGGLES, PU_SET).len + g.lists.len + (if g.actions.len > 0: 1 else: 0) + entries.len
+  # (The Pedal's switches' states and its tuner: only those in it, each added on the drawing;
+  # its own parts always.)
+  let shown = proc (p: JsonNode): bool =
+    gid != PEDAL_ID or not (p.is_states or p.part_id == PEDAL_TUNER) or m{p.part_id} != nil
+  let toggles = g.use_parts(TOGGLES, PU_SET).filter(shown)
+  let lists = g.lists.filter(shown)
+  let rows = toggles.len + lists.len + (if g.actions.len > 0: 1 else: 0) + entries.len
   # (More than one thing to set: the gear's name above them and its knobs too, in a table; one: beside it.)
   build_html(tdiv(class = if rows > 1: "mrow stack" else: "mrow")):
     tdiv(class = "mtop"):
       go_link("gear", gid)
       span(class = "mctl"):
-        for t in g.use_parts(TOGGLES, PU_SET): member_toggle(grp, gid, t.part_id)
-        for l in g.lists: member_list(grp, gid, l.part_id)
+        for t in toggles: member_toggle(grp, gid, t.part_id)
+        for l in lists: member_list(grp, gid, l.part_id)
         if g.actions.len > 0:
           choice(did, @[("", if g.toggles.len + g.lists.len > 0: "No action" else: "Do nothing")] &
                  action_pairs(g, "Trigger "), "Action", proc (v: string) =

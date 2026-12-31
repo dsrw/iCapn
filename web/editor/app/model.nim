@@ -1976,6 +1976,33 @@ proc toggle_member*(d: JsonNode, gid, gear_id: string) =
   if s{gear_id} != nil: s.delete gear_id
   else: s[gear_id] = member_default(d.gear(gear_id))
 
+proc pedal_own*(d: JsonNode, gid: string): seq[string] =
+  ## The Pedal's own parts a group sets (its variables, its page, its brightness): not switches'
+  ## states (they're the switches' entries, drawn on them) nor its tuner (the screen's).
+  let g = d.gear(PEDAL_ID)
+  for pid, _ in d.group(gid){"sets"}{PEDAL_ID}.get_fields:
+    let p = g.find_part(pid)
+    if pid != PEDAL_TUNER and not (p != nil and p.is_states) and d.entry_control(PEDAL_ID, pid) == nil:
+      result.add pid
+
+proc pedal_own_in*(d: JsonNode, gid: string): bool =
+  ## The Pedal itself is in the group (its body marked): it sets one of its own parts, or it's in
+  ## with nothing set yet (a Pedal with no variables: its page and brightness to set).
+  let m = d.group(gid){"sets"}{PEDAL_ID}
+  d.pedal_own(gid).len > 0 or m != nil and m.len == 0
+
+proc toggle_pedal_own*(d: JsonNode, gid: string) =
+  ## The pedal's body clicked, choosing a group's gear: the Pedal's own parts in (its variables
+  ## as they start: `member_default`; none: the Pedal in with nothing set) or out (`pedal_own`),
+  ## its switches and its tuner as they were.
+  let s = d.group(gid).obj("sets")
+  if d.pedal_own_in(gid):
+    for pid in d.pedal_own(gid): s[PEDAL_ID].delete pid
+    if s[PEDAL_ID].len == 0: s.delete PEDAL_ID
+  else:
+    discard s.obj(PEDAL_ID)
+    for k, v in member_default(d.gear(PEDAL_ID)): s[PEDAL_ID][k] = v
+
 proc set_member_part*(d: JsonNode, gid, gear_id, pid: string, v: JsonNode) =
   ## What a group sets one part to (nil: leaves it).
   let s = d.group(gid).obj("sets").obj(gear_id)

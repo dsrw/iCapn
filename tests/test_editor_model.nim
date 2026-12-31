@@ -2107,6 +2107,18 @@ suite "picking on the pedal drawing":
     check d.group(g)["sets"]{PEDAL_ID} == nil
     d.toggle_member(g, PEDAL_ID)
     check d.group(g)["sets"][PEDAL_ID].len == 1 and d.group(g)["sets"][PEDAL_ID]{"sw5"} == nil
+    # the body clicked (`toggle_pedal_own`): the Pedal's own parts in or out, never its switches' or
+    # its tuner (the screen's); a switch in alone isn't the Pedal's own
+    d.toggle_member(g, PEDAL_ID)
+    d.toggle_member_part(g, PEDAL_ID, "sw5")
+    check d.pedal_own(g).len == 0
+    d.toggle_member_part(g, PEDAL_ID, PEDAL_TUNER)
+    check d.pedal_own(g).len == 0 and d.group(g)["sets"][PEDAL_ID][PEDAL_TUNER] == %false
+    d.toggle_pedal_own(g)
+    let own = d.pedal_own(g)
+    check own.len == 1 and own[0] notin ["sw5", PEDAL_TUNER]
+    d.toggle_pedal_own(g)
+    check d.pedal_own(g).len == 0 and d.group(g)["sets"][PEDAL_ID] == %*{"sw5": "off", PEDAL_TUNER: false}
 
   test "a group takes controls as clicked, under their own gear, standing for what they do":
     var d = parse_json(read_file("dsl/examples/clovis-comet.json"))

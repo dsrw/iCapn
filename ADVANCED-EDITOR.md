@@ -429,7 +429,9 @@ ordinary steps, which can then be seen and edited like any others.
   off too: Turn on picks its lit state, Turn off its off one, Turn on and
   off is Next, and those steps show so (written as `pick` / `next` on its
   list). Choosing a state runs its steps. Choosing a group's gear, a switch
-  with states adds its list to the group, the body the Pedal's other parts, any other control
+  with states adds its list to the group, the screen the tuner, the body the Pedal's own parts
+  (its variables, page and brightness: marked only for those, never for a switch or the tuner in
+  it, and a click on it leaves those; 2026-12-31, the owner), any other control
   goes in as itself, under its own gear (a footswitch under the Pedal, a controller's pad, knob or
   fader under the controller: 2026-12-30, the owner, "I'd like the gear I clicked to go into the
   group, not the thing it maps to"), set as what it stands for takes (dsl/SCHEMA-V1.md §3: On / Off /
@@ -1012,7 +1014,9 @@ connected to leave each from the side facing the other, at the nearest point of 
   Tuner, still a part of the Pedal underneath. It shows the tuner (as the
   firmware draws a reading: E2 four cents flat, `screen.nim`), marked as the
   switches are, and a click picks the Tuner. Picking only gear (no part), or
-  something the tuner can't be, it's the pedal's body. What the screen stands
+  something the tuner can't be, it's the pedal's body. Choosing a group's gear, it's the tuner
+  too, in the group or out (the Pedal's row in the group's panel lists its switches and the
+  tuner only when they're in). What the screen stands
   for is a list (`SCREEN_BINDS`): with more than the tuner, a pick shows each it
   takes in turn and a click picks the one shown. **Built**
   (`node sim/editor_onemode_selftest.mjs`, `node sim/editor_device_selftest.mjs`).
