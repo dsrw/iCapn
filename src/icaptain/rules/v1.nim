@@ -54,6 +54,12 @@ type
     list_follow: Table[string, seq[(string, Table[string, string])]]
                                    ## a list's memory: states that follow it (their memory,
                                    ## the state for each option it has one for)
+    change_steps: Table[string, Table[string, seq[(string, JsonNode)]]]
+                                   ## a source's memory: by its option (a toggle's `send_on` /
+                                   ## `send_off`), the steps of states following it that run
+                                   ## whenever it changes (`every_change`), each with its place
+    change_only: HashSet[string]   ## the Pedal's states lists whose states' own steps are
+                                   ## the source's (`every_change`): chosen, just the link
     own_channel: int               ## a gear's part's own steps: the gear's channel, which
                                    ## a Send MIDI step without one goes on (0: none)
     kept: Table[string, seq[tuple[gid, pid, kind, mem: string]]]
@@ -1390,6 +1396,13 @@ proc lower_states(l: var Lowering) =
         xs.add %*{"op": "set", "target": m, "value": v}
         l.bindings[tm][code] = xs
       l.follow_sync.mget_or_put(tm, @[]).add (m, on_id, off_id)
+      if c{"every_change"}.get_bool(false):
+        l.change_only.incl sid
+        for (k, code) in [(on, "send_on"), (1 - on, "send_off")]:
+          let x = c["states"][k]
+          if x{"do"}.get_elems.len > 1:
+            l.change_steps.mget_or_put(tm, init_table[string, seq[(string, JsonNode)]]()).mget_or_put(code, @[]).add(
+              (id & ": state '" & ids[k] & "'", %x["do"].get_elems[1 .. ^1]))
     let (lg, lp, picks) = c.following_list     # (states picking a list's options: they follow it)
     if lg != "":
       let gd = l.gear_of(lg, id)
@@ -1403,6 +1416,13 @@ proc lower_states(l: var Lowering) =
         let ls = li{"start"}.get_str(li.options[0]{"id"}.get_str)
         if ls in by_option: def = by_option[ls]
       l.list_follow.mget_or_put(list_state(lg, lp), @[]).add (m, by_option)
+      if c{"every_change"}.get_bool(false):
+        l.change_only.incl sid
+        for k, o in picks:
+          let x = c["states"][k]
+          if x{"do"}.get_elems.len > 1:
+            l.change_steps.mget_or_put(list_state(lg, lp), init_table[string, seq[(string, JsonNode)]]()).mget_or_put(o, @[]).add(
+              (id & ": state '" & ids[k] & "'", %x["do"].get_elems[1 .. ^1]))
     l.states.add %*{"id": m, "type": "enum", "values": ids, "default": def}
 
 proc lower_chosen(l: var Lowering) =
@@ -1421,11 +1441,16 @@ proc lower_chosen(l: var Lowering) =
         elif o{"do"} != nil:
           l.place = (if li.is_builtin: "page '" else: "the Pedal's '" & li.part_id & "': option '") &
                     o{"id"}.get_str & "' when chosen"
-          for x in l.lower_actions(o["do"]): xs.add x
+          let own = if li.part_id in l.change_only and o["do"].len > 0: %*[o["do"][0]] else: o["do"]
+          for x in l.lower_actions(own): xs.add x     # (every_change: its steps the source's, below)
           l.place = ""
         let m = list_state(gid, li.part_id)
         for (fm, by_option) in l.list_follow.get_or_default(m):     # states following it, quietly
           if o["id"].get_str in by_option: xs.add %*{"op": "set", "target": fm, "value": by_option[o["id"].get_str]}
+        for (place, steps) in l.change_steps.get_or_default(m).get_or_default(o["id"].get_str):
+          l.place = place                                          # theirs that run on every change
+          for x in l.lower_actions(steps): xs.add x
+          l.place = ""
         if xs.len > 0: chosen[o["id"].get_str] = %xs
       if chosen.len == 0: continue
       let m = list_state(gid, li.part_id)
@@ -1441,15 +1466,20 @@ proc lower_toggle_steps(l: var Lowering) =
       let m = memory_name(gid, t.part_id)
       if m notin l.bindings: continue
       for (k, code) in [("do_on", "send_on"), ("do_off", "send_off")]:
-        if t{k}.get_elems.len == 0: continue
-        l.place = "gear '" & gid & "': '" & t.part_id & "' " & (if k == "do_on": "when it turns on" else: "when it turns off")
-        l.own_channel = (if gid == PEDAL_ID: 0 else: g{"channel"}.get_int(0))
+        let more = l.change_steps.get_or_default(m).get_or_default(code)   # (states following it, every_change)
+        if t{k}.get_elems.len == 0 and more.len == 0: continue
         var xs = l.bindings[m]{code}
         if xs == nil: xs = new_jarray()
-        for x in l.lower_actions(t[k]): xs.add x
+        if t{k}.get_elems.len > 0:
+          l.place = "gear '" & gid & "': '" & t.part_id & "' " & (if k == "do_on": "when it turns on" else: "when it turns off")
+          l.own_channel = (if gid == PEDAL_ID: 0 else: g{"channel"}.get_int(0))
+          for x in l.lower_actions(t[k]): xs.add x
+          l.own_channel = 0
+        for (place, steps) in more:
+          l.place = place
+          for x in l.lower_actions(steps): xs.add x
         l.bindings[m][code] = xs
         l.place = ""
-        l.own_channel = 0
 
 proc lower_tuner_steps(l: var Lowering): seq[JsonNode] =
   ## The tuner's own steps (`gear.pedal.tuner`: `do_on` when it opens, `do_off` when it

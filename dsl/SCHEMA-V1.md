@@ -467,9 +467,10 @@ has the names (the pedal says "Reverb on").
   list (`following_list`). Following, they move with it however it's changed (a step, a group,
   another switch, the gear reporting it), quietly (the pedal sets the state, sending nothing and
   running nothing), so the light shows the gear; a state's steps after its first run only when
-  a press on this control moves to it. Steps that run whenever the source changes are the
-  source's own: the toggle's `do_on` / `do_off`, the option's `do` (the editor's "Runs on every
-  change" moves them there). With just that one `turn` in each state it's the toggle switch
+  a press on this control moves to it; with **`every_change`** (on the control, `true`;
+  2026-12-31: the editor's "Runs on every change") whenever the source changes however it's
+  changed (a step, a group, another switch, a press here), after the source's own steps, though
+  not when the gear reports it or at power-on. The steps stay the states' own. With just that one `turn` in each state it's the toggle switch
   (`toggle_states`), the pedal's own record when it starts on its first state.
 
   ```jsonc

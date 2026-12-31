@@ -3326,6 +3326,7 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
     if c{"light"} == nil: c["light"] = %*{"color": DEFAULT_LIT}
     d.auto_light(c)
   else: discard
+  if kind notin ["toggle", "list", "control"]: c.drop "every_change"
   if h == "while_held": discard d.tap_or_hold(c)
 
 proc sync_following*(d: JsonNode) =
@@ -3350,52 +3351,15 @@ proc sync_following*(d: JsonNode) =
     c["states"] = c.linked_states(links, true)
     if c{"start"} != nil and c["start"].get_str notin ids: c.drop "start"
 
-proc source_root*(d: JsonNode, c: JsonNode, k: int): string =
-  ## Where the steps for state `k` go when anything changing what it follows runs them: the toggle's
-  ## When it turns on / off, the option's When chosen. "": none (another control's states: their
-  ## steps are that control's).
-  let f = d.state_from(c)
-  case f.kind
-  of "toggle":
-    if not c.has_states: return ""
-    let (g, p, on) = c.following_toggle
-    (if k == on: "do_on:" else: "do_off:") & g & "/" & p
-  of "list":
-    let (g, p, picks) = c.following_list
-    if k < picks.len: "do:" & g & "/" & p & "/" & picks[k] else: ""
-  else: ""
+proc every_change*(c: JsonNode): bool =
+  ## A following control's states' own steps run whenever what it follows changes (however it's
+  ## changed), not only when a press on it moves it there: the editor's "Runs on every change".
+  ## The steps stay the states' own; the pedal runs them with the source's (`every_change`).
+  c{"every_change"}.get_bool(false)
 
-proc steps_run*(d: JsonNode, c: JsonNode): string =
-  ## Where a following control's states' steps are: "switch" (each state's own, after its link: run
-  ## only when this switch changes it), "any" (the source's own: run whenever it changes), "mixed".
-  var own, src = false
-  let skip = c.link_skip
-  for k, x in c{"states"}.get_elems:
-    if x.own_steps(skip).len > 0: own = true
-    let r = d.source_root(c, k)
-    if r != "" and d.read_doc_steps(r).get_elems.len > 0: src = true
-  if own and src: "mixed" elif src: "any" else: "switch"
-
-proc set_steps_run*(d: JsonNode, c: JsonNode, any: bool) =
-  ## Each state's steps moved to the source's (`any`: whenever it changes) or to the state, after
-  ## its link (only when this switch changes it), after what's there.
-  let skip = c.link_skip
-  for k, x in c{"states"}.get_elems:
-    let r = d.source_root(c, k)
-    if r == "": continue
-    if any:
-      let mine = x.own_steps(skip)
-      if mine.len == 0: continue
-      let xs = d.doc_steps(r)
-      for a in mine: xs.add a
-      x["do"] = %*[x["do"][0]]
-    else:
-      let xs = d.read_doc_steps(r)
-      if xs.get_elems.len == 0: continue
-      for a in xs: x["do"].add a
-      let (o, key) = d.part_steps_at(r)
-      if o != nil: o.drop key
-      if r.is_part_steps: d.tidy_part_steps(r)
+proc set_every_change*(c: JsonNode, on: bool) =
+  if on: c["every_change"] = %true
+  else: c.drop "every_change"
 
 proc acts_on*(c: JsonNode): seq[(string, string)] =
   ## The gear's parts a control's steps act on (each once): every list, its

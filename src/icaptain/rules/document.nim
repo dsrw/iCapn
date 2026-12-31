@@ -167,7 +167,7 @@ proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool
   ## written On, Off would be on until pressed), so the other order is the
   ## program's.
   let (g, p, on_state) = toggle_states(ct)
-  if g == "" or on_state != 1: return
+  if g == "" or on_state != 1 or ct{"every_change"}.get_bool(false): return
   let st = ct["states"]
   if ct{"start"} != nil and ct["start"] != st[0]["id"]: return     # the pedal's start off
   for x in st:

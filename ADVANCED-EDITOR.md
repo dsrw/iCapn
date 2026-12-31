@@ -627,9 +627,9 @@ and its light again; other states' second state's steps become the press's.
   read-only names (no + State, no ✕), each a color and steps of its own, following it however it
   changes (the list's options kept in step: `sync_following` in `prune`); its steps run only when
   a press here moves to that state, or with **Runs on every change** (off by default) whenever it
-  changes, as the source's own steps (When it turns on / off, When chosen: shown on its gear too;
-  `set_steps_run`). A control with states: its states followed the same way (their steps stay
-  that control's), with **Mirror** (`same_as`: pressing it presses that one; a control without
+  changes (the control's `every_change`: the steps stay where they're shown, on its states; the
+  pedal runs them with the source's). A control with states: its states followed the same way
+  (Runs on every change too; that control's own state steps are its own), with **Mirror** (`same_as`: pressing it presses that one; a control without
   states can only be mirrored, so picking one mirrors it). A group: each press applies it, lit
   while the rig matches it. A press turning a toggle with its light following (the plain shape)
   reads as Gear too, its toggle step hidden; "+ A color and steps for each state" makes it the

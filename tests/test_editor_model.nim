@@ -3445,7 +3445,7 @@ suite "State from (ADVANCED-EDITOR.md, \"State from\")":
     d.set_state_from(c1, "toggle", "amp", "drive")
     check c1.has_states and c1.link_skip == 1 and d.state_from(c1) == StateFrom(kind: "toggle", gear: "amp", part: "drive")
     c1["states"][1]["do"].add %*{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}   # On's, from this switch
-    check d.state_from(c1).kind == "toggle" and d.source_root(c1, 1) == "do_on:amp/drive"
+    check d.state_from(c1).kind == "toggle"
     let c2 = d.ensure_control(sw(2))         # another switch turning Drive
     c2.steps.add %*{"op": "toggle", "gear": "amp", "part": "drive"}
     c2.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 98, "value": 1}]}
@@ -3477,20 +3477,41 @@ suite "State from (ADVANCED-EDITOR.md, \"State from\")":
     d.prune
     check c3["states"].get_elems.map_it(it["id"].get_str) == @["clean", "crunch", "lead", "solo"] and
           c3["states"][0]["name"] == %"Clean+"
-    # Its steps run whenever Drive turns on (the toggle's own), then only from this switch again.
-    check d.steps_run(c1) == "switch"
-    d.set_steps_run(c1, true)
-    check d.steps_run(c1) == "any" and c1["states"][1]["do"].len == 1 and
-          d.gear("amp").toggle_part("drive")["do_on"] == %*[{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}]
-    block:
-      let up2 = upload(d)
-      check up2.error == ""
-      var rt2 = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up2.program[0].addr), up2.program.len))
-      rt2.switch_event(rt2.control_at(CK_SWITCH, 2), EV_PRESS)    # switch 2 turns Drive on: its step runs now
-      check rt2.sent.map_it((it.number, it.value)) == @[(20, 127), (99, 1), (98, 1)]
-    d.set_steps_run(c1, false)
-    check d.steps_run(c1) == "switch" and c1["states"][1]["do"].len == 2 and
-          d.gear("amp").toggle_part("drive"){"do_on"} == nil
+    # Runs on every change: the steps stay its states' (nothing moves); the pedal runs them whenever
+    # what it follows changes, from anywhere, once.
+    proc presses(d: JsonNode, ks: open_array[int]): seq[seq[(int, int)]] =
+      let up = upload(d)
+      check up.error == ""
+      var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+      for k in ks:
+        rt.switch_event(rt.control_at(CK_SWITCH, k), EV_PRESS)
+        result.add rt.sent.map_it((it.number, it.value))
+        rt.sent.set_len 0
+    check not c1.every_change
+    c1.set_every_change(true)
+    check c1.every_change and c1["states"][1]["do"].len == 2 and d.gear("amp").toggle_part("drive"){"do_on"} == nil
+    check d.presses([2, 1, 1]) == @[@[(20, 127), (99, 1), (98, 1)],   # switch 2 turns Drive on: On's step runs
+                                     @[(20, 0)],                       # switch 1: off
+                                     @[(20, 127), (99, 1)]]            # and on: its step once
+    c3["states"][2]["do"].add %*{"op": "send", "channel": 1, "midi": [{"cc": 96, "value": 1}]}   # Lead's
+    check d.presses([4]) == @[@[(2, 0), (97, 1)]]                       # off: switch 4's Lead runs none of switch 3's
+    c3.set_every_change(true)
+    check d.presses([4, 3, 3, 3]) == @[@[(2, 0), (96, 1), (97, 1)],    # on: it does
+                                        @[(3, 0)], @[(0, 0)], @[(1, 0)]]
+    check d.presses([3, 3]) == @[@[(1, 0)], @[(2, 0), (96, 1)]]        # and from switch 3, once
+    # Following another switch's states, its own steps run whenever that one changes too.
+    let c5 = d.ensure_control(sw(5))
+    d.set_state_from(c5, "control", "pedal", states_list_id(c3))
+    check d.state_from(c5).kind == "control" and c5["states"].len == 4
+    c5["states"][1]["do"].add %*{"op": "send", "channel": 1, "midi": [{"cc": 95, "value": 1}]}   # Crunch's
+    check d.presses([3]) == @[@[(1, 0)]]
+    c5.set_every_change(true)
+    check d.presses([3]) == @[@[(1, 0), (95, 1)]]
+    check d.presses([5]) == @[@[(1, 0), (95, 1)]]                        # (pressed itself: once)
+    d.set_state_from(c5, "none")
+    check not c5.every_change
+    c1.set_every_change(false)
+    check not c1.every_change
     # Internal: its own states, the links gone, its steps kept; None: plain steps.
     d.set_state_from(c1, "internal")
     check d.state_from(c1).kind == "internal" and c1.link_skip == 0 and

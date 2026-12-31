@@ -6140,19 +6140,12 @@ proc state_row(s: Slot, k: int, momentary, colors: bool, follow = false): VNode 
           if how == "level":
             percent_in(x{"level"}.get_int(FULL_LEVEL), "Its brightness", proc (v: int) =
               upd(proc (x: JsonNode) = x.set_state_look(x{"color"}.get_int(DEFAULT_LIT), v, false)))
-    let run = if follow: doc.steps_run(c) else: "switch"
     let skip = c.link_skip
-    if run != "any":
-      if doc.read_doc_steps(root).get_elems.len > skip:
-        var at = doc_steps_of(root)
-        at.skip = skip
-        steps_editor(at, root)
-      else: tdiv: part_steps_add(root, "+ Step")
-    let src = if follow: doc.source_root(c, k) else: ""
-    if run != "switch" and src != "":
-      if run == "mixed": tdiv(class = "hint"): text "Whenever it's " & x.name_of(x{"id"}.get_str) & ":"
-      if has_part_steps(src): steps_editor(doc_steps_of(src), src)
-      else: tdiv: part_steps_add(src, "+ Step")
+    if doc.read_doc_steps(root).get_elems.len > skip:
+      var at = doc_steps_of(root)
+      at.skip = skip
+      steps_editor(at, root)
+    else: tdiv: part_steps_add(root, "+ Step")
     if k > 0 or not momentary:
       if x{"group"} != nil or (key & "/g") in open_rows:
         tdiv(class = "field"):
@@ -6514,24 +6507,23 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
           info("Mirrored, it's the same as the other: pressing it presses that one, lit as it is, and it has " &
                "nothing of its own. Not mirrored, its states follow that one's, each with its own color and steps." &
                (if can_follow: "" else: " (That one has no states to follow: only mirroring.)"))
-    if f.kind in ["toggle", "list"] and c.has_states and not pending:
-      let run = doc.steps_run(c)
+    if f.kind in ["toggle", "list", "control"] and not f.mirror and c.has_states and not pending:
       let here = if s.kind == "pad": "pad" else: "switch"
-      let what = if f.kind == "toggle": "the toggle" else: "the list"
+      let what = case f.kind
+                 of "toggle": "the toggle"
+                 of "list": "the list"
+                 else: source_words(f, s)
       label(class = "field"):
-        input(`type` = "checkbox", checked = run == "any"):
+        input(`type` = "checkbox", checked = c.every_change):
           proc onchange(ev: Event, v: VNode) =
             let on = ev.checked_of
-            edit_ctl(s, proc (d, c: JsonNode) = d.set_steps_run(c, on))
+            edit_ctl(s, proc (d, c: JsonNode) = c.set_every_change(on))
         text "Runs on every change"
         info("Off: a state's steps run only when a press on this " & here & " moves " & what & " to it.\n" &
-             "On: they run whenever " & what & " changes, however it's changed (another switch or pad, a " &
-             "step, a group), though not at power-on or when the gear itself reports a change. They're then " &
-             what & "'s own steps (" &
-             (if f.kind == "toggle": "When it turns on, When it turns off" else: "each option's When chosen") &
-             "), so they show on its gear too." &
-             (if run == "mixed": "\nSome of its states' steps run each way now; turning it on or off moves them all."
-              else: ""))
+             "On: they run whenever " & what & " changes, however it's changed (" &
+             (if f.kind == "control": "pressing it, " else: "") &
+             "another switch or pad, a step, a group), though not at power-on or when the gear itself " &
+             "reports a change.")
     if f.kind == "toggle" and not c.has_states:
       tdiv: button_to("+ A color and steps for each state", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = d.set_state_from(c, "toggle", f.gear, f.part)), "btn small")
