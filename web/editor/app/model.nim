@@ -1991,14 +1991,14 @@ proc pedal_own_in*(d: JsonNode, gid: string): bool =
   let m = d.group(gid){"sets"}{PEDAL_ID}
   d.pedal_own(gid).len > 0 or m != nil and m.len == 0
 
-proc toggle_pedal_own*(d: JsonNode, gid: string) =
+proc toggle_pedal_own*(d: JsonNode, gid: string, out_now = false) =
   ## The pedal's body clicked, choosing a group's gear: the Pedal's own parts in (its variables
-  ## as they start: `member_default`; none: the Pedal in with nothing set) or out (`pedal_own`),
-  ## its switches and its tuner as they were.
+  ## as they start: `member_default`; none: the Pedal in with nothing set) or out (`pedal_own`;
+  ## `out_now`: the editor shows them, none set), its switches and its tuner as they were.
   let s = d.group(gid).obj("sets")
-  if d.pedal_own_in(gid):
+  if out_now or d.pedal_own_in(gid):
     for pid in d.pedal_own(gid): s[PEDAL_ID].delete pid
-    if s[PEDAL_ID].len == 0: s.delete PEDAL_ID
+    if s{PEDAL_ID} != nil and s[PEDAL_ID].len == 0: s.delete PEDAL_ID
   else:
     discard s.obj(PEDAL_ID)
     for k, v in member_default(d.gear(PEDAL_ID)): s[PEDAL_ID][k] = v

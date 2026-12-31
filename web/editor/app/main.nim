@@ -11,7 +11,7 @@
 ##
 ##   nim js -d:release --path:web/vendor/karax -o:web/editor/app/app.js web/editor/app/main.nim
 
-import std/[json, strutils, tables, sequtils, math]
+import std/[json, strutils, tables, sequtils, math, sets]
 from std/unicode import rune_len
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect, gear_picker, gear_change, screen]
@@ -1896,6 +1896,13 @@ proc screen_binds(): seq[string] =
   for pid in SCREEN_BINDS:
     if pid notin lacking and doc.part_fits(PEDAL_ID, pid, picking.want, picking.use): result.add pid
 
+var pedal_shown: HashSet[string]   ## groups whose Pedal's own settings are shown, its body clicked
+                                   ## with none set yet (the editor's: never in the rig)
+
+proc pedal_in(grp: string): bool =
+  ## The Pedal itself in a group (its body marked, its own settings in the group's panel).
+  doc.pedal_own_in(grp) or grp in pedal_shown and doc.group(grp){"sets"}{PEDAL_ID} != nil
+
 proc screen_tuner(): bool =
   ## Choosing a group's gear, the screen stands for the tuner (the body for the Pedal's own parts).
   group_edit != "" and drawn.screen and PEDAL_TUNER notin lacking
@@ -1996,11 +2003,9 @@ proc click_item(t, id: string) =
       if doc.gear(id).group_sets_any: edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
       else: say(doc.gear(id).name_of(id) & " has nothing a group sets itself: click its pads, knobs or faders.")
     elif t == "rig":
-      if not doc.pedal_own_in(group_edit) and member_default(doc.gear(PEDAL_ID)).len == 0 and
-         doc.group(group_edit){"sets"}{PEDAL_ID} != nil:
-        say("The pedal's own settings are already under Pedal in the group's panel; click a switch" &
-            (if screen_tuner(): ", or the screen for the tuner." else: "."))
-      else: edit(proc (d: JsonNode) = d.toggle_pedal_own(group_edit))
+      let (grp, was) = (group_edit, pedal_in(group_edit))
+      if was: pedal_shown.excl grp else: pedal_shown.incl grp
+      edit(proc (d: JsonNode) = d.toggle_pedal_own(grp, was))
     elif t == "screen" and screen_tuner():
       edit(proc (d: JsonNode) = d.toggle_member_part(group_edit, PEDAL_ID, PEDAL_TUNER))
     elif mirrorable(t):
@@ -2178,9 +2183,7 @@ proc go_link(t, id: string, words = ""): VNode =
 
 proc hint(words: string): VNode = build_html(p(class = "hint")): text words
 
-const RADIO_WORDS = "Like the buttons on a car radio: turning one member on turns the others off. " &
-  "The pedal's switches run up to 8 radio groups themselves; past that, they run in the rig's program, " &
-  "and the pedal's Groups menu can't change them."
+const RADIO_WORDS = "Like the buttons on a car radio: turning one member on turns the others off."
 
 var tip_open = ""        ## the words of the ⓘ whose bubble is open ("": none)
 var tip_pinned = false   ## opened by a click or a tap (else by the mouse over it: it goes when the mouse does)
@@ -3807,7 +3810,7 @@ proc body_class(rel: seq[(string, string)]): string =
   ## The pedal's body: picked, pickable (the Pedal), in a group being chosen.
   if picking != nil: return (if pedal_pickable(): " target" else: "")
   if group_edit != "":     # (the Pedal's own parts: its switches' states are on them, its tuner on the screen)
-    return if doc.pedal_own_in(group_edit): " member" else: ""
+    return if pedal_in(group_edit): " member" else: ""
   if sel.t == "rig": return " picked"
   if not quiet() and ("rig", "0") in rel: return " rel"
   ""
@@ -7743,15 +7746,19 @@ proc member_row(grp, gid: string): VNode =
   var entries: seq[string]
   for pid, _ in m.get_fields:
     if doc.entry_control(gid, pid) != nil: entries.add pid
-  # (The Pedal's switches' states and its tuner: only those in it, each added on the drawing;
-  # its own parts always.)
+  # (The Pedal: what's in it, each switch and the tuner added on the drawing; its own parts (its
+  # variables, page, brightness) while it's in itself, its body clicked: `pedal_in`.)
+  let own_in = gid == PEDAL_ID and pedal_in(grp)
   let shown = proc (p: JsonNode): bool =
-    gid != PEDAL_ID or not (p.is_states or p.part_id == PEDAL_TUNER) or m{p.part_id} != nil
+    gid != PEDAL_ID or m{p.part_id} != nil or own_in and not (p.is_states or p.part_id == PEDAL_TUNER)
   let toggles = g.use_parts(TOGGLES, PU_SET).filter(shown)
   let lists = g.lists.filter(shown)
+  let knobs = g.use_parts(KNOBS, PU_SET).filter(shown)
   let rows = toggles.len + lists.len + (if g.actions.len > 0: 1 else: 0) + entries.len
-  # (More than one thing to set: the gear's name above them and its knobs too, in a table; one: beside it.)
-  build_html(tdiv(class = if rows > 1: "mrow stack" else: "mrow")):
+  # (More than one thing to set, or one and knobs: the gear's name above them and its knobs too, in
+  # a table; one alone: beside it; only knobs: under it, side by side.)
+  let stack = rows > 1 or rows == 1 and knobs.len > 0
+  build_html(tdiv(class = if stack: "mrow stack" else: "mrow")):
     tdiv(class = "mtop"):
       go_link("gear", gid)
       span(class = "mctl"):
@@ -7764,13 +7771,13 @@ proc member_row(grp, gid: string): VNode =
               for a in d.gear(gid).actions: d.set_member_part(grp, gid, a.part_id, nil)
               if v != "": d.set_member_part(grp, gid, v, %true)))
         for pid in entries: member_entry(grp, gid, pid)
-        if rows == 0 and g.use_parts(KNOBS, PU_SET).len == 0:
+        if rows == 0 and knobs.len == 0:
           span(class = "hint"): text "Nothing to set"
-        if rows > 1:                                # (in the table, under its switches)
-          for k in g.use_parts(KNOBS, PU_SET): member_knob(grp, gid, k.part_id)
-    if rows <= 1 and g.use_parts(KNOBS, PU_SET).len > 0:
+        if stack:                                   # (in the table, under its switches)
+          for k in knobs: member_knob(grp, gid, k.part_id)
+    if not stack and knobs.len > 0:
       tdiv(class = "mknobs"):
-        for k in g.use_parts(KNOBS, PU_SET): member_knob(grp, gid, k.part_id)
+        for k in knobs: member_knob(grp, gid, k.part_id)
 
 proc group_panel(id: string): VNode =
   let gr = doc.group(id)
@@ -7802,8 +7809,8 @@ proc group_panel(id: string): VNode =
       text "Radio group"
       info(RADIO_WORDS)
     if gr.is_exclusive and gr.pedal_number == 0:
-      hint("The pedal's switches already run 8 radio groups, so this one runs in the rig's program, " &
-           "out of the pedal's Groups menu.")
+      hint("The pedal's Groups menu has room for 8 radio groups and they're taken, so this one can " &
+           "only be changed here.")
     label(class = "field"):
       input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):
         proc onchange(ev: Event, v: VNode) =

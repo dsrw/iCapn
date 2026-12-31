@@ -1016,7 +1016,8 @@ connected to leave each from the side facing the other, at the nearest point of 
   switches are, and a click picks the Tuner. Picking only gear (no part), or
   something the tuner can't be, it's the pedal's body. Choosing a group's gear, it's the tuner
   too, in the group or out (the Pedal's row in the group's panel lists its switches and the
-  tuner only when they're in). What the screen stands
+  tuner only when they're in, its own settings only while the Pedal itself is: its body clicked,
+  remembered by the editor alone when none is set yet). What the screen stands
   for is a list (`SCREEN_BINDS`): with more than the tuner, a pick shows each it
   takes in turn and a click picks the one shown. **Built**
   (`node sim/editor_onemode_selftest.mjs`, `node sim/editor_device_selftest.mjs`).
