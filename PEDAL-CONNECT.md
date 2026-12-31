@@ -478,7 +478,14 @@ setting.
   menus, the same. A rig the pedal can't run (a problem to fix) isn't sent:
   it keeps the last one that could. "Sending…" shows in the Pedal bar while an
   upload's on its way (after a quarter of a second), "Waiting for the pedal's
-  menus…" while they hold one off.
+  menus…" while they hold one off. A `Live` has two states, each move one
+  small proc: the way out (`Outgoing`: idle; a change queued behind a read;
+  an upload under way; one under way with another change to go next; waiting
+  for the pedal's menus, sent again every second) and the way in (`Incoming`:
+  idle; changed in its menus, not read yet; being read; being read and
+  changed again meanwhile). They're independent: an upload and a read can be
+  under way at once, but nothing's sent while a change from the pedal waits
+  to be read.
 - **One mode.** A real pedal is put in playing mode when it connects and stays
   there (the firmware still has editing mode, MODE 1; the editor doesn't use
   it), and its screen is never taken over (no SHOW, but MIDI Teach's

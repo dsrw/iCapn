@@ -836,28 +836,50 @@ proc reset_state() =
   pads_link = 0
   starting_parts()
 
-type Live = ref object
-  ## A pedal the document is kept in step with as either changes: the real
-  ## one, or the simulator, the same way (PEDAL-CONNECT.md, "Kept in step").
-  ## A change here goes to it as an upload; one made in its menus comes back
-  ## (`live_take`) and never goes back to it; both at once are merged.
-  to: JsSim
-  is_sim: bool            ## the simulator
-  sent: string            ## the rig's fingerprint it holds, as both sides know
-  base: string            ## ...its config blob: what a change on both sides is merged against
-  key: string             ## the document taken from it last (`rig_key`), and what it holds
-  held: Upload            ## for that: sent as it is (a rig read back and split again isn't
-                          ## the same bytes, which would send it back for nothing)
-  uploading, again: bool  ## an upload is under way, and the rig changed again meanwhile
-  taking, take_again: bool
-  moved: bool             ## its menus changed the rig, not taken here yet
-  mark: bool              ## taken here: tell it they're in step (the same rig, sent once its
-                          ## menus are free: it changes nothing there but its synced version)
-  seen: string            ## the fingerprint a real pedal said it held when last in step (INFO)
-  retry: int              ## someone's using its menus: sent again then (a timer; 0 none)
-  told_busy: bool         ## ...said so, once for the wait (till an upload goes through)
-  took_at: float          ## the last change taken from it, and the document it made:
-  took: string            ## a run of them is one undo step
+type
+  Outgoing = enum
+    ## The way out (`live_send`): the rig on its way to the pedal. Each move is
+    ## one proc after `live_upload` (`send_wanted`, `send_starts`, `send_ends`,
+    ## `send_refused`, `retry_due`, `unqueue`).
+    OUT_IDLE              ## nothing
+    OUT_QUEUED            ## a change, held till the change being read from it is in
+                          ## (`unqueue`: the read's end sends it, merged with that)
+    OUT_SENDING           ## an upload under way
+    OUT_SENDING_AGAIN     ## ...and the rig changed again meanwhile: it goes next, as it is then
+    OUT_WAITING           ## its menus refused one (someone's using them): sent again in
+                          ## RETRY_MS (`retry`), or with the next change
+  Incoming = enum
+    ## The way in (`live_take`): a change made in its menus, read back. It
+    ## doesn't wait on the way out: an upload and a read can be under way at once
+    ## (`menus_changed`, `take_starts`, `take_ends`).
+    IN_IDLE               ## nothing
+    IN_MOVED              ## its menus changed the rig, not read yet (it wasn't live then,
+                          ## or a read was under way): read before anything's sent
+    IN_READING            ## being read
+    IN_READING_AGAIN      ## ...and changed again meanwhile: read again next
+
+  Live = ref object
+    ## A pedal the document is kept in step with as either changes: the real
+    ## one, or the simulator, the same way (PEDAL-CONNECT.md, "Kept in step").
+    ## A change here goes to it as an upload; one made in its menus comes back
+    ## (`live_take`) and never goes back to it; both at once are merged.
+    to: JsSim
+    is_sim: bool            ## the simulator
+    sent: string            ## the rig's fingerprint it holds, as both sides know
+    base: string            ## ...its config blob: what a change on both sides is merged against
+    key: string             ## the document taken from it last (`rig_key`), and what it holds
+    held: Upload            ## for that: sent as it is (a rig read back and split again isn't
+                            ## the same bytes, which would send it back for nothing)
+    mark: bool              ## taken here: tell it they're in step (the same rig, sent once its
+                            ## menus are free: it changes nothing there but its synced version)
+    seen: string            ## the fingerprint a real pedal said it held when last in step (INFO)
+    outgoing: Outgoing
+    retry: int              ## OUT_WAITING's timer (0 in every other state)
+    told_busy: bool         ## its menus' hold-off said, once for the wait (till an upload
+                            ## goes through, or fails)
+    incoming: Incoming
+    took_at: float          ## the last change taken from it, and the document it made:
+    took: string            ## a run of them is one undo step
 
 const PEDAL_RIG_OLD = "The pedal's rig was saved in an older format, so it can't be opened here. " &
                     "Sending this rig replaces it."
@@ -868,6 +890,7 @@ proc load_pedal_saved()
 proc send_to_pedal()
 proc open_text(t: string)
 proc live_take(l: Live)
+proc menus_changed(l: Live)
 proc page_in_step()
 proc pedal_do(toggle: bool, id: string)
 
@@ -934,8 +957,7 @@ proc pedal_event(kind: cstring, index, value: int) =
     if not any: return
   of "config":                    # the simulator's menus changed the rig: as a real pedal's
     if (value and 1) == 0 or sim_live == nil or sim != sim_live.to: return
-    sim_live.moved = true
-    sim_live.live_take()
+    sim_live.menus_changed()
   else: return
   redraw()
 
@@ -1021,6 +1043,76 @@ proc live_upload(l: Live): Upload =
   elif l.is_sim: up
   else: upload(doc)
 
+proc live_send(l: Live)
+
+# Its states (`Outgoing`, `Incoming`): every move is one of these.
+
+proc uploading(l: Live): bool = l.outgoing in {OUT_SENDING, OUT_SENDING_AGAIN}
+  ## An upload under way.
+
+proc reading(l: Live): bool = l.incoming in {IN_READING, IN_READING_AGAIN}
+  ## A change made in its menus being read back.
+
+proc coming(l: Live): bool =
+  ## Something of this editor's on its way to it, or going after (what it does now is
+  ## older: a moment).
+  l.live_ok and l.outgoing != OUT_IDLE
+
+proc send_wanted(l: Live) =
+  ## A change to send while an upload or a read is under way: it goes after it.
+  case l.outgoing
+  of OUT_IDLE: l.outgoing = OUT_QUEUED            # (behind a read: `take_ends`)
+  of OUT_SENDING: l.outgoing = OUT_SENDING_AGAIN
+  of OUT_QUEUED, OUT_SENDING_AGAIN, OUT_WAITING: discard   # (waiting: its timer, or the read's end)
+
+proc send_starts(l: Live) =
+  ## An upload goes: from nothing, a change queued, or waiting for its menus (that
+  ## timer dropped: this is the try).
+  if l.retry != 0:
+    clear_timeout(l.retry)
+    l.retry = 0
+  l.outgoing = OUT_SENDING
+
+proc send_ends(l: Live): bool =
+  ## The upload's answered (or no longer matters): true if the rig changed meanwhile,
+  ## to go next.
+  result = l.outgoing == OUT_SENDING_AGAIN
+  l.outgoing = OUT_IDLE
+
+proc retry_due(l: Live) =
+  ## Waited RETRY_MS for its menus: sent again.
+  l.retry = 0
+  if l.outgoing == OUT_WAITING: l.outgoing = OUT_IDLE
+  l.live_send()
+
+proc send_refused(l: Live) =
+  ## Its menus are in use (NAK busy): sent again in RETRY_MS, or with the next change.
+  l.outgoing = OUT_WAITING
+  l.retry = set_timeout(proc () = l.retry_due(), RETRY_MS)
+
+proc menus_changed(l: Live) =
+  ## Its menus changed the rig (its stream's `config` event, the rig flag): read back
+  ## now, or after the read under way, or once it's live.
+  case l.incoming
+  of IN_IDLE: l.incoming = IN_MOVED
+  of IN_READING: l.incoming = IN_READING_AGAIN
+  of IN_MOVED, IN_READING_AGAIN: discard
+  l.live_take()
+
+proc take_starts(l: Live) =
+  ## A read of its rig goes (it changed, or holds what it wasn't last seen to).
+  l.incoming = IN_READING
+
+proc take_ends(l: Live) =
+  ## The read's back: changed again meanwhile, it's read again next, before anything's
+  ## sent (IN_MOVED).
+  l.incoming = if l.incoming == IN_READING_AGAIN: IN_MOVED else: IN_IDLE
+
+proc unqueue(l: Live) =
+  ## A change queued behind the read that's back goes now (`live_send`, merged with
+  ## what it took), or, no longer live, is dropped (connecting puts them in step).
+  if l.outgoing == OUT_QUEUED: l.outgoing = OUT_IDLE
+
 proc live_send(l: Live) =
   ## The rig as it is now, to the pedal. Changes made while one is on its way
   ## go next, together; one made in its menus meanwhile is taken here first
@@ -1031,29 +1123,25 @@ proc live_send(l: Live) =
   if pu.error != "": return                  # it keeps what it has till it's fixed
   let fp = fp_hex(pu.fingerprint)
   if fp == l.sent and not l.mark: return
-  if l.uploading or l.taking:
-    l.again = true
+  if l.uploading or l.reading:
+    l.send_wanted()
     return
-  if l.moved or (not l.is_sim and l.to.pedal_rig.fingerprint notin ["", l.seen]):
+  if l.incoming == IN_MOVED or (not l.is_sim and l.to.pedal_rig.fingerprint notin ["", l.seen]):
     l.live_take()
     return
   if not l.is_sim and (pedal_saving > 0 or pedal_uploads > 0): return   # (one transfer at a time: after it, `save_on` / below)
-  if l.retry != 0:
-    clear_timeout(l.retry)
-    l.retry = 0
-  l.uploading = true
+  l.send_starts()
   var bytes: seq[int]
   for b in pu.program: bytes.add int(b)
   let to = l.to
   let id = doc.rig_id
   if not l.is_sim: inc pedal_uploads
   to.upload(bytes, byte_list(pu.config), proc (status: int) =
-    l.uploading = false
+    let again = l.send_ends()
     if not l.is_sim:
       dec pedal_uploads
       if pedal_live != l and pedal_uploads == 0: send_to_pedal()   # (another's, held back by this one)
-    if to != l.to or not l.live_ok:
-      l.again = false                        # (it's in step again by connecting: nothing queued)
+    if to != l.to or not l.live_ok:          # (it's in step again by connecting: nothing to go next)
       l.told_busy = false
       return
     case status
@@ -1074,18 +1162,14 @@ proc live_send(l: Live) =
       if not l.told_busy and not l.is_sim and fp != l.sent:   # (not for saying they're in step)
         say("The pedal's menus are open: this change goes once they close.")
         l.told_busy = true
-      l.retry = set_timeout(proc () =
-        l.retry = 0
-        l.live_send(), RETRY_MS)
+      l.send_refused()
     else:
       l.told_busy = false
       if l.is_sim:
         restart_sim()
         return
       if pedal_state == "connected": oops("The change didn't reach the pedal: check the cable. It goes again with the next change.")
-    if l.again:
-      l.again = false
-      l.live_send()
+    if again: l.live_send()
     redraw())
 
 proc took_other(l: Live, pd: JsonNode, blob: string, prog: seq[uint8], fp: string) =
@@ -1123,18 +1207,16 @@ proc live_take(l: Live) =
   ## step). What this editor changed that it doesn't have yet stays, on top:
   ## a setting both changed is the pedal's, as it was being changed there.
   if not l.live_ok: return
-  if l.taking:
-    l.take_again = true
+  if l.reading:
+    l.incoming = IN_READING_AGAIN            # (changed meanwhile: as `menus_changed` has it)
     return
-  l.taking = true
-  l.moved = false
+  l.take_starts()
   let to = l.to
   let seen = if l.is_sim: "" else: to.pedal_rig.fingerprint
   to.read_rig(proc (config, program: seq[int], ok: bool) =
-    l.taking = false
-    if to != l.to or not l.live_ok:
-      l.take_again = false                   # (`moved` stays: taken once it's live again)
-      if not l.uploading: l.again = false    # (one queued behind this read: an upload's own, its end's)
+    l.take_ends()
+    if to != l.to or not l.live_ok:          # (changed again meanwhile: read once it's live again)
+      l.unqueue()
       return
     if ok: l.seen = seen                     # (a change since: its event says so)
     let theirs = blob_of(config)
@@ -1172,13 +1254,10 @@ proc live_take(l: Live) =
             else: "Changed on the pedal, and taken here.", proc () = undo())
     elif not ok and not l.is_sim:
       oops("The pedal's rig changed but couldn't be read.")
-    if l.take_again or l.moved:
-      l.take_again = false
-      l.live_take()
-    elif l.again:
-      l.again = false
-      l.live_send()
-    else: l.live_send()                      # (merged: this editor's part goes to it)
+    if l.incoming == IN_MOVED: l.live_take() # (read again first: a change queued here waits for it)
+    else:
+      l.unqueue()
+      l.live_send()                          # (merged: this editor's part goes to it)
     redraw())
 
 proc live_probe(): cstring {.exportc: "icapLiveProbe".} =
@@ -1228,7 +1307,7 @@ proc sending(): string =
   let l = if pedal != nil: pedal_live else: sim_live
   if not l.live_ok: ""
   elif l.uploading: "Sending…"
-  elif l.retry != 0: "Waiting for the pedal's menus…"
+  elif l.outgoing == OUT_WAITING: "Waiting for the pedal's menus…"
   else: ""
 
 proc gear_heard(ch, kind, n, v: int): string =
@@ -1670,8 +1749,7 @@ proc go_to_page(id: string) =
     if ok: pedal_page = k
     else:
       let l = if pedal != nil: pedal_live else: sim_live
-      let coming = l.live_ok and (l.uploading or l.again or l.retry != 0)
-      if not coming and pedal_page in 0 ..< doc.page_ids.len: page = doc.page_ids[pedal_page]
+      if not l.coming and pedal_page in 0 ..< doc.page_ids.len: page = doc.page_ids[pedal_page]
     redraw())
 
 proc page_in_step() =
@@ -2270,7 +2348,7 @@ proc pedal_do(toggle: bool, id: string) =
   s.link_do(toggle, cstring(id), proc (ok: bool) =
     if s != sim or ok: return
     let l = if pedal != nil: pedal_live else: sim_live
-    if l.live_ok and (l.uploading or l.again or l.retry != 0): say("The pedal doesn't have that yet: a moment.")
+    if l.coming: say("The pedal doesn't have that yet: a moment.")
     else: oops("The pedal couldn't do that (see ⚠).")
     redraw())
 
@@ -4325,8 +4403,7 @@ proc pedal_input(kind: string, index, value: int) =
   case kind
   of "config":
     if (value and 1) != 0 and pedal_live != nil:    # changed in its menus: taken here
-      pedal_live.moved = true
-      pedal_live.live_take()
+      pedal_live.menus_changed()
     if (value and 2) != 0: load_pedal_settings()
   else: discard
   redraw()
