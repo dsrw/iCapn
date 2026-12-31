@@ -970,12 +970,16 @@ proc entry_start*(st: Stands): JsonNode =
   else: nil
 
 proc entry_label*(d: JsonNode, gid, pid, own: string): string =
-  ## A controller's control in a group as its row says it: mirroring a footswitch with a label, that
-  ## label (MUFF, not Pad 1); else its own name (`own`).
+  ## A controller's control in a group as the controller's drawing says it: mirroring a footswitch with
+  ## a label, that label (MUFF, not Pad 1); turning knobs, the first one's name (Muff Level, not Knob
+  ## 1); else its own name (`own`).
   let c = d.entry_control(gid, pid)
   let t = if c != nil: c.same_as else: nil
   let m = if t != nil: d.same_control(t) else: nil
-  if m != nil and m{"label"}.get_str != "": m["label"].get_str else: own
+  if m != nil and m{"label"}.get_str != "": return m["label"].get_str
+  let st = d.stands_for(c)
+  if st.kind == "knob": return st.targets[0][2]{"name"}.get_str(st.targets[0][1])
+  own
 
 proc entry_name*(d: JsonNode, gid, pid: string): string =
   ## A group's entry as the editor says it: "ECHO" (a footswitch: its label), "MiniLab 3's Pad 3",

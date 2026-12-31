@@ -2152,6 +2152,7 @@ suite "picking on the pedal drawing":
     d.toggle_entry(g, ctl("p3"))
     d.toggle_entry(g, ctl("k1"))
     check d.group(g)["sets"]["gear_5"] == %*{"p3": true, "k1": 64}
+    check d.entry_label("gear_5", "k1", "Knob 1") == d.gear("gear").find_part("knob_4")["name"].get_str   # (as the drawing: the knob it turns)
     check d.resolved_sets(d.group(g))[0] == %*{"gear_3": {"on": true}, "gear": {"knob_4": 64}}
     # two ways to the same part, differently: can't be, saying which
     d.group(g)["sets"]["gear_5"]["p3"] = %false
