@@ -7319,7 +7319,9 @@ proc member_row(grp, gid: string): VNode =
   var did = ""
   for a in g.actions:
     if m{a.part_id}.get_bool(false) and did == "": did = a.part_id
-  build_html(tdiv(class = "mrow")):
+  let rows = g.use_parts(TOGGLES, PU_SET).len + g.lists.len + (if g.actions.len > 0: 1 else: 0)
+  # (More than one thing to set: the gear's name above them and its knobs too, in a table; one: beside it.)
+  build_html(tdiv(class = if rows > 1: "mrow stack" else: "mrow")):
     tdiv(class = "mtop"):
       go_link("gear", gid)
       span(class = "mctl"):
@@ -7333,7 +7335,9 @@ proc member_row(grp, gid: string): VNode =
               if v != "": d.set_member_part(grp, gid, v, %true)))
         if g.does_nothing:
           span(class = "hint"): text "Nothing to set"
-    if g.use_parts(KNOBS, PU_SET).len > 0:
+        if rows > 1:                                # (in the table, under its switches)
+          for k in g.use_parts(KNOBS, PU_SET): member_knob(grp, gid, k.part_id)
+    if rows <= 1 and g.use_parts(KNOBS, PU_SET).len > 0:
       tdiv(class = "mknobs"):
         for k in g.use_parts(KNOBS, PU_SET): member_knob(grp, gid, k.part_id)
 

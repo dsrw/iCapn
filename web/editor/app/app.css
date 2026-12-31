@@ -351,8 +351,13 @@ table.t .in{width:100%}
 table.t td.n{width:4.6em}
 .members{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .mrow{display:flex;flex-direction:column;gap:6px;padding:6px 10px;min-height:42px;justify-content:center}
-.mtop{display:flex;align-items:center;gap:8px}
-.mtop>a{flex:1;font-weight:600}
+.mtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.mtop>a{flex:1 0 auto;font-weight:600}
+.mrow.stack .mtop{flex-direction:column;align-items:stretch}
+.mrow.stack .mctl{display:grid;grid-template-columns:max-content max-content;justify-content:start;align-items:center;gap:6px 12px}
+.mrow.stack .mctl>:is(.mset,.mknob){display:contents}
+.mrow.stack .mctl>:not(.mset,.mknob){grid-column:1/-1}
+.mrow.stack .mctl>.mknob.set{color:var(--ink)}
 .mknobs{display:flex;flex-wrap:wrap;gap:4px 12px}
 .mknob{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim)}
 .mknob .in{width:4.4em;min-height:28px}
