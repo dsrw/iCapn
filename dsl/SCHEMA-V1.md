@@ -456,11 +456,21 @@ has the names (the pedal says "Reverb on").
   states, starts on its last state, so its first press applies its first
   group.) Only a switch starting on its first state is the pedal's own
   record. A switch with states and
-  no `light` is lit in its current state's color. Two states that turn one
-  toggle off and on (each just that one `turn` step, Off then On or On then
-  Off: which is which is read from each state's `turn`; 2026-12-18) are the
-  toggle switch: they follow the toggle, moving with it however it's turned
-  (a step, a group, the gear reporting it), so the light shows the gear.
+  no `light` is lit in its current state's color.
+
+  **State from** (2026-12-31: where a control's states come from, the editor's first setting on
+  a switch, pad, jack used as a switch and the encoder's press; ADVANCED-EDITOR.md, "State
+  from"). No new keys: the shapes say it. Two states whose first steps turn one toggle off and
+  on (Off then On or On then Off: which is which is read from each `turn`; steps of their own
+  may follow) follow the toggle (`following_toggle`); two or more whose first steps each pick a
+  different option of one list (a gear's, a Pedal list, another control's states) follow the
+  list (`following_list`). Following, they move with it however it's changed (a step, a group,
+  another switch, the gear reporting it), quietly (the pedal sets the state, sending nothing and
+  running nothing), so the light shows the gear; a state's steps after its first run only when
+  a press on this control moves to it. Steps that run whenever the source changes are the
+  source's own: the toggle's `do_on` / `do_off`, the option's `do` (the editor's "Runs on every
+  change" moves them there). With just that one `turn` in each state it's the toggle switch
+  (`toggle_states`), the pedal's own record when it starts on its first state.
 
   ```jsonc
   { "kind": "switch", "index": 3, "label": "DRV",

@@ -40,8 +40,8 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 known terms", with an ⓘ for the fuller story, friendly even if a little long). A label is the
 term; the ⓘ beside it (`info` in main.nim: over it with a mouse, a click or a tap; Esc or a click
 elsewhere closes it) says what it does. Terms: **Radio group** (a group's toggles one at a time),
-**Show in status**, **Global** (the same on every page), **Run steps** / **Cycle states** /
-**Mirror** (a switch's modes), **On press**, **On release**, **On double-tap**, **On hold (N s)**,
+**Show in status**, **Global** (the same on every page), **State from**: None / Internal / Gear
+(see "State from" below), **Mirror**, **Runs on every change**, **On press**, **On release**, **On double-tap**, **On hold (N s)**,
 **Hold**: None / Edit knobs / Run steps / Momentary, a states switch's **Momentary**, **LED** (a
 switch's or pad's light), **Dim level** (off brightness), **Initial state** / **Initial value** /
 **Initial option** / **Initially on**, **MIDI feedback** (gear that follows), **Toggle** / **List** (gear's
@@ -615,9 +615,30 @@ and its light again; other states' second state's steps become the press's.
   part, an option, a page, a group or a Pedal number leaves what used it with
   an empty pick (a problem to fix), never something else in its place.
   **Clearing a shared switch clears it on every page** (Undo brings it back).
-- **Switch modes, smaller** (2026-12-17; named 2026-12-31): **Run steps** (each press
-  runs its steps, its LED following what they turn on), **Cycle states**. Momentary went into
-  Cycle states as its **Momentary**, offered with two
+- **State from** (2026-12-31, replacing the modes Run steps / Cycle states / Mirror; the owner:
+  "no modes, and instead the first thing we set is what controls the state"). A switch's, a
+  pad's, a jack's used as a switch (its Continuous / Switch / Mirror stay) and the encoder's
+  press first setting: **None** (no state: each press runs its steps, its LED of its own),
+  **Internal** (its own states: what Cycle states was, with Momentary and Initial state), or
+  **Gear**, picked on the left as a group's gear is (`pick_source`: gear with a toggle or a
+  list, the pedal's body for the Pedal's, a group, or a control on the drawing; itself and what
+  can't be dimmed). Gear with several toggles and lists asks **Which** beside it. Then what was
+  picked decides the rest: a toggle or a list, the states are its Off and On or its options,
+  read-only names (no + State, no ✕), each a color and steps of its own, following it however it
+  changes (the list's options kept in step: `sync_following` in `prune`); its steps run only when
+  a press here moves to that state, or with **Runs on every change** (off by default) whenever it
+  changes, as the source's own steps (When it turns on / off, When chosen: shown on its gear too;
+  `set_steps_run`). A control with states: its states followed the same way (their steps stay
+  that control's), with **Mirror** (`same_as`: pressing it presses that one; a control without
+  states can only be mirrored, so picking one mirrors it). A group: each press applies it, lit
+  while the rig matches it. A press turning a toggle with its light following (the plain shape)
+  reads as Gear too, its toggle step hidden; "+ A color and steps for each state" makes it the
+  states. Each state's link (its first step, the turn or pick) is never shown (`StepList.skip`,
+  `link_skip`). Changing it keeps what fits (the states' colors and steps by id with the same
+  source, else by place; another control's colors for new states) and says what went, with Undo.
+- **Switch modes, smaller** (2026-12-17; named 2026-12-31; State from above replaced the modes):
+  **Run steps** (each press runs its steps, its LED following what they turn on), **Cycle
+  states**. Momentary went into Cycle states as its **Momentary**, offered with two
   states (it's still the two states, pressed into the second, released into
   the first). **Initial state** (without Momentary) picks the state
   it's in at power-on, shown without running its steps: by default the one

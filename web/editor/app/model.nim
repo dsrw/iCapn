@@ -2431,12 +2431,15 @@ proc fix_edit_knobs(d: JsonNode, c: JsonNode) =
   if keep.len == 0: keep = d.default_edit_knobs(c)
   if keep.len == 0: c.drop "edit_knobs" else: c["edit_knobs"] = keep
 
+proc sync_following*(d: JsonNode)
+
 proc prune*(d: JsonNode) =
   ## After gear, a part, a group or a page changed or went: every reference
   ## to what's gone is left to pick again (never moved to something else).
   ## A light following its switch's first step keeps following. The pages'
   ## own switches kept under a shared one are left as they are (their states
   ## aren't the Pedal's lists till they're back: `set_shared` prunes then).
+  d.sync_following()                             # states following a list: its options, as they are now
   if d{"controls"} != nil:                       # a pad played that's gone: its control too
     var keep = new_j_array()                     # (a knob or fader: with the knob it moved)
     for c in d["controls"]:
@@ -3164,6 +3167,235 @@ proc set_mode*(d: JsonNode, c: JsonNode, mode: string) =
   else: discard
   if mode == "momentary": discard d.set_holding(c, "")
   elif h == "while_held": discard d.tap_or_hold(c)
+
+# --- State from (ADVANCED-EDITOR.md, "State from"): where a switch's state comes from ---------------
+# None (its steps; an LED of its own), Internal (its own states), a toggle or a list (gear's, or a
+# variable: its states the toggle's Off and On or the list's options, following it, each a color
+# and steps of its own), a group (applied, lit while the rig matches it), another control (its
+# states followed, or mirrored: `same_as`). Written as the shapes the pedal already runs: states
+# whose first step turns the toggle or picks the option (`following_toggle`, `following_list`).
+
+type StateFrom* = object
+  kind*: string          ## "none", "internal", "toggle", "list", "group", "control"
+  gear*, part*: string   ## toggle, list: the part; group: `part` its id; control: `part` its states list
+  mirror*: bool          ## control: it mirrors that one (`same_as`)
+
+proc state_from*(d: JsonNode, c: JsonNode): StateFrom =
+  ## Where a control's state comes from, read from its shape.
+  result.kind = "none"
+  if c == nil: return
+  if c.same_as != nil: return StateFrom(kind: "control", mirror: true)
+  if c.has_states:
+    let (tg, tp, _) = c.following_toggle
+    if tg != "": return StateFrom(kind: "toggle", gear: tg, part: tp)
+    let (lg, lp, _) = c.following_list
+    if lg != "":
+      if lg == PEDAL_ID and d.states_control(lp) != nil: return StateFrom(kind: "control", gear: lg, part: lp)
+      return StateFrom(kind: "list", gear: lg, part: lp)
+    return StateFrom(kind: "internal")
+  let p = c{"on"}{"press"}
+  if p != nil and p.len >= 1 and c{"light"} != nil and d.follows(c):   # (the plain shape: a press, its light following)
+    let (g, q) = p[0].subject
+    if p.len == 1 and p[0]{"op"}.get_str == "toggle" and g != "": return StateFrom(kind: "toggle", gear: g, part: q)
+    if p[0]{"op"}.get_str == "apply" and p[0]{"group"}.kind == JString:
+      return StateFrom(kind: "group", part: p[0]["group"].get_str)
+
+proc link_skip*(c: JsonNode): int =
+  ## How many of each state's first steps are its link to where its state comes from (1, following a
+  ## toggle or a list; else 0): the editor shows the rest.
+  if c.has_states and (c.following_toggle[0] != "" or c.following_list[0] != ""): 1 else: 0
+
+proc as_states*(d: JsonNode, c: JsonNode) =
+  ## A switch following a toggle in the plain shape (a press turning it on and off, its light
+  ## following) in the shape with states, so each can have its color and steps.
+  if c.has_states or c.same_as != nil: return
+  let f = d.state_from(c)
+  if f.kind == "toggle": d.to_states(c, false)
+
+proc own_steps(x: JsonNode, skip: int): JsonNode =
+  ## A state's steps past its link.
+  result = new_j_array()
+  for k, a in x{"do"}.get_elems:
+    if k >= skip: result.add a
+
+proc linked_states(c: JsonNode, links: seq[(string, string, JsonNode)], same: bool,
+                   looks: JsonNode = nil): JsonNode =
+  ## States following something: one per (id, name, link step), each keeping the color and steps
+  ## (past its link) of the one with its id (`same`: following what it did), else of the state at
+  ## that place (as many as before); new ones in `looks`' colors (another control's states, by
+  ## id), else lit.
+  let skip = c.link_skip
+  let old = c{"states"}.get_elems
+  let k0 = light_colors(c)
+  result = new_j_array()
+  for k, (id, name, link) in links:
+    var was: JsonNode = nil
+    if same:
+      for x in old:
+        if x{"id"}.get_str == id: was = x
+    elif k < old.len and old.len == links.len: was = old[k]
+    var x = %*{"id": id, "name": name, "do": [link]}
+    if was != nil:
+      for a in was.own_steps(skip).get_elems: x["do"].add a
+    var look = was
+    if look == nil:
+      for y in looks.get_elems:
+        if y{"id"}.get_str == id: look = y
+    if look != nil:
+      for key in ["color", "level", "dim"]:
+        if look{key} != nil: x[key] = look[key]
+    else:
+      x.set_state_look(if k0.color > 0: k0.color else: DEFAULT_LIT, FULL_LEVEL, k == 0 and links.len == 2)
+    result.add x
+
+proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "") =
+  ## Where its state comes from (`StateFrom`), keeping what fits: the states' colors and steps by
+  ## place, the hold (Momentary written again). Not a mirror: the editor sets that (`set_same`).
+  let h = c.holding
+  c.untap_or_hold
+  let skip = c.link_skip
+  let was = d.state_from(c)
+  let same = was.kind == kind and was.gear == gear and was.part == part
+  case kind
+  of "none":
+    if c.has_states:
+      var steps = new_j_array()
+      for x in c["states"]:
+        for a in x.own_steps(skip).get_elems: steps.add a
+      c.drop "states"
+      c.drop "start"
+      c.obj("on")["press"] = steps
+      if c["on"]{"release"} != nil and c.states_mode == "": discard
+    elif d.state_from(c).kind in ["toggle", "group"] and c{"on"}{"press"}.get_elems.len > 0:
+      c["on"]["press"].elems.delete 0          # (its link: what it followed)
+    c.drop "light"
+  of "internal":
+    if c.has_states:
+      for x in c["states"]:
+        x["do"] = x.own_steps(skip)
+        if x["do"].len == 0: x.drop "do"
+    else:
+      let steps = c{"on"}{"press"}
+      var off = %*{"id": "off", "name": "Off"}
+      var on = %*{"id": "on", "name": "On"}
+      let k = light_colors(c)
+      on.set_state_look(if k.color > 0: k.color else: DEFAULT_LIT, FULL_LEVEL, false)
+      off.set_state_look(if k.color > 0: k.color else: DEFAULT_LIT, FULL_LEVEL, true)
+      if steps != nil and steps.len > 0: on["do"] = steps.copy
+      c["states"] = %*[off, on]
+      c.drop "light"
+    c.obj("on")["press"] = %*[c.next_own]
+    if c["on"]{"release"} != nil and c.states_mode == "momentary": discard
+  of "toggle":
+    d.as_states(c)
+    c["states"] = c.linked_states(@[("off", "Off", %*{"op": "turn", "gear": gear, "part": part, "on": false}),
+                                    ("on", "On", %*{"op": "turn", "gear": gear, "part": part, "on": true})],
+                                  same)
+    c.drop "start"
+    c.drop "light"
+    c.obj("on")["press"] = %*[c.next_own]
+  of "list", "control":
+    d.as_states(c)
+    let l = d.gear(gear).list_part(part)
+    var links: seq[(string, string, JsonNode)]
+    if l != nil:
+      for o in l.options:
+        let oid = o{"id"}.get_str
+        links.add (oid, o.name_of(oid), %*{"op": "pick", "gear": gear, "part": part, "option": oid})
+    if links.len >= 2:
+      let t = if gear == PEDAL_ID: d.states_control(part) else: nil
+      c["states"] = c.linked_states(links, same, if t != nil: t["states"] else: nil)
+      c.drop "start"
+      c.drop "light"
+      c.obj("on")["press"] = %*[c.next_own]
+  of "group":
+    var steps = new_j_array()
+    if c.has_states:
+      for x in c["states"]:
+        for a in x.own_steps(skip).get_elems: steps.add a
+      c.drop "states"
+      c.drop "start"
+    elif d.state_from(c).kind in ["toggle", "group"]:
+      for k, a in c{"on"}{"press"}.get_elems:
+        if k > 0: steps.add a
+    else:
+      for a in c{"on"}{"press"}.get_elems: steps.add a
+    var press = %*[{"op": "apply", "group": part}]
+    for a in steps.get_elems: press.add a
+    c.obj("on")["press"] = press
+    if c{"light"} == nil: c["light"] = %*{"color": DEFAULT_LIT}
+    d.auto_light(c)
+  else: discard
+  if h == "while_held": discard d.tap_or_hold(c)
+
+proc sync_following*(d: JsonNode) =
+  ## States following a list take its options as they are now (new ones added, gone ones
+  ## dropped, renamed with them), each keeping its color and steps.
+  for c in d{"controls"}.get_elems:
+    let (lg, lp, picks) = c.following_list
+    if lg == "": continue
+    let l = d.gear(lg).list_part(lp)
+    if l == nil: continue
+    var ids: seq[string]
+    var same = l.options.len == picks.len
+    for k, o in l.options:
+      ids.add o{"id"}.get_str
+      if same and (picks[k] != ids[^1] or c["states"][k]{"name"}.get_str != o.name_of(ids[^1])): same = false
+    if same: continue
+    var links: seq[(string, string, JsonNode)]
+    for o in l.options:
+      let oid = o{"id"}.get_str
+      links.add (oid, o.name_of(oid), %*{"op": "pick", "gear": lg, "part": lp, "option": oid})
+    if links.len < 2: continue
+    c["states"] = c.linked_states(links, true)
+    if c{"start"} != nil and c["start"].get_str notin ids: c.drop "start"
+
+proc source_root*(d: JsonNode, c: JsonNode, k: int): string =
+  ## Where the steps for state `k` go when anything changing what it follows runs them: the toggle's
+  ## When it turns on / off, the option's When chosen. "": none (another control's states: their
+  ## steps are that control's).
+  let f = d.state_from(c)
+  case f.kind
+  of "toggle":
+    if not c.has_states: return ""
+    let (g, p, on) = c.following_toggle
+    (if k == on: "do_on:" else: "do_off:") & g & "/" & p
+  of "list":
+    let (g, p, picks) = c.following_list
+    if k < picks.len: "do:" & g & "/" & p & "/" & picks[k] else: ""
+  else: ""
+
+proc steps_run*(d: JsonNode, c: JsonNode): string =
+  ## Where a following control's states' steps are: "switch" (each state's own, after its link: run
+  ## only when this switch changes it), "any" (the source's own: run whenever it changes), "mixed".
+  var own, src = false
+  let skip = c.link_skip
+  for k, x in c{"states"}.get_elems:
+    if x.own_steps(skip).len > 0: own = true
+    let r = d.source_root(c, k)
+    if r != "" and d.read_doc_steps(r).get_elems.len > 0: src = true
+  if own and src: "mixed" elif src: "any" else: "switch"
+
+proc set_steps_run*(d: JsonNode, c: JsonNode, any: bool) =
+  ## Each state's steps moved to the source's (`any`: whenever it changes) or to the state, after
+  ## its link (only when this switch changes it), after what's there.
+  let skip = c.link_skip
+  for k, x in c{"states"}.get_elems:
+    let r = d.source_root(c, k)
+    if r == "": continue
+    if any:
+      let mine = x.own_steps(skip)
+      if mine.len == 0: continue
+      let xs = d.doc_steps(r)
+      for a in mine: xs.add a
+      x["do"] = %*[x["do"][0]]
+    else:
+      let xs = d.read_doc_steps(r)
+      if xs.get_elems.len == 0: continue
+      for a in xs: x["do"].add a
+      let (o, key) = d.part_steps_at(r)
+      if o != nil: o.drop key
+      if r.is_part_steps: d.tidy_part_steps(r)
 
 proc acts_on*(c: JsonNode): seq[(string, string)] =
   ## The gear's parts a control's steps act on (each once): every list, its

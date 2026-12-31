@@ -51,6 +51,9 @@ type
     follow_sync: Table[string, seq[(string, string, string)]]
                                    ## a toggle's memory: states that follow it (their
                                    ## memory, the state for on, for off)
+    list_follow: Table[string, seq[(string, Table[string, string])]]
+                                   ## a list's memory: states that follow it (their memory,
+                                   ## the state for each option it has one for)
     own_channel: int               ## a gear's part's own steps: the gear's channel, which
                                    ## a Send MIDI step without one goes on (0: none)
     kept: Table[string, seq[tuple[gid, pid, kind, mem: string]]]
@@ -1372,7 +1375,7 @@ proc lower_states(l: var Lowering) =
     if st != nil and (st.kind != JString or st.get_str notin ids):
       fail(id & ": it starts at a state it hasn't (`start`: one of its states' ids)")
     var def = c.start_state                 # its `start`, else the one state off, else the first
-    let (tg, tp, on) = c.toggle_states        # (written Off, On or On, Off: either follows)
+    let (tg, tp, on) = c.following_toggle     # (written Off, On or On, Off: either follows)
     if tg != "":
       let gd = l.gear_of(tg, id)
       let t = gd.find_in(TOGGLES, tp)
@@ -1387,6 +1390,19 @@ proc lower_states(l: var Lowering) =
         xs.add %*{"op": "set", "target": m, "value": v}
         l.bindings[tm][code] = xs
       l.follow_sync.mget_or_put(tm, @[]).add (m, on_id, off_id)
+    let (lg, lp, picks) = c.following_list     # (states picking a list's options: they follow it)
+    if lg != "":
+      let gd = l.gear_of(lg, id)
+      let li = gd.find_in(LISTS, lp)
+      if li == nil: fail(id & ": gear '" & lg & "' has no list '" & lp & "'")
+      var by_option: Table[string, string]
+      for k, o in picks:
+        if li.find_option(o) == nil: fail(id & ": '" & lg & "' list '" & lp & "' has no option '" & o & "'")
+        by_option[o] = ids[k]
+      if st == nil:                          # where the list starts
+        let ls = li{"start"}.get_str(li.options[0]{"id"}.get_str)
+        if ls in by_option: def = by_option[ls]
+      l.list_follow.mget_or_put(list_state(lg, lp), @[]).add (m, by_option)
     l.states.add %*{"id": m, "type": "enum", "values": ids, "default": def}
 
 proc lower_chosen(l: var Lowering) =
@@ -1407,6 +1423,9 @@ proc lower_chosen(l: var Lowering) =
                     o{"id"}.get_str & "' when chosen"
           for x in l.lower_actions(o["do"]): xs.add x
           l.place = ""
+        let m = list_state(gid, li.part_id)
+        for (fm, by_option) in l.list_follow.get_or_default(m):     # states following it, quietly
+          if o["id"].get_str in by_option: xs.add %*{"op": "set", "target": fm, "value": by_option[o["id"].get_str]}
         if xs.len > 0: chosen[o["id"].get_str] = %xs
       if chosen.len == 0: continue
       let m = list_state(gid, li.part_id)
@@ -1639,6 +1658,12 @@ proc prune_chosen(l: var Lowering, tree: JsonNode) =
     if kept.len > 0: st["chosen"] = kept
     else: st.delete "chosen"
 
+proc quiet_sets(l: Lowering, m, oid: string): JsonNode =
+  ## A list's memory set to an option, quietly, and the states following it with it.
+  result = %*[{"op": "set", "target": m, "value": oid}]
+  for (fm, by_option) in l.list_follow.get_or_default(m):
+    if oid in by_option: result.add %*{"op": "set", "target": fm, "value": by_option[oid]}
+
 proc follows_handlers(l: Lowering): seq[JsonNode] =
   ## Gear that `follows`: what it sends the pedal (a toggle's CC with its on
   ## or off value, an option's PC or CC value, a knob's CC) updates the
@@ -1675,13 +1700,12 @@ proc follows_handlers(l: Lowering): seq[JsonNode] =
       for o in li.options:
         if o{"value"} == nil: continue
         picks.add %*{"op": "if", "cond": {"eq": [{"input": "value"}, o["value"].get_int]},
-                     "then": [{"op": "set", "target": m, "value": o["id"].get_str}]}
+                     "then": l.quiet_sets(m, o["id"].get_str)}
       if how.kind == JString and how.get_str == "pc":
         var pc_cases = new_jarray()
         for o in li.options:
           if o{"value"} != nil:
-            pc_cases.add %*{"match": o["value"].get_int,
-                            "do": [{"op": "set", "target": m, "value": o["id"].get_str}]}
+            pc_cases.add %*{"match": o["value"].get_int, "do": l.quiet_sets(m, o["id"].get_str)}
         if pc_cases.len > 0: result.add %*{"event": "pc", "channel": ch, "cases": pc_cases}
       elif how.kind == JObject and how{"cc"} != nil and picks.len > 0:
         cc_cases.add %*{"match": how["cc"].get_int, "do": picks}

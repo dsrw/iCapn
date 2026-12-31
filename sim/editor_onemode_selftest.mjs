@@ -651,6 +651,34 @@ async function scenario(engine, base) {
     await b.shot(`${engine}-capn`);
     check('...Undo, Undo: as it was', await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 1 &&
           __t.doc().controls.find((c) => c.kind === 'encoder').turn === 'midi'`, 3000));
+    // State from (ADVANCED-EDITOR.md, "State from"): Gear, picked on the left as a group's gear is; gear with several
+    // toggles and lists asks which; the footswitch's states then follow it.
+    await ev(`__t.setting('edit')`);
+    await ev(`__t.sw(1)`);
+    await until(`__t.sel().startsWith('Footswitch 1')`, 3000);
+    check('State from: Gear (it turns DRIVE on and off), From names it', await until(`document.querySelector('.form select[aria-label="State from"]')?.value === 'gear' &&
+          /Drive/.test(document.querySelector('[data-pk^="from:"]')?.textContent)`, 3000),
+          await ev(`document.querySelector('[data-pk^="from:"]')?.textContent`));
+    await ev(`document.querySelector('[data-pk^="from:"]').click()`);
+    check('...From clicked: picking on the left, gear with toggles or lists offered, footswitch 1 itself dimmed',
+          await until(`!!document.querySelector('.pickbtn.active[data-pk^="from:"]') && !!document.querySelector('#left [data-t="gear"].target') &&
+                       document.querySelector('#left .sw[data-id="1"]').classList.contains('dimmed')`, 3000),
+          await ev(`JSON.stringify({ sel: __t.sel(), from: document.querySelector('.form select[aria-label="State from"]')?.value,
+            active: !!document.querySelector('.pickbtn.active[data-pk^="from:"]'),
+            gear: [...document.querySelectorAll('#left [data-t="gear"]')].map((g) => g.dataset.id + ':' + g.className),
+            sw1: document.querySelector('#left .sw[data-id="1"]')?.className })`));
+    const fromGear = await ev(`(() => { const g = document.querySelector('#left [data-t="gear"].target'); __t.hit(g); return g.dataset.id; })()`);
+    await sleep(300);
+    await ev(`(() => { const s = document.querySelector('.form select[aria-label="Which"]'); if (!s || s.value) return 1;
+      s.value = s.options[1].value; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    const sw1 = `(__t.doc().controls || []).find((c) => c.kind === 'switch' && c.index === 1 && (!c.page || c.page === 'main'))`;
+    check('...picked (and which): its states follow it, each first turning or picking it', await until(`${sw1}?.states?.length >= 2 &&
+          ${sw1}.states.every((x) => ['turn', 'pick'].includes(x.do?.[0]?.op) && x.do[0].gear === ${JSON.stringify(fromGear)})`, 3000),
+          JSON.stringify(await ev(sw1)));
+    check('...the panel: From names it, no + State', await ev(`document.querySelector('[data-pk^="from:"]').textContent.length > 0 &&
+          ![...document.querySelectorAll('.form button')].some((b) => b.textContent === '+ State')`));
+    await ev(undoKey);
+    await sleep(300);
     await ev(`__t.setting('play')`);
 
     // How long the simulator's uploads take (an edit each).
@@ -831,7 +859,7 @@ async function words(base) {
     // a step to pick gear that turns on and off: the Pedal has one (its tuner), so the drawing offers it
     await ev(`__t.sw(4)`);
     await frame();
-    await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
+    await ev(`document.querySelector('.rbody .pickbtn').click(); 1`);
     await frame();
     const banner = await ev(`__t.text('.banner')`);
     check('picking gear to turn on and off: a line on what to do (what it can pick is marked: the pedal too, its tuner)',
@@ -894,8 +922,8 @@ async function short(base) {
     await ev(`__t.setting('edit'); [...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === "Cap'n").click(); 1`);
     await until(`!!document.querySelector('#left .band.on .sw')`, 3000);
     await ev(`document.querySelector('#left .sw').click(); 1`);
-    await until(`!!document.querySelector('.right.open .rbody .step .pickbtn')`, 3000);
-    await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
+    await until(`!!document.querySelector('.right.open .rbody .pickbtn')`, 3000);
+    await ev(`document.querySelector('.rbody .pickbtn').click(); 1`);
     const inSight = (sel) => `(() => { const e = document.querySelector('${sel}'); if (!e) return false; const r = e.getBoundingClientRect();
       const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.bottom <= innerHeight && !!at && e.contains(at); })()`;
     check('picking gear: the Gear tab, the banner\'s Cancel in sight over the panel', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Gear' &&
@@ -924,7 +952,7 @@ async function short(base) {
     await ev(`document.querySelector('.bar>.banner .btn').click(); 1`);
     check('...cancelled: the panel back', await until(`!document.querySelector('.bar>.banner') && !!document.querySelector('.right.open') &&
           getComputedStyle(document.querySelector('.right')).visibility === 'visible'`, 3000));
-    await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
+    await ev(`document.querySelector('.rbody .pickbtn').click(); 1`);
     await until(`!!document.querySelector('.bar>.banner')`, 3000);
     await ev(`[...document.querySelectorAll('#left .target[data-t="gear"]')].find((e) => /TH-U Bass/.test(e.textContent)).click(); 1`);
     check('...a pick made: the panel back, the button it was made from focused, showing it', await until(`!!document.querySelector('.right.open') &&

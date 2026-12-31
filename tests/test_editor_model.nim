@@ -3429,3 +3429,80 @@ suite "gear that remembers its device (Change…, Update)":
     check d2.gear(g).toggle_part("looper")["cc"].get_int != 99 and d2.gear(g).list_part("snapshot")["name"].get_str == "Snapshot"
     check d2.gear(g).toggle_part("looper")["do_on"].len == 1 and update_items(d2, g).len == 0
     check d2.control(sw(1)).steps[0]["part"].get_str == "next_snapshot" and d2.problems.len == 0
+
+suite "State from (ADVANCED-EDITOR.md, \"State from\")":
+  test "a toggle, a list: followed however they change, each state's steps only from its switch; Internal, None, a group":
+    var d = new_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
+      "toggles": [{"id": "drive", "name": "Drive", "cc": 20}],
+      "lists": [{"id": "ch", "name": "Channel", "send": "pc", "options": [
+        {"id": "clean", "name": "Clean", "value": 0}, {"id": "crunch", "name": "Crunch", "value": 1},
+        {"id": "lead", "name": "Lead", "value": 2}]}]}
+    let c1 = d.ensure_control(sw(1))
+    c1.steps.add %*{"op": "toggle", "gear": "amp", "part": "drive"}
+    d.auto_light(c1)
+    check d.state_from(c1).kind == "toggle" and c1.link_skip == 0      # (the plain shape)
+    d.set_state_from(c1, "toggle", "amp", "drive")
+    check c1.has_states and c1.link_skip == 1 and d.state_from(c1) == StateFrom(kind: "toggle", gear: "amp", part: "drive")
+    c1["states"][1]["do"].add %*{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}   # On's, from this switch
+    check d.state_from(c1).kind == "toggle" and d.source_root(c1, 1) == "do_on:amp/drive"
+    let c2 = d.ensure_control(sw(2))         # another switch turning Drive
+    c2.steps.add %*{"op": "toggle", "gear": "amp", "part": "drive"}
+    c2.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 98, "value": 1}]}
+    let c3 = d.ensure_control(sw(3))
+    d.set_state_from(c3, "list", "amp", "ch")
+    check c3["states"].get_elems.map_it(it["id"].get_str) == @["clean", "crunch", "lead"] and
+          d.state_from(c3) == StateFrom(kind: "list", gear: "amp", part: "ch")
+    let c4 = d.ensure_control(sw(4))         # another switch picking Lead
+    c4.steps.add %*{"op": "pick", "gear": "amp", "part": "ch", "option": "lead"}
+    c4.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 97, "value": 1}]}
+    check d.problems.len == 0
+    let up = upload(d)
+    check up.error == ""
+    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+    var heard: seq[seq[(int, int)]]
+    for k in [1, 2, 1, 3, 4, 3]:
+      rt.switch_event(rt.control_at(CK_SWITCH, k), EV_PRESS)
+      heard.add rt.sent.map_it((it.number, it.value))
+      rt.sent.set_len 0
+    check heard[0] == @[(20, 127), (99, 1)]          # Drive on, and On's own step
+    check heard[1] == @[(20, 0), (98, 1)]            # off from switch 2: switch 1 follows, its step not run
+    check heard[2] == @[(20, 127), (99, 1)]          # so its next press turns it on again
+    check heard[3] == @[(1, 0)]                      # switch 3: Crunch (PC 1)
+    check heard[4] == @[(2, 0), (97, 1)]             # switch 4: Lead
+    check heard[5] == @[(0, 0)]                      # switch 3 followed it: from Lead, Clean
+    # The list's options as they are now: a new one is a state, a renamed one renamed.
+    d.gear("amp").list_part("ch")["options"].add %*{"id": "solo", "name": "Solo", "value": 3}
+    d.gear("amp").list_part("ch")["options"][0]["name"] = %"Clean+"
+    d.prune
+    check c3["states"].get_elems.map_it(it["id"].get_str) == @["clean", "crunch", "lead", "solo"] and
+          c3["states"][0]["name"] == %"Clean+"
+    # Its steps run whenever Drive turns on (the toggle's own), then only from this switch again.
+    check d.steps_run(c1) == "switch"
+    d.set_steps_run(c1, true)
+    check d.steps_run(c1) == "any" and c1["states"][1]["do"].len == 1 and
+          d.gear("amp").toggle_part("drive")["do_on"] == %*[{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}]
+    block:
+      let up2 = upload(d)
+      check up2.error == ""
+      var rt2 = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up2.program[0].addr), up2.program.len))
+      rt2.switch_event(rt2.control_at(CK_SWITCH, 2), EV_PRESS)    # switch 2 turns Drive on: its step runs now
+      check rt2.sent.map_it((it.number, it.value)) == @[(20, 127), (99, 1), (98, 1)]
+    d.set_steps_run(c1, false)
+    check d.steps_run(c1) == "switch" and c1["states"][1]["do"].len == 2 and
+          d.gear("amp").toggle_part("drive"){"do_on"} == nil
+    # Internal: its own states, the links gone, its steps kept; None: plain steps.
+    d.set_state_from(c1, "internal")
+    check d.state_from(c1).kind == "internal" and c1.link_skip == 0 and
+          c1["states"][1]["do"] == %*[{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}] and c1["states"][0]{"do"} == nil
+    d.set_state_from(c1, "none")
+    check not c1.has_states and c1["on"]["press"] == %*[{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}] and
+          d.state_from(c1).kind == "none"
+    # A group: applied, lit while the rig matches it.
+    let g = d.add_group()
+    d.set_member_part(g, "amp", "drive", %true)
+    d.set_state_from(c3, "group", part = g)
+    check d.state_from(c3) == StateFrom(kind: "group", part: g) and c3["on"]["press"][0] == %*{"op": "apply", "group": g} and
+          c3["light"]["when"] == %*{"group": g}
+    check d.problems.len == 0
+    uploads(d)
