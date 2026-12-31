@@ -232,7 +232,7 @@ proc states_list_name*(doc, c: JsonNode): string =
 proc following_toggle*(c: JsonNode): tuple[gear, part: string, on: int] =
   ## A control whose two states turn one toggle off and on, each first (in either order; steps of
   ## their own may follow): its states follow the toggle, however it's turned (dsl/SCHEMA-V1.md,
-  ## "State from"). `on` is the state that turns it on (0 or 1); ("", "", -1) for any other control.
+  ## "State"). `on` is the state that turns it on (0 or 1); ("", "", -1) for any other control.
   result.on = -1
   let st = c{"states"}.get_elems
   if st.len != 2 or c{"state_from"}.get_str == "internal": return    # (its own states, said so)
@@ -264,7 +264,7 @@ proc toggle_states*(c: JsonNode): tuple[gear, part: string, on: int] =
 proc following_list*(c: JsonNode): tuple[gear, part: string, picks: seq[string]] =
   ## A control whose states each pick an option of one list first (steps of their own may follow),
   ## each a different one: its states follow the list (a gear's list, a Pedal's list, another
-  ## control's states), however it's chosen (dsl/SCHEMA-V1.md, "State from"). `picks`: the option each
+  ## control's states), however it's chosen (dsl/SCHEMA-V1.md, "State"). `picks`: the option each
   ## state picks; ("", "", @[]) for any other control.
   let st = c{"states"}.get_elems
   if st.len < 2 or c{"state_from"}.get_str == "internal": return     # (its own states, said so)

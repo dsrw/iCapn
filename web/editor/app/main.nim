@@ -315,7 +315,7 @@ type
       ## a control on the drawing itself (one to mirror: CONTROLLERS.md): why one can't
       ## be picked ("": it can); nil: gear or a group
     src_ctl: proc (t, id: string): string
-      ## State from: gear with a toggle or a list, a group, or a control (this says why one
+      ## State: gear with a toggle or a list, a group, or a control (this says why one
       ## can't be: "" it can); nil: any other pick
 
 var
@@ -640,8 +640,8 @@ proc edit(f: proc (d: JsonNode)) =
   commit(d)
 
 proc edit_ctl(s: Slot, f: proc (d, c: JsonNode)) =
-  ## Change the control in a slot on the page shown (made if it isn't there). Its State from as
-  ## shown is written down first (`pin_state_from`): no edit changes it but State from itself.
+  ## Change the control in a slot on the page shown (made if it isn't there). Its State as
+  ## shown is written down first (`pin_state_from`): no edit changes it but State itself.
   let p = page_of(s)
   edit(proc (d: JsonNode) =
     let c = d.ensure_control(s, p)
@@ -1947,7 +1947,7 @@ proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)],
                  no_memory: no_memory, use: use, part_done: part_then, part: part, ctl_ok: ctl_ok)
 
 proc click_item(t, id: string) =
-  if picking != nil and picking.src_ctl != nil and mirrorable(t):   # State from: a control
+  if picking != nil and picking.src_ctl != nil and mirrorable(t):   # State: a control
     let why = picking.src_ctl(t, id)
     if why == "":
       let p = picking
@@ -3289,7 +3289,7 @@ proc deleted(what: string, f: proc (d: JsonNode)) =
   say(what & (if probs.len > before: " What used it needs a new pick (⚠)." else: ""), undo)
 
 proc followers_words(gid, lid, oid: string): string =
-  ## " Footswitch 1's Crunch state went too.": switches following the list (State from) lose their
+  ## " Footswitch 1's Crunch state went too.": switches following the list (State) lose their
   ## state for an option that goes, its color and steps with it.
   var who: seq[string]
   for c in doc{"controls"}.get_elems:
@@ -4949,7 +4949,7 @@ proc doc_steps_of(root: string): StepList = StepList(root: root, evn: root)
 proc edit_steps(at: StepList, f: proc (d, xs: JsonNode)) =
   if at.root != "":
     edit(proc (d: JsonNode) =
-      d.pin_state_from(d.control_of_root(at.root))      # (a state's steps: its control's State from stays)
+      d.pin_state_from(d.control_of_root(at.root))      # (a state's steps: its control's State stays)
       let xs = d.doc_steps(at.root)
       f(d, nested(xs, at.path))
       tidy_steps(xs)
@@ -6028,7 +6028,7 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
         edit_ctl(s, proc (d, c: JsonNode) = ok = d.set_holding(c, v))
         if not ok:
           say(if v == "knobs": "None of the gear it acts on has knobs to edit."
-              else: "Momentary needs something to go back to: a state (State from Internal or Gear), " &
+              else: "Momentary needs something to go back to: a state (State: Internal or Follows), " &
                     "or a first step that toggles something."))
     case h
     of "knobs":
@@ -6325,7 +6325,7 @@ proc mirror_button(me: Slot, what: string, on: bool): VNode =
       if not on: pick_mirror(me, what)
 
 proc mirror_block(me: Slot, what: string, head = true): VNode =
-  ## A control that mirrors another: which (a link; not `head`: State from says), and what that means.
+  ## A control that mirrors another: which (a link; not `head`: State says), and what that means.
   let t = doc.same_of(me, page_of(me))
   let name = slot_name(t)
   let pressed = doc.pressed_slot(t)
@@ -6364,7 +6364,7 @@ proc mirror_block(me: Slot, what: string, head = true): VNode =
            "; the last one moved wins.")
 
 proc followers_block(s: Slot): VNode =
-  ## The controls that mirror this one, and those whose states follow its states (State from).
+  ## The controls that mirror this one, and those whose states follow its states (State).
   let fs = doc.followers(s)
   let me = doc.control(s, page_of(s))
   var by: seq[JsonNode]
@@ -6391,17 +6391,17 @@ proc followers_block(s: Slot): VNode =
       hint("Their states follow this one's, each with its own color and steps.")
 
 
-# --- State from (ADVANCED-EDITOR.md, "State from") -------------------------------------------------
+# --- State (ADVANCED-EDITOR.md, "State") -------------------------------------------------
 
 const STATE_FROM_WORDS = "Where its state comes from.\n" &
   "None: it has no state; each press runs its steps.\n" &
   "Internal: its own states; each press moves to the next.\n" &
-  "External: something else's, picked on the left: gear's on/off or list, one of the Pedal's variables, " &
+  "Follows: something else's, picked on the left: gear's on/off or list, one of the Pedal's variables, " &
   "another switch or pad, or a group. Its states are that one's, following it however it changes, each " &
   "with its own color and steps; a press moves it to the next. A group: a press applies it, lit while " &
   "the rig matches it."
 
-var from_pick: tuple[key, gear: string]   ## State from: Gear picked, its toggle or list not yet
+var from_pick: tuple[key, gear: string]   ## State: Follows picked, its toggle or list not yet
 
 proc from_key(s: Slot): string = "from:" & s.kind & ":" & $s.index & ":" & s.pad
 
@@ -6428,7 +6428,7 @@ proc set_from(s: Slot, kind: string, gear = "", part = "") =
   if words.len > 0: say(words.join(" ") & " Undo brings that back.", undo)
 
 proc pick_source(s: Slot, what: string, mirrorable: bool) =
-  ## State from: picked on the left. Gear with a toggle or a list (one: that; more: which, in the
+  ## State: picked on the left. Gear with a toggle or a list (one: that; more: which, in the
   ## panel), a group, a control with states (followed), or (`mirrorable`) another to mirror.
   let key = from_key(s)
   let own = block:
@@ -6482,7 +6482,7 @@ proc source_words(f: StateFrom, s: Slot): string =
   else: ""
 
 proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNode =
-  ## State from: None, Internal, or External (what, picked on the left: a toggle or a list, a
+  ## State: None, Internal, or Follows (what, picked on the left: a toggle or a list, a
   ## control, a group); then what that one offers.
   let key = from_key(s)
   let f = doc.state_from(c)
@@ -6492,8 +6492,8 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
   let own = if c.has_states: states_list_id(c) else: ""
   build_html(tdiv):
     tdiv(class = "field"):
-      text "State from"
-      choice(shown, @[("none", "None"), ("internal", "Internal"), ("gear", "External")], "State from", proc (v: string) =
+      text "State"
+      choice(shown, @[("none", "None"), ("internal", "Internal"), ("gear", "Follows…")], "State", proc (v: string) =
         if v == shown: return
         case v
         of "none": set_from(s, v)
@@ -6502,7 +6502,7 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
       info(STATE_FROM_WORDS)
     if shown == "gear":
       tdiv(class = "field"):
-        text(if f.mirror: "Mirrors" else: "From")
+        text(if f.mirror: "Mirrors" else: "Follows")
         let active = picking != nil and picking.key == key
         let empty = f.kind in ["none", "internal"] and not pending
         let gid = if pending: from_pick.gear elif f.kind in ["toggle", "list"]: f.gear else: ""
@@ -6556,7 +6556,7 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
         edit_ctl(s, proc (d, c: JsonNode) = d.set_state_from(c, "toggle", f.gear, f.part)), "btn small")
 
 proc state_body(s: Slot, c: JsonNode, tag: string, colors: bool): VNode =
-  ## What State from leaves to edit: its steps (None, a group, a plain toggle: those after its
+  ## What State leaves to edit: its steps (None, a group, a plain toggle: those after its
   ## link), or its states (its own, with Momentary and where it starts; following: their colors and
   ## steps).
   let f = doc.state_from(c)

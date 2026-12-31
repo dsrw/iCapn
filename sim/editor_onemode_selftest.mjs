@@ -651,19 +651,19 @@ async function scenario(engine, base) {
     await b.shot(`${engine}-capn`);
     check('...Undo, Undo: as it was', await until(`__t.doc().controls.filter((c) => c.kind === 'encoder').length === 1 &&
           __t.doc().controls.find((c) => c.kind === 'encoder').turn === 'midi'`, 3000));
-    // State from (ADVANCED-EDITOR.md, "State from"): Gear, picked on the left as a group's gear is; gear with several
+    // State (ADVANCED-EDITOR.md, "State"): Follows, picked on the left as a group's gear is; gear with several
     // toggles and lists asks which; the footswitch's states then follow it.
     await ev(`__t.setting('edit')`);
     await ev(`__t.sw(1)`);
     await until(`__t.sel().startsWith('Footswitch 1')`, 3000);
-    check('State from: Gear (it turns DRIVE on and off), From names it', await until(`document.querySelector('.form select[aria-label="State from"]')?.value === 'gear' &&
+    check('State: Follows (it turns DRIVE on and off), From names it', await until(`document.querySelector('.form select[aria-label="State"]')?.value === 'gear' &&
           /Drive/.test(document.querySelector('[data-pk^="from:"]')?.textContent)`, 3000),
           await ev(`document.querySelector('[data-pk^="from:"]')?.textContent`));
     await ev(`document.querySelector('[data-pk^="from:"]').click()`);
     check('...From clicked: picking on the left, gear with toggles or lists offered, footswitch 1 itself dimmed',
           await until(`!!document.querySelector('.pickbtn.active[data-pk^="from:"]') && !!document.querySelector('#left [data-t="gear"].target') &&
                        document.querySelector('#left .sw[data-id="1"]').classList.contains('dimmed')`, 3000),
-          await ev(`JSON.stringify({ sel: __t.sel(), from: document.querySelector('.form select[aria-label="State from"]')?.value,
+          await ev(`JSON.stringify({ sel: __t.sel(), from: document.querySelector('.form select[aria-label="State"]')?.value,
             active: !!document.querySelector('.pickbtn.active[data-pk^="from:"]'),
             gear: [...document.querySelectorAll('#left [data-t="gear"]')].map((g) => g.dataset.id + ':' + g.className),
             sw1: document.querySelector('#left .sw[data-id="1"]')?.className })`));

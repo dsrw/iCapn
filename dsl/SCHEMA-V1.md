@@ -458,9 +458,9 @@ has the names (the pedal says "Reverb on").
   record. A switch with states and
   no `light` is lit in its current state's color.
 
-  **State from** (2026-12-31: where a control's states come from, the editor's first setting on
-  a switch, pad, jack used as a switch and the encoder's press; ADVANCED-EDITOR.md, "State
-  from"). The shapes say it; **`state_from`** (on the control: "none", "internal", "external";
+  **State** (2026-12-31: where a control's states come from, the editor's first setting on
+  a switch, pad, jack used as a switch and the encoder's press; ADVANCED-EDITOR.md, "State").
+  The shapes say it; **`state_from`** (on the control: "none", "internal", "follows";
   the editor writes it) keeps it so whatever else changes: "internal" never follows (states
   shaped as following are its own), "none" and "internal" without states never read as a plain
   toggle switch; left out, the shapes alone. Two states whose first steps turn one toggle off and

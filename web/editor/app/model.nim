@@ -3115,7 +3115,7 @@ proc set_mode*(d: JsonNode, c: JsonNode, mode: string) =
   if mode == "momentary": discard d.set_holding(c, "")
   elif h == "while_held": discard d.tap_or_hold(c)
 
-# --- State from (ADVANCED-EDITOR.md, "State from"): where a switch's state comes from ---------------
+# --- State (ADVANCED-EDITOR.md, "State"): where a switch's state comes from ---------------
 # None (its steps; an LED of its own), Internal (its own states), a toggle or a list (gear's, or a
 # variable: its states the toggle's Off and On or the list's options, following it, each a color
 # and steps of its own), a group (applied, lit while the rig matches it), another control (its
@@ -3128,7 +3128,7 @@ type StateFrom* = object
   mirror*: bool          ## control: it mirrors that one (`same_as`)
 
 proc state_from*(d: JsonNode, c: JsonNode): StateFrom =
-  ## Where a control's state comes from: its `state_from` ("none", "internal", "external": the
+  ## Where a control's state comes from: its `state_from` ("none", "internal", "follows": the
   ## editor writes it), then its shape says what it follows; with none written (a file, the pedal's
   ## records), its shape alone.
   result.kind = "none"
@@ -3145,23 +3145,23 @@ proc state_from*(d: JsonNode, c: JsonNode): StateFrom =
     return StateFrom(kind: "internal")
   if sf in ["none", "internal"]: return
   let p = c{"on"}{"press"}
-  if p != nil and p.len >= 1 and (sf == "external" or c{"light"} != nil and d.follows(c)):
+  if p != nil and p.len >= 1 and (sf == "follows" or c{"light"} != nil and d.follows(c)):
     # (the plain shape: a press turning a toggle, steps after it, or applying a group; read alone,
     # its light following and the toggle's press nothing else)
     let (g, q) = p[0].subject
-    if p[0]{"op"}.get_str == "toggle" and g != "" and (p.len == 1 or sf == "external"):
+    if p[0]{"op"}.get_str == "toggle" and g != "" and (p.len == 1 or sf == "follows"):
       return StateFrom(kind: "toggle", gear: g, part: q)
     if p[0]{"op"}.get_str == "apply" and p[0]{"group"}.kind == JString:
       return StateFrom(kind: "group", part: p[0]["group"].get_str)
 
 proc pin_state_from*(d: JsonNode, c: JsonNode) =
-  ## Its State from written down (`state_from`: "none", "internal", "external") as it reads now,
+  ## Its State written down (`state_from`: "none", "internal", "follows") as it reads now,
   ## if it isn't: read from its shape alone, an edit could change it (a first step that toggles and a
-  ## light following it reading as External; two states turning one toggle as following it).
+  ## light following it reading as Follows; two states turning one toggle as following it).
   if c == nil or c{"state_from"} != nil or c.same_as != nil or
      c{"kind"}.get_str notin ["switch", "pad", "expression", "encoder"]: return
   let k = d.state_from(c).kind
-  c["state_from"] = %(if k in ["none", "internal"]: k else: "external")
+  c["state_from"] = %(if k in ["none", "internal"]: k else: "follows")
 
 proc control_of_root*(d: JsonNode, root: string): JsonNode =
   ## The control whose state's steps `root` is ("do:pedal/<its states>/<state>"), else nil.
@@ -3319,7 +3319,7 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
     d.auto_light(c)
   else: discard
   if kind notin ["toggle", "list", "control"]: c.drop "every_change"
-  c["state_from"] = %(if kind in ["none", "internal"]: kind else: "external")
+  c["state_from"] = %(if kind in ["none", "internal"]: kind else: "follows")
   if h == "while_held": discard d.tap_or_hold(c)
 
 proc sync_following*(d: JsonNode) =

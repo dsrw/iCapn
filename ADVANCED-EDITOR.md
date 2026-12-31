@@ -40,8 +40,8 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 known terms", with an ⓘ for the fuller story, friendly even if a little long). A label is the
 term; the ⓘ beside it (`info` in main.nim: over it with a mouse, a click or a tap; Esc or a click
 elsewhere closes it) says what it does. Terms: **Radio group** (a group's toggles one at a time),
-**Show in status**, **Global** (the same on every page), **State from**: None / Internal / Gear
-(see "State from" below), **Mirror**, **Runs on every change**, **On press**, **On release**, **On double-tap**, **On hold (N s)**,
+**Show in status**, **Global** (the same on every page), **State**: None / Internal / Follows…
+(see "State" below), **Mirror**, **Runs on every change**, **On press**, **On release**, **On double-tap**, **On hold (N s)**,
 **Hold**: None / Edit knobs / Run steps / Momentary, a states switch's **Momentary**, **LED** (a
 switch's or pad's light), **Dim level** (off brightness), **Initial state** / **Initial value** /
 **Initial option** / **Initially on**, **MIDI feedback** (gear that follows), **Toggle** / **List** (gear's
@@ -287,7 +287,7 @@ ordinary steps, which can then be seen and edited like any others.
     and "+ Longer hold" for another, a second past the last (the first
     at the rig's hold time, no `ms`). A file's `hold` steps read as this too.
   - **Momentary**: a tap latches it, a hold lasts while it's
-    down. Its press must already go to and fro (a state: State from Internal or Gear; or a
+    down. Its press must already go to and fro (a state: State Internal or Follows; or a
     first step that toggles; else it says so): nothing of the owner's is rewritten. It writes
     one step first in When let go, never shown (`release_skip`, as a state's link): if it's
     been held at least the hold time, toggle again, or back to the state before (`prev`). It
@@ -618,15 +618,15 @@ and its light again; other states' second state's steps become the press's.
   part, an option, a page, a group or a Pedal number leaves what used it with
   an empty pick (a problem to fix), never something else in its place.
   **Clearing a shared switch clears it on every page** (Undo brings it back).
-- **State from** (2026-12-31, replacing the modes Run steps / Cycle states / Mirror; the owner:
+- **State** (2026-12-31, named State from at first, replacing the modes Run steps / Cycle states / Mirror; the owner:
   "no modes, and instead the first thing we set is what controls the state"). A switch's, a
   pad's, a jack's used as a switch (its Continuous / Switch / Mirror stay) and the encoder's
   press first setting: **None** (no state: each press runs its steps, its LED of its own),
   **Internal** (its own states: what Cycle states was, with Momentary and Initial state), or
-  **External** (named Gear at first: it also picks switches, pads, groups and the Pedal's
-  variables), picked on the left as a group's gear is (`pick_source`: gear with a toggle or a
+  **Follows…** (named Gear, then External, at first: it also picks switches, pads, groups and
+  the Pedal's variables; the owner liked Follows), picked on the left as a group's gear is (`pick_source`: gear with a toggle or a
   list, the pedal's body for the Pedal's, a group, or a control on the drawing; itself and what
-  can't be dimmed). Gear with several toggles and lists asks **Which** beside it. Then what was
+  can't be dimmed). Gear with several toggles and lists asks **Which** beside it; the picked one is under **Follows** (**Mirrors** with Mirror). Then what was
   picked decides the rest: a toggle or a list, the states are its Off and On or its options,
   read-only names (no + State, no ✕), each a color and steps of its own, following it however it
   changes (the list's options kept in step: `sync_following` in `prune`); its steps run only when
@@ -636,20 +636,20 @@ and its light again; other states' second state's steps become the press's.
   (Runs on every change too; that control's own state steps are its own), with **Mirror** (`same_as`: pressing it presses that one; a control without
   states can only be mirrored, so picking one mirrors it). A group: each press applies it, lit
   while the rig matches it. A press turning a toggle with its light following (the plain shape)
-  reads as External too, its toggle step hidden; "+ A color and steps for each state" makes it the
+  reads as Follows too, its toggle step hidden; "+ A color and steps for each state" makes it the
   states. Each state's link (its first step, the turn or pick) is never shown (`StepList.skip`,
   `link_skip`). Changing it keeps what fits (the states' steps by id with the same source, else
   by name, never by place; one state's steps alone to None or a group; another control's colors
   for new states) and says how many steps had nowhere to go, with Undo. It's written down
   (`state_from`, `pin_state_from` before any edit of the control and of its states' steps), so
   no other edit changes it: a first step that toggles and a light following it stay None,
-  steps after a plain toggle or another LED stay External, two Internal states turning one
+  steps after a plain toggle or another LED stay Follows, two Internal states turning one
   toggle stay Internal. A following control's states can't name a group (that would stop it
   following); the drawing's pickers don't offer a following control's states (it's what it
   follows); a control's panel says what follows it (**Followed by**, beside Mirrored by);
   Cap'n's **Controls with states** says "follows X" for them. A new step in a state's or an
   option's When chosen is Turn on.
-- **Switch modes, smaller** (2026-12-17; named 2026-12-31; State from above replaced the modes):
+- **Switch modes, smaller** (2026-12-17; named 2026-12-31; State above replaced the modes):
   **Run steps** (each press runs its steps, its LED following what they turn on), **Cycle
   states**. Momentary went into Cycle states as its **Momentary**, offered with two
   states (it's still the two states, pressed into the second, released into

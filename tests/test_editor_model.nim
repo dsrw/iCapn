@@ -3404,7 +3404,7 @@ suite "gear that remembers its device (Change…, Update)":
     check d2.gear(g).toggle_part("looper")["do_on"].len == 1 and update_items(d2, g).len == 0
     check d2.control(sw(1)).steps[0]["part"].get_str == "next_snapshot" and d2.problems.len == 0
 
-suite "State from (ADVANCED-EDITOR.md, \"State from\")":
+suite "State (ADVANCED-EDITOR.md, \"State\")":
   test "a toggle, a list: followed however they change, each state's steps only from its switch; Internal, None, a group":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
@@ -3532,7 +3532,7 @@ suite "State from (ADVANCED-EDITOR.md, \"State from\")":
     d.set_state_from(c, "none")                           # two states' would all run on every press: none
     check c["on"]{"press"}.get_elems.len == 0 and d.user_steps(c) == 0
 
-  test "State from is written down: no other edit changes it":
+  test "State is written down: no other edit changes it":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
       "toggles": [{"id": "drive", "name": "Drive", "cc": 20}, {"id": "boost", "name": "Boost", "cc": 21}]}
@@ -3541,14 +3541,14 @@ suite "State from (ADVANCED-EDITOR.md, \"State from\")":
     c1.steps.add %*{"op": "toggle", "gear": "amp", "part": "drive"}
     d.auto_light(c1)
     check c1["state_from"] == %"none" and d.state_from(c1).kind == "none"
-    let c2 = d.ensure_control(sw(2))                     # read from its shape alone: External (a toggle)
+    let c2 = d.ensure_control(sw(2))                     # read from its shape alone: Follows (a toggle)
     c2.steps.add %*{"op": "toggle", "gear": "amp", "part": "drive"}
     d.auto_light(c2)
     check d.state_from(c2).kind == "toggle"
     d.pin_state_from(c2)
     c2.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}   # a step after it
     c2.drop "light"                                      # and no LED
-    check c2["state_from"] == %"external" and d.state_from(c2) == StateFrom(kind: "toggle", gear: "amp", part: "drive")
+    check c2["state_from"] == %"follows" and d.state_from(c2) == StateFrom(kind: "toggle", gear: "amp", part: "drive")
     let c3 = d.ensure_control(sw(3))                     # Internal, its states turning one toggle off and on
     d.set_state_from(c3, "internal")
     c3["states"][0]["do"] = %*[{"op": "turn", "gear": "amp", "part": "boost", "on": false}]

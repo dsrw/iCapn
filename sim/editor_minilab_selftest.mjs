@@ -231,14 +231,14 @@ async function scenario(engine, base) {
     const clickBtn = (words) => `(() => { const b = [...document.querySelectorAll('.form button')].find((x) => x.textContent === ${JSON.stringify(words)} ||
       x.querySelector('b')?.textContent === ${JSON.stringify(words)});
       if (!b) return 0; b.click(); return 1; })()`;
-    // A switch or pad: State from, Gear, picked on the left (one with no states: mirrored).
-    const setFrom = (v) => `(() => { const s = document.querySelector('.form select[aria-label="State from"]'); if (!s) return 0;
+    // A switch or pad: State: Follows, picked on the left (one with no states: mirrored).
+    const setFrom = (v) => `(() => { const s = document.querySelector('.form select[aria-label="State"]'); if (!s) return 0;
       s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`;
     const fromPicking = `!!document.querySelector('.pickbtn.active[data-pk^="from:"]')`;
     const mirrorBox = `[...document.querySelectorAll('.form label.field')].find((l) => /^Mirror/.test(l.textContent))?.querySelector('input')`;
     await ev(`__t.hit(__t.pad('p1'))`);
     await until(`__t.title() === 'Pad Pad 1'`, 3000);
-    check('Pad 1\'s panel: State from, Gear', await until(setFrom('gear'), 3000));
+    check('Pad 1\'s panel: State: Follows', await until(setFrom('gear'), 3000));
     check('...picking where its state comes from', await until(fromPicking, 3000));
     const modesOn = `[...document.querySelectorAll('.form .modes button.on b')].map((b) => b.textContent).join()`;
     check('...the drawing offers the footswitches; the jacks (not set up as switches) dimmed',
@@ -278,7 +278,7 @@ async function scenario(engine, base) {
     check('...Turns gear knobs: no control (turning nothing)', await until(`!(__t.doc().controls || []).some((c) => c.kind === 'fader')`, 3000));
     // A footswitch the same as a pad (the pad played, its steps the footswitch's).
     await ev(`__t.hit(document.querySelector('#left .sw[data-id="9"]'))`);
-    check('Footswitch 9\'s panel: State from, Gear', (await until(`__t.title() === 'Footswitch 9'`, 3000)) && (await until(setFrom('gear'), 3000)));
+    check('Footswitch 9\'s panel: State: Follows', (await until(`__t.title() === 'Footswitch 9'`, 3000)) && (await until(setFrom('gear'), 3000)));
     check('...the pads the rig plays offered (Pad 2); Pad 1, itself the same as a footswitch, dimmed',
           await until(`__t.pad('p2').classList.contains('target') && __t.pad('p1').classList.contains('dimmed')`, 3000));
     await ev(`__t.hit(__t.pad('p2'))`);
@@ -287,7 +287,7 @@ async function scenario(engine, base) {
                        c.same_as.part === 'p2' && !c.on) && document.querySelector('#left .sw[data-id="9"] .samemark')?.textContent === '⇄ Pad 2'`, 3000),
           JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.index === 9)`)));
     check('...its panel: no steps of its own', await ev(`![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'On press')`));
-    check('...its panel: State from Gear, mirroring Pad 2', await ev(`document.querySelector('.form select[aria-label="State from"]').value === 'gear' &&
+    check('...its panel: State: Follows, mirroring Pad 2', await ev(`document.querySelector('.form select[aria-label="State"]').value === 'gear' &&
           ${mirrorBox}?.checked === true && /Pad 2/.test(document.querySelector('[data-pk^="from:"]').textContent)`));
     await sleep(1500);                              // (the rig to the simulator)
     await ev(`if (__sims.at(-1) !== __esim) { window.__esim = __sims.at(-1);
@@ -299,7 +299,7 @@ async function scenario(engine, base) {
     await ev(`__t.hit(document.querySelector('#left .sw[data-id="9"]'))`);
     await until(`__t.title() === 'Footswitch 9'`, 3000);
     await ev(setFrom('none'));
-    check('...State from None: it mirrors nothing, its own (empty) steps', await until(`(__t.doc().controls || []).some((c) => c.kind === 'switch' &&
+    check('...State: None: it mirrors nothing, its own (empty) steps', await until(`(__t.doc().controls || []).some((c) => c.kind === 'switch' &&
           c.index === 9 && !c.same_as) && [...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'On press')`, 3000),
           JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.index === 9)`)));
     await until(setFrom('gear'), 3000);
