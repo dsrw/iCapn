@@ -659,7 +659,7 @@ proc standard_switch*(doc: JsonNode, g, p: string): int =
     if rec != nil and rec{"send_mode"}.get_str == "toggle": return ct{"index"}.get_int(0)
 
 proc expression_record(doc, ct, base: JsonNode): JsonNode =
-  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "pedal", "states", "state_from"]): return nil
+  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "curve", "pedal", "states", "state_from"]): return nil
   var lo, hi = -1                  # what heel and toe send (continuous only)
   if ct{"range"} != nil:
     let r = ct["range"]
@@ -696,6 +696,8 @@ proc expression_record(doc, ct, base: JsonNode): JsonNode =
     result["cc"] = doc["gear"][g].find_in(TOGGLES, p)["cc"]
   else: return nil
   if result["mode"].get_str != "continuous" and lo >= 0 and (lo, hi) != (0, 127): return nil
+  result.drop "curve"                              # (the rig's: a continuous pedal's, as it says)
+  if result["mode"].get_str == "continuous": result.set_or_drop("curve", ct{"curve"}, %"linear")
   if refs_outside(doc, ct)[part_key(g, p)] > 0: return nil
   result["channel"] = doc["gear"][g]["channel"]
   if result["mode"].get_str != "continuous":       # a pedal switching gear: its memory follows the gear's
@@ -901,6 +903,9 @@ proc split*(doc: JsonNode, base_controls: JsonNode, all_program = false): Split 
   for ct in doc{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str
     if kind notin ["switch", "expression", "encoder", "pad", "dial", "fader"]: fail("unknown control kind '" & kind & "'")
+    if kind == "expression" and ct{"curve"} != nil and
+       (ct["curve"].kind != JString or ct["curve"].get_str notin ["linear", "logarithmic", "exponential"]):
+      fail(describe(ct) & ": a curve is \"linear\", \"logarithmic\" or \"exponential\"")
     if ct.is_controller_control:   # a controller's pad, dial or encoder: always the program's (CONTROLLERS.md)
       let key = describe(ct) & (if ct{"page"} != nil: "@" & ct["page"].get_str else: "")   # (one a page: its own on each)
       if key in slots: fail(describe(ct) & ": twice" & (if ct{"page"} != nil: " on page '" & ct["page"].get_str & "'" else: "") &
@@ -973,6 +978,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode, all_program = false): Split 
         ctl[list].elems[index - 1] = placeholder(ct)
         for k in CALIBRATION:
           if base{k} != nil: ctl[list][index - 1][k] = base[k]
+        if kind == "expression":                 # (the program reads its position curved)
+          ctl[list][index - 1].set_or_drop("curve", ct{"curve"}, %"linear")
         result.advanced.add describe(ct)
         for c in cts: adv.add c
       if std == nil and kind == "expression" and cts.len == 1 and
@@ -1479,10 +1486,11 @@ proc merge*(controls_json: string, source: JsonNode,
         let hi = rec{"max"}.get_int(127)
         let kn = doc["gear"][g].find_in(KNOBS, k)
         if (lo, hi) != (kn.knob_lo, kn.knob_hi): c["range"] = %*[lo, hi]   # the knob's own needs no writing down
+        if rec{"curve"} != nil and rec["curve"].get_str("linear") != "linear": c["curve"] = rec["curve"]
       else:
         let (g, p) = plain_gear(doc, ch, rec["cc"].get_int, rec{"feedback_mode"}.get_str == "midi", used)
         c.on_off_states(g, p, rec{"mode"}.get_str == "momentary", nil)
-    keep_pedal(rec, c, ["name", "mode", "channel", "cc", "cal_min", "cal_max", "min", "max", "feedback_mode"])
+    keep_pedal(rec, c, ["name", "mode", "channel", "cc", "cal_min", "cal_max", "min", "max", "curve", "feedback_mode"])
     controls.add c
   for ct in source{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str

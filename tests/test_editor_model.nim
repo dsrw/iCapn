@@ -17,7 +17,7 @@ from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
 from ../src/icaptain/rules/standard import compile_standard, with_standard
 from ../src/icaptain/models/midi import MidiKind
-from ../src/icaptain/models/controls import SEND_PAD
+from ../src/icaptain/models/controls import SEND_PAD, CURVE_EXPONENTIAL
 from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
 from ../tools/gear_library import OUT_FILE, library_source, records, check_record, load_openmidi, load_sidecars, assemble,
   parse_device, parse_meanings, find, convert, without_sources, CcKind, CcFrom, ParsedCc, ParsedDevice, OpenMidi, CC_RANGE, CC_TOGGLE,
@@ -3568,3 +3568,24 @@ suite "State (ADVANCED-EDITOR.md, \"State\")":
     check d.state_from(c3).kind == "internal" and c3.link_skip == 0 and c3.following_toggle[0] == ""
     check d.problems.len == 0
     uploads(d)
+
+suite "an expression pedal's curve":
+  test "the rig's: on the record or the program's, back from the pedal; a mirror has none":
+    for two in [false, true]:
+      var d = new_doc()
+      d["gear"]["wah"] = %*{"name": "Wah", "channel": 1, "knobs": [{"id": "pos", "cc": 11}, {"id": "vol", "cc": 7}]}
+      let xs = Slot(kind: "expression", index: 1)
+      let c = d.ensure_control(xs)
+      c["on"] = %*{"change": [{"op": "knob", "gear": "wah", "part": "pos", "value": {"input": "position"}}]}
+      if two: c["on"]["change"].add %*{"op": "knob", "gear": "wah", "part": "vol", "value": {"input": "position"}}
+      c["curve"] = %"exponential"
+      check d.problems.len == 0
+      let up = upload(d)
+      check up.error == "" and (up.advanced.len > 0) == two
+      var cfg = default_config()
+      load_config_blob(up.config, cfg)
+      check cfg.expression[0].curve == CURVE_EXPONENTIAL and cfg.expression[0].advanced == two
+      let back = merge(controls_to_json(cfg), source_json(cfg.advanced_src), parse_json(system_to_json(cfg.system))).doc
+      check back.control(xs)["curve"] == %"exponential"
+      d.set_same(xs, sw(1))
+      check d.control(xs){"curve"} == nil

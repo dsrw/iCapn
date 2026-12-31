@@ -342,6 +342,7 @@ proc random_config(r: var Rand): Config =
     # it are one knob to the program, which sends nothing when one moves it to where
     # the other left it; each record sends its own. Not worth the pedal's code.)
     if r.rand(3) == 0: (e.min, e.max) = (r.rand(0 .. 40), r.rand(80 .. 127))
+    if e.mode == EXP_CONTINUOUS: e.curve = ExpressionCurve(int(e.cc) mod 3)   # (from its CC: the same rigs drawn)
     result.expression[j] = e
   result.encoder.mode = [ENC_ABSOLUTE, ENC_RELATIVE][r.rand(1)]
   result.encoder.channel = MidiChannel(r.rand(1 .. 3))

@@ -159,6 +159,7 @@ proc normal(e: Expression, j: int): Expression =
     result.advanced = true
   else:
     result = e
+  result.curve = e.curve                  # (the program reads it curved too)
   # (its calibration: the pedal's own, whoever runs it; one that can't be is the full range)
   (result.cal_min, result.cal_max) = (e.cal_min, e.cal_max)
   if not valid_calibration(e.cal_min, e.cal_max): (result.cal_min, result.cal_max) = (0, JACK_FULL)

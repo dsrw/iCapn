@@ -7,7 +7,7 @@
 import std/strutils
 import ./json_min, ./core
 import ./models/[config, controls, palette, midi, learn]
-import ./config_io
+import ./config_io, ./jack_input
 export config_io
 
 # --- small helpers ---------------------------------------------------------
@@ -317,6 +317,7 @@ proc push_from_j(v: JVal): Push =
 
 proc exp_to_j(e: Expression): JVal =
   result = jobj()
+  if e.curve != CURVE_LINEAR: result["curve"] = jstr(curve_word(e.curve))
   if e.advanced:
     result["advanced"] = jbool(true)
     return
@@ -335,6 +336,7 @@ proc exp_to_j(e: Expression): JVal =
 
 proc exp_from_j(v: JVal, idx: int): Expression =
   result = default_expression(uint8(25 + idx), EXP_CONTINUOUS)
+  result.curve = parse_curve(v.get_str("curve", "linear"))
   if v.get_bool("advanced", false):
     result.advanced = true
     return

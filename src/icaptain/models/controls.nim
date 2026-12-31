@@ -37,6 +37,13 @@ type
     EXP_TOGGLE
     EXP_DISABLED    ## sends nothing (a jack the rig doesn't use)
 
+  ExpressionCurve* = enum
+    ## How a continuous expression pedal's travel maps to what it sends, after its
+    ## calibration and before its heel and toe values (`jack_input.curved`).
+    CURVE_LINEAR        ## as far as it's rocked
+    CURVE_LOGARITHMIC   ## most of the change near the heel, fine control near the toe
+    CURVE_EXPONENTIAL   ## fine control near the heel, most of the change near the toe
+
   FeedbackMode* = enum
     ## Unified across controls (SPEC §4a CALL, §15a.15).
     ## LED controls (switches) allow auto|midi|disabled; no-LED controls
@@ -115,6 +122,7 @@ type
                                   ## pedal's own, never the rig's: `jack_input.nim`)
     min*, max*: int               ## continuous: what heel and toe send (0, 127 by default;
                                   ## either way round), the knob's range
+    curve*: ExpressionCurve       ## continuous (or the program's): the travel's shape (the rig's)
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
 
 const JACK_FULL* = 4095

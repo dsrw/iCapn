@@ -4,7 +4,8 @@
 // heel and toe found; SYSEX.md, "Calibrating a jack"), the jack quiet meanwhile: rocked only from 20% to
 // 80% of the ADC's range then sends the knob from 0 to 127, its readings in between
 // spread over the whole range; SETTINGS_READ says the heel and toe kept; one too
-// narrow is refused; Reset to full range gives the ADC's whole range back.
+// narrow is refused; Reset to full range gives the ADC's whole range back. Then the rig's
+// curve (uploaded as an editor does): half way, logarithmic sends about 95, exponential 32.
 //   node sim/expression_selftest.mjs            both engines (the emulator, then the host engine)
 //   ICAP_SIM_ENGINE=host node sim/expression_selftest.mjs     one
 // Needs ../build/rulesc, icaptain-sim.uf2, ../build/nemu.wasm and ../build/host.wasm (web/build.sh).
@@ -113,6 +114,17 @@ async function scenario(engine) {
   await at(0.2); await at(0.8);
   k = knob();
   check('Reset to full range: 20% and 80% back to about 25 and 102', k.length === 2 && Math.abs(k[0] - 25) <= 1 && Math.abs(k[1] - 102) <= 1, JSON.stringify(k));
+
+  // Curves (FIRMWARE-CHANGES 115), the rig's: uploaded in place; half way sends three quarters, then a quarter.
+  for (const [curve, half] of [['logarithmic', 95], ['exponential', 32], ['linear', 64]]) {
+    const up = await core.upload(rig(curve, { ...WAH, controls: [{ ...WAH.controls[0], curve }] }));
+    await at(0.1); knob();
+    await at(0.5);
+    k = knob();
+    check(`${curve}: half way sends about ${half}`, up.ok && k.length === 1 && Math.abs(k[0] - half) <= 1, JSON.stringify([up.ok, k]));
+  }
+  s = await link.readSettings();
+  check('...an upload keeps the calibration (the full range, as reset)', s.exp1_cal_min === 0 && s.exp1_cal_max === FULL);
   await link.unsubscribe();
   core = null;
 }

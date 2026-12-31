@@ -6021,6 +6021,7 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
             if c["on"].len == 0: c.drop "on"
         of "toggle":
           if c{"on"}{"change"} != nil: c["on"].drop "change"
+          c.drop "curve"                        # (a continuous pedal's)
           d.set_mode(c, "toggle")
           discard c.steps("press")
         else: discard
@@ -7974,6 +7975,16 @@ proc exp_panel(j: int): VNode =
       let r = c{"range"}
       hint(if r == nil: "Heel to toe, each knob goes through its own range."
            else: "Heel down sends " & $r{0}.get_int & ", toe down " & $r{1}.get_int & ".")
+      label(class = "field"):
+        text "Curve"
+        choice(c{"curve"}.get_str("linear"), @[("linear", "Linear"), ("logarithmic", "Logarithmic"),
+                                                ("exponential", "Exponential")], "Curve", proc (v: string) =
+          edit_ctl(s, proc (d, c: JsonNode) =
+            if v == "linear": c.drop "curve" else: c["curve"] = %v))
+        info("How the knob follows the pedal. Linear: evenly, heel to toe. Logarithmic: most of the change " &
+             "comes in the first part of the travel from the heel, leaving fine control near the toe (half way " &
+             "is three quarters of the range). Exponential: fine control near the heel, most of the change near " &
+             "the toe (half way is a quarter).")
       exp_calibration(j)
     else:
       state_from_block(s, c, "the expression pedal", false)

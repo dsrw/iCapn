@@ -551,7 +551,11 @@ has the names (the pedal says "Reverb on").
 - **Expression pedal**: `change` with `{"input": "position"}`, 0 (heel) to
   127 (toe). `"range": [heel, toe]` (either way round, inside the knob's)
   scales the position to it wherever `change` reads it; without one, a
-  `knob` step set from the position sweeps that knob's own range. Several `knob` steps move several knobs. As a
+  `knob` step set from the position sweeps that knob's own range. Several `knob` steps move several knobs.
+  `"curve"`: `"linear"` (left out), `"logarithmic"` (most of the change near the heel: half
+  way reads 95) or `"exponential"` (most near the toe: half way reads 32), the pedal's travel
+  shaped before the position is read (after its calibration, before the `range`): the pedal
+  applies it to the jack, whoever runs the control (its record's `curve`). As a
   **switch** (a footswitch plugged into the jack), it has `press` (and
   `release`, momentary) instead; that sets the pedal's exp mode to toggle or
   momentary.
@@ -666,7 +670,7 @@ editing, the Setup menus, pages, the encoder's use).
   it names isn't itself the same as something); several may name one.
   Anything else is refused.
 - Nothing of its own: no `on`, `states`, `light`, `blink`, `start`,
-  `edit_knobs`, `edit_arrows`, `exclusive`, `page`, `range` (a pad's `label`
+  `edit_knobs`, `edit_arrows`, `exclusive`, `page`, `range`, `curve` (a pad's `label`
   stays, the editor's name for it).
 - A pad shows what it's the same as: the footswitch's LED, menus and knob
   editing included. A knob moves the jack's position by its turn, a fader
@@ -716,6 +720,7 @@ What the pedal's menus set, in the document's terms:
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
+| an expression pedal's curve | its `curve` (left out when linear) |
 | a switch's Group | the group with that `exclusive` number holding the switch (`sw3`, its first state) or the toggle it turns (`false`), as it had it; made ("Group n") when the rig has none; one emptied goes |
 | Rig's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 

@@ -1123,6 +1123,12 @@ What it costs, today:
    reading (the ADC's 12 bits), so dragging it part way calibrates as rocking a real
    pedal does; the editor keeps the simulator's calibration and puts it back each time
    the simulator restarts with the rig (it isn't the rig's, so the restart drops it).
+   Its **Curve** (the rig's, under its range, FIRMWARE-CHANGES 115): Linear, Logarithmic or
+   Exponential (the document's `curve`, left out when Linear); ⓘ: "How the knob follows the
+   pedal. Linear: evenly, heel to toe. Logarithmic: most of the change comes in the first part
+   of the travel from the heel, leaving fine control near the toe (half way is three quarters
+   of the range). Exponential: fine control near the heel, most of the change near the toe
+   (half way is a quarter)." Set up as a switch, or mirroring, it has none.
 3. Steps and patterns. **Built, first pass:**
    - Each "when…" lists its steps as items (`model.step_items`), common jobs
      folded with their pickers in place: flip / turn on / turn off an effect,

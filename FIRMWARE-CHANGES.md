@@ -2243,3 +2243,27 @@ toe (11) and the boot message (31).
    (Chrome: the panel's Calibrate… on the simulator's slider, Save, kept through a change and a
    restart, not in the rig, Reset). The app is 4.0 KB bigger (534988 B, now
    538988 B of the 589824 B slot).
+
+115. **An expression pedal's curve** (the owner, 2026-12-31): Linear (as before), Logarithmic or
+   Exponential, per expression pedal, the rig's. `Expression.curve` (`ExpressionCurve`), applied
+   by `jack_input.position_of` to the calibrated reading at the ADC's 12 bits, before the knob's
+   range (`min`, `max`; reversed is those swapped), so a standard pedal's record and the program
+   read it the same: logarithmic is `4095 - (4095 - f)² / 4095` (rises fast from the heel, half
+   way 95 of 127), exponential `f² / 4095` (fine near the heel, half way 32); integer math, no
+   table. A pedal used as a switch has none (its thresholds stay put). Driven positions (an
+   editor's INPUT, a controller's mirror) are as set: already the rig's.
+   - **Format:** the document's expression control has `curve` ("linear", "logarithmic",
+     "exponential"; left out, linear; refused otherwise; none on a mirror); the record has it
+     (the JSON's `curve`, left out when linear), an advanced pedal's placeholder record too; the
+     blob's layout changed (`CONFIG_LAYOUT`: a config from an earlier build is refused and sent
+     again), and with it every rig's fingerprint.
+   - **On the pedal:** a continuous pedal's settings have **Curve** (linear / logarithmic /
+     exponential) under Heel and Toe; it's the rig's (edited), and `merge` writes it back.
+   - **In the editor:** a continuous pedal's panel has **Curve** under its range, with its ⓘ
+     (ADVANCED-EDITOR.md); set up as a switch or mirroring, it goes.
+   Tests: `tests/test_expression.nim` ("expression pedals: curves": the math, a standard pedal
+   and its reversed range, the record, the blob, merge, the program's reading it, the menus),
+   `tests/test_both_ways.nim` (random rigs' continuous pedals get a curve: records and program the
+   same), `tests/test_editor_model.nim` (upload and back, standard and advanced, a mirror),
+   `sim/expression_selftest.mjs` (half way on both engines), `sim/editor_expression_selftest.mjs`
+   (the panel's Curve). The app is 160 B bigger (538988 B, now 539148 B).

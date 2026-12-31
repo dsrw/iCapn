@@ -77,7 +77,7 @@ const
     ("encoder", @[k"kind", k"id", k"page", k"turn", k("knob", SH_OBJ, "knob ref"), k"range", k"relative",
                   k("on", SH_OBJ, "encoder on"), k("states", SH_LIST, "state"), k"start", k"every_change", k"state_from", k"pedal",
                   k("same_as", SH_OBJ, "same as")]),
-    ("expression", @[k"kind", k"index", k"id", k"page", k"range", k("on", SH_OBJ, "expression on"),
+    ("expression", @[k"kind", k"index", k"id", k"page", k"range", k"curve", k("on", SH_OBJ, "expression on"),
                      k("states", SH_LIST, "state"), k"start", k"every_change", k"state_from", k"pedal", k("same_as", SH_OBJ, "same as")]),
     ("pad control", @[k"kind", k"gear", k"part", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
               k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"every_change", k"state_from", k("blink", SH_EXPR),

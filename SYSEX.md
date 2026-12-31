@@ -406,7 +406,7 @@ INPUT presses as if on the pedal, one input a main-loop pass:
 | 1 | a switch | 0-based | 1 down, 0 up |
 | 2 | the encoder turns | 0 | detents + 8192 |
 | 3 | the push | 0 | 1 down, 0 up |
-| 4 | a jack | 0-based | position 0..127 as the rig reads it (after the jack's calibration; before protocol 18, before it), until the real pedal moves |
+| 4 | a jack | 0-based | position 0..127 as the rig reads it (after the jack's calibration and its curve; before protocol 18, before them), until the real pedal moves |
 | 5 | what holding the push does, at once (protocol 10) | 0 | 0 |
 
 **MODE editing:** inputs are reported, not acted on: no MIDI, no state

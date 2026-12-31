@@ -2,7 +2,8 @@
 // simulator: its Calibration says the full range; Calibrate… and EXP 1's slider dragged from
 // 20% to 80%: the reading and the heel and toe found, Save; it's the simulator's (SETTINGS
 // says so), kept through a change to the rig and put back when the simulator restarts, never
-// in the rig; Reset to full range puts it back.
+// in the rig; Reset to full range puts it back. Its Curve (the rig's): Linear unless set,
+// Logarithmic written in the rig, Linear taken out.
 //   node sim/editor_expression_selftest.mjs
 //   ICAP_SIM_ENGINE=nemu node sim/editor_expression_selftest.mjs     the emulator (the host engine by default)
 // Needs Google Chrome (CHROME=path to override) and the built editor and simulator
@@ -134,6 +135,17 @@ async function scenario(base) {
     await ev(`__t.click('.calib button', 'Reset to full range')`);
     check('Reset to full range: the full range again', await until(`/Not calibrated: the full range/.test(__t.text('.calib'))`) &&
           await until(`(async () => (await __t.cal()).join() === '0,4095')()`), JSON.stringify(await ev(`__t.cal()`)));
+
+    // Curve (the rig's): Linear unless set; Logarithmic written down, Linear takes it out.
+    const curve = `[...document.querySelectorAll('select.in')].find((e) => e.getAttribute('aria-label') === 'Curve')`;
+    const exp1 = `__t.doc().controls.find((c) => c.kind === 'expression' && c.index === 1)`;
+    check('Curve: Linear, with its ⓘ', await until(`${curve}?.value === 'linear' && ${curve}.closest('.field').querySelector('.info, [class*=info]') !== null`),
+          await ev(`${curve}?.value`));
+    await ev(`(() => { const s = ${curve}; s.value = 'logarithmic'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    check('...Logarithmic: in the rig', await until(`${exp1}.curve === 'logarithmic'`), JSON.stringify(await ev(exp1)));
+    check('...the rig still has no problems', !/\d/.test(await ev(`document.querySelector('.bar .btn.probs')?.textContent ?? ''`)));
+    await ev(`(() => { const s = ${curve}; s.value = 'linear'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    check('...Linear: none written', await until(`${exp1}.curve === undefined`), JSON.stringify(await ev(exp1)));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }
 }

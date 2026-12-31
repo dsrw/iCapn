@@ -844,7 +844,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     # a second, wired-in copy of another control (CONTROLLERS.md, "The same as"): nothing of its own
     # (its page its own: a mirror can be its own on each page, each copying one page's)
     for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "page",
-              "range", "knob", "relative", "turn"]:
+              "range", "curve", "knob", "relative", "turn"]:
       if c{k} != nil and k != "page":
         fail(id & ": it mirrors " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
     result["same"] = l.same_target(c, id)
@@ -867,6 +867,9 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     lo = r[0].get_int.clamp(0, 127)
     hi = r[1].get_int.clamp(0, 127)
     if lo == 0 and hi == 127: lo = -1
+  if kind == "expression" and c{"curve"} != nil and
+     (c["curve"].kind != JString or c["curve"].get_str notin ["linear", "logarithmic", "exponential"]):
+    fail(id & ": a curve is \"linear\", \"logarithmic\" or \"exponential\"")   # (the pedal applies it: jack_input.nim)
   l.sweep = kind == "expression" and c{"range"} == nil
   proc scaled(n: JsonNode): JsonNode =
     if n.kind == JObject and n == %*{"input": "position"}: return %*{"scale": [n, lo, hi]}

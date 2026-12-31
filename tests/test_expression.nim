@@ -163,3 +163,133 @@ suite "expression pedals: calibration":
     ui.pick(AC_CAL_RESET)
     app.both_cores(ui); app.both_cores(ui)
     check app.engine.config.expression[0].full_range
+
+proc wah_doc(curve: string, two_knobs = false): std_json.JsonNode =
+  ## A rig whose expression pedal 1 turns the wah's position (CC 11), with `curve` ("": none
+  ## written); two_knobs: a volume too (CC 7), so the program runs it.
+  result = std_json.parse_json("""{"icapn": 1, "name": "Wah",
+    "gear": {"wah": {"name": "Wah", "channel": 1, "knobs": [{"id": "pos", "cc": 11}, {"id": "vol", "cc": 7}]}},
+    "controls": [{"kind": "expression", "index": 1,
+                  "on": {"change": [{"op": "knob", "gear": "wah", "part": "pos", "value": {"input": "position"}}]}}]}""")
+  let c = std_json.`[]`(std_json.`[]`(result, "controls"), 0)
+  if curve != "": std_json.`[]=`(c, "curve", std_json.`%`(curve))
+  if two_knobs:
+    std_json.add(std_json.`[]`(std_json.`[]`(c, "on"), "change"), std_json.parse_json(
+      """{"op": "knob", "gear": "wah", "part": "vol", "value": {"input": "position"}}"""))
+
+proc loaded(up: Upload): IoApp =
+  ## A pedal with an upload on it, its jack at the heel.
+  discard app_rules_reset()
+  result = booted(STD10, default_config())
+  if up.program.len > 0: discard result.send_all(host_frames(TARGET_RULES, up.program))
+  discard result.send_all(host_frames(TARGET_CONFIG, up.config.to_bytes))
+  result.hal.adc_counts[0] = 0
+  for _ in 0 ..< 3: discard result.pass()
+  discard result.sent
+
+suite "expression pedals: curves":
+  test "linear, logarithmic, exponential: from heel to toe, rising; half way: a half, three quarters, a quarter":
+    for c in ExpressionCurve:
+      check curved(c, 0) == 0 and curved(c, JACK_FULL) == JACK_FULL
+      var last = -1
+      for f in 0 .. JACK_FULL:
+        let v = curved(c, f)
+        check v >= last
+        last = v
+      check parse_curve(curve_word(c)) == c
+    check curved(CURVE_LINEAR, 2048) == 2048
+    check curved(CURVE_LOGARITHMIC, 2048) == 3072 and curved(CURVE_EXPONENTIAL, 2048) == 1024
+    check parse_curve("sideways") == CURVE_LINEAR
+    var e = default_expression(11, EXP_CONTINUOUS)
+    e.curve = CURVE_LOGARITHMIC
+    check position_of(e, 2048) == 95 and position_of(e, 0) == 0 and position_of(e, JACK_FULL) == 127
+    e.curve = CURVE_EXPONENTIAL
+    check position_of(e, 2048) == 32
+    (e.cal_min, e.cal_max) = (1000, 3000)        # after the calibration: half way between heel and toe
+    check position_of(e, 2000) == 32
+    e.mode = EXP_TOGGLE                          # (a pedal used as a switch: none)
+    check position_of(e, 2000) == 64
+
+  test "a standard pedal's knob through its curve, then its heel and toe values":
+    var cfg = continuous_rig()
+    cfg.expression[0].curve = CURVE_LOGARITHMIC
+    var app = pedal_of(cfg)
+    app.counts(0, 1000)
+    discard app.sent
+    app.counts(0, 2048)
+    check app.sent == @[cc(1, 11, 95)]
+    cfg.expression[0].curve = CURVE_EXPONENTIAL
+    (cfg.expression[0].min, cfg.expression[0].max) = (127, 0)   # reversed: heel sends 127
+    app = pedal_of(cfg)
+    app.counts(0, 1000)
+    discard app.sent
+    app.counts(0, 2048)
+    check app.sent == @[cc(1, 11, 95)]          # (127 - 32)
+    app.counts(0, 0)
+    check app.sent == @[cc(1, 11, 127)]
+
+  test "the rig's: the document's curve on the record, in the blob, back from the pedal; the program's reads it":
+    let up = upload(wah_doc("logarithmic"))
+    check up.error == "" and up.advanced.len == 0      # the pedal's own record
+    var c = default_config()
+    load_config_blob(up.config, c)
+    check c.expression[0].curve == CURVE_LOGARITHMIC and not c.expression[0].advanced
+    check "\"curve\":\"logarithmic\"" in controls_to_json(c)
+    let back = document.merge(controls_to_json(c), nil, std_json.parse_json(system_to_json(c.system))).doc
+    var ct: std_json.JsonNode
+    for x in std_json.items(std_json.`[]`(back, "controls")):
+      if std_json.get_str(std_json.`{}`(x, "kind")) == "expression" and std_json.get_int(std_json.`{}`(x, "index")) == 1: ct = x
+    check std_json.get_str(std_json.`{}`(ct, "curve")) == "logarithmic" and std_json.`{}`(ct, "pedal") == nil
+    check rig_fingerprint(c) != rig_fingerprint(block:
+      var l = c
+      l.expression[0].curve = CURVE_LINEAR
+      l)                                               # (the rig's, unlike the calibration)
+    check upload(wah_doc("")).config != up.config
+    check upload(wah_doc("sideways")).error != ""
+    var app = loaded(up)
+    app.counts(0, 2048)
+    check app.sent == @[cc(1, 11, 95)]
+    # Two knobs: the program's; its placeholder record has the curve, and the program reads it so.
+    let adv = upload(wah_doc("exponential", two_knobs = true))
+    check adv.error == "" and adv.program.len > 0
+    load_config_blob(adv.config, c)
+    check c.expression[0].advanced and c.expression[0].curve == CURVE_EXPONENTIAL
+    app = loaded(adv)
+    app.counts(0, 2048)
+    check app.sent == @[cc(1, 11, 32), cc(1, 7, 32)]
+    let all_prog = upload(wah_doc("logarithmic"), all_program = true)
+    app = loaded(all_prog)
+    app.counts(0, 2048)
+    check app.sent == @[cc(1, 11, 95)]               # the same as its record
+
+  test "the menus: Curve, beside Heel and Toe, the rig's (edited), back in the document":
+    var app = fresh_app()
+    app.engine.config = continuous_rig()
+    app.restandard()
+    var ui = UiApp.init(STD10, app.engine.config)
+    block:                       # what earlier tests left between the cores
+      var ev: InputEvent
+      while take_input(ev): discard
+      var e: LogEntry
+      while take_log(e): discard
+      var c: Config
+      discard take_uploaded_config(c)
+    app.both_cores(ui)
+    ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP)]
+    ui.ui.open_exp_editor(0)
+    let row = ui.ui.item_row(ui.view.config, AC_EX_CURVE)
+    check row == ui.ui.item_row(ui.view.config, AC_EX_TOE) + 1
+    check ui.ui.items(ui.view.config)[row].label == "Curve" and ui.ui.items(ui.view.config)[row].value == "linear"
+    ui.ui.sel = row
+    ui.ui.click(ui.view.config)                      # (value edit)
+    ui.ui.rotate(ui.view.config, 1)
+    ui.ui.click(ui.view.config)
+    check ui.ui.items(ui.view.config)[row].value == "logarithmic"
+    app.both_cores(ui); app.both_cores(ui)
+    check app.engine.config.expression[0].curve == CURVE_LOGARITHMIC and app.engine.config.system.rig_edited
+    var c2 = app.engine.config
+    c2.expression[0].mode = EXP_TOGGLE
+    check ui.ui.item_row(c2, AC_EX_CURVE) < 0 and ui.ui.item_row(c2, AC_EX_CC) >= 0   # (a switch: no curve)
+    let back = document.merge(controls_to_json(app.engine.config), nil,
+                              std_json.parse_json(system_to_json(app.engine.config.system))).doc
+    check "\"curve\":\"logarithmic\"" in std_json.`$`(back)

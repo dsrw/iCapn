@@ -38,8 +38,10 @@ won't reach 0 or 127), curves and sweeps are asked for now and then.
 - **Calibration:** done (2026-12-31, FIRMWARE-CHANGES 114): Calibrate in an expression
   pedal's settings on the pedal and in the editor's panel (CALIBRATE, SETTINGS 11..), on the
   ADC's 12-bit counts, kept with the pedal.
-- **Curves:** linear, log, exponential, reversed, per expression pedal (and per
-  knob it drives), applied before the knob's range.
+- **Curves:** done (2026-12-31, FIRMWARE-CHANGES 115): Linear / Logarithmic /
+  Exponential per expression pedal, the rig's (`curve`), after the calibration and before
+  the range (reversed is the range's heel and toe swapped). Per knob it drives: not done
+  (one curve per pedal; ask if wanted).
 - **Sweeps:** a step that moves a knob from where it is to a value over a time
   (and back), so a switch can ramp a wah or a volume without a pedal; built on
   timers. With the tempo above: a sweep in beats.

@@ -891,7 +891,7 @@ proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "", t_page = "") =
       d["controls"] = keep
     return
   let c = d.ensure_control(me, page)
-  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "range",
+  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "range", "curve",
             "knob", "relative", "turn"]:
     c.drop k
   c["same_as"] = same_json(t)
