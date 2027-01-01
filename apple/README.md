@@ -14,7 +14,7 @@ simulator); what's around them is UIKit:
 - **What the page says** (its toast in a browser): something that went wrong is an alert (with
   what to do about it, e.g. Delete, beside Cancel; else OK); a status is a pill that drops in under
   the top bar for a moment, over the sheet too, with its Undo if it has one (a swipe up puts it
-  away: `NoticePill.swift`). The page marks which (main.nim `say` / `oops`; `native_state`'s notice).
+  away: `NoticePill.swift`). The page marks which (main/state.nim `say` / `oops`; `native_state`'s notice).
 - **The panel** (what's selected; the pedal's screen is on the left, in the pedal's drawing, and larger at the top of Screen's panel, a click on it in either mode) is a web view of its own in a native
   container: a column that springs in and out at the right on an iPad or a Mac, a sheet on an
   iPhone (half height with the pedal still usable above it, or full; its bar is what's selected,
@@ -123,8 +123,8 @@ element into the panel's document after each draw. A hidden stand-in keeps its p
 on `window`, it does in both documents (`icapQ`, `icapById`, `icapListen`); in a browser there's
 one document and these are the usual calls.
 
-The page tells the app what its toolbar shows (`native_state` in `main.nim`: a JSON message to
-`icapApp`, only when it changes); the app's buttons call `icap_app_do(action, arg)`.
+The page tells the app what its toolbar shows (`native_state` in `main/native_app.nim`: a JSON
+message to `icapApp`, only when it changes); the app's buttons call `icap_app_do(action, arg)`.
 `node sim/editor_app_selftest.mjs` checks the page's half in Chrome (the app faked, the panel a
 popup).
 

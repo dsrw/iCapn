@@ -143,7 +143,7 @@ pedal connects when the editor runs the emulator) makes a `MirrorView`
 (`sim/mirror-view.mjs`: the host engine booted with `icap_mirror_boot`) and
 attaches it to the pedal's link (`onMirrorStream`, MIRROR_SUB with the
 connection's lease, asking again as above). `hasScreen` is then true;
-`main.nim` gives it the screen's canvas (`attachScreen`), and paints it as
+`main/sim.nim` gives it the screen's canvas (`attachScreen`), and `main/playing.nim` paints it as
 it paints the simulator's (`lcd.dirty`). The pedal's backlight comes in the
 EVENT stream (event 12: 0..100 %): the canvas dims with it (a CSS
 brightness filter, 0 dark). With no mirror (a page without IcapMirror, or

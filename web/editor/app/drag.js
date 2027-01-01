@@ -1,4 +1,4 @@
-// Drag to reorder: the DOM half. main.nim decides when a drag starts and what
+// Drag to reorder: the DOM half. main/drag.nim decides when a drag starts and what
 // a drop does; this draws it. A copy of the item follows the pointer, the item
 // itself dims, and a line shows where it will land among the items that share
 // its parent and its data-drag (and data-list, for steps). Swapping (the knob

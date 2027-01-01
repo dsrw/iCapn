@@ -38,7 +38,7 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 
 (That table is the first design's.) **Its terms now** (2026-12-31, the owner: "specific, well
 known terms", with an ⓘ for the fuller story, friendly even if a little long). A label is the
-term; the ⓘ beside it (`info` in main.nim: over it with a mouse, a click or a tap; Esc or a click
+term; the ⓘ beside it (`info` in main/widgets.nim: over it with a mouse, a click or a tap; Esc or a click
 elsewhere closes it) says what it does. Terms: **Radio group** (a group's toggles one at a time),
 **Show in status**, **Global** (the same on every page), **State**: None / Internal / Follows…
 (see "State" below), **Mirror**, **Runs on every change**, **On press**, **On release**, **On double-tap**, **On hold (N s)**,
@@ -1094,7 +1094,7 @@ What it costs, today:
 ## Order
 
 1. The rig forms: effects, groups (three modes), snapshots. **Built:**
-   `web/editor/app/` (`model.nim` edits the document, `main.nim` is the page,
+   `web/editor/app/` (`model.nim` edits the document, `main.nim` is the page, its areas in `main/`,
    `web/editor/build.sh` builds it; tested by
    `nim c -r --hints:off tests/test_editor_model.nim`). It shares the text
    editor's draft, so controls are still set up there until step 2. The pedal

@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the editor tells the app after it draws (main.nim `native_state`), for the native
+/// What the editor tells the app after it draws (main/native_app.nim `native_state`), for the native
 /// toolbar, menus and panel. Sent only when it changes.
 struct EditorState: Decodable, Equatable {
     /// A row of Your rigs: here, on the pedal connected, or both (PEDAL-CONNECT.md, "Your rigs").

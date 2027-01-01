@@ -47,7 +47,7 @@ a:hover{text-decoration:underline}
    goes over the pedal. (Grid: the panel's fixed max is filled before the flexible side.) */
 .app{display:grid;grid-template-columns:minmax(520px,1fr) minmax(300px,440px);height:100vh;height:100dvh}
 /* A narrow window (a phone): the pedal alone, and the panel over it when shown (its button, or a
-   selection); 820px is `narrow()` in main.nim (native.js's `icapNarrow`). */
+   selection); 820px is `narrow()` in browser.nim (native.js's `icapNarrow`). */
 .btn.icon.panelbtn,.panelhead{display:none}
 @media(max-width:820px){
   .app{grid-template-columns:minmax(0,1fr)}

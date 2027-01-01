@@ -678,7 +678,7 @@ others. It runs on one device at a time; a session left open holds that device's
    matching records (`identity` on `db/gear/arturia_minilab3.json` and `akai_pads.json`); steps
    0..5 and 7; the inference in `device_learn.nim` (pure: recordings in, gear JSON and questions
    out), the guard in `device_guard.nim`, the report (file 4) in `device_record.nim`. In the
-   editor: the panel in `main.nim` ("What is it?" > Learn), the ports beside `pedal.js`'s, Make
+   editor: the panel in `main/learn.nim` ("What is it?" > Learn), the ports beside `pedal.js`'s, Make
    gear, through the pedal over today's EVENT 6; feedback only as the existing dialects
    (`controller: "akai"` when the owner says its pads took Akai's colors, `"minilab3"` when the
    record matched). The page: `web/learn/index.html`, staged at `learn/`, in the Apple app. Save

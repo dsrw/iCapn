@@ -57,7 +57,7 @@ Two layers (see memory `icaptain-binding-layers`):
   with caching off: the editor at `/web/editor/app/`, the sim at `/sim/web/`; over HTTPS
   when opened from another machine, since Safari drops its JIT on plain HTTP there). The
   editor (`web/editor/app/`, Nim with Karax (vendored in `web/vendor/karax`), design in
-  `ADVANCED-EDITOR.md`) is tested by `nim c -r --hints:off tests/test_editor_model.nim` (its
+  `ADVANCED-EDITOR.md`; the page is `main.nim`, its areas in `main/`, included in order) is tested by `nim c -r --hints:off tests/test_editor_model.nim` (its
   document model runs natively); `web/editor/index.html` is an internal text editor for the
   document (`?dev` on the editor links to it; never point users at it; its `icapn.js` and
   `examples.js` are build.sh's, not in git). The pedal drawing
@@ -190,7 +190,7 @@ Two layers (see memory `icaptain-binding-layers`):
 - The iPhone / iPad / Mac app (`apple/README.md`): the editor in WKWebViews with a UIKit toolbar and
   panel (Mac Catalyst for the Mac), CoreMIDI given to the page as Web MIDI. `cd apple && xcodegen`
   makes the project (not in git); build the editor first (the app copies it in). The page's half
-  (`web/editor/app/native.js`, `native_state` / `icap_app_do` in `main.nim`: the right side drawn
+  (`web/editor/app/native.js`, `native_state` / `icap_app_do` in `main/native_app.nim`: the right side drawn
   into the panel's own document) is checked by `node sim/editor_app_selftest.mjs` (Chrome). Rigs in
   the app and the plugin are files in iCloud Drive, never the page's storage (`apple/README.md`,
   "Rigs": `RigFolder.swift`; `apple/tests/run.sh`).

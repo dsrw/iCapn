@@ -1,4 +1,4 @@
-// Where the editor keeps what it stores (main.nim's storage_get / storage_set / storage_drop). In
+// Where the editor keeps what it stores (browser.nim's storage_get / storage_set / storage_drop). In
 // a browser, this page's localStorage. In the app and the plugin (apple/: `window.icapRigSeed`,
 // set by RigFolder.swift before the page starts) the rigs are files in the app's iCloud Drive
 // folder, never this page's storage: the page is handed them all as it starts, keeps them here,
@@ -59,8 +59,8 @@
 
 // The editor in the app (apple/, `window.icapNative` set by it), and what lets one editor draw
 // into two documents: its own, and (in the app) the panel's, a window it opens whose web view
-// the app puts in a native panel. main.nim moves its right side (`aside.right`) into that
-// window after it draws, and Karax goes on updating it there: it's the same element. What the
+// the app puts in a native panel. main/native_app.nim moves its right side (`aside.right`) into
+// that window after it draws, and Karax goes on updating it there: it's the same element. What the
 // page looks up by selector, and listens for on `window`, it does in both (icapQ, icapById,
 // icapListen); elsewhere (a browser) there's one document and these are the usual calls.
 (() => {
