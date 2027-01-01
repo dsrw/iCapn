@@ -10,7 +10,7 @@ from ../src/icaptain/rules/document import palette_for, merge, source_json, blob
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
 from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
-from ../src/icaptain/models/config import default_config, advanced_src, group_name, set_group_name
+from ../src/icaptain/models/config import default_config, advanced_src, group_name, set_group_name, groups_in_use
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/dfu/layout import CONFIG_MAX
 from ../src/icaptain/board_io import board_to_json
@@ -3152,6 +3152,88 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     check d.problems.any_it(it.text == "Group is a radio group, but turns on Amp Clean and Amp Lead: only the last stays on.")
     d.set_exclusive(g2, false)
     check d.group(g2){"exclusive"} == nil
+
+  test "a switch with states of its own in one: its lit state on, its unlit one off, the program's":
+    var d = new_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 1, "toggles": [{"id": "clean", "name": "Clean", "cc": 20},
+                                                                    {"id": "boost", "name": "Boost", "cc": 24}]}
+    let seven = d.ensure_control(sw(7))                    # (the pedal's own, in no group)
+    seven.steps.add %*{"op": "toggle", "gear": "amp", "part": "boost"}
+    d.auto_light(seven)
+    let one = d.ensure_control(sw(1))                      # a toggle switch
+    one.steps.add %*{"op": "toggle", "gear": "amp", "part": "clean"}
+    d.auto_light(one)
+    var cs: seq[JsonNode]
+    for i in [5, 6]:                                       # Off (dark), On (lit), each sending a CC of its own
+      let c = d.ensure_control(sw(i))
+      d.to_states(c, false)
+      c["state_from"] = %"internal"
+      c["states"][0]["do"] = %*[{"op": "send", "channel": 1, "midi": [{"cc": 25 + i, "value": 0}]}]
+      c["states"][1]["do"] = %*[{"op": "send", "channel": 1, "midi": [{"cc": 25 + i, "value": 127}]}]
+      c["states"][1]["color"] = %5
+      cs.add c
+    check cs[0].radio_member == (PEDAL_ID, "sw5") and cs[0].not_radio_why == "" and d.exclusive_group(cs[0]) == ""
+    let gid = d.add_group()
+    d.set_exclusive(gid, true)
+    for c in [one, cs[0], cs[1]]: d.toggle_entry(gid, c)   # (clicked in: each starting off)
+    check d.group(gid)["sets"] == %*{"pedal": {"sw1": false, "sw5": "off", "sw6": "off"}}
+    check d.exclusive_group(cs[0]) == gid and d.exclusive_group(cs[1]) == gid and d.exclusive_group(one) == gid
+    check d.exclusive_members(d.group(gid)) == @[("amp", "clean", "", ""), (PEDAL_ID, "sw5", "on", "off"),
+                                                 (PEDAL_ID, "sw6", "on", "off")]
+    check d.problems.len == 0
+    let two = d.ensure_control(sw(2))                      # Turn off switch 5
+    two.steps.add %*{"op": "pick", "gear": "pedal", "part": "sw5", "option": "off"}
+    let up = upload(d)
+    check up.error == "" and "footswitch 5" in up.advanced and "footswitch 1" in up.advanced   # (the program's)
+    check "footswitch 7" notin up.advanced
+    # On the pedal: not in its Groups menu (its records are in none), its name still its; a switch put
+    # in its number there joins it, the program's then too.
+    var cfg = default_config()
+    load_config_blob(up.config, cfg)
+    check cfg.groups_in_use.len == 0 and cfg.group_name(1) == "Group"
+    cfg.switches[6].group = 1
+    let joined = merge(controls_to_json(cfg), source_json(cfg.advanced_src), parse_json(system_to_json(cfg.system))).doc
+    check joined["groups"][gid]["sets"] == %*{"pedal": {"sw1": false, "sw5": "off", "sw6": "off", "sw7": "off"}}
+    let up_joined = upload(joined)
+    check up_joined.error == "" and "footswitch 7" in up_joined.advanced
+    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+    proc press(i: int): seq[(int, int)] =
+      rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+      rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+      result = rt.sent.map_it((int(it.number), int(it.value)))
+      rt.sent.set_len 0
+    check press(5) == @[(30, 127)]                         # 5 on
+    check press(6) == @[(30, 0), (31, 127)]                # 6 on: 5 off first, its Off state's steps
+    check press(1) == @[(31, 0), (20, 127)]                # the toggle on: 6 off
+    check press(5) == @[(20, 0), (30, 127)]                # 5 on: the toggle off
+    check press(5) == @[(30, 0)]                           # 5 off: nothing else
+    check press(2) == new_seq[(int, int)]()                 # turned off while off: nothing, as a toggle in one
+    check press(5) == @[(30, 127)]
+    check press(2) == @[(30, 0)]
+    # The same through the group applied: switch 6 on turns 5 off.
+    let three = d.ensure_control(sw(3))
+    three.steps.add %*{"op": "apply", "group": gid}
+    d.group(gid)["sets"]["pedal"]["sw6"] = %"on"
+    let up2 = upload(d)
+    check up2.error == ""
+    rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up2.program[0].addr), up2.program.len))
+    check press(5) == @[(30, 127)]
+    check (30, 0) in press(3)
+    # Two on in one: a problem, as two toggles.
+    d.group(gid)["sets"]["pedal"]["sw5"] = %"on"
+    check d.problems.any_it(it.text.ends_with("turns on Footswitch 5 and Footswitch 6: only the last stays on."))
+    # Not two states, one lit and one not: not a member, and why.
+    d.add_state(cs[1])
+    check cs[1].radio_member == ("", "") and d.exclusive_group(cs[1]) == "" and
+          cs[1].not_radio_why.ends_with("This one has 3 states.")
+    cs[1]["states"].elems.set_len 2
+    cs[1]["states"].elems[0] = %*{"id": "off", "name": "Off", "color": 3}
+    cs[1]["states"].elems[1] = %*{"id": "on", "name": "On", "color": 5}
+    check cs[1].radio_member == ("", "") and cs[1].not_radio_why.ends_with("Both its states are lit.")
+    check one.not_radio_why == ""                           # (a toggle switch: no states)
+    cs[1]["states"][0]["dim"] = %true
+    cs[1]["states"][1]["dim"] = %true
+    check cs[1].not_radio_why.ends_with("Both its states are dark or dim.")
 
 suite "the device a rig is drawn for":
   test "none named: the STD10; a key, a shipped board; none, nothing of its own":

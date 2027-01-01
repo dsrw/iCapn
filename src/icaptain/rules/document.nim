@@ -575,11 +575,20 @@ proc switch_record_base(doc, ct, base: JsonNode): JsonNode =
   if not ok: return nil
   return switch_record_for(doc, ct, base, g, p, momentary, colors)
 
+proc in_a_group(doc, ct: JsonNode): bool =
+  ## A footswitch a group sets as clicked (the Pedal's `sw3`, its states list's id though it has
+  ## none: dsl/SCHEMA-V1.md §3). In a group the program runs (`doc`: the view, without the records'
+  ## own), it's the program's too: the group sets it, or turns it off one at a time.
+  let sid = states_list_id(ct)
+  for _, gr in doc{"groups"}.get_fields:
+    if gr{"sets"}{PEDAL_ID}{sid} != nil: return true
+
 proc switch_record(doc, ct, base: JsonNode, grouped: Table[string, int]): JsonNode =
   ## The pedal's record for a switch it can run itself, or nil. On a page of
   ## its own (a rig with pages), the record it has there. Turning a toggle in a
   ## group the records run (`grouped`: its toggles' numbers, `record_groups`),
   ## that group's number, its `group`.
+  if in_a_group(doc, ct): return nil
   result = switch_record_of(doc, ct, base)
   if result == nil: return
   let (g, p) = toggled_by(doc, ct)
@@ -626,7 +635,8 @@ proc record_groups(doc: JsonNode): tuple[view: JsonNode, grouped: Table[string, 
       if key notin grouped: continue
       count.inc key
       let rec = switch_record_of(view, ct, new_j_object())
-      if rec == nil or rec{"send_mode"}.get_str notin ["toggle", "momentary"]: bad.incl group_of[key]
+      if rec == nil or rec{"send_mode"}.get_str notin ["toggle", "momentary"] or in_a_group(view, ct):
+        bad.incl group_of[key]
     for key, id in group_of:
       if count[key] != 1: bad.incl id
     if bad.len == 0: return (view, grouped)

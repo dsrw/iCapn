@@ -498,20 +498,33 @@ doesn't turn the others off: the gear says what it is.
 In the document it's an ordinary group (§3 of SCHEMA-V1.md) with `exclusive`:
 its toggles go on one at a time, and its number (1..8) is the pedal's Group
 (2026-12-29, the owner: "We shouldn't have special groups just for standard
-switches"). A switch is in it when the toggle it turns is. When the pedal can
+switches"). A switch is in it when the toggle it turns is. A switch with states of
+its own (no toggle: State is Internal) is in it too when it has two, one lit and one
+not (`playable.entry_member`, the test Turn on / Turn off uses; 2027-01-01, the owner:
+"Internal doesn't need to mean that external things can't control it"): its lit
+state is on, its unlit one off. Turned on (a press, a step, a group applied: its lit
+state chosen), the others that are on go off first; the radio turning it off chooses
+its unlit state, its steps running and its light following, as a toggle turned off
+sends its off and runs its own steps; a step or a group choosing its unlit state while
+it's off does nothing, as a toggle turned off while off. Such a switch is always the
+program's, so its group is too (below), and the group's other switches with it. When the pedal can
 run every switch in it (a numbered group setting only toggles, named by no
 step, each toggle turned by one standard switch), `split` gives those
 switches' records its number, and `merge` puts what the records say back into
 it (taking out what they no longer turn, making "Group n" for a number the
 rig has none of, dropping a group emptied that way). Otherwise the group is
 lowered into the program (`v1.turn`, `others_off`: turned on, a toggle turns
-the group's others off; turned off, it sends only if it was on), and its
-switches with it. A footswitch in the group (as clicked, `pedal: {sw3: …}`) is the toggle it
+the group's others off; turned off, it sends only if it was on; a switch's own
+two states the same, its lit state's steps turning the others off first), and its
+switches with it: every switch a group the program runs sets as clicked (`sw3`)
+is the program's (`document.in_a_group`), so it's in the group there. A footswitch in the group (as clicked, `pedal: {sw3: …}`) is the toggle it
 turns, to `split` as to the program; `merge` puts each back as the group had it (the footswitch
 or the toggle), one put in a group on the pedal as the footswitch. In the editor: a group's
 **Radio group**, its numbers never shown. On the pedal: Controls > a switch > Group
 (none, or a group by its name), and Setup > Rig > Groups: each group a switch is in, its
-name to edit and its footswitches.
+name to edit and its footswitches. A group the program runs has no records in it, so it's
+not in Setup > Rig > Groups (its name still goes by number, and a standard switch put in its
+number there joins it at `merge`, the program's from then on).
 
 Each numbered group's name goes to the pedal too, run there or not (`SystemConfig.group_names`,
 by number; one named "Group n" as none; the pedal's keyboard makes up to 12 characters), and comes back the same:

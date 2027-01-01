@@ -1,0 +1,176 @@
+{
+ "tree": "radio-states.doc.json",
+ "steps": [
+  {
+   "switch": "sw5",
+   "action": "press",
+   "comment": "5 on: its lit state's steps",
+   "expect_midi": [
+    "cc ch1 cc30 127"
+   ],
+   "check_state": {
+    "pedal.sw5": "on",
+    "pedal.sw6": "off"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw6",
+   "action": "press",
+   "comment": "6 on: 5 off first (its unlit state chosen, its steps run), then 6's",
+   "expect_midi": [
+    "cc ch1 cc30 0",
+    "cc ch1 cc31 127"
+   ],
+   "check_state": {
+    "pedal.sw5": "off",
+    "pedal.sw6": "on"
+   }
+  },
+  {
+   "switch": "sw6",
+   "action": "release"
+  },
+  {
+   "switch": "sw1",
+   "action": "press",
+   "comment": "the toggle on: 6 off first",
+   "expect_midi": [
+    "cc ch1 cc31 0",
+    "cc ch1 cc20 127"
+   ],
+   "check_state": {
+    "pedal.sw6": "off",
+    "amp.clean": true
+   }
+  },
+  {
+   "switch": "sw1",
+   "action": "release"
+  },
+  {
+   "switch": "sw5",
+   "action": "press",
+   "comment": "5 on: the toggle off first",
+   "expect_midi": [
+    "cc ch1 cc20 0",
+    "cc ch1 cc30 127"
+   ],
+   "check_state": {
+    "pedal.sw5": "on",
+    "amp.clean": false
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw5",
+   "action": "press",
+   "comment": "5 off: nothing else",
+   "expect_midi": [
+    "cc ch1 cc30 0"
+   ],
+   "check_state": {
+    "pedal.sw5": "off"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw5",
+   "action": "press",
+   "comment": "on again",
+   "expect_midi": [
+    "cc ch1 cc30 127"
+   ],
+   "check_state": {
+    "pedal.sw5": "on"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw2",
+   "action": "press",
+   "comment": "a step turning 5 off",
+   "expect_midi": [
+    "cc ch1 cc30 0"
+   ],
+   "check_state": {
+    "pedal.sw5": "off"
+   }
+  },
+  {
+   "switch": "sw2",
+   "action": "release"
+  },
+  {
+   "switch": "sw2",
+   "action": "press",
+   "comment": "turned off while it's off: nothing, as a toggle in a radio group",
+   "expect_midi": [],
+   "check_state": {
+    "pedal.sw5": "off"
+   }
+  },
+  {
+   "switch": "sw2",
+   "action": "release"
+  },
+  {
+   "switch": "sw5",
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc30 127"
+   ],
+   "check_state": {
+    "pedal.sw5": "on"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw4",
+   "action": "press",
+   "comment": "a group applied turning 6 on: 5 off",
+   "expect_midi": [
+    "cc ch1 cc30 0",
+    "cc ch1 cc31 127"
+   ],
+   "check_state": {
+    "pedal.sw5": "off",
+    "pedal.sw6": "on"
+   }
+  },
+  {
+   "switch": "sw4",
+   "action": "release"
+  },
+  {
+   "switch": "sw6",
+   "action": "press",
+   "comment": "6 off",
+   "expect_midi": [
+    "cc ch1 cc31 0"
+   ],
+   "check_state": {
+    "pedal.sw6": "off"
+   }
+  },
+  {
+   "switch": "sw6",
+   "action": "release"
+  }
+ ]
+}

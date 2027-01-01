@@ -244,13 +244,18 @@ proc switch_panel(i: int): VNode =
       state_from_block(s, c, "the footswitch", true)
       mirror_block(s, "the footswitch", head = false)
     else:
-      if c != nil and c.switch_toggle[0] != "" and doc.group_ids.len > 0:   # (a group one at a time it's in: set from the group; no groups, none of it)
+      if c != nil and (c.radio_member[0] != "" or c.has_states) and doc.group_ids.len > 0:
+        # (a group one at a time it's in: set from the group; no groups, none of it. A switch with
+        # states of its own: its two, one lit and one not, else why it can't be in one)
         let now = doc.exclusive_group(c)
-        tdiv(class = "field"):
+        tdiv(class = "field radio-group"):
           text "Radio group"
           if now != "":
             go_link("group", now, doc.group(now).name_of(now))
             info(RADIO_WORDS)
+          elif c.radio_member[0] == "":
+            span(class = "none"): text "None"
+            info(c.not_radio_why)
           else:
             span(class = "none"): text "None"
             info("In a radio group, turning this switch on turns the group's others off. To put it in one, " &

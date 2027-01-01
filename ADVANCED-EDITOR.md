@@ -990,7 +990,12 @@ connected to leave each from the side facing the other, at the nearest point of 
   its number on the pedal the lowest free, never shown; with all 8 taken, the program's). A
   switch's panel says the radio group it's in, linked, or None (its ⓘ: how to put it in one)
   (2026-12-30, the owner: no Group menu on a switch, the pedal's numbered groups the pedal's only). A switch with
-  steps in one is fine: the program does it. The pedal calls a group by its name (Setup >
+  steps in one is fine: the program does it. So is a switch with states of its own (State: Internal) with two,
+  one lit and one not: its lit state on, its unlit one off (clicked into a radio group, it starts at its unlit
+  one). One with other states shows None, its ⓘ saying why: "In a radio group, turning a switch on turns the
+  others off, so a switch with states of its own needs two: one lit for on, one unlit for off." and "This one
+  has 3 states.", "Both its states are lit." or "Both its states are dark or dim." A radio group setting two
+  members on (two toggles, or a switch's lit state) is a problem: only the last stays on. The pedal calls a group by its name (Setup >
   Rig > Groups renames it there, and the editor's group takes the new one).
 - **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's
   flash, or a program needing more working memory than the pedal gives one:
