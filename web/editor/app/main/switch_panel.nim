@@ -187,12 +187,12 @@ proc state_body(s: Slot, c: JsonNode, tag: string, colors: bool): VNode =
     of "internal":
       let momentary = c.states_mode == "momentary"
       states_options(s, c, momentary)
-      h4: text "States"
+      h4(class = "above"): text "States"
       states_editor(s, momentary, colors)
     of "toggle", "list", "control":
       if c.has_states:
         states_options(s, c, c.states_mode == "momentary", follow = true)
-        h4: text "States"
+        h4(class = "above"): text "States"
         states_editor(s, c.states_mode == "momentary", colors, follow = true)
       else:
         h4: text "On press"

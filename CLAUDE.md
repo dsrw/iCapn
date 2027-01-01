@@ -199,8 +199,8 @@ Two layers (see memory `icaptain-binding-layers`):
   the app and the plugin are files in iCloud Drive, never the page's storage (`apple/README.md`,
   "Rigs": `RigFolder.swift`; `apple/tests/run.sh`).
   Two plugins come with it: "iCap'n Tuner" (`apple/TunerKit`) and "iCap'n" (`apple/PLUGIN.md`:
-  the firmware native as a MIDI plugin, the editor in its window; with a pedal plugged in the
-  editor edits it, else the plugin's engine). Its engine: `apple/build_engine.sh` (the host engine's
+  the firmware native as a MIDI plugin, the editor in its window, editing the plugin's engine
+  only, as This device: a pedal is edited in the app). Its engine: `apple/build_engine.sh` (the host engine's
   code as C for Apple's platforms, an xcframework in `apple/EngineKit`), then `cd apple/EngineKit &&
   swift test`; the page's half: `node sim/editor_plugin_selftest.mjs` (Chrome).
 - ESP32-S3 (`ESP32-S3.md`: DIY boards `s3_devkitc`, `s3_supermini`, headless, BLE MIDI as the

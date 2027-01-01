@@ -323,7 +323,7 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
   choices.add ("while_held", "Momentary")
   let secs = secs_text(doc.hold_ms)
   build_html(tdiv):
-    h4:
+    h4(class = "above"):
       text "Hold"
       info("What holding the switch past the hold time (" & secs & ", in Settings) does:\n" &
            "None: nothing more; a hold is just a press.\n" &

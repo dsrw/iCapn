@@ -35,13 +35,25 @@ proc open_start_example() =
   if empty_rig() and past.len == 0:
     storage_drop(cstring(RIG_KEY & doc.rig_id))
     rig_order.keep_it_if(it != doc.rig_id)
-  for (id, name, _, text) in EXAMPLE_DOCS:
-    if id == START_EXAMPLE: add_rig(parse_json(text), name)
+  for k, (id, name, _, _) in EXAMPLE_DOCS:
+    if id == START_EXAMPLE: add_rig(example_rig(k), name)
 
 proc start_card(): VNode =
   ## Where the drawing goes, while the rig has nothing: what it runs on, or an example.
   build_html(tdiv(class = "startcard")):
     h3: text "Start a rig"
+    if in_plugin():                  # (it runs here: nothing to connect or draw it for)
+      p(class = "hint"): text "+ Gear for what it controls, or an example to start from."
+      tdiv(class = "choices"):
+        button(class = "choice first"):
+          bold: text "+ Gear"
+          small: text "What the rig controls, and the controllers it reads"
+          proc onclick(ev: Event, v: VNode) = add_gear_clicked()
+        button(class = "choice"):
+          bold: text "Open an example"
+          small: text "Clovis Comet: a whole rig, ready to play"
+          proc onclick(ev: Event, v: VNode) = open_start_example()
+      return
     p(class = "hint"): text "First what it runs on; then + Gear for what it controls."
     tdiv(class = "choices"):
       button(class = "choice first"):
@@ -92,7 +104,7 @@ proc pedal_rest(): seq[VNode] =
 
 proc pedal_head(dname: string): VNode =
   ## The pedal's title bar: its device, and `pedal_rest`.
-  result = band_head("pedal", dname, pedal_rest(), cls = "pedalhead", lead = @[device_menu()])
+  result = band_head("pedal", dname, pedal_rest(), cls = "pedalhead", lead = (if in_plugin() and not drawn.present: @[] else: @[device_menu()]))
   if drawn.name != dname: result.set_attr("title", (if folded("pedal"): "Show " else: "Fold away ") & drawn.name)
 
 # A short window (a plugin's, a phone on its side): the left one section at a time, chosen in a

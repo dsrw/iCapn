@@ -404,15 +404,21 @@ proc lab_encoder(gid: string, rel: seq[(string, string)]): VNode =
 
 proc device_menu(): VNode =
   ## Which device the rig is for (ADVANCED-EDITOR.md, "The device"): the shipped boards, a
-  ## connected one described in full, or none. One edit (Undo); the simulator follows.
+  ## connected one described in full, or none. One edit (Undo); the simulator follows. In the
+  ## plugin (which runs This device: apple/PLUGIN.md, "One device"), only a rig made for
+  ## hardware has it: its own device or This device.
   var opts: seq[(string, string)]
-  for (k, n) in SHIPPED: opts.add (k, n)
   let cur = if not drawn.present: NO_DEVICE elif drawn.key != "": drawn.key else: "own"
-  if cur == "own": opts.add ("own", drawn.short_name)
-  elif pedal != nil and pedal_device_known and pedal_device.key == "":
-    opts.add ("own", pedal_device.short_name & " (connected)")
+  if in_plugin():
+    opts.add (cur, drawn.short_name)
+  else:
+    for (k, n) in SHIPPED: opts.add (k, n)
+    if cur == "own": opts.add ("own", drawn.short_name)
+    elif pedal != nil and pedal_device_known and pedal_device.key == "":
+      opts.add ("own", pedal_device.short_name & " (connected)")
   opts.add (NO_DEVICE, APP)
-  build_html(tdiv(class = "devmenu", title = "The pedal this rig is drawn for")):
+  build_html(tdiv(class = "devmenu", title = (if in_plugin(): "Made for the " & drawn.short_name & ": the plugin runs it as This device"
+                                              else: "The pedal this rig is drawn for"))):
     choice(cur, opts, "Device", proc (v: string) =
       if v == cur: return
       let dv = if v == NO_DEVICE: no_device()
@@ -768,4 +774,4 @@ proc example_item(k: int): VNode =
     if EXAMPLE_DOCS[k][2] != "": small(class = "tag"): text EXAMPLE_DOCS[k][2]
     proc onclick(ev: Event, n: VNode) =
       open_menu = ""
-      add_rig(parse_json(EXAMPLE_DOCS[k][3]), EXAMPLE_DOCS[k][1])
+      add_rig(example_rig(k), EXAMPLE_DOCS[k][1])

@@ -17,13 +17,23 @@ output to your gear, and the rig does what it would on a pedal: pages, groups, s
 mirrored, knobs turned. That's useful with no iCap'n hardware at all, for setups that span
 controllers.
 
-There's no mode. The plugin's window holds the editor, which connects as it does in a browser:
+## One device
 
-- **A pedal plugged in:** the editor connects to it and edits it. The plugin's engine is one more
-  port, listed after CoreMIDI's, so a pedal comes first.
-- **No pedal:** the editor connects to the plugin's engine, a port named "iCap'n plugin"
-  (pedal.js finds pedals by that name). Syncing, the mirrored screen, Play and Disconnect all
-  work as they do with a pedal.
+The plugin's window holds the editor, and it edits the plugin's own engine only, as This device
+(the owner, 2027-01-01: the plugin is for running a rig without hardware; a pedal is edited in the
+app, which runs beside the host: Split View on an iPad, or a switch of apps, both reaching the
+pedal at once).
+
+- **The engine:** the editor connects to it as it loads, a port named "iCap'n plugin" (pedal.js,
+  in the plugin, looks at that port alone, never a pedal plugged in). Syncing, the mirrored
+  screen, Play and Disconnect work as they do with a pedal. The engine says it's an STD10, but
+  the editor takes it for This device (the host engine runs This device as an STD10 anyway, its
+  footswitches not drawn).
+- **No hardware offered:** the device menu, Add gear's iCap'n devices and Start a rig's Connect
+  aren't there; an example opens drawn for This device.
+- **A rig made for hardware** (one of the app's, over iCloud Drive) keeps its device: drawn for
+  it, with a note ("the plugin runs it as This device") whose button draws it for This device, and
+  a device menu of the two. Nothing changes the rig until one's picked.
 
 ## How it's built
 
@@ -56,9 +66,9 @@ There's no mode. The plugin's window holds the editor, which connects as it does
   - The page comes from the app's copy (`SiteSchemeHandler.bundled` looks in the app around the
     extension), and its MIDI from the app's `MIDIBridge` and `midi-shim.js`, plus the engine's
     port (`MIDIBridge.local`).
-  - `window.icapPlugin` tells the page where it is. In the plugin, the page connects as it loads
-    (no MIDI permission to wait for) unless Disconnect was pressed, and the port order picks the
-    pedal rather than the last one connected (`pedal.js`).
+  - `window.icapPlugin` tells the page where it is (`in_plugin` in the editor). In the plugin, the
+    page connects as it loads (no MIDI permission to wait for) unless Disconnect was pressed, to
+    the engine's port only (`pedal.js`).
 
 ## Tests
 
@@ -71,8 +81,9 @@ There's no mode. The plugin's window holds the editor, which connects as it does
   output, `fullState` round trips).
 - `node sim/editor_plugin_selftest.mjs` (Chrome): the page in the plugin, with a fake Web MIDI
   holding the ports the bridge lists. It checks that the page
-  - connects on load to the engine and syncs its rig,
-  - prefers a pedal plugged in over the engine it last connected to,
+  - connects on load to the engine and syncs its rig, its example drawn for This device,
+  - stays on the engine with a pedal plugged in,
+  - keeps a rig made for the STD10 drawn for it, with the note and its button,
   - keeps Disconnect across a reload,
   - never connects on load in a browser that hasn't connected before.
 - `xcodebuild` for the simulator and Catalyst builds the app and both plugins (README, "Build").
@@ -83,10 +94,8 @@ There's no mode. The plugin's window holds the editor, which connects as it does
   one host session shares the engine and its rig. The last state a host restores is the one that
   plays, and two plugin windows are two editors on one pedal. Separate rigs per instance would
   need the firmware's state made per instance, or a process per instance.
-- **The engine doesn't pause** while the editor edits a pedal: both run their rigs, so with the
+- **The engine doesn't pause** while the app edits a pedal: both run their rigs, so with the
   pedal and the plugin both routed to gear, the gear gets both. Route one or the other.
-- **A pedal plugged in later**, while the editor's on the engine, isn't switched to: Disconnect
-  and Connect.
 - **A controller's SysEx goes only to the host** (its screen text, pad colors, the Device
   Inquiry). Cubasis drops it, so with Cubasis a MiniLab's screen stays blank. Passing it to the
   hardware directly, as the tuner's bridge does, is the next step.

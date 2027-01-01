@@ -4,9 +4,10 @@
 // pedal, when one's plugged in), then the plugin's own engine ("iCap'n plugin"), each a
 // simulated pedal on the page (the host engine, as the plugin's engine is). It checks:
 //   - with only the plugin's engine, the editor connects to it on its own as it loads (no pedal
-//     remembered, never Connect pressed), and syncs: its rig goes to the engine;
-//   - with a pedal plugged in too, it connects to the pedal, though the engine was the last
-//     pedal it connected to (a browser's editor goes back to the last one);
+//     remembered, never Connect pressed), and syncs: its rig goes to the engine; its example
+//     drawn for This device, with no device menu;
+//   - with a pedal plugged in too, still its own engine: the plugin never edits a pedal (the
+//     app does: apple/PLUGIN.md, "One device");
 //   - Disconnect is kept: loading again doesn't connect;
 //   - a browser's editor (no icapPlugin) doesn't connect on load to a pedal it never connected to.
 //   node sim/editor_plugin_selftest.mjs
@@ -94,6 +95,11 @@ async function main() {
     await sleep(300);
     await ev(`${fresh ? 'localStorage.clear(); ' : ''}sessionStorage.setItem('__ports', ${JSON.stringify(JSON.stringify(ports))}); sessionStorage.setItem('__plugin', '${plugin ? 1 : 0}'); 1`);
     await send('Page.reload');
+    if (fresh) {   // (the page before this one may have stored its rig after the clear: again, as this page)
+      await sleep(300);
+      await ev(`localStorage.clear(); 1`);
+      await send('Page.reload');
+    }
     let key = null;
     for (let t = 0; t < 60 && !key; t++) {
       await sleep(250);
@@ -108,11 +114,26 @@ async function main() {
     await sleep(2500);
     const synced = await ev(`(async () => { const p = window.__editorPedal; const i = await p.link.readInfo(); return i.rig.fingerprint && i.rig.fingerprint !== '00000000' ? 'yes' : JSON.stringify(i.rig); })()`).catch((e) => e.message);
     check('...and its rig goes to the engine', synced === 'yes', String(synced));
+    const dev = await ev(`JSON.stringify({ menu: !!document.querySelector('.devmenu'), body: !!document.querySelector('#left .pedal .sws'), start: !!document.querySelector('.startcard') })`).catch((e) => e.message);
+    check('...its example drawn for This device, with no device menu (the plugin runs This device)', /"menu":false,"body":false/.test(dev), dev);
+    // A rig made for hardware (from the app, over iCloud): its own device kept, the note saying so, a menu of it and This device.
+    await ev(`(() => { const o = JSON.parse(localStorage.getItem('icapn-rigs')); const k = 'icapn-rig:' + (o.current || o.order[0]);
+      const d = JSON.parse(localStorage.getItem(k)); d.editor = { ...(d.editor || {}), board: { key: 'std10' } }; localStorage.setItem(k, JSON.stringify(d)); return 1; })()`);
+    key = await load({ ports: [PLUGIN], plugin: true });
+    await sleep(1500);
+    const hw = await ev(`JSON.stringify({ body: !!document.querySelector('#left .pedal .sws'), notice: document.querySelector('.notice')?.textContent ?? '',
+      menu: [...document.querySelectorAll('.devmenu option')].map((o) => o.textContent) })`);
+    check('...a rig made for the STD10: drawn for it, the note with "Draw it for This device", its menu the STD10 and This device',
+          /"body":true/.test(hw) && /drawn for the STD10; the plugin runs it as This device/.test(hw) && /Draw it for This device/.test(hw) &&
+          /"menu":\["STD10","This device"\]/.test(hw), hw);
+    await ev(`[...document.querySelectorAll('.notice button')].find((b) => /Draw it for This device/.test(b.textContent))?.click(); 1`);
+    await sleep(500);
+    check('...drawn for This device: no device menu, no switches', await ev(`!document.querySelector('.devmenu') && !document.querySelector('#left .pedal .sws')`));
     const remembered = await ev(`localStorage.getItem('icapn-pedal-id')`);
     check('...remembered as the last pedal', !!remembered, String(remembered));
 
     key = await load({ ports: [PEDAL, PLUGIN], plugin: true });
-    check('the plugin, a pedal plugged in: the pedal, not the engine it last connected to', key === PEDAL, String(key));
+    check('the plugin, a pedal plugged in: still its own engine (the app edits a pedal: apple/PLUGIN.md, "One device")', key === PLUGIN, String(key));
 
     const disc = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((e) => /disconnect/i.test(e.textContent + (e.title || '') + (e.getAttribute('aria-label') || ''))); if (!b) return 'no button'; b.click(); return 'ok'; })()`);
     await sleep(500);

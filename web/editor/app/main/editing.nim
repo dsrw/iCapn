@@ -84,6 +84,10 @@ proc adopt_device() =
   ## naming nothing stays so on an STD10.)
   if pedal != nil and pedal_device_known and doc.own_device and not doc.device.same_shape(pedal_device):
     let dv = pedal_device
+    if not dv.present:            # (the plugin's engine: apple/PLUGIN.md, "One device")
+      say("This rig is drawn for the " & doc.device.short_name & "; the plugin runs it as This device, with no footswitches of its own.",
+          proc () = edit(proc (d: JsonNode) = d.set_device(dv)), "Draw it for This device")
+      return
     say("This rig is drawn for the " & doc.device.short_name & ", not the " & dv.short_name &
         ": what the " & dv.short_name & " lacks does nothing.", proc () = edit(proc (d: JsonNode) = d.set_device(dv)),
         "Draw it for the " & dv.short_name)
@@ -197,6 +201,12 @@ proc first_rig(): JsonNode =
   result = new_doc("My rig")
   result.set_device(no_device())
 
+proc example_rig(k: int): JsonNode =
+  ## Example k, to open as a new rig: in the plugin drawn for This device, which is what the
+  ## plugin runs (apple/PLUGIN.md, "One device").
+  result = parse_json(EXAMPLE_DOCS[k][3])
+  if in_plugin(): result.set_device(no_device())
+
 proc all_names(): seq[string]
 
 proc add_rig(d: JsonNode, name = "") =
@@ -255,8 +265,8 @@ proc start_rigs() =
   var d: JsonNode = nil
   if rig_order.len == 0:
     let ex = $url_example()
-    for (id, _, _, text) in EXAMPLE_DOCS:
-      if d == nil and (id == ex or ex == "*"): d = parse_json(text)
+    for k, (id, _, _, _) in EXAMPLE_DOCS:
+      if d == nil and (id == ex or ex == "*"): d = example_rig(k)
     if d == nil: d = first_rig()              # (a new user: an empty rig, and Start a rig)
     d.set_rig_id($fresh_id())
     show(d)

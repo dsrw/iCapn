@@ -89,7 +89,7 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
   let now = if swap: doc.gear(adding.replace).listed_device else: -1
   if swap: starters = @[]
   var devices: seq[PickRow]
-  if picking == nil and adding.fill == "" and not swap and
+  if picking == nil and adding.fill == "" and not swap and not in_plugin() and   # (the plugin runs This device)
      (q == "" and not drawn.present or q != "" and ("icapn".starts_with(squash_words(q)) or "midicaptain".contains(squash_words(q)) or
                                                    squash_words(q) == "pedal")):
     if pedal == nil: devices.add (-1, "dev:connect")

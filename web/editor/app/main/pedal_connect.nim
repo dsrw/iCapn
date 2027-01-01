@@ -348,7 +348,8 @@ proc pedal_changed(state: cstring, p: JsSim) =
     let pb = try: parse_json($p.pedal_board_of) except: new_j_object()
     pedal_rows = try: pedal_setting_rows(pb) except: @[]
     pedal_device_known = pb.len > 0
-    if pedal_device_known: pedal_device = device_of_json(pb)
+    if pedal_device_known:        # (the plugin's engine: This device, what the plugin runs, apple/PLUGIN.md)
+      pedal_device = if in_plugin(): no_device() else: device_of_json(pb)
     load_pedal_settings()
     pedal_full = @[]
     keep_id = doc.rig_id                         # (the rig open as it connects: kept there too)

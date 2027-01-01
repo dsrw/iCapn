@@ -74,8 +74,9 @@ final class IcapKernel {
 }
 
 public final class IcapAudioUnit: AUAudioUnit {
-  /// The board the plugin's engine runs: the STD10, so any rig runs, its screen and all (the
-  /// device a rig is drawn for is the editor's alone: it's never sent to a pedal).
+  /// The board the plugin's engine runs: the STD10, so any rig runs, its screen and all. The
+  /// editor takes it for This device, the host engine's STD10 with its footswitches not drawn
+  /// (PLUGIN.md, "One device").
   public static let board = ""
 
   private let engine = IcapEngine.shared

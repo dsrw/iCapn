@@ -45,6 +45,7 @@
   'use strict';
 
   const NAME = /icap'?n/i;            // the USB product "iCap'n MIDI Controller" (csource/usb_descriptors.c)
+  const PLUGIN_PORT = /^iCap'n plugin$/;  // the "iCap'n" plugin's engine (apple/iCapnPlugin/PluginViewController.swift)
   const ID_KEY = 'icapn-pedal-id';    // the last pedal's unique ID, for reconnecting next time
 
   class PedalConnectError extends Error {
@@ -329,7 +330,9 @@
     static async connect(options = {}) {
       const link = options.IcapLink ?? root.IcapLink;
       if (!link?.PedalLink) throw new Error('pedal.js needs IcapLink (sim.bundle.js) first');
-      const transport = options.transport ?? webMidiTransport(await midiAccess(options.env ?? root), options);
+      // (In the plugin, apple/PLUGIN.md, "One device": only its own engine, never a pedal plugged in.)
+      const only = root.icapPlugin && !options.match ? { ...options, match: PLUGIN_PORT } : options;
+      const transport = options.transport ?? webMidiTransport(await midiAccess(options.env ?? root), only);
       // What it's compared with, and the engine its screen runs on here: fetched now
       // if they weren't (an editor loads neither until a pedal's connected).
       let firmware = options.firmware;
@@ -338,8 +341,7 @@
       }
       if (options.mirror !== false) await root.IcapMirror?.load?.().catch((e) => console.warn('pedal: no mirror:', e.message));
       const pedal = new Pedal(transport, link, { ...options, firmware: firmware ?? null });
-      // (In the plugin, apple/PLUGIN.md, its ports' order decides, not the last pedal: a pedal
-      // plugged in comes first, the plugin's own engine last.)
+      // (In the plugin, its engine is the one: no last pedal to look for.)
       const remembered = root.icapPlugin ? '' : storage.get();
       await pedal._find(options.uniqueId ?? options.lastId ?? remembered, !!options.uniqueId);
       return pedal;
