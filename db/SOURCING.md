@@ -133,7 +133,6 @@ is meanwhile.
 | device | resource | why | wanted |
 |---|---|---|---|
 | BOSS GT-1000 / GX-100 | the FIX program map (bank and program to patch) | in no BOSS document found (the GX-100 Parameter Guide ver.2.00 and manualslib's GT-1000 Parameter Manual and GX-100 Reference Manual checked in a browser, 2026-12-18); vguitarforums.com needs the owner's account, still awaiting approval | the default map past the first patches, and the GT-1000's bank select range (its MIDI implementation says MSB 0-2, its PROGRAM MAP has four banks) |
-| BOSS GX-100 | the current GX-100/GX-10 MIDI Implementation on BOSS's support page (https://www.boss.info/global/support/by_product/gx-100/owners_manuals/01392982-0325-4782-830a-f670d604cb47/) | a license to accept before the download (the owner's to accept); the static.roland.com eng01 URL is Access Denied even in a browser | the current (ver.2.00) MIDI implementation |
 | Mooer GE300 | Mooer's own owner's manual | still not published: mooeraudio.com's GE300 downloads page has the software and its guide (no MIDI), and the firmware is now V5.1.4 (a redesigned UI since V5.1.0) | a current manual or a capture of the unit's CC and PC maps |
 | Mooer GE200 Plus | the "CC Mapping" screens of its manual (https://omo-oss-file110.thefastfile.com/portal-saas/new2022113010221252588/cms/file/ge200_plus&plus_li_manual_en.pdf) | the text is read, but the map is only in screenshots that wouldn't display, and manualslib has no copy | whether its default map is the GE200 Pro's (USB MIDI only) |
 | NUX MG-30, MG-400 | a QuickTone screenshot of the default CTRL / MIDI CC settings | no NUX manual (nor manuals.plus's or manualslib's copies) lists any fixed CC: they're set in QuickTone | the defaults, if any |
@@ -147,6 +146,8 @@ not), its documented toggles, lists, knobs and actions, every fact sourced, and
 setting it up isn't obvious (a line or two for the person adding it, not the research).
 
 ### Resolved from §6 (the browser pass, 2026-12-18: `db/BROWSER-PASS-2026-12-18.md`)
+
+- **BOSS GX-100 / GX-10 MIDI Implementation, current edition** (2026-12-31): the owner accepted the license on BOSS's GX-100 support page and downloaded it (GX-100 ver.2.04 / GX-10 ver.1.05, March 2026, `GX-100_GX-10_MIDI_Imple_eng02_W.pdf`). Its recognized data match ver1.10; new: the memory numbers (GX-100 0-199 U01-1..U50-4, 200-299 P01-1..P25-4; GX-10 U01-1..U66-3, P01-1..P33-3). It still doesn't print the FIX program map (the row above stays). In `boss_gx100`.
 
 - **Fractal wiki, "MIDI" and "MIDI SysEx"**: read live. Model bytes 0x10 III, 0x11 FM3, 0x12 FM9, 0x14 VP4, 0x15 AM4; the VP4 and AM4 take only "Mode Via CC Value" (and older footswitch-mode SysEx), no realtime SysEx. In `fractal_axe_fx3`, `fractal_vp4`.
 - **Fractal forum, "Third-Party MIDI Spec"**: read with the owner's login. No revision after 1.4; the III doesn't push block state (poll); no FM3 / FM9 differences posted; the VP4 isn't covered (a staff post, 2025-04-07). The PDF itself, still rev 1.4, says the push is MIDI Out only, never USB.

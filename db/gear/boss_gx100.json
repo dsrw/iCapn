@@ -6,15 +6,15 @@
   "maker": "BOSS",
   "model": "GX-100",
   "kind": "modeler",
-  "covers": "GX-100 ver.2.00; MAP SELECT on FIX (the default map)",
+  "covers": "GX-100 ver.2.04 (its MIDI Implementation; the Parameter Guide is ver.2.00); MAP SELECT on FIX (the default map)",
   "sources": [
     {
       "id": "mi",
-      "ref": "BOSS GX-100 MIDI Implementation, ver1.10 (March 2022): recognized data (bank select MSB 0-2, program change through PROGRAM MAP, CC#1-31 and 64-95 for ASSIGN), SysEx address map",
-      "url": "https://static.roland.com/assets/media/pdf/GX-100_MIDI_Implementation.pdf",
+      "ref": "BOSS GX-100 / GX-10 MIDI Implementation (GX-100 ver.2.04 / GX-10 ver.1.05, March 1st, 2026; GX-100_GX-10_MIDI_Imple_eng02_W.pdf): recognized data (bank select MSB 0-2, program change through PROGRAM MAP, CC#1-31 and 64-95 for ASSIGN), SysEx address map, memory numbers (GX-100: 0-199 U01-1..U50-4, 200-299 P01-1..P25-4)",
+      "url": "https://www.boss.info/global/support/by_product/gx-100/owners_manuals/01392982-0325-4782-830a-f670d604cb47/",
       "kind": "official",
       "confidence": "high",
-      "note": "the current GX-100 / GX-10 edition is on BOSS's GX-100 support page (https://www.boss.info/global/support/by_product/gx-100/owners_manuals/01392982-0325-4782-830a-f670d604cb47/) behind a license agreement to accept before the download, so it wasn't read; the static.roland.com URL once noted for it (GX-100_GX-10_MIDI_Imple_eng01_W.pdf) answers Access Denied even in a browser"
+      "note": "downloaded from BOSS's GX-100 support page after its license agreement (accepted by the owner, 2026-12-31); its recognized data match ver1.10 (March 2022, https://static.roland.com/assets/media/pdf/GX-100_MIDI_Implementation.pdf)"
     },
     {
       "id": "pg",
@@ -34,7 +34,7 @@
   ],
   "source": "mi",
   "setup": "Only memories have fixed messages. For anything else, give it an ASSIGN with a CC as its source, then add that here. The memory order is a guess: check that the first one loads U01-1.",
-  "notes": "Memories by program change, as the program map says (FIX the default map; PROG the three PROGRAM MAP banks of 128, chosen by bank select CC 0, 0-2). The FIX map isn't listed; the first memories are taken as the GT-100's fixed map has them (program 1, sent as 0, is U01-1, in order): U01-1 to U02-4 listed, low confidence. Nothing else has a fixed CC: effects, tuner, tap, looper and parameters take a CC only through ASSIGN, its SOURCE one of CC#1-31 or 64-95. It receives on RX CHANNEL (channel 1 here). What it sends back: a program change on memory change (MEMORY MIDI), its switches and pedals as CCs, MIDI clock. Its SysEx (Roland RQ1 / DT1 on the published address map: every memory and system parameter, names included) is a two-way protocol: https://static.roland.com/assets/media/pdf/GX-100_GX-10_MIDI_Imple_eng01_W.pdf",
+  "notes": "Memories by program change, as the program map says (FIX the default map; PROG the three PROGRAM MAP banks of 128, chosen by bank select CC 0, 0-2). The FIX map isn't listed, even in the ver.2.04 MIDI Implementation; the first memories are taken as the GT-100's fixed map has them (program 1, sent as 0, is U01-1, in order), which fits the GX-100's own memory numbering (0-199 U01-1 to U50-4, then 200-299 P01-1 to P25-4): U01-1 to U02-4 listed, low confidence. Nothing else has a fixed CC: effects, tuner, tap, looper and parameters take a CC only through ASSIGN, its SOURCE one of CC#1-31 or 64-95. It receives on RX CHANNEL (channel 1 here). What it sends back: a program change on memory change (MEMORY MIDI), its switches and pedals as CCs, MIDI clock. Its SysEx (Roland RQ1 / DT1 on the published address map: every memory and system parameter, names included) is a two-way protocol: (the MIDI Implementation, source mi) The GX-10 numbers its memories differently (U01-1 to U66-3, then P01-1 to P33-3): not this record's.",
   "gear": {
     "name": "GX-100",
     "channel": 1,
