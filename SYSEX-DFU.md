@@ -468,7 +468,7 @@ floor below 0x150000) back in charge, only if the bootloader goes back to it
 after the confirm (the confirmed slot damaged), wouldn't see the rigs saved
 below 0x150000, and its next update into B (to 0x150000) would erase them.
 
-## The editor (`web/editor/app/pedal.js` `update()`, `main.nim`)
+## The editor (`web/editor/app/pedal.js` `update()`, `main/pedal_connect.nim`)
 
 It carries the uf2 it boots its simulator with, slot B's image and the
 updater's. A pedal on another build gets the firmware dialog

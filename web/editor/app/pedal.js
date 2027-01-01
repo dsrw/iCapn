@@ -1,5 +1,5 @@
 // A real pedal for the editor (PEDAL-CONNECT.md): the same surface the editor
-// drives the simulator through (main.nim's JsSim: switchDown/Up, encoderTurn,
+// drives the simulator through (js_sim.nim's JsSim: switchDown/Up, encoderTurn,
 // encoderDown/Up/Hold, setExpression, takeMidi, sendMidi, upload, link, onLeds,
 // stop), over the pedal's SysEx protocol (SYSEX.md; the client is
 // sim/pedal-link.mjs, which sim.bundle.js puts on the page as `IcapLink`).

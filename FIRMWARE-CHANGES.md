@@ -587,7 +587,7 @@ toe (11) and the boot message (31).
      broken. INFO's flag 4 is that "connect the editor" (`rules_broken`).
    - **The rig it has, sent again**, changes nothing but which version it's
      synced to: no config replaced, no log line, the menus untouched.
-   - The editor (`main.nim`'s `Live`, the same for the pedal and for its own
+   - The editor (`main/live.nim`'s `Live`, the same for the pedal and for its own
      simulator, whose menus now come back too) never splits a rig it took to
      send it back: it sends what the pedal holds for it, once the menus are
      free and only the config, which the pedal takes as "in step" (synced to

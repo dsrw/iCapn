@@ -275,7 +275,7 @@ renamed.) Otherwise the editor shows a dialog:
 
 While connected, the rig changes on both sides, and each takes the other's
 changes without a fight. The simulator is kept in step the same way (its
-menus are the pedal's): the same code (`main.nim`'s `Live`), the same
+menus are the pedal's): the same code (`main/live.nim`'s `Live`), the same
 messages, the same tests.
 
 - **A change here** goes to the pedal as an upload: the config, then the
@@ -330,7 +330,7 @@ it compares with and runs the screen on, if the page hasn't yet:
 runs the emulator, `?engine=nemu`). The bundle puts
 `sim/pedal-link.mjs` on the page as `IcapLink`: that's the one line in
 `sim/web/sim-entry.mjs`. It defines `IcapPedal`, and is CommonJS too, for the
-node test. A pedal has the simulator's surface, so `main.nim`'s `JsSim`
+node test. A pedal has the simulator's surface, so `js_sim.nim`'s `JsSim`
 procs work on it unchanged.
 
 **Finding and connecting:**
@@ -451,7 +451,7 @@ by the pedal's own brightness. Don't send the simulator's `brightness: 100`
 (`link_full_brightness`) to a real pedal: brightness is the pedal's own
 setting.
 
-## In the editor (`main.nim`)
+## In the editor (`main/pedal_connect.nim`)
 
 - **Connect** (the top bar over the pedal, after Redo) is enabled where `IcapPedal.available()` is; else
   disabled, saying why ("Connecting needs Chrome or Edge"). Connected, the

@@ -1,6 +1,6 @@
 ## Add gear: picking gear from the gear list (the library, `known_gear`) by search, the
 ## picker's sections, and what each device has, for its line. Pure, no browser
-## (tests/test_editor_model.nim runs it natively); the view is main.nim's `gear_picker`.
+## (tests/test_editor_model.nim runs it natively); the view is main/gear_list.nim's `gear_picker`.
 ##
 ## Sections (ADVANCED-EDITOR.md, "Adding gear"):
 ## - **Controllers**: gear the pedal reads and lights back (a MiniLab 3, Akai pads);

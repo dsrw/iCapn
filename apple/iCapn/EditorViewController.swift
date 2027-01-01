@@ -242,7 +242,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         return (text, nil)
     }
 
-    /// Something for the page to do (main.nim `icap_app_do`).
+    /// Something for the page to do (main/native_app.nim `icap_app_do`).
     private func perform(_ action: String, _ arg: String = "") {
         let js = "window.icap_app_do && icap_app_do(\(action.debugDescription), \(Self.jsString(arg)))"
         webView.evaluateJavaScript(js)
