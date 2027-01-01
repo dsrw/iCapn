@@ -3400,6 +3400,14 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
     c.obj("on")["press"] = %*[c.next_own]
     if c["on"]{"release"} != nil and c.states_mode == "momentary": discard
   of "toggle":
+    let a = c{"on"}{"press"}{0}
+    if not c.has_states and was.kind == "toggle" and not same and a != nil and a{"op"}.get_str == "toggle":
+      a["gear"] = %gear                          # (the plain shape, another toggle: still plain, its light following
+      a["part"] = %part                          # it; the same toggle again is "+ A color and steps for each state")
+      d.auto_light(c)
+      c["state_from"] = %"follows"
+      if h == "while_held": discard d.tap_or_hold(c)
+      return
     d.as_states(c)
     c["states"] = c.linked_states(@[("off", "Off", %*{"op": "turn", "gear": gear, "part": part, "on": false}),
                                     ("on", "On", %*{"op": "turn", "gear": gear, "part": part, "on": true})],

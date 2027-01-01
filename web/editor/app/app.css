@@ -275,6 +275,7 @@ svg.lines circle{fill:var(--accent-fill)}
 .seg button:not(.on):not(:disabled):hover{background:var(--raise)}
 .seg button.on{background:var(--accent-fill);color:#1a0019;font-weight:600}
 .seg.statefrom{max-width:100%;margin-bottom:8px}
+.field.which{margin-bottom:8px}   /* (State's Which: room under it) */
 .seg.statefrom .pick{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* (what it follows, named: cut to fit) */
 .seg.statefrom .pick.picking{outline:2px dashed var(--accent);outline-offset:-4px}
 .back{align-self:flex-start;display:inline-block;margin:-4px 0 10px;font-size:13px;color:var(--dim)}

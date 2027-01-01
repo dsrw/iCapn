@@ -134,7 +134,7 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
       if f.kind == "group" and not pending: go_link("group", f.part, "Open")
     if shown == "gear":
       if which:
-        tdiv(class = "field"):
+        tdiv(class = "field which"):
           text "Which"
           let parts = source_parts(gid, own)
           let now = if pending: "" else: f.part

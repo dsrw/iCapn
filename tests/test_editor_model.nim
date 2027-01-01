@@ -3615,6 +3615,24 @@ suite "State (ADVANCED-EDITOR.md, \"State\")":
     check d.problems.len == 0
     uploads(d)
 
+  test "a plain toggle switch (a press toggling it, its light following) given another toggle: still plain, then back":
+    var d = new_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
+      "toggles": [{"id": "drive", "name": "Drive", "cc": 20}, {"id": "boost", "name": "Boost", "cc": 21}]}
+    let step = %*{"op": "send", "channel": 1, "midi": [{"cc": 99, "value": 1}]}
+    let c = d.ensure_control(sw(1))
+    c["on"] = %*{"press": [{"op": "toggle", "gear": "amp", "part": "drive"}, step]}
+    c["state_from"] = %"follows"
+    d.auto_light(c)
+    check d.state_from(c) == StateFrom(kind: "toggle", gear: "amp", part: "drive") and not c.has_states
+    d.set_state_from(c, "toggle", "amp", "boost")
+    check not c.has_states and c["on"]["press"] == %*[{"op": "toggle", "gear": "amp", "part": "boost"}, step] and
+          d.state_from(c) == StateFrom(kind: "toggle", gear: "amp", part: "boost") and
+          c["light"]["when"] == %*{"on": "amp", "part": "boost"}
+    d.set_state_from(c, "toggle", "amp", "drive")
+    check not c.has_states and c["on"]["press"][0]["part"].get_str == "drive"
+    uploads(d)
+
   test "changing what it follows: steps stay with a state of the same name, else go (counted for the toast)":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
