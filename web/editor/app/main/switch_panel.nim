@@ -195,19 +195,19 @@ proc state_body(s: Slot, c: JsonNode, tag: string, colors: bool): VNode =
         h4(class = "above"): text "States"
         states_editor(s, c.states_mode == "momentary", colors, follow = true)
       else:
-        h4: text "On press"
+        h4(class = "above"): text "On press"
         var at = ctl_steps(s)
         at.skip = 1
         steps_editor(at, tag)
         hint("Each press turns " & doc.ref_text(f.gear, f.part) & " on or off, then runs these.")
     of "group":
-      h4: text "On press"
+      h4(class = "above"): text "On press"
       var at = ctl_steps(s)
       at.skip = 1
       steps_editor(at, tag)
       hint("Each press applies " & doc.group(f.part).name_of(f.part) & ", then runs these.")
     else:
-      h4: text "On press"
+      h4(class = "above"): text "On press"
       steps_editor(ctl_steps(s), tag)
 
 const BLINK_WORDS = "Flashes its LED on each beat of the rig's tempo while it's lit (a quarter of the beat, " &
@@ -369,7 +369,7 @@ proc pad_panel(key: string): VNode =
   let tag = "pad:" & key
   build_html(tdiv(class = "form")):
     tdiv(class = "kind"): text "Pad · " & g.name_of(gid) & page_word(s)
-    tdiv(class = "title"): text "Pad " & pad_name(key)
+    tdiv(class = "title"): text (let n = pad_name(key); if n.to_lower_ascii.starts_with("pad"): n else: "Pad " & n)   # ("Pad 4", not "Pad Pad 4")
     if doc.paged(s.owner_of) and (c != nil or doc.own_on_pages(s)): pages_block(s, c, "pad " & pad_name(key))
     label(class = "field"):
       text "Label"

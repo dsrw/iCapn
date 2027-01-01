@@ -2866,6 +2866,23 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     for s in rec["sources"]:                                      # the unit's high; the community's low
       check s["confidence"].get_str == (if s["kind"].get_str == "capture": "high" else: "low")
 
+  test "page steps: the pedal's pages or a controller's, either from either (Go to page, Next page, Previous page)":
+    let (d, id) = lab_doc()
+    check d.page_owners.len == 0
+    let p2 = d.add_page(id)                               # the MiniLab's
+    check d.page_owners == @[id]
+    let a = d.new_step_from("page", nil)                  # (no pedal pages: the MiniLab's)
+    check a["gear"].get_str == id and a["part"].get_str == PEDAL_PAGE and d.shown_kind(a) == "page"
+    check a["option"].get_str == d.pages(id)[0]{"id"}.get_str
+    discard d.add_page()                                  # the pedal's too: it comes first
+    check d.page_owners == @[PEDAL_ID, id]
+    check d.new_step_from("page", nil)["gear"].get_str == PEDAL_ID
+    let n = d.new_step_from("next_page", a)               # (from one on the MiniLab's: still the MiniLab's)
+    check n["gear"].get_str == id and d.shown_kind(n) == "next_page"
+    check d.page_whose(id).map_it(it[0]) == @[PEDAL_ID, id]
+    let x = %*{"op": "pick", "gear": id, "part": PEDAL_PAGE, "option": p2}
+    check d.shown_kind(x) == "page"
+
   test "pages: a controller's own; a knob or pad its own on each page as it starts (a fader the same on every page), the same on every page made so; a mirror of one page's":
     let (d, id) = lab_doc()
     d["gear"]["muff"]["toggles"] = %*[{"id": "on", "name": "On", "cc": 30}, {"id": "boost", "name": "Boost", "cc": 31}]

@@ -348,8 +348,11 @@ h4.above{margin:14px 0 8px;display:flex;align-items:center;gap:4px}   /* (a head
 .field{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;flex-wrap:wrap}
 .field.sub{padding-left:24px;margin-top:-2px}
 .steps{display:flex;flex-direction:column;gap:6px}
+.steps+.addstep{margin-top:6px}   /* (+ Add a step, a little below the last row) */
 .step{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.step select.in{max-width:13em}
+div.step{position:relative;padding-right:38px}   /* (room for its ✕, top right however it wraps; not a stepper's .step buttons) */
+div.step>.x{position:absolute;top:8px;right:6px}
+.step select.in{max-width:13em;field-sizing:content}   /* (each as wide as what's chosen: one line at full width) */
 .step .branches{flex-basis:100%;display:flex;flex-direction:column;gap:8px;margin:2px 0 0 6px;padding-left:10px;border-left:2px solid var(--line)}
 .branch .bname{font-size:12px;font-weight:600;color:var(--dim);margin-bottom:4px}
 .branch.elif>.bname{display:flex;align-items:center;gap:6px}   /* "Else if", its condition as an If's, its ✕ on the line */

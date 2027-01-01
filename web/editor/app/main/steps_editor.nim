@@ -489,13 +489,19 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
       of "start", "stop":
         timer_choice(a{"timer"}.get_str, prompt, proc (id: string) =
           upd(proc (d, x: JsonNode) = x["timer"] = %id))
-      of "page":
-        let l = doc.gear(PEDAL_ID).list_part(PEDAL_PAGE)
-        if l != nil:
-          choice(a{"option"}.get_str, (if l.option(a{"option"}.get_str) == nil: @[("", "Pick a page…")] else: @[]) &
-                 option_pairs(l), prompt & ": which page", proc (v: string) =
-            upd(proc (d, x: JsonNode) = x["option"] = %v))
-      of "next_page", "prev_page": discard
+      of "page", "next_page", "prev_page":
+        let whose = doc.page_whose(sg)    # (whose pages: the pedal's, a controller's; shown with more than one)
+        if whose.len > 1:
+          choice(sg, whose, prompt & ": whose pages", proc (v: string) =
+            upd(proc (d, x: JsonNode) =
+              x["gear"] = %v
+              if x.step_kind == "pick": x["option"] = %d.first_option(v, PEDAL_PAGE)))
+        if kind == "page":
+          let l = doc.gear(sg).list_part(PEDAL_PAGE)
+          if l != nil:
+            choice(a{"option"}.get_str, (if l.option(a{"option"}.get_str) == nil: @[("", "Pick a page…")] else: @[]) &
+                   option_pairs(l), prompt & ": which page", proc (v: string) =
+              upd(proc (d, x: JsonNode) = x["option"] = %v))
       of "send":
         text "on"
         choice((if a{"channel"} == nil: "" else: $a["channel"].get_int), channel_choices(doc.own_channel(at.root), a),
@@ -580,7 +586,7 @@ proc steps_editor(at: StepList, owner: string): VNode =
       if xs.len <= at.skip: hint(if at.path.len > 0: "Nothing." elif at.skip > 0: "Nothing else yet." else: "Does nothing yet.")
       for k, a in xs:
         if k >= at.skip: step_row(at, k, xs.len, list, a, owner)
-    tdiv:
+    tdiv(class = "addstep"):
       button_to("+ Add a step", proc () =
         edit_steps(at, proc (d, xs: JsonNode) =
           xs.add new_step(first_step_kind(at.root))), if at.path.len > 0: "btn small" else: "btn")

@@ -128,7 +128,7 @@ proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard:
           upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
 
 proc step_kinds(kind: string, depth: int): seq[(string, string)] =
-  let paged = doc.page_ids.len > 1
+  let paged = doc.page_owners.len > 0
   let grouped = doc.group_ids.len > 0
   for (v, t) in STEP_KINDS:
     if v != kind and v in ["page", "next_page", "prev_page"] and not paged: continue   # (a rig with pages)

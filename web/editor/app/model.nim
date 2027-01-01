@@ -1088,7 +1088,7 @@ proc replace_with(a, b: JsonNode) =
   for k in keys: a.delete k
   for k, v in b.pairs: a[k] = v
 
-proc first_option(d: JsonNode, g, p: string): string =
+proc first_option*(d: JsonNode, g, p: string): string =
   let l = d.gear(g).list_part(p)
   if l != nil and l.options.len > 0: l.options[0]{"id"}.get_str else: ""
 
@@ -2155,7 +2155,24 @@ proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
 
 const PAGE_KINDS* = {"pick": "page", "next": "next_page", "prev": "prev_page"}
   ## The steps shown as Go to page, Next page, Previous page: a pick, a next or a
-  ## previous on the Pedal's Page (nothing of their own in the format).
+  ## previous on the Pedal's Page or a controller's (CONTROLLERS.md, "Pages"; nothing
+  ## of their own in the format).
+
+proc page_owners*(d: JsonNode): seq[string] =
+  ## Whose pages a page step can change: the Pedal's (two pages or more), then each
+  ## controller's with pages of its own.
+  if d.page_ids.len > 1: result.add PEDAL_ID
+  for id in d.own_gear_ids:
+    if d.gear(id).gear_pages.len >= 2: result.add id
+
+proc page_whose*(d: JsonNode, cur: string): seq[(string, string)] =
+  ## A page step's choices of whose pages (`page_owners`, the one it's on first if it isn't one).
+  if cur notin d.page_owners and cur != "": result.add (cur, d.gear(cur).name_of(cur) & "'s")
+  for o in d.page_owners: result.add (o, d.gear(o).name_of(o) & "'s")
+
+proc is_page_part*(d: JsonNode, g, p: string): bool =
+  ## The Pedal's Page or a controller's.
+  p == PEDAL_PAGE and (g == PEDAL_ID or d.gear(g).gear_pages.len >= 2)
 
 proc shown_kind*(d: JsonNode, a: JsonNode): string =
   ## The kind the editor shows a step as: a pick or a next on a two-state
@@ -2164,7 +2181,7 @@ proc shown_kind*(d: JsonNode, a: JsonNode): string =
   result = a.step_kind
   if result notin ["pick", "next", "prev"]: return
   let (g, p) = a.subject
-  if (g, p) == (PEDAL_ID, PEDAL_PAGE):
+  if d.is_page_part(g, p):
     for (k, shown) in PAGE_KINDS:
       if k == result: return shown
   if result == "prev": return
@@ -2186,11 +2203,13 @@ proc new_step_from*(d: JsonNode, kind: string, prev: JsonNode): JsonNode =
   ## it fits: a two-state switch turned on and off stays that switch.
   let (g, p) = if prev != nil: prev.subject else: ("", "")
   for (k, shown) in PAGE_KINDS:
-    if kind == shown:                          # the Pedal's Page: a pick (its first page), a next, a previous
+    if kind == shown:                          # a Page (the one it was on, else the Pedal's or the first controller's): a pick (its first page), a next, a previous
+      let owners = d.page_owners
+      let who = if d.is_page_part(g, p): g elif owners.len > 0: owners[0] else: PEDAL_ID
       result = new_step(k)
-      result["gear"] = %PEDAL_ID
+      result["gear"] = %who
       result["part"] = %PEDAL_PAGE
-      if k == "pick": result["option"] = %d.first_option(PEDAL_ID, PEDAL_PAGE)
+      if k == "pick": result["option"] = %d.first_option(who, PEDAL_PAGE)
       return
   if g == PEDAL_ID and kind in ["toggle", "on", "off"]:
     let x = d.switch_toggle(kind, p)
