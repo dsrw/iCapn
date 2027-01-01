@@ -28,9 +28,30 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     private var below: CGFloat = -1                     // what the page was last told is covered (--below)
     private let rigs = RigFolder()
     private var baseScripts: [WKUserScript] = []
+    private static let modeSymbol = UIImage.SymbolConfiguration(pointSize: 21, weight: .regular)
     private let modeControl = UISegmentedControl(items: [
-        UIImage(systemName: "cursorarrow")!, UIImage(systemName: "hand.point.up.left")!,   // (Select, Play: the web toolbar's pointing finger; hand.raised read as "stop")
+        UIImage(systemName: "cursorarrow", withConfiguration: modeSymbol)!,
+        UIImage(systemName: "hand.point.up.left", withConfiguration: modeSymbol)!,   // (Select, Play: the web toolbar's pointing finger; hand.raised read as "stop")
     ])
+    /// Select / Play in the bars: the control larger than a bar's own (its icons too), in a holder of
+    /// the bar's size, so the bar doesn't grow; on a phone's toolbar it sits lower, into the room above
+    /// the home indicator (`modeDrop`).
+    private lazy var modeHolder: UIView = {
+        let holder = OverhangView(frame: CGRect(x: 0, y: 0, width: 112, height: 32))
+        holder.clipsToBounds = false
+        modeControl.translatesAutoresizingMaskIntoConstraints = false
+        holder.addSubview(modeControl)
+        modeDrop = modeControl.centerYAnchor.constraint(equalTo: holder.centerYAnchor)
+        NSLayoutConstraint.activate([
+            holder.widthAnchor.constraint(equalToConstant: 112), holder.heightAnchor.constraint(equalToConstant: 32),
+            modeControl.centerXAnchor.constraint(equalTo: holder.centerXAnchor),
+            modeControl.widthAnchor.constraint(equalToConstant: 112),
+            modeControl.heightAnchor.constraint(equalToConstant: 40),
+            modeDrop!,
+        ])
+        return holder
+    }()
+    private var modeDrop: NSLayoutConstraint?
 
     private var compact: Bool { traitCollection.horizontalSizeClass == .compact }
 
@@ -496,7 +517,9 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
                                    target: self, action: #selector(redoTapped))
         redo.isEnabled = state.canRedo
         redo.accessibilityLabel = "Redo"
-        let mode = UIBarButtonItem(customView: modeControl)
+        _ = modeHolder
+        modeDrop?.constant = compact ? 6 : 0
+        let mode = UIBarButtonItem(customView: modeHolder)
         let add = UIBarButtonItem(systemItem: .add, primaryAction: nil, menu: UIMenu(children: [
             UIAction(title: "Group", image: UIImage(systemName: "square.stack")) { [weak self] _ in self?.perform("add_group") },
             UIAction(title: "Gear", image: UIImage(systemName: "pianokeys")) { [weak self] _ in self?.perform("add_gear") },
@@ -710,5 +733,13 @@ func obstructedSides(_ insets: UIEdgeInsets, of view: UIView) -> (left: CGFloat,
     case .landscapeRight: return (insets.left, 0)
     case .landscapeLeft: return (0, insets.right)
     default: return (insets.left, insets.right)
+    }
+}
+
+/// A view whose subviews may hang outside it (the mode control, larger than the bar): a touch on the
+/// part outside still reaches them.
+private final class OverhangView: UIView {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        subviews.contains { !$0.isHidden && $0.frame.contains(point) } || super.point(inside: point, with: event)
     }
 }
