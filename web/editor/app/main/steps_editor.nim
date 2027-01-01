@@ -210,7 +210,7 @@ proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNo
     text "%"
 
 proc value_button(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit): VNode =
-  ## A value's button in a radio group beside a number (or a pick): "A value…", then the gear
+  ## A value's button in a radio group beside a number (or a pick): "From a knob…", then "From" the gear
   ## whose knob or number it is; a click picks it on the left (its knob: `value_details`).
   let on = v.source_kind == "knob"
   let b = v.source_base
@@ -224,7 +224,7 @@ proc value_button(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit
   build_html(button(class = "pick" & (if on: " on" else: "") & (if active: " picking" else: ""),
                     `data-pk` = key, `aria-pressed` = (if on: "true" else: "false"),
                     title = "Click, then pick on the left the gear whose knob or number it is")):
-    text(if g != nil: g.name_of(gid) else: "A value…")
+    text(if g != nil: "From " & g.name_of(gid) else: "From a knob…")
     proc onclick(ev: Event, n: VNode) =
       start_pick(key, "Pick gear with a knob or a number, or + Gear for new gear.", W_KNOB,
                  (if gid == "": @[] else: @[("gear", gid)]), false,
@@ -301,7 +301,7 @@ proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: pro
     tdiv(class = "lsrow"):
       span(class = "lslab"): text "Switch"
       tdiv(class = "seg", role = "group", `aria-label` = prompt & ": switch"):
-        button(class = "pick" & (if sw_plain: " on" else: "") & (if sw_active: " picking" else: ""),
+        button(class = "pick swpick" & (if sw_plain: " on" else: "") & (if sw_active: " picking" else: ""),
                `data-pk` = skey, `aria-pressed` = (if sw_plain: "true" else: "false"),
                title = "Click, then pick a footswitch on the left"):
           text sw_words
@@ -342,7 +342,7 @@ proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: pro
         tdiv(class = "seg", role = "group", `aria-label` = prompt & ": brightness"):
           if lvv.kind == JInt:
             span(class = "segnum on"):
-              percent_in(lv, prompt & ": brightness", proc (n: int) = set_lv(proc (d, v: JsonNode): JsonNode = %n), 0)
+              num_in(lv, prompt & ": brightness", proc (n: int) = set_lv(proc (d, v: JsonNode): JsonNode = %n), 0, 100, unit = "%")
           else:
             button(`aria-pressed` = "false"):
               text "A number"

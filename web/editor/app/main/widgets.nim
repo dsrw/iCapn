@@ -74,9 +74,10 @@ proc step_end() =
   step_hold.s.commit(step_hold.cur)
   redraw()
 
-proc num_in(value: int, aria: string, commit_to: proc (v: int), lo = 0, hi = 127): VNode =
+proc num_in(value: int, aria: string, commit_to: proc (v: int), lo = 0, hi = 127, unit = ""): VNode =
   ## A number box with − and + beside it (held, they repeat), the same in every
-  ## browser and on touch. Typing commits on Enter or leaving; ↑ ↓ step it.
+  ## browser and on touch. Typing commits on Enter or leaving; ↑ ↓ step it. `unit`: after the
+  ## number, inside the − and + ("%").
   steppers.add Stepper(lo: lo, hi: hi, commit: commit_to)
   let k = $(steppers.len - 1)
   build_html(span(class = "stepper")):
@@ -94,6 +95,7 @@ proc num_in(value: int, aria: string, commit_to: proc (v: int), lo = 0, hi = 127
           let cur = parse_box($ev.value_of, lo, hi)
           commit_to(clamp(cur + (if key == "ArrowUp": 1 else: -1), lo, hi))
         elif key == "Enter": ev.blur_target
+    if unit != "": span(class = "unit"): text unit
     button(class = "step", tabindex = "-1", `data-k` = k, `data-d` = "1", `aria-label` = aria & " up",
            disabled = value >= hi):
       text "+"
