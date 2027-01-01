@@ -566,7 +566,7 @@ proc turn_knobs(s: Slot, key, who: string): VNode =
     tdiv(class = "steps"):
       if xs.len == 0: hint("Doesn't turn anything yet.")
       for n in 0 ..< xs.len: knob_row(s, key, who, n)
-    tdiv:
+    tdiv(class = "addstep"):
       button(class = "btn" & (if picking != nil and picking.key == add: " active" else: ""), `data-pk` = add):
         text "+ Add a knob"
         proc onclick(ev: Event, v: VNode) =

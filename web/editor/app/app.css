@@ -170,9 +170,10 @@ a:hover{text-decoration:underline}
 /* the pedal (the STD10's, .hw: its screen and encoder among the switches, as on it, wider) */
 .pedal{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:12px 14px;color:var(--metal-ink)}
 .pedal.picked{box-shadow:0 0 0 2px var(--accent)}
-.pedal.target{border:1px dashed var(--accent)!important;background:var(--metal)!important;box-shadow:0 0 0 3px var(--accent-soft);cursor:pointer}
-.pedal.target:hover{box-shadow:0 0 0 3px var(--accent)}
-.pedal.member{box-shadow:0 0 0 2px var(--accent)}
+.pedal.target,.lab.target{border:1px dashed var(--accent)!important;background:var(--metal)!important;box-shadow:0 0 0 3px var(--accent-soft);cursor:pointer}
+.pedal.target:hover,.lab.target:hover{box-shadow:0 0 0 3px var(--accent)}
+.pedal.member,.lab.member{box-shadow:0 0 0 2px var(--accent)}
+.lab.target.current{background:var(--metal)!important}.lab.target.current::after{content:none}
 .pedal.rel{box-shadow:0 0 0 1px var(--accent)}
 .pedal.hw{max-width:680px}
 .sws.hw{align-items:center}

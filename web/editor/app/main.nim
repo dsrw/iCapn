@@ -129,14 +129,32 @@ proc after_render() =
   var pairs: seq[cstring]
   if sel.t != "" and picking == nil and group_edit == "" and not quiet() and not short_window():   # (short: a section at a time)
     let me = "#left [data-t=\"" & sel.t & "\"][data-id=\"" & sel.id & "\"]"
+    let own = if sel.t == "dial": sel.id.split('/')[0]
+              elif is_control(sel.t) and ctl_of(sel) != nil: ctl_of(sel).control_owner else: ""
     for (t, id) in links(sel):
       let other = "#left [data-t=\"" & t & "\"][data-id=\"" & id & "\"]"
-      if is_control(sel.t):
+      if t == "gear" and id == own: continue       # (never a line to its own gear: a MiniLab pad to the MiniLab)
+      if mirrorable(sel.t):                          # (a control, or a controller's knob, fader or encoder)
         pairs.add cstring(me)
         pairs.add cstring(other)
-      elif is_control(t):
+      elif mirrorable(t):
         pairs.add cstring(other)
         pairs.add cstring(me)
+  # The pedal's pages changed from elsewhere (a controller's pad): a line to the pedal's outline, as
+  # it has no chip; the pedal's own controls changing them, none.
+  if sel.t != "" and picking == nil and group_edit == "" and not quiet() and not short_window():
+    if is_control(sel.t) and ctl_of(sel) != nil:
+      let c = ctl_of(sel)
+      if c.control_owner != PEDAL_ID and PEDAL_ID in doc.pages_changed(c):
+        pairs.add cstring("#left [data-t=\"" & sel.t & "\"][data-id=\"" & sel.id & "\"]")
+        pairs.add cstring("#left .pedal")
+    elif sel.t == "rig":
+      for c in doc{"controls"}.get_elems:
+        if c.control_owner == PEDAL_ID or PEDAL_ID notin doc.pages_changed(c): continue
+        let (t, id) = drawn_at(c)
+        if t == "": continue
+        pairs.add cstring("#left [data-t=\"" & t & "\"][data-id=\"" & id & "\"]")
+        pairs.add cstring("#left .pedal")
   if pick_focus != "":                      # (a pick made: what it was for, in sight and focused)
     focus_picked(cstring(pick_focus))
     pick_focus = ""

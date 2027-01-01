@@ -17,7 +17,7 @@ import ../models/palette
 import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ./gestures import DOUBLETAP_MS
-from ./playable import resolved_sets, exclusive_members, RadioMember
+from ./playable import resolved_sets, exclusive_members, entry_member, RadioMember
 from ../models/config import default_palette
 from ./program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../models/controls import MAX_SWITCH_GROUPS
@@ -537,16 +537,30 @@ proc apply_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
           if v.get_bool(false): result.add l.do_action(gid, pid, where, false)
 
 proc clear_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
-  ## The toggles the group turns on, turned off (the Pedal's yes set back to no).
+  ## The toggles the group turns on, turned off (the Pedal's yes set back to no); a switch's own
+  ## two states (one lit, one not: `entry_member`) it sets lit, back to unlit if it's lit (that
+  ## state's steps running, as a radio group turns it off).
   if id notin l.groups: fail(where & ": no group '" & id & "'")
+  proc unlit(l: Lowering, gid, pid: string, stored: JsonNode): seq[JsonNode] =
+    let x = l.doc.entry_member(gid, pid)
+    if x.on == "" or x.gear != gid or x.part != pid: return
+    let m = memory_name(gid, pid)
+    let lit = %*{"eq": [{"get": m}, x.on]}
+    @[%*{"op": "if", "cond": (if stored == nil: lit else: %*{"and": [stored, lit]}),
+         "then": [{"op": "choose", "target": m, "value": x.off}]}]
   if id in l.kept:                                    # the ones it turns on as last stored
     for x in l.kept[id]:
       if x.kind == TOGGLES: result.add %*{"op": "if", "cond": {"get": x.mem}, "then": l.turn(x.gid, x.pid, %false)}
+      elif x.kind == LISTS:
+        let on = l.doc.entry_member(x.gid, x.pid).on
+        if on != "": result.add l.unlit(x.gid, x.pid, %*{"eq": [{"get": x.mem}, on]})
     return
   for gid, s in l.groups[id]{"sets"}.get_fields:
     for pid, v in s.get_fields:
       let (_, _, kind) = l.group_setting(id, gid, pid)
       if kind == TOGGLES and v.get_bool(false): result.add l.turn(gid, pid, %false)
+      elif kind == LISTS and v.kind == JString and v.get_str == l.doc.entry_member(gid, pid).on:
+        result.add l.unlit(gid, pid, nil)
 
 proc store_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
   ## What the parts the group sets are now becomes what it sets (kept with

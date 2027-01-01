@@ -171,6 +171,49 @@
   {
    "switch": "sw6",
    "action": "release"
+  },
+  {
+   "switch": "sw4",
+   "action": "press",
+   "comment": "Hall again: 6 on",
+   "expect_midi": [
+    "cc ch1 cc31 127"
+   ],
+   "check_state": {
+    "pedal.sw6": "on"
+   }
+  },
+  {
+   "switch": "sw4",
+   "action": "release"
+  },
+  {
+   "switch": "sw3",
+   "action": "press",
+   "comment": "Clear group Hall: 6 (lit, as Hall sets it) back to unlit, its steps running",
+   "expect_midi": [
+    "cc ch1 cc31 0"
+   ],
+   "check_state": {
+    "pedal.sw6": "off"
+   }
+  },
+  {
+   "switch": "sw3",
+   "action": "release"
+  },
+  {
+   "switch": "sw3",
+   "action": "press",
+   "comment": "cleared again: 6 already unlit, nothing",
+   "expect_midi": [],
+   "check_state": {
+    "pedal.sw6": "off"
+   }
+  },
+  {
+   "switch": "sw3",
+   "action": "release"
   }
  ]
 }

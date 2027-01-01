@@ -331,8 +331,10 @@ scene or snapshot.
   what the pedal thinks is already so (gear drifts: someone touched it, it
   missed a message), and runs listed actions. The cases' specs expect this of
   scenes and all-off, as v0.2 did.
-- `{"op": "clear", "group": "solo"}` turns off the toggles the group turns on
-  and leaves the rest (v0.2's `clear_scene`).
+- `{"op": "clear", "group": "solo"}` turns off the toggles the group turns on,
+  and puts a footswitch's own two states (one lit, one not) it sets lit back to
+  unlit when it's lit (that state's steps running, as a radio group turns it off:
+  UNIFIED-CONFIG.md, "Exclusive groups"), and leaves the rest (v0.2's `clear_scene`).
 - `{"op": "store", "group": "mine"}` makes what the parts the group lists are
   now what it sets (sending nothing): a user's scene, saved from the pedal.
   What `sets` says is where it starts; what's stored is kept with the rig's
@@ -340,7 +342,7 @@ scene or snapshot.
   group's `sets` change in the document, which starts it again from them.
   `apply` then sends what was stored, every kind (a list's option with its
   messages and steps, a knob's value; a knob stored before the pedal knew it
-  is left alone), `clear` turns off the toggles it turns on as stored, and
+  is left alone), `clear` turns off the toggles it turns on as stored (and the two-state switches it has lit), and
   `{"group": id}` matches what was stored. Its actions are done as written.
   (It replaces v0.2's snapshots, 2026-12-18: a `store` with nothing more,
   `recall` and the document's `snapshots` are refused. It lowers to ordinary
@@ -815,7 +817,7 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `sweep` | `{"op":"sweep","gear":g,"part":k,"to":expr,"ms":n,"back":true}` | **Sweep**: a gear's knob (one with a CC; not a number or the Pedal's) from where it is to `to` (clamped to its range) over `ms` (1..30000), sending its CC as the value changes, every 10 ms at most; `"back": true` (left out: false) then back to where it started over as long. A sweep of the knob starting again starts from where it's got to; anything else setting the knob (its expression pedal moved, a `knob` step, a group) stops it there |
 | `trigger` | `{"op":"trigger","gear":g,"part":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
 | `press` | `{"op":"press","gear":g,"part":p}` | a pad: Note On, and Note Off when the control is let go (only if this press did it; outside a control, at once) (PADS.md) |
-| `apply` / `clear` / `store` | `{"op":"apply","group":id}` | a group's (§3): sets what it lists, turns off the toggles it turns on, or keeps what its parts are now in it |
+| `apply` / `clear` / `store` | `{"op":"apply","group":id}` | a group's (§3): sets what it lists, turns off the toggles it turns on (a two-state switch it lights back to unlit), or keeps what its parts are now in it |
 | `light` | `{"op":"light","switch":n,"color":c,"level":l}` | show color `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
 | `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
 | `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |

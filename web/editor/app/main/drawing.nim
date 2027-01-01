@@ -573,7 +573,7 @@ proc lab_click(gid: string): proc (ev: Event, n: VNode) =
   ## A click on a controller's drawing around its cells: the gear, as the pedal's body is the
   ## pedal (Select; in Play, ⌘-clicked; picked for a step or a group).
   result = proc (ev: Event, n: VNode) =
-    if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
+    if ev.inside(".lab [data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return   # (the lab's own data-t: itself)
     if not choosing() and not rig_click(ev).select: return
     click_item("gear", gid)
 
@@ -672,9 +672,12 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
                    (if k mod 2 == 1: " alt" else: "") & band_cls(gid)):
         band_head(gid, g.name_of(gid), pad_link(gid, arturia))
         if not folded(gid):
+          # (no chip: the drawing is the controller, picked, marked for a pick or a group, lines to it;
+          # never dimmed whole, its pads and knobs marked on their own)
           let picked = item_class("gear", gid, rel)
+          let marked = if picked in ["sel", "rel", "member"] or picked.starts_with("target"): " " & picked else: ""
           tdiv(class = "fit"):                     # (a short window: scaled to fit, its tabs too, as the pedal's)
-            tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: ""), onclick = lab_click(gid),
+            tdiv(class = "lab" & marked, onclick = lab_click(gid), `data-t` = "gear", `data-id` = gid,
                  title = (if quiet(): "The " & g.name_of(gid) & ": " & select_words() & "-click around its knobs and pads for its settings"
                           else: "The " & g.name_of(gid) & ": click around its knobs and pads for its settings")):
               if arturia or g.dials.len + g.faders.len > 0:

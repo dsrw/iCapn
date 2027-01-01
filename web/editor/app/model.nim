@@ -2834,6 +2834,21 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
   if old_id != "": d.rename_list_refs(PEDAL_ID, old_id, states_list_id(before))
   if not on: d.prune                            # the pages' own, back: what they use that went meanwhile
 
+proc pages_changed*(d: JsonNode, c: JsonNode): seq[string] =
+  ## Whose pages a control's steps change (Go to page, Next page, Previous page: the Pedal's,
+  ## a controller's), each once.
+  var lists: seq[JsonNode]                    # (every list of its steps: held, double-tap, its states' too)
+  for ev in c.event_keys: lists.add c.read_steps(ev)
+  for x in c{"states"}.get_elems: lists.add x{"do"}
+  for l in lists:
+    for a in l.all_steps:
+      let (g, p) = a.subject
+      if a.step_kind in ["pick", "next", "prev"] and d.is_page_part(g, p) and g notin result: result.add g
+
+proc control_owner*(c: JsonNode): string =
+  ## Whose a control is: a controller's pad, knob, fader or encoder its controller's; else the Pedal's.
+  if c.is_controller_control: c{"gear"}.get_str else: PEDAL_ID
+
 proc goes_elsewhere*(d: JsonNode, page: string): bool =
   ## Some control on this page leaves it.
   if not d.paged: return true

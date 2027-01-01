@@ -324,12 +324,13 @@ proc left(): VNode =
             if ng == 0: span(class = "empty"): text "No groups yet: + Group makes one"
             for id in doc.group_ids: group_pill(id, rel)
     tdiv(class = "sec band" & band_cls("gear")):
-      let ngear = doc.own_gear_ids.len
+      let chipped = doc.own_gear_ids.filter_it(not doc.gear(it).is_controller)   # (a controller is its drawing below, no chip)
+      let ngear = chipped.len
       band_head("gear", "Gear", said = (if ngear == 0: "none" else: $ngear))
       if not folded("gear"):
         tdiv(class = "chips"):
-          for id in doc.own_gear_ids: gear_chip(id, rel)   # (the Pedal's controls are the drawing below)
-          if doc.own_gear_ids.len == 0: span(class = "empty"): text "No gear yet"
+          for id in chipped: gear_chip(id, rel)   # (the Pedal's controls are the drawing below)
+          if chipped.len == 0: span(class = "empty"): text "No gear yet"
     tdiv(class = "sec band alt" & band_cls("pedal")):
       pedal_head(CAPN)
       if not folded("pedal"):
