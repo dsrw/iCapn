@@ -341,9 +341,11 @@ ordinary steps, which can then be seen and edited like any others.
   - "Pick an option";
   - "Set a knob or number" sets from A number, Step by ±n, From a knob… (another knob or
     the Pedal's number: its brightness, battery, memories, picked on the left, its Which under it), or (in a
-    When it hears list) Heard (the note, velocity or channel), each but a number optionally "scaled to lo–hi";
+    When it hears list) Heard (the note, velocity or channel), each but a number with a **Range** under it (as the expression pedal's): the knob's
+    own ("0–127": as it is) or its own ("− 1 + to − 10 +": its whole travel spread over them; the rig's
+    `scale`);
   - "Set an LED": a row each, each buttons in a row (no menus): Switch, a footswitch picked on the
-    drawing or From a knob… (a knob or the Pedal's number, picked on the left: its Which under it, scaled to);
+    drawing or From a knob… (a knob or the Pedal's number, picked on the left: its Which and Range under it);
     Color, A color (swatches at the step's brightness, ringed at full), Off, or From a knob… (a palette
     number); Brightness, a number (%) or From a knob…; in a When it hears list, Heard too (the note,
     velocity or channel);

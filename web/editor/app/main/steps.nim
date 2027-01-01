@@ -112,6 +112,8 @@ proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdi
     upd(proc (d: JsonNode, v: JsonNode): JsonNode =
       let (sc, lo, hi) = v.scaled_of
       with_scale(nb, sc, lo, hi))
+  let kn = if k == "knob": doc.gear(b["knob"].get_str).knob(b["part"].get_str) else: nil
+  let own_words = if kn != nil: $kn.knob_lo & "–" & $kn.knob_hi else: "0–127"   # (its own range: as it is)
   build_html(tdiv(class = "lsmore")):
     if k == "knob":
       let gid = b["knob"].get_str
@@ -123,18 +125,25 @@ proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdi
                prompt & ": which", proc (x: string) = rebase(%*{"knob": gid, "part": x}))
     else:
       choice(k, SOURCE_KINDS.filter_it(it[0] in ["note", "velocity", "channel"]), prompt & ": heard", proc (x: string) = rebase(new_source(x, nil, doc)))
-    label(class = "scaled"):
-      input(`type` = "checkbox", checked = sc):
-        proc onchange(ev: Event, n: VNode) =
-          let on = ev.checked_of
-          upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, on, lo, hi))
-      text "scaled to"
-    if sc:
-      num_in(slo, prompt & ": scaled from", proc (n: int) =
-        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
-      text "–"
-      num_in(shi, prompt & ": scaled to", proc (n: int) =
-        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
+    tdiv(class = "rangerow"):
+      span(class = "rangelab"):
+        text "Range"
+        info("The first: its value as it is (" & (if k == "knob": "the knob's own range" else: "as heard") &
+             "). The second: its whole travel spread over these numbers, its lowest giving the first and its " &
+             "highest the second (0–127 becoming 1–10, say).")
+      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": range"):
+        radio_button(own_words, not sc, "as", proc (x: string) =
+          upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, false, lo, hi)))
+        if sc:
+          span(class = "segnum on"):
+            num_in(slo, prompt & ": range from", proc (n: int) =
+              upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
+            span(class = "segwords mid"): text "to"
+            num_in(shi, prompt & ": range to", proc (n: int) =
+              upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
+        else:
+          radio_button("Its own", false, "own", proc (x: string) =
+            upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, lo, hi)))
 
 proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard: bool, lo, hi: int,
                    upd: SourceEdit): VNode =

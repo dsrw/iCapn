@@ -544,11 +544,18 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .scaled{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--dim)}
 .offlab{display:inline-flex;align-items:center;gap:6px}   /* (Dim level, its look beside it) */
 .lightstep{display:flex;flex-direction:column;gap:6px;margin-top:6px;flex-basis:100%}   /* (Set an LED: a row each, a radio group in each) */
-.lsrow{display:flex;align-items:center;gap:8px}
+.lsrow{display:flex;align-items:flex-start;gap:8px}
+.lsrow>.lslab{line-height:32px}   /* (beside its buttons' first row, not the middle of what's under them) */
 .lslab{min-width:5.6em;color:var(--dim)}
 .lsmore{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
 .lightstep .lsmore{padding-left:calc(5.6em + 8px);margin-top:0}
-.swseg{display:flex;flex-direction:column;min-width:0}
+.swseg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}   /* (the buttons only as wide as they are; what's under them below) */
+.swseg .lsmore{margin-top:0}
+.rangelab{color:var(--dim);font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.rangerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lightstep .swseg .lsmore{padding-left:0}
+.lsmore{flex-direction:column;align-items:flex-start}
+.seg .segwords.mid{padding:0 4px}
 .seg .segwords{display:flex;align-items:center;padding-left:10px;white-space:nowrap}
 .seg .segnum input.in:not(.num){border:0;background:none;color:#1a0019;font-weight:600;width:3em;min-height:0;text-align:right;padding:0 2px}
 .seg .pick{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
