@@ -305,12 +305,8 @@ proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: pro
       span(class = "lslab"): text "Color"
       tdiv(class = "seg", role = "group", `aria-label` = prompt & ": color"):
         for (v, t) in [("color", "A color"), ("off", "Off")]:
-          let v = v
-          button(class = if ckind == v: "on" else: "", `aria-pressed` = (if ckind == v: "true" else: "false")):
-            text t
-            proc onclick(ev: Event, n: VNode) =
-              if ckind != v:
-                upd(proc (d, x: JsonNode) = x["color"] = (if v == "off": %"off" else: %DEFAULT_LIT))
+          radio_button(t, ckind == v, v, proc (v: string) =        # (a proc each: a loop's closures share its last value)
+            upd(proc (d, x: JsonNode) = x["color"] = (if v == "off": %"off" else: %DEFAULT_LIT)))
         value_button(key & ":col", prompt & ": color number",
                      (if ckind == "from": c["palette"] else: %1), 1, doc.colors,
                      proc (f: proc (d, v: JsonNode): JsonNode) =

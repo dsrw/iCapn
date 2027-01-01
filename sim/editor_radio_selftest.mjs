@@ -3,7 +3,7 @@
 // (A number, Step by, From a knob… picked on the left), Send MIDI's message, If…'s is on / is off,
 // is at least / is below, held (the hold time / its own), Clear LEDs (All of them, One… picked on
 // the drawing), Start / Stop / Continue, Apply group (a group / From a list…), Set an LED's
-// brightness. Panels: a switch's Hold and its LED's dim level, a state's brightness, an expression
+// color (A color, Off, From a knob…) and brightness. Panels: a switch's Hold and its LED's dim level, a state's brightness, an expression
 // pedal's Range and Curve, Screen's Status and MIDI log, the rig's When it hears.
 //   node sim/editor_radio_selftest.mjs
 // Needs Google Chrome (CHROME=path to override) and the built editor and simulator
@@ -176,6 +176,18 @@ async function scenario(base) {
     check('Set an LED: brightness From a knob…, Amp: its Gain', await until(`JSON.stringify(__t.step(9).level) === '{"knob":"amp","part":"gain"}'`), await J(`__t.step(9)`));
     await ev(`__t.pick(9, 'A number')`);
     check('...A number: 100% (nothing written)', await until(`__t.step(9).level === undefined`), await J(`__t.step(9)`));
+
+    // Set an LED's color: Off, From a knob…, then A color again (each its own choice).
+    await ev(`__t.pick(9, 'Off')`);
+    check('Set an LED: color Off', await until(`__t.step(9).color === 'off'`), await J(`__t.step(9)`));
+    await ev(`__t.pick(9, 'A color')`);
+    check('...A color from Off', await until(`typeof __t.step(9).color === 'number'`), await J(`__t.step(9)`));
+    await ev(`(async () => { await __t.frames(); const r = __t.steps()[8].querySelectorAll('.lsrow')[1]; [...r.querySelectorAll('.seg > button')].find((e) => /From a knob/.test(e.textContent)).click(); return 1; })()`);
+    await sleep(150);
+    await left('#left [data-t="gear"][data-id="amp"]');
+    check('...From a knob…: a palette number from Amp\'s Gain', await until(`JSON.stringify(__t.step(9).color) === '{"palette":{"knob":"amp","part":"gain"}}'`), await J(`__t.step(9)`));
+    await ev(`__t.pick(9, 'A color')`);
+    check('...A color from a knob', await until(`typeof __t.step(9).color === 'number'`), await J(`__t.step(9)`));
 
     // Footswitch 2: Hold, its LED's dim level.
     await sw(2);
