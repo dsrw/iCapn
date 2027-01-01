@@ -313,7 +313,9 @@ scene or snapshot.
 - `exclusive`: its toggles go on one at a time: one turning on (however:
   a switch, a step, the group applied) turns the others that are on off,
   each sending what it sends for off, before its own on; turned off, one only sends if it's on
-  (a momentary its group turned off sends nothing more when let go). A
+  (a momentary its group turned off sends nothing more when let go). A footswitch whose
+  states turn no toggle is a member when it has two states, one lit and one not: its lit
+  state is on, its unlit one off (chosen, its steps running; chosen while it's off, nothing). A
   number (1..8, one group each) is its Group on the pedal; `true`, one
   with none (all 8 taken). A numbered group setting only toggles, named by
   no step, light or state, each of its toggles turned by one switch the
@@ -710,6 +712,7 @@ otherwise:
 | switch, go to page | `press` only `pick` of a page on `pedal.page`; `light` as above, or `{"when": {"eq": [{"option": "pedal", "part": "page"}, that page]}, color, level, off}` (lit on its page) |
 | a switch on a page of its own | its control on each page that has one is standard (a page without one: disabled there); else the switch is advanced on every page |
 | a switch turning a toggle of a group with `exclusive` | standard as a toggle or momentary above when the group is the pedal's own (§3: numbered, only toggles, every one turned by a standard switch): its record's `group`; else advanced, the group lowered into the program |
+| a switch a group the program runs sets as clicked (`pedal.sw3`; a radio group with a switch's own states in it, say) | advanced: the group sets it, or turns it off one at a time, in the program |
 | an encoder or expression pedal on a page, on the Pedal, a pad, anything else | advanced |
 
 Standard is decided per part: two switches toggling two toggles of one gear

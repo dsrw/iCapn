@@ -2083,13 +2083,31 @@ proc switch_toggle*(c: JsonNode): (string, string) =
   let a = c{"on"}{"press"}{0}
   if a != nil and a.step_kind in ["toggle", "on", "off"]: return a.subject
 
+proc radio_member*(c: JsonNode): (string, string) =
+  ## What a switch is in a radio group: the toggle it turns (`switch_toggle`), else its own two
+  ## states, one lit and one not (`two_states`: the Pedal's list `sw5`); ("", "") for none.
+  if c == nil or c{"kind"}.get_str != "switch": return
+  result = c.switch_toggle
+  if result[0] == "" and c.has_states and c.two_states.on != "": result = (PEDAL_ID, states_list_id(c))
+
+proc not_radio_why*(c: JsonNode): string =
+  ## Why a switch with states of its own can't be in a radio group (`radio_member`); "" when it can,
+  ## or has no states.
+  if c == nil or not c.has_states or c.radio_member[0] != "": return
+  let n = c["states"].len
+  result = "In a radio group, turning a switch on turns the others off, so a switch with states of " &
+           "its own needs two: one lit for on, one unlit for off. "
+  if n != 2: result &= "This one has " & (if n == 1: "one state." else: $n & " states.")
+  elif c.off_state < 0 and not c["states"][0].state_shown_off: result &= "Both its states are lit."
+  else: result &= "Both its states are dark or dim."
+
 proc exclusive_group*(d: JsonNode, c: JsonNode): string =
-  ## The group one at a time the toggle a switch turns is in, by the toggle or by the switch
-  ## (`exclusive_toggles`); "" for none.
-  let t = c.switch_toggle
+  ## The group one at a time the toggle a switch turns is in (its own two states, for a switch with
+  ## them: `radio_member`), by the toggle or by the switch (`exclusive_members`); "" for none.
+  let t = c.radio_member
   if t[0] == "": return
   for id, gr in d{"groups"}.get_fields:
-    if gr.is_exclusive and t in d.exclusive_toggles(gr): return id
+    if gr.is_exclusive and d.exclusive_members(gr).any_it((it.gear, it.part) == t): return id
 
 # --- what uses what --------------------------------------------------------------------------
 
@@ -2136,10 +2154,7 @@ proc two_states*(d: JsonNode, pid: string): tuple[on, off: string] =
   ## A switch with two states, one lit and one not (`off_state`): their
   ## ids (the Pedal's list `pid`); ("", "") for any other.
   let c = d.states_control(pid)
-  if c == nil or c["states"].len != 2: return
-  let u = c.off_state
-  if u < 0: return
-  (c["states"][1 - u]["id"].get_str, c["states"][u]["id"].get_str)
+  if c != nil: result = c.two_states
 
 proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
   ## Turn on / Turn off / Toggle a two-state switch (one lit, one
@@ -2293,6 +2308,8 @@ proc toggle_entry*(d: JsonNode, gid: string, c: JsonNode) =
     s[g].delete p
     if s[g].len == 0: s.delete g
   elif d.group(gid).is_exclusive and st.kind == "onoff" and st.can_off: s.obj(g)[p] = %false   # (starting off)
+  elif d.group(gid).is_exclusive and st.kind == "states" and c.radio_member[0] != "" and c.two_states.on != "":
+    s.obj(g)[p] = %c.two_states.off                                                          # (its unlit state)
   elif st.entry_start != nil: s.obj(g)[p] = st.entry_start
 
 proc group_sets_any*(g: JsonNode): bool =
@@ -3087,14 +3104,16 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
       if e{"color"}.get_int(0) > n:
         result.add Problem(what: d.describe(c), text: "Its hold edits " & d.ref_text(e{"gear"}.get_str, e{"part"}.get_str) &
                            " in color " & $e["color"].get_int & ", which the palette doesn't have.")
-  for id, gr in d{"groups"}.get_fields:        # a radio group setting two toggles on (its footswitches: theirs)
-    if not gr.is_exclusive: continue
+  for id, gr in d{"groups"}.get_fields:        # a radio group setting two on (its footswitches: theirs;
+    if not gr.is_exclusive: continue           # a two-state switch's lit state)
     var ons: seq[string]
     let (sets, _) = d.resolved_sets(gr)
+    let lits = d.exclusive_members(gr).filter_it(it.on != "")
     for gid, s in sets.get_fields:
       let g = d.gear(gid)
       for pid, v in s.get_fields:
         if g != nil and g.toggle_part(pid) != nil and v == %true: ons.add d.ref_text(gid, pid)
+        elif lits.any_it((it.gear, it.part) == (gid, pid) and v == %it.on): ons.add d.ref_text(gid, pid)
     if ons.len >= 2:
       result.add Problem(what: "group " & id, text: gr.name_of(id) & " is a radio group, but turns on " &
                          ons[0 ..< ^1].join(", ") & " and " & ons[^1] & ": only the last stays on.")

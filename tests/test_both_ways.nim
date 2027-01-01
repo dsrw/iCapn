@@ -8,7 +8,9 @@
 ## switches, lights blinking with the tempo, each encoder use, each push mode, the tempo and
 ## its clock out), each read into a document as the
 ## editor reads a pedal's (`merge`); every third with the tuner's own steps, which a
-## Tuner switch runs the same either way.
+## Tuner switch runs the same either way; every fourth with switches 9 and 10 of their own
+## states (two, one lit) in a radio group, the rig's first (its toggle switches with them), the
+## program's either way.
 ## Included by test_all.nim (after test_connect, test_sysex and test_rig_store,
 ## whose helpers it uses). For a closer look: BOTH_WAYS_N (random rigs, 40),
 ## BOTH_WAYS_SEED (7; a failing random rig names its seed and k), BOTH_WAYS_DUMP=k (random rig k's config and document),
@@ -370,6 +372,46 @@ proc with_tuner_steps(doc: std_json.JsonNode) =
     "do_on": [{"op": "send", "channel": 16, "midi": [{"cc": 119, "value": 0}]}],
     "do_off": [{"op": "send", "channel": 16, "midi": [{"cc": 119, "value": 100}]}]}"""))
 
+proc with_radio_states(doc: std_json.JsonNode, r: var Rand) =
+  ## Switches 9 and 10 with states of their own (two: one lit, one not, each sending a CC) in a radio
+  ## group (UNIFIED-CONFIG.md, "Exclusive groups"): the rig's first one when it has one (with its
+  ## toggle switches), else one of their own. The group is then the program's, and its switches.
+  var keep = std_json.new_j_array()
+  for c in std_json.get_elems(std_json.`[]`(doc, "controls")):
+    if std_json.get_str(std_json.`{}`(c, "kind")) != "switch" or
+       std_json.get_int(std_json.`{}`(c, "index")) notin [9, 10]: std_json.add(keep, c)
+  var offs: seq[string]                          # (each one's unlit state)
+  for i in [9, 10]:
+    let lit = r.rand(1)                          # (Off, On or On, Off)
+    var st = std_json.new_j_array()
+    for k in 0 .. 1:
+      let on = k == lit
+      let x = std_json.parse_json("""{"id": "s""" & $k & """", "do": [{"op": "send", "channel": 4, "midi": [{"cc": """ &
+                                  $(110 + i) & """, "value": """ & (if on: "127" else: "0") & """}]}]}""")
+      if on: std_json.`[]=`(x, "color", std_json.`%`(i - 6))
+      else: offs.add "s" & $k
+      std_json.add(st, x)
+    let c = std_json.parse_json("""{"kind": "switch", "index": """ & $i & """, "state_from": "internal",
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw""" & $i & """"}]}}""")
+    std_json.`[]=`(c, "states", st)
+    std_json.add(keep, c)
+  std_json.`[]=`(doc, "controls", keep)
+  if std_json.`{}`(doc, "groups") == nil: std_json.`[]=`(doc, "groups", std_json.new_j_object())
+  let groups = std_json.`[]`(doc, "groups")
+  var gid = ""
+  var taken: seq[int]
+  for id, g in std_json.pairs(groups):
+    taken.add std_json.get_int(std_json.`{}`(g, "exclusive"), 0)
+    if gid == "" and std_json.`{}`(g, "exclusive") != nil: gid = id
+  if gid == "":
+    gid = "loops"
+    var n = 1
+    while n in taken: inc n
+    std_json.`[]=`(groups, gid, std_json.parse_json("""{"name": "Loops", "exclusive": """ & $n & """, "sets": {}}"""))
+  let sets = std_json.`[]`(std_json.`[]`(groups, gid), "sets")
+  if std_json.`{}`(sets, "pedal") == nil: std_json.`[]=`(sets, "pedal", std_json.new_j_object())
+  for k, i in [9, 10]: std_json.`[]=`(std_json.`[]`(sets, "pedal"), "sw" & $i, std_json.`%`(offs[k]))
+
 proc doc_of(cfg: Config): std_json.JsonNode =
   ## The config read into a document, as the editor reads a pedal's.
   document.merge(controls_to_json(cfg), nil, std_json.parse_json(system_to_json(cfg.system))).doc
@@ -398,15 +440,21 @@ suite "the two ways a control runs, the same":
     for k in 0 ..< n:
       let cfg = random_config(r)
       let doc = doc_of(cfg)
-      # Every third rig has the tuner's own steps: the records then come with a program.
+      # Every third rig has the tuner's own steps: the records then come with a program. Every
+      # fourth, two switches with states of their own in a radio group, the program's.
       let tuned = k mod 3 == 2
       if tuned: with_tuner_steps(doc)
+      let radio = k mod 4 == 1
+      if radio:
+        var rr = init_rand(seed * 1000 + k)       # (its own: the other rigs as they were)
+        with_radio_states(doc, rr)
       if get_env("BOTH_WAYS_DUMP") == $k:
         echo controls_to_json(cfg)
         echo std_json.pretty(doc)
       let name = "random " & $k & (if tuned: ", the tuner's steps" else: "") &
+                 (if radio: ", switches 9 and 10 in a radio group by their states" else: "") &
                  " (BOTH_WAYS_SEED=" & $seed & " BOTH_WAYS_DUMP=" & $k & ")"
-      if tuned:
+      if tuned or radio:
         let a = upload(doc)
         if a.error != "":
           diffs.add Diff(rig: name, what: "refused: " & a.error)

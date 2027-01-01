@@ -781,6 +781,24 @@ const WORDS_RIG = {
     { kind: 'switch', index: 4, on: { press: [{ op: 'toggle' }] } }],
 };
 
+// A radio group (UNIFIED-CONFIG.md, "Exclusive groups") with switches of their own states: 5 and 6
+// (two each, one lit, one not) and a toggle switch in it; 7 (three states) can't be in one.
+const RADIO_RIG = {
+  icapn: 1, name: 'Radio',
+  gear: { amp: { name: 'Amp', channel: 1, toggles: [{ id: 'clean', name: 'Clean', cc: 20 }] } },
+  groups: { loops: { name: 'Loops', exclusive: 1, sets: { pedal: { sw1: false, sw5: 'off', sw6: 'off' } } } },
+  controls: [
+    { kind: 'switch', index: 1, light: { color: 2, when: { on: 'amp', part: 'clean' } },
+      on: { press: [{ op: 'toggle', gear: 'amp', part: 'clean' }] } },
+    ...[5, 6].map((i) => ({ kind: 'switch', index: i, state_from: 'internal',
+      states: [{ id: 'off', name: 'Off', do: [{ op: 'send', channel: 1, midi: [{ cc: 25 + i, value: 0 }] }] },
+               { id: 'on', name: 'On', color: 4, do: [{ op: 'send', channel: 1, midi: [{ cc: 25 + i, value: 127 }] }] }],
+      on: { press: [{ op: 'next', gear: 'pedal', part: 'sw' + i }] } })),
+    { kind: 'switch', index: 7, state_from: 'internal',
+      states: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B', color: 3 }, { id: 'c', name: 'C', color: 5 }],
+      on: { press: [{ op: 'next', gear: 'pedal', part: 'sw7' }] } }],
+};
+
 async function words(base) {
   console.log('-- the panel\'s words');
   const b = await browser();
@@ -873,6 +891,35 @@ async function words(base) {
     check('...a click on it: the step turns the Pedal\'s Tuner on and off', await until(`!document.querySelector('.banner') &&
           /Tuner/.test(document.querySelector('.rbody .step').textContent) && !!document.querySelector('#left canvas#screen')`, 3000),
           await ev(`document.querySelector('.rbody .step')?.textContent`));
+
+    // the radio rig: a switch with states of its own in a radio group, one that can't be
+    await ev(`icap_app_do('open_text', ${JSON.stringify(JSON.stringify(RADIO_RIG))}); 1`);
+    await until(`__t.doc().name === 'Radio'`, 4000);
+    await ev(`__t.setting('edit')`);
+    await ev(`__t.sw(5)`);
+    await frame();
+    const row = () => ev(`document.querySelector('.rbody .radio-group')?.textContent ?? ''`);
+    const tip = async () => { await ev(`document.querySelector('.rbody .radio-group .info')?.click(); 1`); await frame();
+      const t = await ev(`document.querySelector('.rbody .radio-group .tip')?.textContent ?? ''`);
+      await ev(`document.querySelector('.rbody .radio-group .info')?.click(); 1`); await frame(); return t; };
+    check('a switch with two states of its own, one lit: its Radio group the group, linked, its ⓘ the radio\'s',
+          /^Radio groupLoops/.test(await row()) && (await ev(`document.querySelector('.rbody .radio-group a.go')?.textContent`)) === 'Loops' &&
+          /car radio/.test(await tip()), await row());
+    await ev(`__t.sw(7)`);
+    await frame();
+    const why = await tip();
+    check('...three states: None, the ⓘ saying why', /^Radio groupNone/.test(await row()) &&
+          why === 'In a radio group, turning a switch on turns the others off, so a switch with states of its own needs two: ' +
+                  'one lit for on, one unlit for off. This one has 3 states.', await row() + ' / ' + why);
+    await ev(`__t.setting('play')`);
+    const off5 = await ev(`__t.led(5)`), off6 = await ev(`__t.led(6)`);
+    await ev(`__t.sw(5)`);
+    check('Play: 5 on (lit)', await until(`__t.led(5) !== ${JSON.stringify(off5)}`, 3000));
+    await ev(`__t.sw(6)`);
+    check('...6 on: 5 off (unlit again), one at a time', await until(`__t.led(6) !== ${JSON.stringify(off6)} && __t.led(5) === ${JSON.stringify(off5)}`, 3000),
+          JSON.stringify([await ev(`__t.led(5)`), await ev(`__t.led(6)`)]));
+    await ev(`__t.sw(1)`);
+    check('...the toggle switch on: 6 off', await until(`__t.led(6) === ${JSON.stringify(off6)}`, 3000));
     check('no page errors', b.errors.length === 0, b.errors.join(' | '));
   } finally {
     b.close();

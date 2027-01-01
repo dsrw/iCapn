@@ -1095,3 +1095,28 @@ proc exclusive_toggles*(d: JsonNode, gr: JsonNode): seq[(string, string)] =
     for pid, _ in s.get_fields:
       let t = d.entry_toggle(gid, pid)
       if t[0] != "" and t notin result: result.add t
+
+type RadioMember* = tuple[gear, part, on, off: string]
+  ## What a radio group turns on and off, one at a time (UNIFIED-CONFIG.md, "Exclusive groups"):
+  ## a toggle (`on` and `off` ""), or a switch's own two states, one lit and one not (the Pedal's
+  ## list `sw5`; `on` its lit state, `off` its unlit one).
+
+proc entry_member*(d: JsonNode, gid, pid: string): RadioMember =
+  ## What one of a group's entries is in a group one at a time: the toggle it turns
+  ## (`entry_toggle`); else a footswitch's states list when it has two states, one lit and one
+  ## not (`two_states`: its own states, its lit one on). ("", "", "", ""): none.
+  let (tg, tp) = d.entry_toggle(gid, pid)
+  if tg != "": return (tg, tp, "", "")
+  if gid != PEDAL_ID: return
+  for c in d{"controls"}.get_elems:
+    if c{"kind"}.get_str == "switch" and c.has_states and states_list_id(c) == pid:
+      let (on, off) = c.two_states
+      if on != "": return (PEDAL_ID, pid, on, off)
+      return
+
+proc exclusive_members*(d: JsonNode, gr: JsonNode): seq[RadioMember] =
+  ## A group's members one at a time: each of its entries' (`entry_member`), once.
+  for gid, s in gr{"sets"}.get_fields:
+    for pid, _ in s.get_fields:
+      let m = d.entry_member(gid, pid)
+      if m.gear != "" and not result.any_it(it.gear == m.gear and it.part == m.part): result.add m

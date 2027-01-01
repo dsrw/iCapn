@@ -217,6 +217,15 @@ proc off_state*(c: JsonNode): int =
     let (a, b) = (st[0]{"level"}.get_int(100), st[1]{"level"}.get_int(100))
     if a != b: result = (if a < b: 0 else: 1)
 
+proc two_states*(c: JsonNode): tuple[on, off: string] =
+  ## A control with two states, one lit and one not (`off_state`): the lit one's id and the
+  ## other's (a two-state switch: Turn on / Turn off, a radio group's member); ("", "") for any other.
+  let st = c{"states"}.get_elems
+  if st.len != 2: return
+  let u = c.off_state
+  if u < 0: return
+  (st[1 - u]{"id"}.get_str, st[u]{"id"}.get_str)
+
 proc start_state*(c: JsonNode): string =
   ## The state a control starts in at power-on (shown, its steps not run):
   ## its `start`, else the one state shown off, else the first.

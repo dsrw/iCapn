@@ -17,7 +17,7 @@ import ../models/palette
 import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ./gestures import DOUBLETAP_MS
-from ./playable import resolved_sets, exclusive_toggles
+from ./playable import resolved_sets, exclusive_members, RadioMember
 from ../models/config import default_palette
 from ./program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../models/controls import MAX_SWITCH_GROUPS
@@ -69,10 +69,14 @@ type
                                    ## pads with a memory (read, or with steps of their
                                    ## own), by memory name: their gear and the pad
     played: HashSet[string]        ## pads the pedal plays (a `pad` control's): "gear/pad"
-    one_at_a_time: Table[string, seq[(string, string)]]
-                                   ## a toggle's memory in a group with `exclusive` (one at a
-                                   ## time: UNIFIED-CONFIG.md, "Exclusive groups"): the
-                                   ## group's other toggles, which its turning on turns off
+    one_at_a_time: Table[string, seq[RadioMember]]
+                                   ## a member's memory in a group with `exclusive` (one at a
+                                   ## time: UNIFIED-CONFIG.md, "Exclusive groups"; a toggle's,
+                                   ## a two-state switch's states list's): the group's other
+                                   ## members, which its turning on turns off
+    radio_states: Table[string, RadioMember]
+                                   ## the two-state switches in those groups, by their states
+                                   ## list's memory: their lit state (on) and unlit one (off)
     page_low: Table[string, JsonNode]  ## a control its own on each page, each page's lowered
                                    ## ("<slot> @<page>"): what a mirror of that page's copies
     every: JsonNode                ## every control, the standard ones `split` takes out too: what a
@@ -339,13 +343,17 @@ proc turn_only(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
   else: @[%*{"op": "effect", "ref": m, "on": on}]
 
 proc others_off(l: Lowering, m: string, cond: JsonNode = nil): seq[JsonNode] =
-  ## In a group one at a time: if the toggle `m` is on now (or `cond` holds:
+  ## In a group one at a time: if the member `m` is on now (or `cond` holds:
   ## it's about to be), the group's others that are on go off (their off
-  ## messages, their own steps). Before its own on goes, as the pedal's
-  ## records do: the gear never has two of them on.
+  ## messages, their own steps; a two-state switch its unlit state, chosen, its
+  ## steps running, as a toggle's own steps do). Before its own on goes, as the
+  ## pedal's records do: the gear never has two of them on.
   var offs: seq[JsonNode]
-  for (g2, p2) in l.one_at_a_time.get_or_default(m):
-    offs.add %*{"op": "if", "cond": {"get": memory_name(g2, p2)}, "then": l.turn_only(g2, p2, %false)}
+  for x in l.one_at_a_time.get_or_default(m):
+    let m2 = memory_name(x.gear, x.part)
+    if x.on == "": offs.add %*{"op": "if", "cond": {"get": m2}, "then": l.turn_only(x.gear, x.part, %false)}
+    else: offs.add %*{"op": "if", "cond": {"eq": [{"get": m2}, x.on]},
+                      "then": [{"op": "choose", "target": m2, "value": x.off}]}
   if offs.len > 0:
     let c = if cond != nil: cond else: %*{"get": m}
     if c == %true: result.add offs
@@ -388,7 +396,11 @@ proc pick_literal(l: var Lowering, gid, lid: string, oid: string, where: string,
   if o == nil:
     if is_builtin_part(gid, lid): fail(where & ": no page '" & oid & "'")
     fail(where & ": gear '" & gid & "' has no option '" & oid & "' in '" & lid & "'")
-  @[%*{"op": (if send: "choose" else: "set"), "target": list_state(gid, lid), "value": oid}]
+  let m = list_state(gid, lid)
+  result = @[%*{"op": (if send: "choose" else: "set"), "target": m, "value": oid}]
+  let r = l.radio_states.get_or_default(m)
+  if send and r.gear != "" and oid == r.off:     # (a radio group's switch turned off: only if it's on, as a toggle)
+    result = @[%*{"op": "if", "cond": {"eq": [{"get": m}, r.on]}, "then": result}]
 
 proc pick_expr(l: var Lowering, gid, lid: string, value: JsonNode, where: string, send = true): seq[JsonNode] =
   ## Choose the option a value names (another list's, by its id): as `pick_literal`.
@@ -1556,6 +1568,8 @@ proc lower_chosen(l: var Lowering) =
           for x in l.lower_actions(own): xs.add x     # (every_change: its steps the source's, below)
           l.place = ""
         let m = list_state(gid, li.part_id)
+        if l.radio_states.get_or_default(m).on == o["id"].get_str:   # (a radio group's switch turned on: the others off first)
+          xs = l.others_off(m, %true) & xs
         for (fm, by_option) in l.list_follow.get_or_default(m):     # states following it, quietly
           if o["id"].get_str in by_option: xs.add %*{"op": "set", "target": fm, "value": by_option[o["id"].get_str]}
         for (place, steps) in l.change_steps.get_or_default(m).get_or_default(o["id"].get_str):
@@ -2045,16 +2059,20 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
       if ex.get_int in numbers: fail("group '" & id & "': the pedal's group " & $ex.get_int & " is another group's too")
       numbers.add ex.get_int
     elif ex.kind != JBool: fail("group '" & id & "': `exclusive` is true or the pedal's group, 1.." & $MAX_SWITCH_GROUPS)
-    var members: seq[(string, string)]           # (its toggles, one at a time: a footswitch's, the one it turns)
-    for (gid, pid) in exclusive_toggles(doc, doc["groups"][id]):
-      let gd = l.gear.get_or_default(gid)
-      if gd != nil and gd.find_in(TOGGLES, pid) != nil and not (gid == PEDAL_ID and pid == PEDAL_TUNER):
-        members.add (gid, pid)
-    for (gid, pid) in members:
-      let m = memory_name(gid, pid)
+    var members: seq[RadioMember]                # (its toggles, one at a time: a footswitch's, the one it turns;
+    for x in exclusive_members(doc, doc["groups"][id]):   # a two-state switch's own states)
+      let gd = l.gear.get_or_default(x.gear)
+      if gd == nil: continue
+      if x.on == "" and gd.find_in(TOGGLES, x.part) != nil and not (x.gear == PEDAL_ID and x.part == PEDAL_TUNER):
+        members.add x
+      elif x.on != "" and gd.find_in(LISTS, x.part) != nil:
+        members.add x
+        l.radio_states[memory_name(x.gear, x.part)] = x
+    for x in members:
+      let m = memory_name(x.gear, x.part)
       var others = l.one_at_a_time.get_or_default(m)
-      for x in members:
-        if x != (gid, pid) and x notin others: others.add x
+      for y in members:
+        if (y.gear, y.part) != (x.gear, x.part) and not others.any_it((it.gear, it.part) == (y.gear, y.part)): others.add y
       l.one_at_a_time[m] = others
   for c in doc{"controls"}.get_elems:
     if c{"kind"}.get_str == "pad": l.played.incl c{"gear"}.get_str & "/" & c{"part"}.get_str
