@@ -75,6 +75,7 @@ Host → device:
 | 2A | DO | what (0 apply a group, 1 flip on/off memory), id (ASCII, 1..64) | ACK 0 / NAK 8 (protocol 9) |
 | 2B | RIGS | from serial `num5` | RIG_LIST (protocol 14; "Saved rigs") |
 | 2C | PITCH | note, cents `num2` (hundredths, 8192 = 0); none: no pitch | — (never answered; protocol 13; "The tuner") |
+| 2E | CALIBRATE | jack (0-based), on (1) or off (0) | ACK 0 / NAK 8 (protocol 18; "Calibrating a jack") |
 | 2D | ROOM | below `num5`: a flash address | ACK saved rigs still below it (0: done, and none goes there again) / NAK 13 (no room above for them, nothing moved), 8 (it can't) (protocol 15; `SYSEX-DFU.md`, "Growing the slots") |
 
 Device → host:
@@ -95,7 +96,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (17: EVENT 14 a bit per controller's dialect, the MiniLab 3's; 16: EVENT 14, the pads' controller, and INFO's config CRC the one the config ends with; 15: a firmware's slots where the slot record says, ROOM, deflated firmware; 14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (18: CALIBRATE, EVENT 15, SETTINGS 11..18 (each jack's calibration), INPUT 4 a position as the rig reads it; 17: EVENT 14 a bit per controller's dialect, the MiniLab 3's; 16: EVENT 14, the pads' controller, and INFO's config CRC the one the config ends with; 15: a firmware's slots where the slot record says, ROOM, deflated firmware; 14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -383,7 +384,7 @@ Each event is a type byte and a fixed length:
 | 1 | a switch | index, flags (bit 0 down, bit 1 driven by the editor) |
 | 2 | the encoder turned | detents + 64, flags |
 | 3 | the encoder's push | flags |
-| 4 | a jack | index, position 0..127 (as read, before calibration) |
+| 4 | a jack | index, position 0..127 (as read, before calibration; one an editor or a controller set, as set) |
 | 5 | an LED | index, color 0xRRGGBB `num4`: the switch's color at its own lit or off level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
 | 6 | MIDI | route (bit 3 sent, else heard; bits 0..2 USB, radio, DIN: on a pedal whose DIN jacks are the radio's UART, the STD10, what's heard there is both), status & 0x7F, data1, data2 (0 if none) |
 | 7 | the page | `num2` (0x3FFF none) |
@@ -393,6 +394,7 @@ Each event is a type byte and a fixed length:
 | 11 | one of the program's memories | its number `num2`, value + 2^20 `num3`; all at first (and after a program upload), then when one changes; at most 12 a frame, the rest in the next. The program names them (each part of gear and Memories as `<gear>.<part>`: `drive.on`, `amp.option` with its options' names, `amp.volume`), so an editor that uploaded it knows what each is |
 | 12 | the screen's backlight | 0..100 % (0: dark); at first, then when it changes (FIRMWARE-CHANGES 50) |
 | 13 | the screen (protocol 10) | 0 home, 1 elsewhere or editing knobs on home (what a hold does there: setup from home, else back); at first, then when it changes |
+| 15 | a jack being calibrated (protocol 18: CALIBRATE) | index, its reading, its lowest and highest since CALIBRATE `num2` each (the ADC's counts, 0..4095); while it's on, once a frame when one changes (the reading by 8 or more) |
 | 14 | the rig's controllers (protocol 16, 17; `CONTROLLERS.md`, "Finding the controller") | 0 the rig plays no controller's pads, knobs or faders; else 1, plus 1 while Akai answers (an Akai Identity Reply to the pedal's Device Inquiry in the last 7 s), plus 2 while Arturia does (a MiniLab 3: its reply names 00 20 6B). 1 is "not answering": not known, not gone (a host may pass no SysEx); an MPK answering is 2, as in protocol 16. At first, then when it changes |
 
 ### Driving
@@ -404,7 +406,7 @@ INPUT presses as if on the pedal, one input a main-loop pass:
 | 1 | a switch | 0-based | 1 down, 0 up |
 | 2 | the encoder turns | 0 | detents + 8192 |
 | 3 | the push | 0 | 1 down, 0 up |
-| 4 | a jack | 0-based | position 0..127, until the real pedal moves |
+| 4 | a jack | 0-based | position 0..127 as the rig reads it (after the jack's calibration and its curve; before protocol 18, before them), until the real pedal moves |
 | 5 | what holding the push does, at once (protocol 10) | 0 | 0 |
 
 **MODE editing:** inputs are reported, not acted on: no MIDI, no state
@@ -495,6 +497,30 @@ second later (after the reply).
 | 8 | MIDI thru USB | 0/1 |
 | 9 | MIDI thru DIN | 0/1 |
 | 10 | USB host mode: what USB connects to (`usb_role`) | 0 off (a computer), 1 on (gear; from the next power-on: USB-HOST.md) |
+| 11 + 2j | jack j's calibration: its heel (`cal_min`; protocol 18) | 0..4095, the ADC's counts |
+| 12 + 2j | ...its toe (`cal_max`) | 0..4095; at least 512 (an eighth of the range) past the heel, else NAK 6 (value: 11 + 2j) |
+
+SETTINGS lists 11 and 12 for each jack the pedal has (STD10: two, 11..14); 0 and 4095 is
+the full range, not calibrated. A write of one jack's heel or toe alone is checked
+against the other as it is.
+
+### Calibrating a jack
+
+A jack's **calibration** is where the expression pedal plugged in reads at its heel and at
+its toe, in the ADC's 12-bit counts (`jack_input.nim`): every reading is stretched from those
+to 0..127 before the rig's controls read it (a standard pedal's record and the program
+alike), so a pedal that never reaches its ends still sends every value. It's the pedal's own,
+never the rig's (it fits the pedal plugged in): an upload, Load rig and the rig's fingerprint
+leave it be, and it's saved as the pedal's settings are. The pedal's menus set it (an
+expression pedal's settings, Calibrate: rock it heel to toe, then Save; Reset to full range).
+
+An editor does the same with **CALIBRATE** (jack, 1 on): from then on the stream (SUBSCRIBE
+first) has EVENT 15, the jack's reading and its lowest and highest since, at full resolution,
+and the jack itself sends nothing (as while the pedal's Setup is up; after, it carries on from
+where it is);
+Save is SETTINGS_WRITE of 11 + 2j and 12 + 2j with that lowest and highest, Cancel CALIBRATE
+(jack, 0), which keeps nothing. Unsubscribing ends it too. A host's `PedalLink.calibrate(j, on)`
+and `.calibrating` (the latest EVENT 15), and the settings `exp1_cal_min`, `exp1_cal_max`, ...
 
 In gear mode (10 = 1 when the pedal started) the pedal is the USB host of a
 MIDI device and answers no SysEx over USB: nothing in this document reaches

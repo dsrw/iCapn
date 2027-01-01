@@ -361,7 +361,12 @@ borrows the encoder while a switch is being edited, belongs to the advanced
 switch that owns the params. The encoder itself can stay standard.
 
 A continuous expression record has `min` and `max`, what heel and toe send
-(either way round): the document's `range`, else its knob's own range. The
+(either way round): the document's `range`, else its knob's own range, and
+`curve` (`"logarithmic"` or `"exponential"`; left out, linear): the document's,
+which the pedal applies to the jack's calibrated reading before `min` and `max`.
+The record of an expression pedal the program runs (`"advanced": true`) keeps the
+document's `curve` too: the program reads the position curved. The pedal's
+menus edit a continuous one's (Curve, under Heel and Toe); `merge` writes it back. The
 encoder's record moving a knob is `"turn": "midi"`: absolute with the
 `range` (else the knob's) as its min and max and its `init` the knob's
 `start` (the range's middle, rounding up, without one), or relative

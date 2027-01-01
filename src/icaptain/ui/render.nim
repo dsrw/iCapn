@@ -72,6 +72,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_SAVED_RIG: saved_label(ui.saved_pick.name)
   of SC_LEARN_GEAR, SC_LEARN: "MIDI Teach"
   of SC_TUNER: "Tuner"
+  of SC_CALIBRATE: "Calibrate EXP " & $(ui.edit_index + 1)
 
 proc cut_to*(s: string, width: int, measure: proc (s: string): int): string =
   ## `s` on one line `width` wide: whole if it fits, else cut (between
@@ -334,7 +335,7 @@ proc list_screen(s: Screen): bool =
   ## for). Must match model.items(): omitting one renders it blank.
   s in {SC_SETUP, SC_RIG, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_SAVED_RIGS, SC_SAVED_RIG,
         SC_PAGES, SC_PAGE, SC_GROUPS, SC_GROUP,
-        SC_COLOR_DETAIL, SC_CUSTOM, SC_CONTROL_LIST, SC_LEARN_GEAR}
+        SC_COLOR_DETAIL, SC_CUSTOM, SC_CONTROL_LIST, SC_LEARN_GEAR, SC_CALIBRATE}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Create the persistent widgets for the current list screen. Static geometry

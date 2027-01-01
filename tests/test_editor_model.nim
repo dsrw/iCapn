@@ -17,7 +17,7 @@ from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
 from ../src/icaptain/rules/standard import compile_standard, with_standard
 from ../src/icaptain/models/midi import MidiKind
-from ../src/icaptain/models/controls import SEND_PAD
+from ../src/icaptain/models/controls import SEND_PAD, CURVE_EXPONENTIAL
 from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
 from ../tools/gear_library import OUT_FILE, library_source, records, check_record, load_openmidi, load_sidecars, assemble,
   parse_device, parse_meanings, find, convert, without_sources, CcKind, CcFrom, ParsedCc, ParsedDevice, OpenMidi, CC_RANGE, CC_TOGGLE,
@@ -1684,7 +1684,7 @@ suite "When chosen steps, and a toggle's own steps":
     d.gear("thu").toggle_part("rot")["do_on"] = %*[{"op": "next", "gear": "thu", "part": "drive"}]
     check d.problems.any_it(it.what == "gear thu" and "a loop" in it.text and it.blocks)   # once, where it starts
     check d.problems.count_it("a loop" in it.text) == 1
-    check upload(d).error != ""
+    check d.problems.len > 0                              # (the upload leaves it out)
 
   test "a page's steps run going to it, the Pedal's lists' and yes/nos' too":
     var d = drives()
@@ -2753,7 +2753,7 @@ suite "gear that follows":
     let ps = d.problems.filter_it(it.blocks)
     check ps.len == 1 and ps[0].what == "gear " & id and
       ps[0].text == "Amp follows what it sends, and Channel and List 2 both pick by program change, so it can't tell them apart: make all but one pick by CC."
-    check upload(d).error != ""
+    check d.problems.len > 0                              # (the upload leaves it out)
 
 suite "the examples are what the editor makes":
   test "loop modes: If… lights (switch 5 the loop mode's color, FX the color of the loop whose effects are on)":
@@ -3568,3 +3568,49 @@ suite "State (ADVANCED-EDITOR.md, \"State\")":
     check d.state_from(c3).kind == "internal" and c3.link_skip == 0 and c3.following_toggle[0] == ""
     check d.problems.len == 0
     uploads(d)
+
+suite "an expression pedal's curve":
+  test "the rig's: on the record or the program's, back from the pedal; a mirror has none":
+    for two in [false, true]:
+      var d = new_doc()
+      d["gear"]["wah"] = %*{"name": "Wah", "channel": 1, "knobs": [{"id": "pos", "cc": 11}, {"id": "vol", "cc": 7}]}
+      let xs = Slot(kind: "expression", index: 1)
+      let c = d.ensure_control(xs)
+      c["on"] = %*{"change": [{"op": "knob", "gear": "wah", "part": "pos", "value": {"input": "position"}}]}
+      if two: c["on"]["change"].add %*{"op": "knob", "gear": "wah", "part": "vol", "value": {"input": "position"}}
+      c["curve"] = %"exponential"
+      check d.problems.len == 0
+      let up = upload(d)
+      check up.error == "" and (up.advanced.len > 0) == two
+      var cfg = default_config()
+      load_config_blob(up.config, cfg)
+      check cfg.expression[0].curve == CURVE_EXPONENTIAL and cfg.expression[0].advanced == two
+      let back = merge(controls_to_json(cfg), source_json(cfg.advanced_src), parse_json(system_to_json(cfg.system))).doc
+      check back.control(xs)["curve"] == %"exponential"
+      d.set_same(xs, sw(1))
+      check d.control(xs){"curve"} == nil
+
+suite "the Sweep step":
+  test "Sweep a knob: a gear's knob, to a value over ms, and back; a number can't be swept":
+    var d = new_doc()
+    d["gear"]["wah"] = %*{"name": "Wah", "channel": 1, "knobs": [{"id": "pos", "cc": 11}]}
+    d["gear"]["pedal"] = %*{"knobs": [{"id": "n", "name": "N"}]}
+    check ("sweep", "Sweep a knob") in STEP_KINDS
+    let c = d.ensure_control(sw(1))
+    var a = new_step("sweep")
+    check a == %*{"op": "sweep", "to": 127, "ms": 1000} and a.step_kind == "sweep" and want("sweep") == W_KNOB
+    c.steps.add a
+    check d.step_missing(c.steps[0]) != ""                  # no knob yet
+    d.set_step_target(c.steps[0], "wah")
+    check c.steps[0]["gear"] == %"wah" and c.steps[0]["part"] == %"pos" and d.step_missing(c.steps[0]) == ""
+    c.steps[0]["back"] = %true
+    check d.problems.len == 0
+    let up = upload(d)
+    check up.error == "" and up.advanced.len > 0
+    c.steps[0]["ms"] = %0
+    check "ms" in d.step_missing(c.steps[0])
+    c.steps[0]["ms"] = %500
+    c.steps[0]["gear"] = %"pedal"
+    c.steps[0]["part"] = %"n"
+    check "sends nothing" in d.step_missing(c.steps[0])
+    check d.problems.len > 0                              # (the upload leaves it out)

@@ -163,6 +163,7 @@ proc step_kind*(a: JsonNode): string =
   of "pick", "next", "prev", "apply", "clear", "store", "trigger", "press", "light", "clear_lights", "start", "stop":
     a["op"].get_str
   of "knob": "set"
+  of "sweep": "sweep"
   of "send": (if a.is_send_midi: "send" else: "")
   of "if": "if"
   else: ""
@@ -178,7 +179,7 @@ proc want*(kind: string): Want =
   of "pick", "next", "prev": W_OPTIONS
   of "trigger": W_ACTION
   of "press": W_PAD
-  of "set": W_KNOB
+  of "set", "sweep": W_KNOB
   of "apply", "clear", "store": W_GROUP
   else: W_NONE
 
@@ -463,6 +464,9 @@ proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
         if d.read_part(o, "option") == nil: return "picks the option another list holds, but there's no such list"
       elif p.option(o.get_str) == nil: return "has no option picked"
     of "set": return d.source_missing(a{"value"})
+    of "sweep":
+      if gid == PEDAL_ID or g.is_number(p): return "sweeps " & d.ref_text(gid, pid) & ", which sends nothing: a sweep moves a gear's knob"
+      if a{"ms"}.get_int(0) notin 1 .. SWEEP_MS_MAX: return "takes 1 to " & $SWEEP_MS_MAX & " ms"
     else: discard
   ""
 

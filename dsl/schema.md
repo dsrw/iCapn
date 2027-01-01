@@ -284,6 +284,7 @@ tagged object below.
 | arithmetic | `{"add":[a,b]}` `{"sub":[a,b]}` | int (`set` clamps to the state's `min`/`max`) |
 | scale | `{"scale":[x,lo,hi]}` | int: `x` (0..127) over `lo`..`hi` (either way round), rounded half away from zero |
 | mod | `{"mod":[a,b]}` | int: `a` mod `b` (0..b-1; `a` when b <= 0) |
+| lerp | `{"lerp":[a,b,n,d]}` | int: `n` of `d` of the way from `a` to `b`, rounded half away from zero (`b` when d <= 0): a sweep's value part way (program format 25) |
 | pick | `{"pick":i,"from":["RRGGBB",...]}` | color `i` of the list, from 0, wrapping round |
 | timer | `{"timer":id,"prop":"running"}` | bool: the timer is running |
 | cond (ladder) | `{"cond":[{"when":a,"then":b},...],"else":z}` | first matching `then`, else `z` |

@@ -35,14 +35,16 @@ mid- and high-end controller has these, and users ask for a clear blink.
 From the market survey (item 5): calibration is a real pain point (pedals that
 won't reach 0 or 127), curves and sweeps are asked for now and then.
 
-- **Calibration:** heel and toe learned on the pedal (Setup: rock it end to end),
-  kept with the pedal, not the rig. Check what `Expression` calibration does today
-  first: it may only need a friendlier way in.
-- **Curves:** linear, log, exponential, reversed, per expression pedal (and per
-  knob it drives), applied before the knob's range.
-- **Sweeps:** a step that moves a knob from where it is to a value over a time
-  (and back), so a switch can ramp a wah or a volume without a pedal; built on
-  timers. With the tempo above: a sweep in beats.
+- **Calibration:** done (2026-12-31, FIRMWARE-CHANGES 116): Calibrate in an expression
+  pedal's settings on the pedal and in the editor's panel (CALIBRATE, SETTINGS 11..), on the
+  ADC's 12-bit counts, kept with the pedal.
+- **Curves:** done (2026-12-31, FIRMWARE-CHANGES 117): Linear / Logarithmic /
+  Exponential per expression pedal, the rig's (`curve`), after the calibration and before
+  the range (reversed is the range's heel and toe swapped). Per knob it drives: not done
+  (one curve per pedal; ask if wanted).
+- **Sweeps:** done (2026-12-31, FIRMWARE-CHANGES 118): the Sweep step (`sweep`: to a
+  value over ms, and back), lowered to timers and the program's `lerp`. Still to do: with
+  the tempo above, a sweep in beats.
 
 ## The gear library (restart)
 

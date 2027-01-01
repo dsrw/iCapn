@@ -352,7 +352,7 @@ suite "connecting the editor (core0)":
 
   test "the pedal's own settings, on their own":
     let f = app.send(connect_frame(CMD_SETTINGS_READ)).reply_of
-    check f.cmd == CMD_SETTINGS and f.body.len == 10 * 3
+    check f.cmd == CMD_SETTINGS and f.body.len == (10 + 2 * app.engine.config.expression.len) * 3
     check f.body[0] == uint8(ord(PS_BRIGHTNESS)) and int(get_num(f.body, 1, 2)) == default_system().brightness
     let fp = app.rig_fp
     var b: seq[uint8]

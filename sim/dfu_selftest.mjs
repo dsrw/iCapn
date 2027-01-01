@@ -487,15 +487,15 @@ async function oldLayout() {
         JSON.stringify({ state: p.state, fw: p.info.firmware }));
   const set = await p.link.readSettings();
   const after = Buffer.from(await p._raw.readConfig()).toString('hex');
-  // (Kept while the config's layout is the same; a change to it, as any before
-  // a release, starts this build on the factory rig: FIRMWARE-CHANGES 68.)
-  const layout = (hex) => hex.slice(8, 16);       // ("ICB", the format, then the layout)
+  // (Kept while the config's format and layout are the same; a change to either, as
+  // any before a release, starts this build on the factory rig: FIRMWARE-CHANGES 68, 116.)
+  const layout = (hex) => hex.slice(6, 16);       // ("ICB", then the format and the layout)
   if (layout(before) === layout(after))
     check('...its rig and settings kept', after === before && set.brightness === 40,
           JSON.stringify({ before: before.length, after: after.length, set }));
   else
     check('...its config\'s layout older than this build\'s: the factory rig', set.brightness === 100 &&
-          after.startsWith(before.slice(0, 8)), JSON.stringify({ before: layout(before), after: layout(after), set }));
+          after.startsWith(before.slice(0, 6)), JSON.stringify({ before: layout(before), after: layout(after), set }));
   const saved = await p.link.savedRigs();
   check('...no saved rigs (what was in their place isn\'t one)', saved.count === 0 && saved.free === saved.total && saved.total > 0 &&
         saved.rigs.length === 0, JSON.stringify(saved));

@@ -13,7 +13,8 @@ type
     board*: Board
     sw_down*: seq[bool]           ## current switch states (driven by tests)
     pixels*: seq[Color]           ## per-pixel color, len = switches*per_switch
-    adc*: seq[int]                ## last raw ADC per expression channel (0..127)
+    adc*: seq[int]                ## each expression jack's position, 0..127 (before calibration)...
+    adc_counts*: seq[int]         ## ...or its reading in the ADC's counts (0..4095; -1: `adc`'s)
     enc_delta*: int               ## encoder detents turned since the last read (tests)
     enc_pushed*: bool             ## the encoder's button held down (tests)
     battery_pct*: int
@@ -55,6 +56,8 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
     if i in 0 ..< board.switch_count: result.sw_down[i] = true
   result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
   result.adc = new_seq[int](board.expression.len)
+  result.adc_counts = new_seq[int](board.expression.len)
+  for v in result.adc_counts.mitems: v = -1
   result.battery_pct = 82
   result.usb_mounted = sim_usb_at_power_on
   result.backlight_pct = 100
@@ -87,7 +90,10 @@ proc set_pixel*(self: var Hal, index: int, color: Color) =
 proc show_pixels*(self: var Hal) = discard ## no-op on host
 
 proc read_adc*(self: Hal, channel: int): int =
-  if channel >= 0 and channel < self.adc.len: self.adc[channel] else: 0
+  ## Expression channel -> the ADC's 12-bit counts (0..4095), as hal_pico's.
+  if channel < 0 or channel >= self.adc.len: return 0
+  if channel < self.adc_counts.len and self.adc_counts[channel] >= 0: return clamp(self.adc_counts[channel], 0, 4095)
+  (clamp(self.adc[channel], 0, 127) * 4095 + 63) div 127      # (`jack.raw_of_position`)
 
 proc read_battery_pct*(self: Hal): int = self.battery_pct
 proc usb_powered*(self: Hal): bool = self.on_usb

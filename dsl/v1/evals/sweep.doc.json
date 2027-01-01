@@ -1,0 +1,19 @@
+{
+  "icapn": 1,
+  "name": "Sweeps: a knob from where it is to a value over a time, and back; sent as it changes, every 10 ms at most; the pedal moving it stops it",
+  "gear": {
+    "wah": {"name": "Wah", "channel": 1, "knobs": [
+      {"id": "pos", "name": "Position", "cc": 11, "start": 0},
+      {"id": "vol", "name": "Volume", "cc": 7, "start": 100}]}
+  },
+  "controls": [
+    {"kind": "switch", "index": 1, "label": "UP",
+     "on": {"press": [{"op": "sweep", "gear": "wah", "part": "pos", "to": 127, "ms": 100}]}},
+    {"kind": "switch", "index": 2, "label": "DIP",
+     "on": {"press": [{"op": "sweep", "gear": "wah", "part": "pos", "to": 0, "ms": 50, "back": true}]}},
+    {"kind": "switch", "index": 3, "label": "FADE",
+     "on": {"press": [{"op": "sweep", "gear": "wah", "part": "vol", "to": 90, "ms": 1000}]}},
+    {"kind": "expression", "index": 1,
+     "on": {"change": [{"op": "knob", "gear": "wah", "part": "pos", "value": {"input": "position"}}]}}
+  ]
+}

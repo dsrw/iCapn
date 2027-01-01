@@ -165,7 +165,7 @@ proc default_push*(): Push =
 proc default_expression*(cc: uint8, mode: ExpressionMode): Expression =
   Expression(
     mode: mode, channel: 1, cc: cc,
-    cal_min: 0, cal_max: 127, min: 0, max: 127, feedback_mode: FB_DISABLED)
+    cal_min: 0, cal_max: JACK_FULL, min: 0, max: 127, feedback_mode: FB_DISABLED)
 
 const DEFAULT_PALETTE_HEX* = ["FF2B2B", "FF7A00", "FFD400", "1FE04A",
                             "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]

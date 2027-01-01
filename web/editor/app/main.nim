@@ -20,6 +20,8 @@ from ../../../src/icaptain/rules/program import PAD_REFRESH_DEFAULT, MAX_PAD_REF
 from ../../../src/icaptain/rules/knob_edit import KnobLayout, KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
 from ../../../src/icaptain/models/palette import FULL_LEVEL, rgb_color, to_hex
 from ../../../src/icaptain/rig import blob_fingerprint
+from ../../../src/icaptain/jack_input import valid_calibration
+from ../../../src/icaptain/models/controls import JACK_FULL
 from ../../../src/icaptain/controllers import MINILAB_HEADER, MINILAB_PAD_IDS
 from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLINK_FIRST, pad_color, pad_index,
   pad_behavior
@@ -493,6 +495,28 @@ proc drawn_slot(s: Slot): (string, string) =
 # --- the document ------------------------------------------------------------------------------
 
 proc restart_sim()
+proc resend_sim_cal()
+
+# --- an expression pedal's calibration (the pedal's own: SYSEX.md, "Calibrating a jack") ----------
+
+proc link_can_calibrate(s: JsSim): bool {.importjs: "((s) => !!(s.link && s.link.calibrate))(#)".}
+proc link_calibrate(s: JsSim, j: int, on: bool) {.
+  importjs: "((s, j, on) => s.link.calibrate(j, on).catch((e) => s.onError && s.onError(e)))(#, #, #)".}
+proc link_calibrating(s: JsSim, j: int): seq[int] {.
+  importjs: "((s, j) => { const c = s.link && s.link.calibrating; return c && c.index === j ? [c.reading, c.lowest, c.highest] : []; })(#, #)".}
+  ## Jack j's reading, lowest and highest since Calibrate… (the ADC's counts); none yet: empty.
+proc link_read_cal(s: JsSim, done: proc (cal: seq[int])) {.
+  importjs: "((s, d) => s.link.readSettings().then((x) => d([1, 2, 3, 4].flatMap((n) => [x['exp' + n + '_cal_min'] ?? -1, x['exp' + n + '_cal_max'] ?? -1])), () => d([])))(#, #)".}
+proc link_write_cal(s: JsSim, j, lo, hi: int, done: proc (ok: bool)) {.
+  importjs: "((s, j, lo, hi, d) => s.link.writeSettings({['exp' + (j + 1) + '_cal_min']: lo, ['exp' + (j + 1) + '_cal_max']: hi}).then(() => d(true), () => d(false)))(#, #, #, #, #)".}
+
+var
+  cal_jack = 0                          ## the expression pedal (1-based) being calibrated (0: none)
+  cal_of: JsSim                         ## the pedal (or simulator) `cal_known` is of
+  cal_known: seq[int]                   ## its jacks' heel and toe, as it said (empty: not yet read)
+  cal_reading = false
+  sim_cal: array[MAX_JACKS, (int, int)] ## the simulator's, kept here: it restarts with every change
+
 proc update_sim()
 proc stop_sim()
 proc pedal_sync(connecting = false)
@@ -954,6 +978,8 @@ proc pedal_event(kind: cstring, index, value: int) =
     pedal_home = value == 0
   of "pads":                      # the pads' controller answering the pedal's Device Inquiry, or not
     pads_link = value
+  of "calibrating":               # a jack being calibrated (Calibrate…): its reading, drawn
+    if cal_jack == 0: return
   of "midi":                      # heard by the pedal: a pad's color (PADS.md), on any channel
     if value < 0: return
     let (st, n, v) = (value shr 16, (value shr 8) and 127, value and 127)
@@ -1038,6 +1064,7 @@ proc restart_sim() =
   sim.link_full_brightness()      # the pedal's own dimming isn't the rig's: show colors as they are
   sim_states = program_states(up.program)
   sim.link_subscribe(pedal_event)
+  resend_sim_cal()
   sim_live = Live(to: sim, is_sim: true, sent: fp_hex(up.fingerprint), base: up.config)
 
 # --- kept in step, live: the real pedal, or the simulator --------------------------------------
@@ -5764,6 +5791,27 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
             source_editor(key & ":v", prompt, a{"value"}, %*{"knob": sg, "part": sp}, heard, kn.knob_lo, kn.knob_hi,
               proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["value"] = f(d, x{"value"})))
             if is_builtin_part(sg, sp) and a{"value"}.kind == JInt: text "%"
+        of "sweep":
+          let kn = g.knob(sp)
+          if kn != nil:
+            text "to"
+            num_in(a{"to"}.get_int(kn.knob_hi), prompt & ": to", proc (v: int) =
+              upd(proc (d, x: JsonNode) = x["to"] = %v), kn.knob_lo, kn.knob_hi)
+            text "over"
+            num_in(a{"ms"}.get_int(1000), prompt & ": milliseconds", proc (v: int) =
+              upd(proc (d, x: JsonNode) = x["ms"] = %v), 1, SWEEP_MS_MAX)
+            text "ms"
+            label(class = "field"):
+              input(`type` = "checkbox", checked = a{"back"}.get_bool(false)):
+                proc onchange(ev: Event, v: VNode) =
+                  let on = ev.checked_of
+                  upd(proc (d, x: JsonNode) =
+                    if on: x["back"] = %true else: x.drop "back")
+              text "and back"
+            info("Moves the knob smoothly from where it is now to this value over the time given; with " &
+                 "and back, back again over as long. A wah or a volume swell without rocking a pedal. It " &
+                 "sends the knob's CC as the value changes, every 10 ms at most. Moving an expression pedal " &
+                 "that turns this knob stops the sweep where it is.")
         else: discard
     if kind == "send": send_more(a, key)
     button(class = "x", title = "Remove this step"):
@@ -6134,6 +6182,7 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
             if c["on"].len == 0: c.drop "on"
         of "toggle":
           if c{"on"}{"change"} != nil: c["on"].drop "change"
+          c.drop "curve"                        # (a continuous pedal's)
           d.set_mode(c, "toggle")
           discard c.steps("press")
         else: discard
@@ -7998,6 +8047,84 @@ proc knob_target(s: Slot, c: JsonNode, key: string, relative: bool): VNode =
         proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) = set_knob(d, c, id, d.gear(id).first_use(KNOBS, PU_OWN))),
         proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = set_knob(d, c, gid, v)), no_memory = relative, use = PU_OWN)
 
+proc cal_pct(raw: int): string = $(raw * 100 div JACK_FULL) & "%"
+
+proc read_cal() =
+  if sim == nil or cal_reading or not sim.link_can_calibrate: return
+  cal_reading = true
+  let s = sim
+  s.link_read_cal(proc (c: seq[int]) =
+    cal_reading = false
+    if s != sim: return
+    cal_of = s
+    cal_known = c
+    redraw())
+
+proc resend_sim_cal() =
+  ## A simulator just started: the calibration it had before, back on it.
+  for j in 0 ..< MAX_JACKS:
+    let (lo, hi) = sim_cal[j]
+    if hi > lo and (lo, hi) != (0, JACK_FULL): sim.link_write_cal(j, lo, hi, proc (ok: bool) = discard)
+
+proc exp_calibration(j: int): VNode =
+  ## Calibrate…, while a pedal or the simulator runs: rocked heel to toe, then Save.
+  if sim != cal_of:                     # (another pedal, or the simulator restarted: read it again)
+    cal_known = @[]
+    cal_of = nil
+    if cal_jack != 0 and sim != nil: cal_jack = 0
+  if sim == nil or not sim.link_can_calibrate: return build_html(tdiv())
+  if cal_known.len == 0: read_cal()
+  let known = cal_known.len >= 2 * j and cal_known[2 * j - 2] >= 0
+  let (lo, hi) = if known: (cal_known[2 * j - 2], cal_known[2 * j - 1]) else: (0, JACK_FULL)
+  let real = pedal != nil and sim == pedal
+  build_html(tdiv(class = "calib")):
+    h4:
+      text "Calibration"
+      info("Teaches the pedal where this expression pedal's heel and toe are, so it sends every value " &
+           "from heel to toe, even on a pedal that doesn't reach its ends. It's the pedal's own " &
+           "(it fits the expression pedal plugged in), so it isn't part of the rig.")
+    if cal_jack == j:
+      let now = sim.link_calibrating(j - 1)
+      hint(if real: "Rock it heel to toe, then Save." else: "Drag EXP " & $j & "'s slider from heel to toe, then Save.")
+      tdiv(class = "calnow"):
+        if now.len == 3:
+          text "Now " & cal_pct(now[0]) & " · heel " & cal_pct(now[1]) & " to toe " & cal_pct(now[2])
+        else: text "Now -"
+      let ok = now.len == 3 and valid_calibration(now[1], now[2])
+      tdiv:
+        button(class = "btn primary", disabled = not ok):
+          text "Save"
+          proc onclick(ev: Event, n: VNode) =
+            let c = sim.link_calibrating(j - 1)
+            if c.len < 3 or not valid_calibration(c[1], c[2]): return
+            let s = sim
+            sim.link_calibrate(j - 1, false)
+            cal_jack = 0
+            s.link_write_cal(j - 1, c[1], c[2], proc (ok: bool) =
+              if not ok or s != sim: return
+              if pedal == nil or s != pedal: sim_cal[j - 1] = (c[1], c[2])
+              cal_known = @[]
+              redraw())
+        button_to("Cancel", proc () =
+          sim.link_calibrate(j - 1, false)
+          cal_jack = 0)
+    else:
+      hint(if not known: "Reading it…" elif (lo, hi) == (0, JACK_FULL): "Not calibrated: the full range."
+           else: "Heel at " & cal_pct(lo) & ", toe at " & cal_pct(hi) & ".")
+      tdiv:
+        button_to("Calibrate…", proc () =
+          if cal_jack != 0: sim.link_calibrate(cal_jack - 1, false)
+          cal_jack = j
+          sim.link_calibrate(j - 1, true))
+        if known and (lo, hi) != (0, JACK_FULL):
+          button_to("Reset to full range", proc () =
+            let s = sim
+            s.link_write_cal(j - 1, 0, JACK_FULL, proc (ok: bool) =
+              if not ok or s != sim: return
+              if pedal == nil or s != pedal: sim_cal[j - 1] = (0, JACK_FULL)
+              cal_known = @[]
+              redraw()))
+
 proc exp_panel(j: int): VNode =
   let s = exp_slot(j)
   let c = doc.control(s)
@@ -8021,6 +8148,17 @@ proc exp_panel(j: int): VNode =
       let r = c{"range"}
       hint(if r == nil: "Heel to toe, each knob goes through its own range."
            else: "Heel down sends " & $r{0}.get_int & ", toe down " & $r{1}.get_int & ".")
+      label(class = "field"):
+        text "Curve"
+        choice(c{"curve"}.get_str("linear"), @[("linear", "Linear"), ("logarithmic", "Logarithmic"),
+                                                ("exponential", "Exponential")], "Curve", proc (v: string) =
+          edit_ctl(s, proc (d, c: JsonNode) =
+            if v == "linear": c.drop "curve" else: c["curve"] = %v))
+        info("How the knob follows the pedal. Linear: evenly, heel to toe. Logarithmic: most of the change " &
+             "comes in the first part of the travel from the heel, leaving fine control near the toe (half way " &
+             "is three quarters of the range). Exponential: fine control near the heel, most of the change near " &
+             "the toe (half way is a quarter).")
+      exp_calibration(j)
     else:
       state_from_block(s, c, "the expression pedal", false)
       state_body(s, c, "exp" & $j, false)

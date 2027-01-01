@@ -2263,3 +2263,90 @@ toe (11) and the boot message (31).
    Screens compared pixel for pixel as in 114 (130 + 72 shots): the same, but for the log's clock.
    Test: `tests/test_all.nim` ("the status block's ==": a change in any one field, down to an
    array's last element, makes two unequal, as Nim's `==` says; equal copies are equal).
+
+116. **Expression pedals calibrated, heel to toe** (the owner, 2026-12-31, from the market survey:
+   pedals that won't reach 0 or 127). The jack's calibration (`Expression.cal_min`, `cal_max`, the
+   pedal's own, never the rig's) existed but nothing set it, and the jack was read at 7 bits before
+   it: a pedal reading 10..115 stretched to 0..127 skipped a value in ten. Now every HAL's
+   `read_adc` gives the ADC's 12-bit counts and `jack_input.nim` takes them through the
+   calibration to the 0..127 position the rig reads (rounded; 0 and 4095 is the full range, as
+   before); a calibration is kept only with its toe at least an eighth of the range past its heel
+   (`MIN_CAL_SPAN`). Both a standard pedal's record and the program read the calibrated position
+   now (an advanced pedal read it raw), and an advanced pedal's record keeps its calibration in
+   the blob (it was reset to the default). Knob editing from a pedal reads it too.
+   - **On the pedal:** an expression pedal's settings (continuous, or advanced) have **Calibrate**:
+     "Rock it heel to toe", Now (the reading, as a percentage of the ADC's range) and Heel to toe
+     (the lowest and highest so far), then **Save** (once they're far enough apart) or **Cancel**,
+     and **Reset to full range** while it's calibrated. Core0 sends core1 the jack's counts while
+     Calibrate is up (as for Controls' sweep); it's a pedal setting (the config's stream event says
+     its own settings changed).
+   - **Over SysEx (protocol 18):** CALIBRATE (jack, on/off) has the stream say the jack's reading,
+     lowest and highest since (EVENT 15, the ADC's counts), the jack quiet meanwhile; SETTINGS 11 +
+     2j and 12 + 2j are jack j's heel and toe (read, and written all or none: NAK 6 for one too
+     narrow). INPUT 4's position is now as the rig reads it (after calibration; a controller's
+     mirror of a jack too), so a dial the same as a jack doesn't go through it twice; the stream's
+     jack is still as read (before calibration). SYSEX.md, "Calibrating a jack".
+   - **In the editor:** a continuous expression pedal's panel has Calibration while a pedal or
+     the simulator runs: what's kept, Calibrate… (live reading, Save / Cancel), Reset to full range
+     (ADVANCED-EDITOR.md). The simulator's slider is the jack's 12-bit reading, so it calibrates as
+     a real pedal does; the editor puts the simulator's calibration back each time it restarts.
+   - **Format:** the config blob's format is 2 (`CONFIG_FORMAT`: the calibration's units changed),
+     so a config from an earlier build is refused and sent again; the rig's fingerprint holds the
+     calibration at the new full range (0, 4095).
+   Tests: `tests/test_expression.nim` (in `test_all`: the math, every position reached, a standard
+   pedal's knob, the blob, SETTINGS and CALIBRATE, the menus' Calibrate, Save, Cancel, Reset),
+   `sim/expression_selftest.mjs` (both engines: calibrated over SysEx from 20%..80% of the jack,
+   every value reached, a narrow one refused, reset), `sim/editor_expression_selftest.mjs`
+   (Chrome: the panel's Calibrate… on the simulator's slider, Save, kept through a change and a
+   restart, not in the rig, Reset). The app is 4.0 KB bigger (534988 B, now
+   538988 B of the 589824 B slot).
+
+117. **An expression pedal's curve** (the owner, 2026-12-31): Linear (as before), Logarithmic or
+   Exponential, per expression pedal, the rig's. `Expression.curve` (`ExpressionCurve`), applied
+   by `jack_input.position_of` to the calibrated reading at the ADC's 12 bits, before the knob's
+   range (`min`, `max`; reversed is those swapped), so a standard pedal's record and the program
+   read it the same: logarithmic is `4095 - (4095 - f)² / 4095` (rises fast from the heel, half
+   way 95 of 127), exponential `f² / 4095` (fine near the heel, half way 32); integer math, no
+   table. A pedal used as a switch has none (its thresholds stay put). Driven positions (an
+   editor's INPUT, a controller's mirror) are as set: already the rig's.
+   - **Format:** the document's expression control has `curve` ("linear", "logarithmic",
+     "exponential"; left out, linear; refused otherwise; none on a mirror); the record has it
+     (the JSON's `curve`, left out when linear), an advanced pedal's placeholder record too; the
+     blob's layout changed (`CONFIG_LAYOUT`: a config from an earlier build is refused and sent
+     again), and with it every rig's fingerprint.
+   - **On the pedal:** a continuous pedal's settings have **Curve** (linear / logarithmic /
+     exponential) under Heel and Toe; it's the rig's (edited), and `merge` writes it back.
+   - **In the editor:** a continuous pedal's panel has **Curve** under its range, with its ⓘ
+     (ADVANCED-EDITOR.md); set up as a switch or mirroring, it goes.
+   Tests: `tests/test_expression.nim` ("expression pedals: curves": the math, a standard pedal
+   and its reversed range, the record, the blob, merge, the program's reading it, the menus),
+   `tests/test_both_ways.nim` (random rigs' continuous pedals get a curve: records and program the
+   same), `tests/test_editor_model.nim` (upload and back, standard and advanced, a mirror),
+   `sim/expression_selftest.mjs` (half way on both engines), `sim/editor_expression_selftest.mjs`
+   (the panel's Curve). The app is 160 B bigger (538988 B, now 539148 B).
+
+118. **A Sweep step** (the owner, 2026-12-31): a gear's knob from where it is to a value over a
+   time in ms, optionally back again, so a footswitch can swell a volume or move a wah without a
+   pedal. `{"op": "sweep", "gear", "part", "to", "ms", "back"}` (dsl/SCHEMA-V1.md §6): `ms` 1 to
+   30000 (the program's memories are 16 bits), `to` clamped to the knob's range, `back` true or
+   false; a knob that sends a CC (not a number, not the Pedal's).
+   - **How it runs:** lowered onto the program's timers (`v1.lower_sweeps`, `sweep_tick`): each
+     swept knob gets memories (where it started and goes, how long, how far, back and returning)
+     and a timer that every 10 ms moves the time on and sets the knob part way, sent only when the
+     value changes (so at most every 10 ms, and a slow one only as often as it changes). Part way
+     is the program's new `lerp` (OP_LERP: n of d of the way from a to b, rounded half away from
+     zero; the reference engine has the same), so `FORMAT_VERSION` is 25: an earlier firmware
+     refuses the program ("unsupported version") and the editor offers the update.
+   - **Stopping:** anything else setting the knob cancels its sweep first: its expression pedal
+     moved (even to the value it has), a Set step, a group applied. Starting a sweep of a knob
+     already sweeping starts from where it's got to. Turning the knob from a switch's knob editing
+     or a controller's dial doesn't stop it (those write the knob natively; not asked for).
+   - **In the editor:** the step Sweep a knob (to, over … ms, and back, with its ⓘ;
+     ADVANCED-EDITOR.md); one on a number or the Pedal's is a problem ("sends nothing").
+   Tests: `dsl/v1/evals/sweep.json` (test_rules: the runtime and the reference engine the same,
+   up, down and back, values sent as they change, the pedal stopping it, a slow one),
+   `tests/test_expression.nim` ("a Sweep step": on the pedal, a footswitch's sweep up and back,
+   each value once and 10 ms apart at least, the pedal moving stops it; what the step must say),
+   `tests/test_editor_model.nim` ("the Sweep step"), `sim/expression_selftest.mjs` (both engines),
+   `sim/editor_expression_selftest.mjs` (the step's fields). The app is 352 B bigger (539148 B, now
+   539500 B of 589824 B).

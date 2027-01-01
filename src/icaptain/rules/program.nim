@@ -79,7 +79,7 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 24          ## 24: the tuner's own steps (`H_TUNER`: run as it opens or closes)
+  FORMAT_VERSION* = 25          ## 25: OP_LERP (a sweep, FIRMWARE-CHANGES 118); 24: the tuner's own steps (`H_TUNER`)
                                 ## 23: the pedal's own section (`rules/standard`: its records,
                                 ## compiled on the pedal, after the editor's), its switches block
                                 ## 22: each controller's own pages (its page memory, their names),
@@ -265,6 +265,8 @@ type
     OP_CASE          ## s, n, t0..t(n-1): jump to t[v], v state s's value (on, if out of range)
     OP_CALL          ## pc: run the code at pc (to its return), then on: a subroutine
     OP_FOLLOW        ## s, off, on: the input's value off: state s 0; on: 1; else nothing
+    OP_LERP          ## pop d, n, b, a: push a + (b - a) * n / d, rounded half away from
+                     ## zero (b when d <= 0): a sweep's value part way (FIRMWARE-CHANGES 118)
 
 const OP_OPERANDS*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -277,7 +279,7 @@ const OP_OPERANDS*: array[Op, int] = [
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
   OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
-  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0, OP_CASE: -1, OP_CALL: 1, OP_FOLLOW: 3]
+  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0, OP_CASE: -1, OP_CALL: 1, OP_FOLLOW: 3, OP_LERP: 0]
   ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n; OP_CASE: 2 + n)
 
 # handler slots, per control kind

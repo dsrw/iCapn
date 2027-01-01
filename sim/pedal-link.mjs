@@ -35,7 +35,7 @@ export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
   SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28, PAGE: 0x29,
-  DO: 0x2a, RIGS: 0x2b, ROOM: 0x2d,
+  DO: 0x2a, RIGS: 0x2b, ROOM: 0x2d, CALIBRATE: 0x2e,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
   RIG_LIST: 0x47, TUNER: 0x48,
 };
@@ -47,8 +47,12 @@ const TURN_BIAS = 8192;
 const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7, learn: 8 };
 const KINDS = { switch: 1, encoder: 2, expression: 3, push: 4 };
 // The pedal's own settings by number (src/icaptain/rig.nim), named by their system.json keys.
+// 11 + 2j and 12 + 2j: jack j's calibration, its heel and toe readings in the ADC's counts
+// (0..4095; protocol 18): `exp1_cal_min`, `exp1_cal_max`, ... (controls.json's `cal_min`, `cal_max`).
 const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_battery',
-  'battery_charging', 'radio_on', 'radio_id', 'thru_usb', 'thru_din', 'usb_role'];
+  'battery_charging', 'radio_on', 'radio_id', 'thru_usb', 'thru_din', 'usb_role',
+  'exp1_cal_min', 'exp1_cal_max', 'exp2_cal_min', 'exp2_cal_max',
+  'exp3_cal_min', 'exp3_cal_max', 'exp4_cal_min', 'exp4_cal_max'];
 const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din', 'usb_role']);
 const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
   'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way', 'busy in its menus',
@@ -215,7 +219,7 @@ export function decodeInfo(b) {
 }
 
 const ROUTES = [[1, 'usb'], [2, 'radio'], [4, 'din']];
-const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6, 12: 2, 13: 2, 14: 2 };
+const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6, 12: 2, 13: 2, 14: 2, 15: 8 };
 const STATE_BIAS = 1 << 20;
 
 // An EVENT frame's body -> events (SYSEX.md "The stream").
@@ -248,6 +252,8 @@ export function decodeEvents(b) {
       case 12: out.push({ type: 'backlight', value: b[i + 1] }); break;
       case 13: out.push({ type: 'screen', home: b[i + 1] === 0, value: b[i + 1] }); break;
       case 14: out.push({ type: 'pads', value: b[i + 1] }); break;
+      case 15: out.push({ type: 'calibrating', index: b[i + 1], reading: getNum(b, i + 2, 2),
+                          lowest: getNum(b, i + 4, 2), highest: getNum(b, i + 6, 2) }); break;
     }
     i += n;
   }
@@ -358,7 +364,10 @@ export class PedalLink {
       if (this.onEvent) {
         if (this._eventSeq >= 0 && seq !== ((this._eventSeq + 1) & 0x7f))
           this.onEvent({ type: 'gap', missed: (seq - this._eventSeq - 1) & 0x7f });
-        for (const e of decodeEvents(body)) this.onEvent(e);
+        for (const e of decodeEvents(body)) {
+          if (e.type === 'calibrating') this.calibrating = e;   // (the latest: `calibrate`)
+          this.onEvent(e);
+        }
       }
       this._eventSeq = seq;
       return true;
@@ -549,8 +558,16 @@ export class PedalLink {
   // What holding the push does, at once: home opens setup, elsewhere it goes
   // back (protocol 10; an older pedal NAKs it).
   hold() { return this._input(5, 0, 0); }
-  // Jack j to `position`, 0..1 (heel..toe), until the real pedal moves.
+  // Jack j to `position`, 0..1 (heel..toe, as the rig reads it: after its calibration),
+  // until the real pedal moves.
   move(j, position) { return this._input(4, j, Math.round(Math.max(0, Math.min(1, position)) * 127)); }
+  // Calibrating jack j (0-based; protocol 18): while on, the stream has {type:
+  // 'calibrating', index, reading, lowest, highest} (the ADC's counts, 0..4095);
+  // writeSettings({exp1_cal_min, exp1_cal_max}) keeps a heel and toe.
+  calibrate(j, on = true) {
+    this.calibrating = null;           // (the stream's latest reading of it, from the next frame)
+    return this.command(CMD.CALIBRATE, [j, on ? 1 : 0]);
+  }
 
   setMode(mode) { return this.command(CMD.MODE, [mode === 'editing' ? 1 : 0]); }
 

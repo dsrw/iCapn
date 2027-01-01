@@ -42,6 +42,7 @@ include ./test_both_ways # a control run as a record and as the program, the sam
 include ./test_tuner     # the tuner (TUNER.md)
 include ./test_live_store # the state the pedal keeps of each rig (live_store.nim)
 include ./test_standard  # the pedal's own controls, as the pedal runs them
+include ./test_expression # expression pedals: calibration (jack_input.nim)
 
 suite "palette and shades":
   test "the palette is colors only, 1-based, no black":

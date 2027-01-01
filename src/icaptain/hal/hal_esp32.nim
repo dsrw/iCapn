@@ -165,7 +165,7 @@ proc show_pixels*(self: var Hal) =
 # --- ADC -------------------------------------------------------------------
 
 proc read_adc*(self: Hal, channel: int): int =
-  ## Expression channel -> 0..127 (a 16-sample average, as hal_pico).
+  ## Expression channel -> the ADC's 12-bit counts (0..4095), a 16-sample average, as hal_pico.
   if channel < 0 or channel >= self.board.expression.len: return 0
   let p = self.board.expression[channel]
   if not p.is_known: return 0
@@ -174,7 +174,7 @@ proc read_adc*(self: Hal, channel: int): int =
     let v = icap_esp_adc_read(cint(p))
     if v < 0: return 0
     acc += int(v)
-  (acc div 16) * 127 div ADC_FULL
+  min((acc + 8) div 16, ADC_FULL)
 
 proc read_battery_mv*(self: Hal): int = 0
   ## No battery on these boards.

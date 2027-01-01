@@ -8,7 +8,7 @@
 
 import std/sequtils
 import ./[core, engine, xcore, rig, config_io]
-import ./models/[board, config, palette]
+import ./models/[board, config, palette, controls]
 import ./ui/[model, nav, render]
 import ./sysex/codec
 from ./rules/knob_edit import EDIT_BLINK_MS
@@ -26,9 +26,9 @@ const
     ## Fallback cadence for noticing a config change that no input caused.
   MENU_QUIET_MS = 2500'u32
     ## A menu left untouched this long is free for an editor's upload (`busy`).
-  EXP_DETECT_SWING = 40
-    ## Controls "touch to configure": a pedal must sweep this far (0..127 raw
-    ## swing) to count, so ADC noise never opens the pedal editor.
+  EXP_DETECT_SWING = 40 * JACK_FULL div 127
+    ## Controls "touch to configure": a pedal must sweep this far (a third of its
+    ## range, in the ADC's counts) to count, so ADC noise never opens the pedal editor.
 
 type UiApp* = object
   ui*: Ui
@@ -205,6 +205,8 @@ proc apply_status(self: var UiApp, s: Status) =
         if self.exp_hi[j] - self.exp_lo[j] >= EXP_DETECT_SWING:
           self.ui.open_exp_editor(j)
     self.ctrl_active = true
+  if self.ui.screen == SC_CALIBRATE and s.exp_raw_valid and self.ui.edit_index in 0 ..< MAX_PEDALS:
+    self.ui.cal_reading(int(s.exp_raw[self.ui.edit_index]))     # (the pedal rocked: its lowest and highest)
 
 proc locked(self: UiApp): bool = self.remote.show != SHOW_RELEASE
 
@@ -215,7 +217,7 @@ proc busy(self: UiApp, now: uint32): bool =
   ## set, or undo it. (An editor's own screens aren't anyone's menus.)
   if self.locked or self.remote.editing: return false
   if self.ui.editing or self.ui.screen in {SC_KEYBOARD, SC_CONFIRM, SC_COLOR_PICK, SC_COLOR_DETAIL,
-                                           SC_CUSTOM, SC_PAD, SC_LEARN}:
+                                           SC_CUSTOM, SC_PAD, SC_LEARN, SC_CALIBRATE}:
     return true
   self.ui.screen notin {SC_MAIN, SC_TUNER} and now - self.input_at < MENU_QUIET_MS
 
@@ -441,6 +443,8 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   mix(uint32(ord(ui.color_pick_for)))
   mix(uint32(ord(ui.msg_target)))
   mix(uint32(ui.confirm_sel))
+  if ui.screen == SC_CALIBRATE:
+    mix(uint32(ui.cal_now + 1)); mix(uint32(ui.cal_lo + 1)); mix(uint32(ui.cal_hi + 1))
   mix(uint32(eng.battery_pct))
   mix(uint32(ord(eng.battery_present)))
   mix(uint32(ord(eng.on_usb)))

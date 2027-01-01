@@ -4,7 +4,7 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, board_io, boards, xcore, rig, rig_store, live_store,
+import ./[core, engine, jack_input, config_io, board_io, boards, xcore, rig, rig_store, live_store,
           inflate, deflate, factory]
 import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
@@ -156,8 +156,10 @@ type IoApp* = object
   drive_sw: seq[bool]      ## switches it holds down
   drive_turn: int          ## detents it turned, not yet read
   drive_push: bool
-  drive_jack: seq[int]     ## a jack position it set (-1: the hardware's)
-  drive_jack_hw: seq[int]  ## ...and where the hardware was then
+  drive_jack: seq[int]     ## a jack position it set, as the rig reads it (-1: the hardware's)
+  drive_jack_hw: seq[int]  ## ...and where the hardware was then (the ADC's counts)
+  cal_jack: int            ## CALIBRATE: the jack an editor is calibrating (-1: none)...
+  cal_lo, cal_hi: int      ## ...its lowest and highest reading since (the ADC's counts)
   jack_editing: seq[bool]  ## per jack: knob editing has the pedal (its own job waits)
   prev_hw: seq[bool]       ## the hardware's own switch levels last pass
   prev_hw_push: bool
@@ -1154,6 +1156,7 @@ proc unsubscribe(self: var IoApp) =
   for d in self.drive_sw.mitems: d = false
   self.drive_push = false
   for j in self.drive_jack.mitems: j = -1
+  self.cal_jack = -1
   if self.remote.editing or self.remote.show != SHOW_RELEASE:
     self.remote.editing = false
     if self.remote.show != SHOW_RELEASE:
@@ -1161,27 +1164,47 @@ proc unsubscribe(self: var IoApp) =
       inc self.remote.show_seq
     self.set_remote()
 
-proc settings_body(s: SystemConfig): seq[uint8] =
+proc settings_body(c: Config): seq[uint8] =
   for k in PEDAL_SETTINGS:
     result.add uint8(ord(k))
-    result.put_num(uint32(s.setting(k)), 2)
+    result.put_num(uint32(c.system.setting(k)), 2)
+  for j in 0 ..< min(c.expression.len, MAX_PEDALS):     # each jack's calibration (protocol 18)
+    result.add uint8(CAL_SETTINGS + 2 * j)
+    result.put_num(uint32(c.expression[j].cal_min), 2)
+    result.add uint8(CAL_SETTINGS + 2 * j + 1)
+    result.put_num(uint32(c.expression[j].cal_max), 2)
 
 proc write_settings(self: var IoApp, sq: uint8, b: seq[uint8], now: uint32): seq[uint8] =
   ## SETTINGS_WRITE: all of them or none.
   if b.len mod 3 != 0: return nak(sq, SE_FRAME)
   var sys = self.engine.config.system
+  template exp: untyped = self.engine.config.expression
+  let jacks = min(exp.len, MAX_PEDALS)
+  var cal: array[2 * MAX_PEDALS, int]        # each jack's heel and toe, as they'd be
+  for j in 0 ..< jacks: (cal[2 * j], cal[2 * j + 1]) = (exp[j].cal_min, exp[j].cal_max)
   var i = 0
   while i < b.len:
     let k = int(b[i])
-    if k notin ord(PS_BRIGHTNESS) .. ord(PS_USB_ROLE) or
-       not sys.set_setting(PedalSetting(k), int(get_num(b, i + 1, 2))):
+    let v = int(get_num(b, i + 1, 2))
+    if k in CAL_SETTINGS ..< CAL_SETTINGS + 2 * jacks:   # a jack's heel or toe (checked below)
+      cal[k - CAL_SETTINGS] = v
+    elif k notin ord(PS_BRIGHTNESS) .. ord(PS_USB_ROLE) or
+       not sys.set_setting(PedalSetting(k), v):
       return nak(sq, SE_INVALID, k)
     i += 3
-  if sys != self.engine.config.system:
+  var cal_changed = false
+  for j in 0 ..< jacks:
+    if (cal[2 * j], cal[2 * j + 1]) != (exp[j].cal_min, exp[j].cal_max):
+      if not valid_calibration(cal[2 * j], cal[2 * j + 1]): return nak(sq, SE_INVALID, CAL_SETTINGS + 2 * j)
+      cal_changed = true
+  for j in 0 ..< jacks: (exp[j].cal_min, exp[j].cal_max) = (cal[2 * j], cal[2 * j + 1])
+  let sys_changed = sys != self.engine.config.system
+  if sys_changed:
     if sys.radio_on != self.radio_on or sys.radio_id != self.radio_id:
       self.radio_at = now + RADIO_APPLY_MS      # after the reply has gone
     self.engine.config.system = sys
     self.restandard()                      # (its colors, the encoder's use)
+  if sys_changed or cal_changed:
     self.cfg_save_at = now + CONFIG_SAVE_MS
     send_uploaded_config(self.engine.config)    # core1 shows them (no rig change)
   ack(sq, b.len div 3)
@@ -1247,7 +1270,7 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     self.set_remote()
     ack(sq, 0)
   of CMD_SETTINGS_READ:
-    reply(CMD_SETTINGS, sq, settings_body(self.engine.config.system))
+    reply(CMD_SETTINGS, sq, settings_body(self.engine.config))
   of CMD_SETTINGS_WRITE:
     self.write_settings(sq, b, now)
   of CMD_SEND_MIDI:
@@ -1298,6 +1321,17 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     ack(sq, 0)
   of CMD_RIGS:
     self.rig_list(sq, b)
+  of CMD_CALIBRATE:
+    # An editor calibrating a jack (protocol 18): while on, the stream says its
+    # reading and its lowest and highest since (EVENT 15); SETTINGS 11.. keep them.
+    if b.len < 2 or b[1] > 1: return nak(sq, SE_FRAME)
+    let j = int(b[0])
+    if j >= min(self.engine.config.expression.len, MAX_PEDALS): return nak(sq, SE_TARGET)
+    if b[1] == 1:
+      let raw = self.hal.read_adc(j)
+      (self.cal_jack, self.cal_lo, self.cal_hi) = (j, raw, raw)
+    elif self.cal_jack == j: self.cal_jack = -1
+    ack(sq, 0)
   of CMD_ROOM:
     # The saved rigs moved up from below `below`, a few at a time; then the
     # floor's raised there (SYSEX-DFU.md, "Growing the slots").
@@ -1605,6 +1639,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.ctl_sw = new_seq[bool](board.switch_count)
   self.ctl_was = new_seq[bool](board.switch_count)
   self.drive_jack = new_seq[int](MAX_PEDALS)
+  self.cal_jack = -1
   self.drive_jack_hw = new_seq[int](MAX_PEDALS)
   self.jack_editing = new_seq[bool](MAX_PEDALS)
   for j in self.drive_jack.mitems: j = -1
@@ -1794,9 +1829,9 @@ proc publish_status(self: var IoApp): bool =
     s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
     self.rules.copy_label(i, s.sw_label[i])
   s.page = int8(max(0, self.rules.rt.std_page))
-  if self.ui.screen == SC_CONTROLS:
-    # Raw pedal readings only matter to Controls' sweep detection; elsewhere
-    # their noise would republish the status every pass.
+  if self.ui.screen in {SC_CONTROLS, SC_CALIBRATE}:
+    # Raw pedal readings only matter to Controls' sweep detection and to Calibrate;
+    # elsewhere their noise would republish the status every pass.
     for j in 0 ..< min(eng.config.expression.len, MAX_PEDALS):
       s.exp_raw[j] = int16(self.hal.read_adc(j))
     s.exp_raw_valid = true
@@ -1945,14 +1980,17 @@ proc take_drive(self: var IoApp, now: uint32): bool =
     self.drive_jack[d[1]] = clamp(d[2], 0, 127)
     self.drive_jack_hw[d[1]] = self.hal.read_adc(d[1])
 
-proc jack_position(self: var IoApp, j: int): int =
-  ## Jack j as the pedal reads it, or as the editor set it until the real
-  ## pedal moves.
-  let hw = self.hal.read_adc(j)
+const DRIVE_MOVED = 3 * JACK_FULL div 127
+  ## The real pedal moved this far (the ADC's counts) since an editor or a controller
+  ## set the jack: it's the pedal's again.
+
+proc jack_position(self: var IoApp, j, raw: int): int =
+  ## Jack j as its control reads it (through its calibration: `jack_input.nim`), or as the
+  ## editor or a controller set it until the real pedal moves.
   if j < self.drive_jack.len and self.drive_jack[j] >= 0:
-    if abs(hw - self.drive_jack_hw[j]) < 3: return self.drive_jack[j]
+    if abs(raw - self.drive_jack_hw[j]) < DRIVE_MOVED: return self.drive_jack[j]
     self.drive_jack[j] = -1
-  hw
+  position_of(self.engine.config.expression[j], raw)
 
 proc tick*(self: var IoApp): bool {.noinline.} =
   ## One core0 pass. True if it sent core1 anything (so it should wake). Never
@@ -1977,7 +2015,8 @@ proc tick*(self: var IoApp): bool {.noinline.} =
     from_ui.system.keep_sync_fields(self.engine.config.system)
     from_ui.restore_withheld(self.engine.config)
     let rig_changed = not same_rig(from_ui, self.engine.config)
-    let settings_changed = not same_pedal_settings(from_ui.system, self.engine.config.system)
+    let settings_changed = not same_pedal_settings(from_ui.system, self.engine.config.system) or
+                           not same_calibration(from_ui, self.engine.config)
     if rig_changed:
       from_ui.system.rig_edited = true
       self.flush_live()                         # (the rig it was: its state kept as its own)
@@ -2113,22 +2152,28 @@ proc tick*(self: var IoApp): bool {.noinline.} =
   # Expression pedals -> engine (editing, or Setup up: only reported).
   let (jack_eng, jack_rules) = (self.engine.pending.len, self.rules.rt.sent.len)
   for j in 0 ..< self.engine.config.expression.len:
-    let pos = self.jack_position(j)
-    self.stream.set_jack(j, pos)
-    self.rules.jack_is(j, pos)
+    let raw = self.hal.read_adc(j)
+    if j == self.cal_jack:                       # an editor calibrating it: its lowest and highest
+      self.cal_lo = min(self.cal_lo, raw)
+      self.cal_hi = max(self.cal_hi, raw)
+      self.stream.set_cal(j, raw, self.cal_lo, self.cal_hi)
+    let own = self.jack_position(j, raw)
+    let driven = j < self.drive_jack.len and self.drive_jack[j] >= 0
+    self.stream.set_jack(j, if driven: own else: reading_position(raw))   # (as read: before calibration)
+    self.rules.jack_is(j, own)
     if self.remote.editing: continue
     let advanced = self.engine.config.expression[j].advanced
     # Editing a switch's knobs: a continuous pedal moves the selected knob, and
     # its own job waits; after, the job picks up from where the pedal is then.
     let continuous = if advanced: self.rules_on and self.rules.pedal_continuous(j)
                      else: self.engine.config.expression[j].mode == EXP_CONTINUOUS
-    # (a standard pedal's position as its record reads it: calibrated if it moves a knob)
-    let own = if not advanced and continuous: self.engine.edit_position(j, pos) else: pos
     if continuous and self.rules.knob_editing:
       self.jack_editing[j] = true
-      self.rules.edit_pedal(j, if advanced: pos else: self.engine.edit_position(j, pos), int64(now))
+      self.rules.edit_pedal(j, own, int64(now))
       continue
-    if not self.plays_home:          # Setup up: quiet, as the switches are; after, it picks up from where it is
+    if not self.plays_home or j == self.cal_jack:
+      # Setup up (quiet, as the switches are), or an editor calibrating it: after, it
+      # picks up from where it is
       self.jack_editing[j] = true
       continue
     if self.jack_editing[j]:

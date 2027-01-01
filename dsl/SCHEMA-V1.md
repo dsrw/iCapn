@@ -551,7 +551,11 @@ has the names (the pedal says "Reverb on").
 - **Expression pedal**: `change` with `{"input": "position"}`, 0 (heel) to
   127 (toe). `"range": [heel, toe]` (either way round, inside the knob's)
   scales the position to it wherever `change` reads it; without one, a
-  `knob` step set from the position sweeps that knob's own range. Several `knob` steps move several knobs. As a
+  `knob` step set from the position sweeps that knob's own range. Several `knob` steps move several knobs.
+  `"curve"`: `"linear"` (left out), `"logarithmic"` (most of the change near the heel: half
+  way reads 95) or `"exponential"` (most near the toe: half way reads 32), the pedal's travel
+  shaped before the position is read (after its calibration, before the `range`): the pedal
+  applies it to the jack, whoever runs the control (its record's `curve`). As a
   **switch** (a footswitch plugged into the jack), it has `press` (and
   `release`, momentary) instead; that sets the pedal's exp mode to toggle or
   momentary.
@@ -666,7 +670,7 @@ editing, the Setup menus, pages, the encoder's use).
   it names isn't itself the same as something); several may name one.
   Anything else is refused.
 - Nothing of its own: no `on`, `states`, `light`, `blink`, `start`,
-  `edit_knobs`, `edit_arrows`, `exclusive`, `page`, `range` (a pad's `label`
+  `edit_knobs`, `edit_arrows`, `exclusive`, `page`, `range`, `curve` (a pad's `label`
   stays, the editor's name for it).
 - A pad shows what it's the same as: the footswitch's LED, menus and knob
   editing included. A knob moves the jack's position by its turn, a fader
@@ -716,6 +720,7 @@ What the pedal's menus set, in the document's terms:
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
+| an expression pedal's curve | its `curve` (left out when linear) |
 | a switch's Group | the group with that `exclusive` number holding the switch (`sw3`, its first state) or the toggle it turns (`false`), as it had it; made ("Group n") when the rig has none; one emptied goes |
 | Rig's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
@@ -791,6 +796,7 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `pick` | `{"op":"pick","gear":g,"part":l,"option":expr}` | choose a list's option (sends it, then its steps; the Pedal's `page`: go to that page). The option may come from a value: another list's (`{"option": g2, "part": l2}`, the page's too). `"send": false`: the pedal only remembers it (a reset that mustn't reach the rig, or gear that changed by itself) |
 | `next` / `prev` | `{"op":"next","gear":g,"part":l}` | the list's next / previous option, wrapping (the Pedal's `page`: the next or previous page) |
 | `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; the Pedal's number: remembered; its `brightness`: shown, for now, §6a), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}` (`{"knob": "pedal", "part": "battery"}` too), `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
+| `sweep` | `{"op":"sweep","gear":g,"part":k,"to":expr,"ms":n,"back":true}` | **Sweep**: a gear's knob (one with a CC; not a number or the Pedal's) from where it is to `to` (clamped to its range) over `ms` (1..30000), sending its CC as the value changes, every 10 ms at most; `"back": true` (left out: false) then back to where it started over as long. A sweep of the knob starting again starts from where it's got to; anything else setting the knob (its expression pedal moved, a `knob` step, a group) stops it there |
 | `trigger` | `{"op":"trigger","gear":g,"part":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
 | `press` | `{"op":"press","gear":g,"part":p}` | a pad: Note On, and Note Off when the control is let go (only if this press did it; outside a control, at once) (PADS.md) |
 | `apply` / `clear` / `store` | `{"op":"apply","group":id}` | a group's (§3): sets what it lists, turns off the toggles it turns on, or keeps what its parts are now in it |
@@ -912,6 +918,13 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   `release` matches on `<id>.pressed_on`, the page its press happened on;
 - the encoder's `turn` becomes a `rotate` handler, its `press` a `click`
   (and `release` stays `release`);
+- a knob a `sweep` moves has memories of its own (`<gear>.<knob>.sweep_from`, `_to`,
+  `_ms`, `_t`, and `_back`, `_return` when one sweeps it back) and a timer
+  (`<gear>.<knob>.sweep`): the step sets them and starts the timer, which every
+  10 ms moves the time on and sets the knob to `{"lerp": [from, to, t, ms]}` (v0.2's
+  `lerp`: n of d of the way from a to b, rounded half away from zero) when that's a
+  change, then starts itself again until the time's up (then back, or done); every
+  other write of the knob cancels the timer first;
 - an expression pedal's `range` wraps each `{"input": "position"}` in its
   `change` in a `scale`; without one, a `knob` step set from the position
   is scaled to the knob's range; a knob's `start` is its memory's default;

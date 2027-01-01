@@ -33,6 +33,10 @@ type
 
 const PEDAL_SETTINGS* = {PS_BRIGHTNESS .. PS_USB_ROLE}
 
+const CAL_SETTINGS* = 11
+  ## SETTINGS 11 + 2j and 12 + 2j: jack j's calibration, its heel and toe readings
+  ## (`cal_min`, `cal_max`: the ADC's counts), for each jack the board has (protocol 18).
+
 proc setting_key*(k: PedalSetting): string =
   ## The setting's `system.json` key.
   case k
@@ -92,6 +96,14 @@ proc set_setting*(s: var SystemConfig, k: PedalSetting, v: int): bool =
 proc same_pedal_settings*(a, b: SystemConfig): bool =
   for k in PEDAL_SETTINGS:
     if a.setting(k) != b.setting(k): return false
+  true
+
+proc same_calibration*(a, b: Config): bool =
+  ## Each jack calibrated the same (the pedal's own, as its settings are).
+  if a.expression.len != b.expression.len: return false
+  for j in 0 ..< a.expression.len:
+    if a.expression[j].cal_min != b.expression[j].cal_min or
+       a.expression[j].cal_max != b.expression[j].cal_max: return false
   true
 
 proc keep_sync_fields*(into: var SystemConfig, src: SystemConfig) =
@@ -173,7 +185,7 @@ proc rig_part*(c: Config): Config =
   result.system = sys
   for e in result.expression.mitems:
     e.cal_min = 0
-    e.cal_max = 127
+    e.cal_max = JACK_FULL
   while result.switches.len > 0 and
         result.switches[^1] == default_switch(uint8(result.switches.len)):
     result.switches.set_len(result.switches.len - 1)

@@ -16,6 +16,7 @@ import std/strutils
 import ../core
 
 import ../models/[config, controls, palette, midi]
+import ../jack_input
 import ./learn
 
 export learn
@@ -44,6 +45,7 @@ type
     SC_TUNER         ## the tuner (TUNER.md): over whatever was up; closing it goes back there
     SC_GROUPS        ## Rig > Groups: the exclusive groups a switch is in, by name
     SC_GROUP         ## ...one of them: its name, and its switches
+    SC_CALIBRATE     ## an expression pedal's Calibrate: rocked heel to toe, then Save (`jack_input.nim`)
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -85,7 +87,9 @@ type
     # push editor
     AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
     # expression editor
-    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK
+    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_CURVE, AC_EX_FEEDBACK, AC_EX_CALIBRATE
+    # an expression pedal's Calibrate
+    AC_CAL_SAVE, AC_CAL_CANCEL, AC_CAL_RESET
     # color detail
     AC_CD_HEX, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
@@ -225,6 +229,9 @@ type
                                ## its state dropped (`ui_core` sends it, after the config)
     tuner_request*: bool       ## Setup's Tuner: core0 opens it (`ui_core` sends it); its screen comes
                                ## with core0's status, as from a switch
+    cal_now*, cal_lo*, cal_hi*: int
+                               ## Calibrate (SC_CALIBRATE): the jack's reading, its lowest and highest since
+                               ## (the ADC's counts, core0's status; -1: none yet)
     strobe*: int               ## the tuner's strobe: where its pattern is (thousandths of a pixel),
                                ## moved each pass by how far off the note is (`ui_core`)
 
@@ -515,6 +522,7 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.expression[self.edit_index]
   if e.advanced:
     advanced_items(result)
+    result.add nav_item(AC_EX_CALIBRATE, "Calibrate")    # (the pedal's own: whatever the rig does with it)
     return
   result.add value_item(AC_EX_MODE, "Mode", (case e.mode
     of EXP_MOMENTARY: "momentary"
@@ -528,8 +536,32 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   if e.mode == EXP_CONTINUOUS:            # what heel and toe send (either way round)
     result.add value_item(AC_EX_HEEL, "Heel", $e.min)
     result.add value_item(AC_EX_TOE, "Toe", $e.max)
+    result.add value_item(AC_EX_CURVE, "Curve", curve_word(e.curve))
+    result.add nav_item(AC_EX_CALIBRATE, "Calibrate")
   if e.mode == EXP_TOGGLE:
     result.add value_item(AC_EX_FEEDBACK, "Follows the gear", follows_str(e.feedback_mode))
+
+proc pct(raw: int): string =
+  ## A reading as how far toward the toe, of the ADC's range ("-": none yet).
+  if raw < 0: "-" else: $(raw * 100 div JACK_FULL) & "%"
+
+proc cal_items(self: Ui, cfg: Config): seq[MenuItem] =
+  ## Calibrate: rock the pedal heel to toe, then Save; or put it back to the full range.
+  let e = cfg.expression[self.edit_index]
+  result.add note_item("Rock it heel to toe")
+  result.add note_item("Now", pct(self.cal_now))
+  result.add note_item("Heel to toe", if self.cal_lo < 0: "-" else: pct(self.cal_lo) & " to " & pct(self.cal_hi))
+  if self.cal_lo >= 0 and valid_calibration(self.cal_lo, self.cal_hi):
+    result.add action_item(AC_CAL_SAVE, "Save")
+  result.add action_item(AC_CAL_CANCEL, "Cancel")
+  if not e.full_range:
+    result.add action_item(AC_CAL_RESET, "Reset to full range")
+
+proc cal_reading*(self: var Ui, raw: int) =
+  ## Calibrate: the jack read `raw` (the ADC's counts).
+  self.cal_now = raw
+  if self.cal_lo < 0: (self.cal_lo, self.cal_hi) = (raw, raw)
+  else: (self.cal_lo, self.cal_hi) = (min(self.cal_lo, raw), max(self.cal_hi, raw))
 
 # --- Controls overview: static labels + row<->control mapping (SPEC §9c) ----
 
@@ -667,6 +699,8 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
       result.add action_item(AC_CD_DELETE, "Remove color " & $self.color_detail_index)
   of SC_CUSTOM:
     result = self.custom_items(cfg)
+  of SC_CALIBRATE:
+    if self.edit_index < cfg.expression.len: result = self.cal_items(cfg)
   of SC_LEARN_GEAR:
     # "All gear", then each gear, with how many messages each offers. (Row k
     # is gear k - 1: `learn_scope`.)

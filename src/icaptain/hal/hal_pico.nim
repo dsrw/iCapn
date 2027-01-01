@@ -244,7 +244,8 @@ proc show_pixels*(self: var Hal) =
 # --- ADC -------------------------------------------------------------------
 
 proc read_adc*(self: Hal, channel: int): int =
-  ## Expression channel index -> scaled 0..127.
+  ## Expression channel index -> the ADC's 12-bit counts (0..4095), a 16-sample
+  ## average: calibration works on these (`jack_input.nim`), so no step is lost before it.
   if channel < 0 or channel >= self.board.expression.len: return 0
   let input = adc_input_of(self.board.expression[channel])
   if input < 0: return 0
@@ -252,7 +253,7 @@ proc read_adc*(self: Hal, channel: int): int =
   discard adc_read()                      # settle after the mux switch (crosstalk)
   var acc = 0
   for i in 0 ..< 16: acc += int(adc_read())
-  (acc div 16) * 127 div ADC_FULL
+  (acc + 8) div 16
 
 proc read_battery_mv*(self: Hal): int =
   ## Battery pack voltage in millivolts via the GP29 sense divider (STD10).

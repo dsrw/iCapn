@@ -1115,6 +1115,29 @@ What it costs, today:
    a pedal's calibration stays the pedal's own (the document leaves it out,
    and `rules/document.split` keeps the stored one). Advanced ones show
    their steps as sentences for now.
+   A continuous expression pedal's panel has **Calibration** while a pedal or the
+   simulator runs (FIRMWARE-CHANGES 116): what the pedal keeps ("Not calibrated: the
+   full range", or "Heel at 10%, toe at 90%"), **Calibrate…** ("Rock it heel to toe,
+   then Save": the reading and the heel and toe found so far, live; Save once they're
+   an eighth of the range apart, Cancel) and **Reset to full range**; ⓘ: what it's
+   for, and that it's the pedal's, not the rig's. Over SysEx: CALIBRATE and SETTINGS
+   11.. (SYSEX.md, "Calibrating a jack"). On the simulator its slider is the jack's
+   reading (the ADC's 12 bits), so dragging it part way calibrates as rocking a real
+   pedal does; the editor keeps the simulator's calibration and puts it back each time
+   the simulator restarts with the rig (it isn't the rig's, so the restart drops it).
+   Its **Curve** (the rig's, under its range, FIRMWARE-CHANGES 117): Linear, Logarithmic or
+   Exponential (the document's `curve`, left out when Linear); ⓘ: "How the knob follows the
+   pedal. Linear: evenly, heel to toe. Logarithmic: most of the change comes in the first part
+   of the travel from the heel, leaving fine control near the toe (half way is three quarters
+   of the range). Exponential: fine control near the heel, most of the change near the toe
+   (half way is a quarter)." Set up as a switch, or mirroring, it has none.
+   A step **Sweep a knob** (FIRMWARE-CHANGES 118; after Set a knob or number in the step
+   kinds): the knob (a gear's, from the part picker), "to" a value (in its range, 127 at
+   first), "over" so many ms (1000 at first, 1 to 30000), and **and back**; ⓘ: "Moves the knob
+   smoothly from where it is now to this value over the time given; with and back, back again
+   over as long. A wah or a volume swell without rocking a pedal. It sends the knob's CC as the
+   value changes, every 10 ms at most. Moving an expression pedal that turns this knob stops the
+   sweep where it is." One on a number or the Pedal's says it sends nothing (a problem).
 3. Steps and patterns. **Built, first pass:**
    - Each "when…" lists its steps as items (`model.step_items`), common jobs
      folded with their pickers in place: flip / turn on / turn off an effect,

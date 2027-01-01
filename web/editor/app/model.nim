@@ -29,7 +29,8 @@ const
   STEP_KINDS* = [("on", "Turn on"), ("off", "Turn off"), ("toggle", "Toggle"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
                 ("page", "Go to page"), ("next_page", "Next page"), ("prev_page", "Previous page"),
-                ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
+                ("set", "Set a knob or number"), ("sweep", "Sweep a knob"),
+                ("apply", "Apply group"), ("clear", "Clear group"),
                 ("store", "Store in group"),
                 ("trigger", "Trigger"), ("press", "Press a pad"), ("send", "Send MIDI"),
                 ("light", "Set an LED"), ("clear_lights", "Clear LEDs"),
@@ -891,7 +892,7 @@ proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "", t_page = "") =
       d["controls"] = keep
     return
   let c = d.ensure_control(me, page)
-  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "range",
+  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "range", "curve",
             "knob", "relative", "turn"]:
     c.drop k
   c["same_as"] = same_json(t)
@@ -1011,6 +1012,7 @@ proc new_step*(kind: string, prev: JsonNode = nil): JsonNode =
     of "on": %*{"op": "turn", "on": true}
     of "off": %*{"op": "turn", "on": false}
     of "set": %*{"op": "knob", "value": 64}
+    of "sweep": %*{"op": "sweep", "to": 127, "ms": 1000}
     of "if": %*{"op": "if", "cond": {"on": "", "part": ""}, "then": []}
     of "light": %*{"op": "light", "switch": 1, "color": DEFAULT_LIT}
     of "clear_lights": %*{"op": "clear_lights"}
