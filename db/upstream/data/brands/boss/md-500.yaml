@@ -1,0 +1,113 @@
+brand: BOSS
+cc:
+- description: ''
+  max: 127
+  min: 0
+  name: '[RATE/VALUE] Knob'
+  value: 17
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: '[DEPTH] Knob'
+  value: 18
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: '[E. LEVEL] Knob'
+  value: 19
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: '[PARAM 1] Knob'
+  value: 20
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: '[PARAM 2] Knob'
+  value: 21
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: CTL 1 Switch Press
+  value: 80
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: CTL 1 Switch Release
+  value: 80
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: CTL 2 Switch Press
+  value: 81
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: CTL 2 Switch Release
+  value: 81
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: Expression Pedal
+  value: 16
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: Effect On
+  value: 27
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: Effect Bypass
+  value: 27
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: Effect A On
+  value: 28
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: Effect A Bypass
+  value: 28
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: Effect B On
+  value: 29
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: Effect B Bypass
+  value: 29
+  type: variable
+device_name: MD-500
+midi_channel:
+  instructions: |+
+    EDIT > MIDI > Rx CHANNEL (1-16 or OFF) and Tx CHANNEL. PC IN / CC IN turn receiving on and off; each knob's and switch's CC is set there too
+    (the defaults are the ones listed here, settable to CC#1-31 or 64-95).
+midi_clock: 'Yes'
+midi_in: DIN5
+midi_thru: 'Yes'
+pc:
+  description: |+
+    297 patches (01A-99C). Bank select CC 0 (MSB 0-2, CC 32 = 0) then a program change; each bank and program number loads
+    the patch set in EDIT > MIDI PC MAP. It sends a program change (with MSB, or MSB and LSB) when a patch is chosen if PC OUT is on.
+    https://static.roland.com/assets/media/pdf/MD-500_eng01_W.pdf
+    https://static.roland.com/assets/media/pdf/MD-500_MIDI_Imple_eng01_W.pdf
+phantom_power: ''

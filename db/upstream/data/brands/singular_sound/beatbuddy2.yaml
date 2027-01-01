@@ -1,0 +1,279 @@
+brand: Singular Sound
+model: BeatBuddy 2
+device_type: others
+url: 'https://docs.google.com/spreadsheets/d/16cNt2v0RL5adPzcpQASpr0PcTM8iEyBzbF6eOaz3j1o'
+midi_in: DIN5
+midi_thru: 'Yes'
+midi_clock: 'Yes'
+midi_channel:
+  instructions: |+
+    Main Pedal > MIDI Settings: the MIDI In channel (or Omni).
+pc:
+  description: |+
+    Songs by bank select (CC 0 folder MSB, CC 32 LSB) then a program change (the song), as set in
+    Main Pedal > MIDI Settings > MIDI In > Program Change. It sends the same when a song is opened, if set.
+cc:
+  - name: 'Bank (Song folder) Select MSB'
+    value: 0
+    description: ''
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Select Drum Folder'
+    value: 16
+    description: 'Opens the drum folder the value names (folders counted from the top, the first 1); CC 116 then picks its drum set'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Bank (Song folder) Select LSB'
+    value: 32
+    description: ''
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Dynamic Control Increase'
+    value: 78
+    description: 'Adds the value to the dynamic control offset'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Dynamic Control Decrease'
+    value: 79
+    description: 'Takes the value from the dynamic control offset'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Tempo Increase'
+    value: 80
+    description: 'NewTempo = Tempo + value'
+    type: variable
+    min: 1
+    max: 127
+  - name: 'Tempo Decrease'
+    value: 81
+    description: 'NewTempo = Tempo - value'
+    type: variable
+    min: 1
+    max: 127
+  - name: 'Half-time mode'
+    value: 82
+    description: '0 = normal, 1-127 = half time'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Double-time mode'
+    value: 83
+    description: '0 = normal, 1-127 = double time'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Data Increment'
+    value: 96
+    description: 'Tempo +1 (default)'
+    type: variable
+    min: 1
+    max: 127
+  - name: 'Data Decrement'
+    value: 97
+    description: 'Tempo -1 (default)'
+    type: variable
+    min: 1
+    max: 127
+  - name: 'Tempo MSB'
+    value: 106
+    description: 'With Tempo LSB: MSB 1 for a BPM of 129 or more'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Tempo LSB'
+    value: 107
+    description: 'The BPM (LSB 0-39 = 40 BPM, the lowest); with MSB 1 past 128'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Main Volume'
+    value: 108
+    description: ''
+    type: variable
+    min: 0
+    max: 100
+  - name: 'Headphone Volume'
+    value: 109
+    description: ''
+    type: variable
+    min: 0
+    max: 100
+  - name: 'Accent Hit'
+    value: 110
+    description: 'Accent at the value''s volume (100 = as recorded)'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Unpause'
+    value: 111
+    description: ''
+    type: variable
+    min: 0
+    max: 0
+  - name: 'Pause'
+    value: 111
+    description: ''
+    type: variable
+    min: 1
+    max: 1
+  - name: 'Pause/Unpause'
+    value: 111
+    description: 'Toggles pause'
+    type: variable
+    min: 2
+    max: 127
+  - name: 'Fill'
+    value: 112
+    description: ''
+    type: variable
+    min: 1
+    max: 127
+  - name: 'Complete Transition'
+    value: 113
+    description: 'Ends the transition at the next measure (starts playback if stopped)'
+    type: variable
+    min: 0
+    max: 0
+  - name: 'Start Transition to Part'
+    value: 113
+    description: 'The part the value names; the fill loops until CC 113 = 0'
+    type: variable
+    min: 1
+    max: 32
+  - name: 'Cancel Transition'
+    value: 113
+    description: ''
+    type: variable
+    min: 125
+    max: 125
+  - name: 'Previous Part'
+    value: 113
+    description: ''
+    type: variable
+    min: 126
+    max: 126
+  - name: 'Next Part'
+    value: 113
+    description: ''
+    type: variable
+    min: 127
+    max: 127
+  - name: 'Start'
+    value: 114
+    description: ''
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Stop (Outro)'
+    value: 115
+    description: 'Plays the song''s outro'
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Drumset'
+    value: 116
+    description: ''
+    type: variable
+    min: 1
+    max: 127
+  - name: 'Tap Tempo'
+    value: 117
+    description: ''
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Enter/Exit Folder'
+    value: 118
+    description: ''
+    type: variable
+    min: 0
+    max: 127
+  - name: 'Scroll Down'
+    value: 119
+    description: ''
+    type: variable
+    min: 0
+    max: 0
+  - name: 'Scroll Up'
+    value: 119
+    description: ''
+    type: variable
+    min: 1
+    max: 1
+  - name: 'Master Control Release'
+    value: 120
+    description: 'The main pedal let go'
+    type: variable
+    min: 0
+    max: 0
+  - name: 'Master Control Press'
+    value: 120
+    description: 'The main pedal pressed'
+    type: variable
+    min: 1
+    max: 127
+  - name: 'BeatBuddy Only Transition: Complete'
+    value: 121
+    description: 'As CC 113, not passed on to an Aeros'
+    type: variable
+    min: 0
+    max: 0
+  - name: 'BeatBuddy Only Transition: Part'
+    value: 121
+    description: ''
+    type: variable
+    min: 1
+    max: 32
+  - name: 'BeatBuddy Only Transition: Previous Part'
+    value: 121
+    description: ''
+    type: variable
+    min: 126
+    max: 126
+  - name: 'BeatBuddy Only Transition: Next Part'
+    value: 121
+    description: ''
+    type: variable
+    min: 127
+    max: 127
+  - name: 'No Fill Transition: Complete'
+    value: 122
+    description: 'As CC 113, without a fill'
+    type: variable
+    min: 0
+    max: 0
+  - name: 'No Fill Transition: Part'
+    value: 122
+    description: ''
+    type: variable
+    min: 1
+    max: 32
+  - name: 'No Fill Transition: Previous Part'
+    value: 122
+    description: ''
+    type: variable
+    min: 126
+    max: 126
+  - name: 'No Fill Transition: Next Part'
+    value: 122
+    description: ''
+    type: variable
+    min: 127
+    max: 127
+  - name: 'Unmute'
+    value: 123
+    description: ''
+    type: variable
+    min: 0
+    max: 0
+  - name: 'Mute'
+    value: 123
+    description: 'Silences playback without stopping it'
+    type: variable
+    min: 1
+    max: 127

@@ -35,8 +35,8 @@
     }
   ],
   "source": "mobile",
-  "setup": "Turn on MIDI Control in its MIDI Settings and pick the channel. Program changes choose presets in the bank that's open; the rest have no fixed CC: learn each part here (long-press it in the chain, or MIDI Learn).",
-  "notes": "Presets by program change within the chosen bank only (the mobile chart: 8 banks of four, 1A-1D PC 0-3 ... 8A-8D PC 28-31, the PC picking that place in the open bank); the desktop app's banks hold more presets and its PC chart isn't published: PC 0-7 listed for the open bank. No fixed CCs: each pedal's power, a knob, the tuner, the metronome are assigned in the MIDI assignment window (Learn). The scheme here (ours): pedals 1-4 on CC 20-23 (127 on, 0 off), amp on 24, tuner 25, next / previous preset 26 / 27, wah or volume on CC 11. Positive Grid warns it reads one message per command: a controller sending two messages for one press acts twice. It sends nothing back.",
+  "setup": "Turn on MIDI Control in its MIDI Settings and pick the channel. Program changes reach only the open bank's presets; nothing else has a fixed CC: learn each part here (long-press it in the chain, or MIDI Learn).",
+  "notes": "Presets by program change (the mobile chart: PC 0-31 = 1A-8D, four to a bank, 1A-1D PC 0-3 ... 8A-8D PC 28-31), but only the chosen bank's presets answer: keep the presets to switch in one bank. 1A-2D listed. The desktop app's PC chart isn't published (db/SOURCING.md §6); taken as the mobile one. No fixed CCs: each pedal's power, a knob, the tuner, the metronome are assigned in the MIDI assignment window (Learn). The scheme here (ours): pedals 1-4 on CC 20-23 (127 on, 0 off), amp on 24, tuner 25, next / previous preset 26 / 27, wah or volume on CC 11. Positive Grid warns it reads one message per command: a controller sending two messages for one press acts twice. It sends nothing back.",
   "gear": {
     "name": "BIAS FX 2",
     "channel": 1,
@@ -47,43 +47,43 @@
         "send": "pc",
         "options": [
           {
-            "id": "p1",
-            "name": "Preset 1",
+            "id": "p1a",
+            "name": "1A",
             "value": 0
           },
           {
-            "id": "p2",
-            "name": "Preset 2",
+            "id": "p1b",
+            "name": "1B",
             "value": 1
           },
           {
-            "id": "p3",
-            "name": "Preset 3",
+            "id": "p1c",
+            "name": "1C",
             "value": 2
           },
           {
-            "id": "p4",
-            "name": "Preset 4",
+            "id": "p1d",
+            "name": "1D",
             "value": 3
           },
           {
-            "id": "p5",
-            "name": "Preset 5",
+            "id": "p2a",
+            "name": "2A",
             "value": 4
           },
           {
-            "id": "p6",
-            "name": "Preset 6",
+            "id": "p2b",
+            "name": "2B",
             "value": 5
           },
           {
-            "id": "p7",
-            "name": "Preset 7",
+            "id": "p2c",
+            "name": "2C",
             "value": 6
           },
           {
-            "id": "p8",
-            "name": "Preset 8",
+            "id": "p2d",
+            "name": "2D",
             "value": 7
           }
         ]

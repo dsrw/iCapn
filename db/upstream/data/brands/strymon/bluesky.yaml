@@ -1,0 +1,150 @@
+brand: Strymon
+cc:
+- description: ''
+  max: 0
+  min: 0
+  name: Preset Bank 0
+  value: 0
+  type: variable
+- description: ''
+  max: 1
+  min: 1
+  name: Preset Bank 1
+  value: 0
+  type: variable
+- description: ''
+  max: 2
+  min: 2
+  name: Preset Bank 2
+  value: 0
+  type: variable
+- description: ''
+  max: 1
+  min: 1
+  name: 'Verb Type: Plate'
+  value: 11
+  type: variable
+- description: ''
+  max: 2
+  min: 2
+  name: 'Verb Type: Room'
+  value: 11
+  type: variable
+- description: ''
+  max: 3
+  min: 3
+  name: 'Verb Type: Spring'
+  value: 11
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: Decay
+  value: 12
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: Low
+  value: 13
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: Pre-Delay
+  value: 14
+  type: variable
+- description: ''
+  max: 1
+  min: 1
+  name: 'Mod Type: Off'
+  value: 15
+  type: variable
+- description: ''
+  max: 2
+  min: 2
+  name: 'Mod Type: Light'
+  value: 15
+  type: variable
+- description: ''
+  max: 3
+  min: 3
+  name: 'Mod Type: Deep'
+  value: 15
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: Mix
+  value: 16
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: High
+  value: 17
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: Shimmer
+  value: 18
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: 'MIDI Expression: On'
+  value: 60
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: 'MIDI Expression: Off'
+  value: 60
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: 'MIDI Clock: On'
+  value: 63
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: 'MIDI Clock: Off'
+  value: 63
+  type: variable
+- description: ''
+  max: 127
+  min: 0
+  name: Expression Pedal
+  value: 100
+  type: variable
+- description: ''
+  max: 0
+  min: 0
+  name: Bypass Pedal
+  value: 102
+  type: variable
+- description: ''
+  max: 127
+  min: 127
+  name: Engage Pedal
+  value: 102
+  type: variable
+device_name: blueSky
+midi_channel:
+  instructions: |+
+    Power up holding the FAV footswitch, then turn the DECAY knob (the MIDI channel) and press a footswitch to store it:
+    1 GREEN (default), 2 AMBER, 3 RED, 4-16 BLUE (the channel of the next program change received).
+    For TRS MIDI the EXP/MIDI jack must be in MIDI mode (same menu: turn the MIX knob until the ON LED is BLUE). USB-C takes MIDI too.
+midi_clock: 'Yes'
+midi_in: TRS
+midi_thru: 'Yes'
+pc:
+  description: |+
+    blueSky contains 300 preset locations, numbered 0-299, in three MIDI banks chosen by CC 0 before the program change:
+    bank 0 = presets 0-127, bank 1 = 128-255, bank 2 = 256-299. It powers up in bank 0.
+    PC 0 is the Favorite (MiniSwitch), PC 1-3 the MultiSwitch Plus footswitches 1-3, bank 0 PC 127 Manual mode (the knobs).
+    https://www.strymon.net/manuals/blueSky_v2_UserManual_RevC.pdf
+phantom_power: ''
