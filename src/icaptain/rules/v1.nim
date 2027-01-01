@@ -80,6 +80,9 @@ type
     controllers: OrderedTable[string, int]
                                    ## gear the rig plays pads or dials of (CONTROLLERS.md),
                                    ## by id: its number in the program's controllers
+    swept: OrderedTable[string, tuple[gid, pid: string, back: bool]]
+                                   ## knobs a Sweep step moves, by memory (`lower_sweeps`):
+                                   ## whether any sweeps it back too
 
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
@@ -456,13 +459,22 @@ proc pad_light(l: var Lowering, n: JsonNode, where: string): JsonNode =
   let (gid, _, p) = l.part_of(n, "pad", PADS, where)
   %*{"sub": [PAD_CODE_BASE, {"get": memory_name(gid, p.part_id)}]}
 
-proc set_knob(l: Lowering, gid: string, k: JsonNode, value: JsonNode): seq[JsonNode] =
+const
+  SWEEP_TICK = 10          ## a sweep's knob moved at most this often (ms): sent when its value changes
+
+proc sweep_name(m, what: string): string = m & ".sweep" & what
+  ## A swept knob's own memories and timer ("wah.pos.sweep", "wah.pos.sweep_t" ...): a
+  ## document's timer has no '.' in its id, nor a part, so none is the rig's.
+
+proc set_knob(l: Lowering, gid: string, k: JsonNode, value: JsonNode, sweeping = false): seq[JsonNode] =
   ## A knob takes a value, within its range, and gear sends it (a number, a
   ## knob with no CC or the Pedal's, is only remembered; its memory's range
   ## keeps it inside). The Pedal's brightness is the pedal's, for now (§6a).
+  ## A knob a Sweep moves stops sweeping when anything else sets it (its pedal moved).
   let g = l.gear[gid]
   if is_builtin_part(gid, k.part_id): return @[%*{"op": "set_brightness", "value": value}]
   let m = memory_name(gid, k.part_id)
+  if m in l.swept and not sweeping: result.add %*{"op": "cancel", "timer": sweep_name(m, "")}
   result.add %*{"op": "set", "target": m, "value": value}
   if g.is_number(k): return
   if k.ranged:
@@ -560,10 +572,35 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
       v = %*{"scale": [v, k.knob_lo, k.knob_hi]}   # heel to toe over the knob's own range
     let x = l.lower_expr(v)
     if moved and not is_builtin_part(gid, k.part_id) and not l.gear[gid].is_number(k):
-      # A pedal moved: sent only when what it sends changes (as a standard pedal's)
-      result.add %*{"op": "if", "cond": {"not": {"eq": [{"get": memory_name(gid, k.part_id)}, x]}},
-                    "then": l.set_knob(gid, k, x)}
+      # A pedal moved: sent only when what it sends changes (as a standard pedal's); a
+      # sweep of the knob stops however it moved
+      let m = memory_name(gid, k.part_id)
+      if m in l.swept: result.add %*{"op": "cancel", "timer": sweep_name(m, "")}
+      result.add %*{"op": "if", "cond": {"not": {"eq": [{"get": m}, x]}},
+                    "then": l.set_knob(gid, k, x, sweeping = true)}
     else: result.add l.set_knob(gid, k, x)
+  of "sweep":
+    # From where it is to `to` over `ms` (and back again over as long): the knob's own
+    # memories and timer (`lower_sweeps`), its value part way sent as it changes.
+    let (gid, g, k) = l.part_of(a, "gear", KNOBS, where)
+    settable(gid, k, where)
+    if is_builtin_part(gid, k.part_id) or g.is_number(k) or k{"cc"} == nil:
+      fail(where & ": a sweep moves a gear's knob that sends a CC")
+    let ms = a{"ms"}
+    if ms == nil or ms.kind != JInt or ms.get_int notin 1 .. SWEEP_MS_MAX:
+      fail(where & ": a sweep takes 1 to " & $SWEEP_MS_MAX & " ms (`ms`)")
+    if a{"to"} == nil: fail(where & ": a sweep goes to a value (`to`)")
+    if a{"back"} != nil and a["back"].kind != JBool: fail(where & ": `back` is true or false")
+    let m = memory_name(gid, k.part_id)
+    let back = a{"back"}.get_bool(false)
+    result.add %*{"op": "set", "target": sweep_name(m, "_from"), "value": {"get": m}}   # (not known yet: its lowest)
+    result.add %*{"op": "set", "target": sweep_name(m, "_to"), "value": l.lower_expr(a["to"])}
+    result.add %*{"op": "set", "target": sweep_name(m, "_ms"), "value": ms.get_int}
+    result.add %*{"op": "set", "target": sweep_name(m, "_t"), "value": 0}
+    if l.swept[m].back:
+      result.add %*{"op": "set", "target": sweep_name(m, "_back"), "value": back}
+      result.add %*{"op": "set", "target": sweep_name(m, "_return"), "value": false}
+    result.add %*{"op": "after", "timer": sweep_name(m, ""), "ms": min(SWEEP_TICK, ms.get_int)}
   of "trigger":
     let (gid, _, p) = l.part_of(a, "gear", ACTIONS, where)
     result.add l.do_action(gid, p.part_id, where, true)
@@ -1332,6 +1369,60 @@ proc stored_groups(l: var Lowering, n: JsonNode, into: var seq[string]) =
     for v in n: l.stored_groups(v, into)
   else: discard
 
+proc find_sweeps(l: var Lowering, n: JsonNode) =
+  ## The knobs Sweep steps move (a step naming no gear's knob fails where it's lowered).
+  case n.kind
+  of JObject:
+    if n{"op"}.get_str == "sweep" and n{"gear"}.get_str in l.gear:
+      let (gid, pid) = (n["gear"].get_str, n{"part"}.get_str)
+      let k = l.gear[gid].find_in(KNOBS, pid)
+      if k != nil:
+        let m = memory_name(gid, pid)
+        let back = n{"back"}.get_bool(false) or (m in l.swept and l.swept[m].back)
+        l.swept[m] = (gid, pid, back)
+    for k, v in n.pairs:
+      if k != "editor": l.find_sweeps(v)
+  of JArray:
+    for v in n: l.find_sweeps(v)
+  else: discard
+
+proc lower_sweeps(l: var Lowering) =
+  ## Each knob a Sweep moves: where it started and goes (in its range), how long and how
+  ## far it's gone (ms), and, if any sweeps it back, whether this one does and is.
+  l.find_sweeps(l.doc)
+  for m, s in l.swept:
+    let k = l.gear[s.gid].find_in(KNOBS, s.pid)
+    for (what, lo, hi) in [("_from", k.knob_lo, k.knob_hi), ("_to", k.knob_lo, k.knob_hi),
+                           ("_ms", 0, SWEEP_MS_MAX), ("_t", 0, SWEEP_MS_MAX)]:
+      l.states.add %*{"id": sweep_name(m, what), "type": "int", "min": lo, "max": hi, "default": lo}
+    if s.back:
+      for what in ["_back", "_return"]:
+        l.states.add %*{"id": sweep_name(m, what), "type": "bool", "default": false}
+
+proc sweep_tick(l: Lowering, m: string): seq[JsonNode] =
+  ## A swept knob's timer, every SWEEP_TICK ms: the time on, the knob where it is by now
+  ## (sent if that's a change), and on again, or back again, or done.
+  let s = l.swept[m]
+  let k = l.gear[s.gid].find_in(KNOBS, s.pid)
+  let (t, ms, frm, to) = (sweep_name(m, "_t"), sweep_name(m, "_ms"), sweep_name(m, "_from"), sweep_name(m, "_to"))
+  proc moved(l: Lowering, a, b: string): JsonNode =
+    let x = %*{"lerp": [{"get": a}, {"get": b}, {"get": t}, {"get": ms}]}
+    %*{"op": "if", "cond": {"not": {"eq": [{"get": m}, x]}},
+       "then": l.set_knob(s.gid, k, x, sweeping = true)}
+  let again = %*{"op": "after", "timer": sweep_name(m, ""), "ms": SWEEP_TICK}
+  result.add %*{"op": "set", "target": t, "value": {"add": [{"get": t}, SWEEP_TICK]}}
+  result.add %*{"op": "if", "cond": {"gt": [{"get": t}, {"get": ms}]}, "then": [{"op": "set", "target": t, "value": {"get": ms}}]}
+  if s.back:
+    let ret = sweep_name(m, "_return")
+    result.add %*{"op": "if", "cond": {"get": ret}, "then": [l.moved(to, frm)], "else": [l.moved(frm, to)]}
+    result.add %*{"op": "if", "cond": {"lt": [{"get": t}, {"get": ms}]}, "then": [again],
+                  "else": [{"op": "if", "cond": {"and": [{"get": sweep_name(m, "_back")}, {"not": {"get": ret}}]},
+                            "then": [{"op": "set", "target": ret, "value": true},
+                                     {"op": "set", "target": t, "value": 0}, again]}]}
+  else:
+    result.add l.moved(frm, to)
+    result.add %*{"op": "if", "cond": {"lt": [{"get": t}, {"get": ms}]}, "then": [again]}
+
 proc lower_kept(l: var Lowering) =
   ## A group a `store` keeps values in: a memory for each part it sets (an
   ## action: none), starting at the value it's written with. Its name says
@@ -1975,6 +2066,7 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   if l.pages.len > 1:
     # the pedal starts on the first page
     l.states.add %*{"id": PAGE_STATE, "type": "enum", "values": l.pages, "default": l.pages[0]}
+  l.lower_sweeps()                       # (before any steps: a knob's writes stop its sweep)
   l.lower_kept()
   l.lower_chosen()
   l.lower_toggle_steps()
@@ -2039,6 +2131,7 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   let tuner_changed = l.lower_tuner_steps()
   var timers = new_jarray()
   for id, t in l.timers: timers.add %*{"id": id, "do": l.lower_actions(t{"do"})}
+  for m in l.swept.keys: timers.add %*{"id": sweep_name(m, ""), "do": l.sweep_tick(m)}
   # Each group as the steps that apply it, for the editor's Play (SysEx DO):
   # what an `apply` step does, run by the group's id.
   var applies = new_jarray()

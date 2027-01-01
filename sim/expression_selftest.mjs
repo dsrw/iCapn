@@ -5,7 +5,8 @@
 // 80% of the ADC's range then sends the knob from 0 to 127, its readings in between
 // spread over the whole range; SETTINGS_READ says the heel and toe kept; one too
 // narrow is refused; Reset to full range gives the ADC's whole range back. Then the rig's
-// curve (uploaded as an editor does): half way, logarithmic sends about 95, exponential 32.
+// curve (uploaded as an editor does): half way, logarithmic sends about 95, exponential 32. And a
+// footswitch's Sweep step: the wah up and back, stopped by the pedal moving.
 //   node sim/expression_selftest.mjs            both engines (the emulator, then the host engine)
 //   ICAP_SIM_ENGINE=host node sim/expression_selftest.mjs     one
 // Needs ../build/rulesc, icaptain-sim.uf2, ../build/nemu.wasm and ../build/host.wasm (web/build.sh).
@@ -125,6 +126,28 @@ async function scenario(engine) {
   }
   s = await link.readSettings();
   check('...an upload keeps the calibration (the full range, as reset)', s.exp1_cal_min === 0 && s.exp1_cal_max === FULL);
+
+  // A Sweep step (FIRMWARE-CHANGES 116): footswitch 1 sweeps the wah to 127 over 300 ms and back;
+  // the expression pedal moving part way through stops it.
+  const SWEEP = { ...WAH, controls: [...WAH.controls,
+    { kind: 'switch', index: 1, label: 'SWP', on: { press: [{ op: 'sweep', gear: 'wah', part: 'pos', to: 127, ms: 300, back: true }] } }] };
+  check('a Sweep step: uploaded', (await core.upload(rig('sweep', SWEEP))).ok);
+  await at(0); await wait(1500); knob();        // (a rig loaded sends its state: past that)
+  core.switchDown(0); await wait(60); core.switchUp(0);
+  await wait(800);
+  k = knob();
+  const top = k.indexOf(127);
+  check('...up to 127, then back to 0, each value once, rising then falling', k.length >= 40 && top > 0 && k.at(-1) === 0 &&
+        k.slice(0, top + 1).every((v, n) => n === 0 || v > k[n - 1]) && k.slice(top).every((v, n) => n === 0 || v < k[top + n - 1]),
+        JSON.stringify(k));
+  core.switchDown(0); await wait(60); core.switchUp(0);
+  await wait(100);
+  knob();
+  await at(0.5);
+  await wait(500);
+  k = knob();
+  check('...the expression pedal moved part way: the sweep stops, the pedal has it', k.length >= 1 && Math.abs(k.at(-1) - 64) <= 1 &&
+        k.filter((v) => Math.abs(v - 64) > 1).length <= 3, JSON.stringify(k));
   await link.unsubscribe();
   core = null;
 }

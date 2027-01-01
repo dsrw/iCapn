@@ -315,6 +315,15 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
     let hi = val_int(e.eval_expr(n["scale"][2]))
     let r = (hi - lo) * x
     return vi(lo + (if r >= 0: (r + 63) div 127 else: -((-r + 63) div 127)))
+  if n.has_key("lerp"):
+    # [a, b, n, d]: n of d of the way from a to b, rounded half away from zero (b when d <= 0)
+    let a = val_int(e.eval_expr(n["lerp"][0]))
+    let b = val_int(e.eval_expr(n["lerp"][1]))
+    let k = val_int(e.eval_expr(n["lerp"][2]))
+    let d = val_int(e.eval_expr(n["lerp"][3]))
+    if d <= 0: return vi(b)
+    let x = (b - a) * k
+    return vi(a + (if x >= 0: (x + d div 2) div d else: -((-x + d div 2) div d)))
   if n.has_key("mod"):
     let a = val_int(e.eval_expr(n["mod"][0]))
     let b = val_int(e.eval_expr(n["mod"][1]))

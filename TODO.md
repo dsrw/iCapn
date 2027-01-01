@@ -42,9 +42,9 @@ won't reach 0 or 127), curves and sweeps are asked for now and then.
   Exponential per expression pedal, the rig's (`curve`), after the calibration and before
   the range (reversed is the range's heel and toe swapped). Per knob it drives: not done
   (one curve per pedal; ask if wanted).
-- **Sweeps:** a step that moves a knob from where it is to a value over a time
-  (and back), so a switch can ramp a wah or a volume without a pedal; built on
-  timers. With the tempo above: a sweep in beats.
+- **Sweeps:** done (2026-12-31, FIRMWARE-CHANGES 116): the Sweep step (`sweep`: to a
+  value over ms, and back), lowered to timers and the program's `lerp`. Still to do: with
+  the tempo above, a sweep in beats.
 
 ## The gear library (restart)
 

@@ -3,7 +3,8 @@
 // 20% to 80%: the reading and the heel and toe found, Save; it's the simulator's (SETTINGS
 // says so), kept through a change to the rig and put back when the simulator restarts, never
 // in the rig; Reset to full range puts it back. Its Curve (the rig's): Linear unless set,
-// Logarithmic written in the rig, Linear taken out.
+// Logarithmic written in the rig, Linear taken out. A footswitch's Sweep a knob step: its fields
+// (to, over ms, and back) and its ⓘ.
 //   node sim/editor_expression_selftest.mjs
 //   ICAP_SIM_ENGINE=nemu node sim/editor_expression_selftest.mjs     the emulator (the host engine by default)
 // Needs Google Chrome (CHROME=path to override) and the built editor and simulator
@@ -59,6 +60,7 @@ async function browser() {
 
 const WAH = { name: 'Wah', channel: 1, knobs: [{ id: 'pos', name: 'Position', cc: 11 }] };
 const EXP1 = { kind: 'expression', index: 1, on: { change: [{ op: 'knob', gear: 'wah', part: 'pos', value: { input: 'position' } }] } };
+const SW1 = { kind: 'switch', index: 1, label: 'SWP', on: { press: [{ op: 'sweep', gear: 'wah', part: 'pos', to: 127, ms: 400 }] } };
 
 const H = `window.__t = {
   doc() { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)); },
@@ -91,8 +93,8 @@ async function scenario(base) {
       const d = JSON.parse(localStorage.getItem(k));
       d.gear.wah = ${JSON.stringify(WAH)};
       d.name = 'Wah rig';
-      d.controls = (d.controls || []).filter((c) => !(c.kind === 'expression' && c.index === 1));
-      d.controls.push(${JSON.stringify(EXP1)});
+      d.controls = (d.controls || []).filter((c) => !(c.kind === 'expression' && c.index === 1) && !(c.kind === 'switch' && c.index === 1));
+      d.controls.push(${JSON.stringify(EXP1)}, ${JSON.stringify(SW1)});
       localStorage.setItem(k, JSON.stringify(d)); return 1; })()`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .exp[data-id="1"]')`, 15000);
@@ -146,6 +148,19 @@ async function scenario(base) {
     check('...the rig still has no problems', !/\d/.test(await ev(`document.querySelector('.bar .btn.probs')?.textContent ?? ''`)));
     await ev(`(() => { const s = ${curve}; s.value = 'linear'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
     check('...Linear: none written', await until(`${exp1}.curve === undefined`), JSON.stringify(await ev(exp1)));
+
+    // A footswitch's Sweep a knob step: to, over (ms), and back, its ⓘ.
+    await ev(`__t.hit(document.querySelector('#left .sw[data-id="1"]'))`);
+    const kindSel = `[...document.querySelectorAll('.step select.in')].find((e) => e.getAttribute('aria-label') === 'Step 1')`;
+    check('footswitch 1: its step is Sweep a knob', await until(`${kindSel}?.value === 'sweep'`), await ev(`${kindSel}?.value`));
+    const field = (aria) => `[...document.querySelectorAll('.step input')].find((e) => e.getAttribute('aria-label') === '${aria}')`;
+    check('...to 127 over 400 ms', await until(`${field('Step 1: to')}?.value === '127' && ${field('Step 1: milliseconds')}?.value === '400'`),
+          await ev(`[${field('Step 1: to')}?.value, ${field('Step 1: milliseconds')}?.value]`));
+    check('...and back, with an ⓘ', await ev(`/and back/.test(document.querySelector('.step').textContent) && !!document.querySelector('.step .info, .step [class*=info]')`));
+    await ev(`(() => { const c = [...document.querySelectorAll('.step input[type=checkbox]')][0]; c.click(); return 1; })()`);
+    const sw1 = `__t.doc().controls.find((c) => c.kind === 'switch' && c.index === 1)`;
+    check('...and back ticked: in the step', await until(`${sw1}.on.press[0].back === true`), JSON.stringify(await ev(sw1)));
+    check('...no problems', !/\d/.test(await ev(`document.querySelector('.bar .btn.probs')?.textContent ?? ''`)));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }
 }

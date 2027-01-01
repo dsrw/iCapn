@@ -2267,3 +2267,29 @@ toe (11) and the boot message (31).
    same), `tests/test_editor_model.nim` (upload and back, standard and advanced, a mirror),
    `sim/expression_selftest.mjs` (half way on both engines), `sim/editor_expression_selftest.mjs`
    (the panel's Curve). The app is 160 B bigger (538988 B, now 539148 B).
+
+116. **A Sweep step** (the owner, 2026-12-31): a gear's knob from where it is to a value over a
+   time in ms, optionally back again, so a footswitch can swell a volume or move a wah without a
+   pedal. `{"op": "sweep", "gear", "part", "to", "ms", "back"}` (dsl/SCHEMA-V1.md §6): `ms` 1 to
+   30000 (the program's memories are 16 bits), `to` clamped to the knob's range, `back` true or
+   false; a knob that sends a CC (not a number, not the Pedal's).
+   - **How it runs:** lowered onto the program's timers (`v1.lower_sweeps`, `sweep_tick`): each
+     swept knob gets memories (where it started and goes, how long, how far, back and returning)
+     and a timer that every 10 ms moves the time on and sets the knob part way, sent only when the
+     value changes (so at most every 10 ms, and a slow one only as often as it changes). Part way
+     is the program's new `lerp` (OP_LERP: n of d of the way from a to b, rounded half away from
+     zero; the reference engine has the same), so `FORMAT_VERSION` is 25: an earlier firmware
+     refuses the program ("unsupported version") and the editor offers the update.
+   - **Stopping:** anything else setting the knob cancels its sweep first: its expression pedal
+     moved (even to the value it has), a Set step, a group applied. Starting a sweep of a knob
+     already sweeping starts from where it's got to. Turning the knob from a switch's knob editing
+     or a controller's dial doesn't stop it (those write the knob natively; not asked for).
+   - **In the editor:** the step Sweep a knob (to, over … ms, and back, with its ⓘ;
+     ADVANCED-EDITOR.md); one on a number or the Pedal's is a problem ("sends nothing").
+   Tests: `dsl/v1/evals/sweep.json` (test_rules: the runtime and the reference engine the same,
+   up, down and back, values sent as they change, the pedal stopping it, a slow one),
+   `tests/test_expression.nim` ("a Sweep step": on the pedal, a footswitch's sweep up and back,
+   each value once and 10 ms apart at least, the pedal moving stops it; what the step must say),
+   `tests/test_editor_model.nim` ("the Sweep step"), `sim/expression_selftest.mjs` (both engines),
+   `sim/editor_expression_selftest.mjs` (the step's fields). The app is 352 B bigger (539148 B, now
+   539500 B of 589824 B).

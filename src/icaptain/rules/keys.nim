@@ -115,6 +115,7 @@ const
     ("step next", @[k"op", k"gear", k"part"]),
     ("step prev", @[k"op", k"gear", k"part"]),
     ("step knob", @[k"op", k"gear", k"part", k("value", SH_EXPR)]),
+    ("step sweep", @[k"op", k"gear", k"part", k("to", SH_EXPR), k"ms", k"back"]),
     ("step trigger", @[k"op", k"gear", k"part"]),
     ("step press", @[k"op", k"gear", k"part"]),
     ("step apply", @[k"op", k"group"]),

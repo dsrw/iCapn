@@ -1129,6 +1129,13 @@ What it costs, today:
    of the travel from the heel, leaving fine control near the toe (half way is three quarters
    of the range). Exponential: fine control near the heel, most of the change near the toe
    (half way is a quarter)." Set up as a switch, or mirroring, it has none.
+   A step **Sweep a knob** (FIRMWARE-CHANGES 116; after Set a knob or number in the step
+   kinds): the knob (a gear's, from the part picker), "to" a value (in its range, 127 at
+   first), "over" so many ms (1000 at first, 1 to 30000), and **and back**; ⓘ: "Moves the knob
+   smoothly from where it is now to this value over the time given; with and back, back again
+   over as long. A wah or a volume swell without rocking a pedal. It sends the knob's CC as the
+   value changes, every 10 ms at most. Moving an expression pedal that turns this knob stops the
+   sweep where it is." One on a number or the Pedal's says it sends nothing (a problem).
 3. Steps and patterns. **Built, first pass:**
    - Each "when…" lists its steps as items (`model.step_items`), common jobs
      folded with their pickers in place: flip / turn on / turn off an effect,

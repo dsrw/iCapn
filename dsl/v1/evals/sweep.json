@@ -1,0 +1,31 @@
+{
+ "tree": "sweep.doc.json",
+ "steps": [
+  {"comment": "Sweep from 0 to 127 over 100 ms: nothing yet", "switch": "sw1", "action": "press", "expect_midi": []},
+  {"switch": "sw1", "action": "release"},
+  {"comment": "every 10 ms, the value by then", "advance_ms": 50,
+   "expect_midi": ["cc ch1 cc11 13", "cc ch1 cc11 25", "cc ch1 cc11 38", "cc ch1 cc11 51", "cc ch1 cc11 64"]},
+  {"advance_ms": 50,
+   "expect_midi": ["cc ch1 cc11 76", "cc ch1 cc11 89", "cc ch1 cc11 102", "cc ch1 cc11 114", "cc ch1 cc11 127"],
+   "check_state": {"wah.pos": 127}},
+  {"comment": "there: done", "advance_ms": 100, "expect_midi": []},
+  {"comment": "Sweep to 0 over 50 ms and back: from where it is (127)", "switch": "sw2", "action": "press", "expect_midi": []},
+  {"switch": "sw2", "action": "release"},
+  {"advance_ms": 50,
+   "expect_midi": ["cc ch1 cc11 102", "cc ch1 cc11 76", "cc ch1 cc11 51", "cc ch1 cc11 25", "cc ch1 cc11 0"]},
+  {"comment": "...and back, over as long", "advance_ms": 50,
+   "expect_midi": ["cc ch1 cc11 25", "cc ch1 cc11 51", "cc ch1 cc11 76", "cc ch1 cc11 102", "cc ch1 cc11 127"]},
+  {"advance_ms": 100, "expect_midi": [], "check_state": {"wah.pos": 127}},
+  {"comment": "again, and the expression pedal moves the knob part way: the sweep stops", "switch": "sw2", "action": "press"},
+  {"switch": "sw2", "action": "release"},
+  {"advance_ms": 20, "expect_midi": ["cc ch1 cc11 102", "cc ch1 cc11 76"]},
+  {"expression": "exp1", "action": "change", "position": 30, "expect_midi": ["cc ch1 cc11 30"]},
+  {"advance_ms": 200, "expect_midi": [], "check_state": {"wah.pos": 30}},
+  {"comment": "a slow one, 100 to 90 over a second: sent only as it changes", "switch": "sw3", "action": "press"},
+  {"switch": "sw3", "action": "release"},
+  {"advance_ms": 100, "expect_midi": ["cc ch1 cc7 99"]},
+  {"advance_ms": 900, "expect_midi": ["cc ch1 cc7 98", "cc ch1 cc7 97", "cc ch1 cc7 96", "cc ch1 cc7 95",
+                                      "cc ch1 cc7 94", "cc ch1 cc7 93", "cc ch1 cc7 92", "cc ch1 cc7 91", "cc ch1 cc7 90"]},
+  {"advance_ms": 100, "expect_midi": [], "check_state": {"wah.vol": 90}}
+ ]
+}

@@ -51,6 +51,7 @@ const
     ## `<control>.pressed_on`), so no gear can have them (`pedal` is the Pedal's).
   KNOB_LO* = 0
   KNOB_HI* = 127
+  SWEEP_MS_MAX* = 30_000   ## the longest Sweep step (ms: the program's memories are 16 bits)
   MEMORY_LO* = -32767          ## a number's widest range (a knob with no CC)
   MEMORY_HI* = 32767
   PEDAL_ID* = "pedal"          ## the Pedal: the pedal itself as gear

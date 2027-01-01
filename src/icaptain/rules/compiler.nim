@@ -185,7 +185,7 @@ proc infer(c: Compiler, n: JsonNode): Ty =
   if n.has_key("pedal"):
     return (if n["pedal"].get_str in ["power", "has_battery", "tuner"]: ty(T_BOOL) else: ty(T_INT))
   if n.has_key("input") or n.has_key("add") or n.has_key("sub") or n.has_key("scale") or
-     n.has_key("mod"): return ty(T_INT)
+     n.has_key("mod") or n.has_key("lerp"): return ty(T_INT)
   if n.has_key("pick") and n.has_key("from"): return ty(T_COLOR)
   for k in ["eq", "ne", "lt", "le", "gt", "ge", "and", "or", "not"]:
     if n.has_key(k): return ty(T_BOOL)
@@ -359,6 +359,12 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     if n["scale"].kind != JArray or n["scale"].len != 3: fail(where & ": scale takes [x, lo, hi]")
     for x in n["scale"]: discard c.cexpr(x, ty(T_INT), where)
     c.emit_op(OP_SCALE)
+    return ty(T_INT)
+  if n.has_key("lerp"):
+    # [a, b, n, d]: n of d of the way from a to b, rounded (a sweep's value part way).
+    if n["lerp"].kind != JArray or n["lerp"].len != 4: fail(where & ": lerp takes [a, b, n, d]")
+    for x in n["lerp"]: discard c.cexpr(x, ty(T_INT), where)
+    c.emit_op(OP_LERP)
     return ty(T_INT)
   if n.has_key("mod"):
     if n["mod"].kind != JArray or n["mod"].len != 2: fail(where & ": mod takes [a, b]")

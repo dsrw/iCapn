@@ -5651,6 +5651,27 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
             source_editor(key & ":v", prompt, a{"value"}, %*{"knob": sg, "part": sp}, heard, kn.knob_lo, kn.knob_hi,
               proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["value"] = f(d, x{"value"})))
             if is_builtin_part(sg, sp) and a{"value"}.kind == JInt: text "%"
+        of "sweep":
+          let kn = g.knob(sp)
+          if kn != nil:
+            text "to"
+            num_in(a{"to"}.get_int(kn.knob_hi), prompt & ": to", proc (v: int) =
+              upd(proc (d, x: JsonNode) = x["to"] = %v), kn.knob_lo, kn.knob_hi)
+            text "over"
+            num_in(a{"ms"}.get_int(1000), prompt & ": milliseconds", proc (v: int) =
+              upd(proc (d, x: JsonNode) = x["ms"] = %v), 1, SWEEP_MS_MAX)
+            text "ms"
+            label(class = "field"):
+              input(`type` = "checkbox", checked = a{"back"}.get_bool(false)):
+                proc onchange(ev: Event, v: VNode) =
+                  let on = ev.checked_of
+                  upd(proc (d, x: JsonNode) =
+                    if on: x["back"] = %true else: x.drop "back")
+              text "and back"
+            info("Moves the knob smoothly from where it is now to this value over the time given; with " &
+                 "and back, back again over as long. A wah or a volume swell without rocking a pedal. It " &
+                 "sends the knob's CC as the value changes, every 10 ms at most. Moving an expression pedal " &
+                 "that turns this knob stops the sweep where it is.")
         else: discard
     if kind == "send": send_more(a, key)
     button(class = "x", title = "Remove this step"):

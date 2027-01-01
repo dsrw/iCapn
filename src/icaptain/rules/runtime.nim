@@ -265,6 +265,13 @@ proc page_changed(self: var Runtime) =
   if self.editing >= 0:
     self.editing = -1; self.edit_param = 0; self.dirty = true
 
+proc lerp*(a, b, n, d: int): int =
+  ## Part way from a to b: n of d (a sweep's value at n ms of d), rounded half away from
+  ## zero; b when d <= 0. The reference engine's `lerp` is the same.
+  if d <= 0: return b
+  let x = (b - a) * n
+  a + (if x >= 0: (x + d div 2) div d else: -((-x + d div 2) div d))
+
 proc set_value(self: var Runtime, s, v: int) =
   ## Assign state s, kept in range: bools 0/1, ints clamped, enums only to
   ## one of their values (anything else is ignored).
@@ -449,6 +456,11 @@ proc run(self: var Runtime, entry: int): int =
       let hi = self.pop()
       let lo = self.pop()
       self.push(scaled(self.pop(), lo, hi))
+    of OP_LERP:
+      let d = self.pop()
+      let n = self.pop()
+      let b = self.pop()
+      self.push(lerp(self.pop(), b, n, d))
     of OP_MOD:
       let b = self.pop()
       let x = self.pop()

@@ -4,6 +4,7 @@
 ## test_all.nim (after test_connect, test_rig_store and test_standard, whose helpers it uses).
 
 import ../src/icaptain/jack_input
+from ../src/icaptain/rules/v1 import nil
 
 proc counts(app: var IoApp, j, raw: int) =
   ## Jack j reads `raw` (the ADC's counts): a pass.
@@ -293,3 +294,61 @@ suite "expression pedals: curves":
     let back = document.merge(controls_to_json(app.engine.config), nil,
                               std_json.parse_json(system_to_json(app.engine.config.system))).doc
     check "\"curve\":\"logarithmic\"" in std_json.`$`(back)
+
+suite "a Sweep step":
+  test "a footswitch sweeps the wah up and back over the pedal; moving the expression pedal stops it":
+    let doc = wah_doc("")
+    std_json.add(std_json.`[]`(doc, "controls"), std_json.parse_json("""{"kind": "switch", "index": 1, "label": "SWP",
+      "on": {"press": [{"op": "sweep", "gear": "wah", "part": "pos", "to": 127, "ms": 200, "back": true}]}}"""))
+    let up = upload(doc)
+    check up.error == ""
+    var app = loaded(up)
+    app.counts(0, 0)
+    for _ in 0 ..< 5: discard app.pass(5)
+    discard app.sent
+    app.hal.sw_down[0] = true
+    discard app.pass(5)
+    app.hal.sw_down[0] = false
+    var got: seq[int]
+    var at: seq[int]
+    for k in 0 ..< 100:                          # 500 ms, a pass every 5
+      discard app.pass(5)
+      for m in app.sent:
+        if m.data1 == 11: got.add int(m.data2); at.add k
+    check got.len >= 30 and got.max == 127 and got[^1] == 0      # up, then back to where it was
+    var ups = 0
+    for k in 1 ..< got.len:
+      check got[k] != got[k - 1]                                  # sent only as it changes
+      check at[k] - at[k - 1] >= 2                                # every 10 ms at most
+      if got[k] > got[k - 1]: inc ups
+    check ups == got.find(127)                                    # rising to the top, then falling
+    # Again; the pedal moves part way through: it stops, and the pedal has the knob.
+    app.hal.sw_down[0] = true
+    discard app.pass(5)
+    app.hal.sw_down[0] = false
+    for _ in 0 ..< 10: discard app.pass(5)
+    check app.sent.len > 0
+    app.counts(0, 2048)                          # (a pass of 25 ms: the sweep's two last ticks, then the pedal)
+    let moved = app.sent
+    check moved.len >= 1 and moved[^1] == cc(1, 11, 64)
+    for _ in 0 ..< 60: discard app.pass(5)
+    check app.sent.len == 0
+
+  test "what a Sweep step must say: a gear's knob, `to`, 1 to 30000 ms, `back` true or false":
+    proc with_step(step: string): std_json.JsonNode =
+      result = wah_doc("")
+      std_json.`[]=`(std_json.`[]`(result, "gear"), "pedal", std_json.parse_json("""{"knobs": [{"id": "n", "name": "N"}]}"""))
+      std_json.add(std_json.`[]`(result, "controls"), std_json.parse_json("""{"kind": "switch", "index": 1,
+        "on": {"press": [""" & step & """]}}"""))
+    check upload(with_step("""{"op": "sweep", "gear": "wah", "part": "pos", "to": 0, "ms": 30000}""")).error == ""
+    proc refused(doc: std_json.JsonNode): bool =
+      ## The lowering refuses it (an upload of the editor's leaves out a step it can't run).
+      try: discard v1.lower(doc)
+      except CatchableError: return true
+    for bad in ["""{"op": "sweep", "gear": "wah", "part": "pos", "to": 0, "ms": 0}""",
+                """{"op": "sweep", "gear": "wah", "part": "pos", "to": 0, "ms": 30001}""",
+                """{"op": "sweep", "gear": "wah", "part": "pos", "ms": 100}""",
+                """{"op": "sweep", "gear": "wah", "part": "pos", "to": 0, "ms": 100, "back": 1}""",
+                """{"op": "sweep", "gear": "wah", "part": "pos", "to": 0, "ms": 100, "speed": 2}""",
+                """{"op": "sweep", "gear": "pedal", "part": "n", "to": 0, "ms": 100}"""]:
+      check with_step(bad).refused
