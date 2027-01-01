@@ -122,7 +122,7 @@ async function main() {
     key = await load({ ports: [PLUGIN], plugin: true });
     await sleep(1500);
     const hw = await ev(`JSON.stringify({ body: !!document.querySelector('#left .pedal .sws'), notice: document.querySelector('.notice')?.textContent ?? '',
-      menu: [...document.querySelectorAll('.devmenu option')].map((o) => o.textContent) })`);
+      menu: [...document.querySelectorAll('.devmenu')].filter((m) => m.offsetParent).flatMap((m) => [...m.querySelectorAll('option')].map((o) => o.textContent)) })`);   // (the one shown: a short window's in its tab row)
     check('...a rig made for the STD10: drawn for it, the note with "Draw it for This device", its menu the STD10 and This device',
           /"body":true/.test(hw) && /drawn for the STD10; the plugin runs it as This device/.test(hw) && /Draw it for This device/.test(hw) &&
           /"menu":\["STD10","This device"\]/.test(hw), hw);

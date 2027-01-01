@@ -262,7 +262,7 @@ proc group_entry_class(t, id: string): string =
 proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)], many: bool,
                 done: proc (t, id: string), no_memory = false, use = PU_READ,
                 part_done: proc (gid, pid: string) = nil, part = "",
-                ctl_ok: proc (t, id: string): string = nil) =
+                ctl_ok: proc (t, id: string): string = nil, ctl_words = "It can't mirror that") =
   if picking != nil and picking.key == key:
     picking = nil
     return
@@ -280,7 +280,8 @@ proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)],
       part_done(gid, pid)
       made()
   picking = Pick(key: key, prompt: prompt, want: want, current: current, many: many, done: done_then,
-                 no_memory: no_memory, use: use, part_done: part_then, part: part, ctl_ok: ctl_ok)
+                 no_memory: no_memory, use: use, part_done: part_then, part: part, ctl_ok: ctl_ok,
+                 ctl_words: ctl_words)
 
 proc click_item(t, id: string) =
   if picking != nil and picking.src_ctl != nil and mirrorable(t):   # State: a control
@@ -297,7 +298,7 @@ proc click_item(t, id: string) =
       let p = picking
       picking = nil
       p.done(t, id)
-    else: say("It can't mirror that: " & why & ". Esc stops.")
+    else: say(picking.ctl_words & ": " & why & ". Esc stops.")
     return
   if picking != nil:
     if is_control(t):

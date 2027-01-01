@@ -31,8 +31,9 @@ type
       ## gear's part at once, picked on the pedal drawing (nil: the picker
       ## takes only gear, or a group)
     ctl_ok: proc (t, id: string): string
-      ## a control on the drawing itself (one to mirror: CONTROLLERS.md): why one can't
-      ## be picked ("": it can); nil: gear or a group
+      ## a control on the drawing itself (one to mirror: CONTROLLERS.md; a switch whose LED a
+      ## step sets): why one can't be picked ("": it can); nil: gear or a group
+    ctl_words: string ## what a refusal starts with ("It can't mirror that")
     src_ctl: proc (t, id: string): string
       ## State: gear with a toggle or a list, a group, or a control (this says why one
       ## can't be: "" it can); nil: any other pick

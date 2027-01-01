@@ -204,39 +204,152 @@ proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
       say("Made a timer: set it up in Cap'n's panel.")
     else: pick(v))
 
+proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNode =
+  build_html(span(class = "pct")):
+    num_in(value, aria, commit_to, lo, 100)
+    text "%"
+
+proc value_button(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit): VNode =
+  ## A value's button in a radio group beside a number (or a pick): "A value…", then the gear
+  ## whose knob or number it is; a click picks it on the left (its knob: `value_details`).
+  let on = v.source_kind == "knob"
+  let b = v.source_base
+  let gid = if on: b["knob"].get_str else: ""
+  let g = doc.gear(gid)
+  let active = picking != nil and picking.key == key
+  proc put(gid, pid: string) =
+    upd(proc (d: JsonNode, v: JsonNode): JsonNode =
+      let (sc, slo, shi) = v.scaled_of
+      with_scale(%*{"knob": gid, "part": pid}, sc, slo, shi))
+  build_html(button(class = "pick" & (if on: " on" else: "") & (if active: " picking" else: ""),
+                    `data-pk` = key, `aria-pressed` = (if on: "true" else: "false"),
+                    title = "Click, then pick on the left the gear whose knob or number it is")):
+    text(if g != nil: g.name_of(gid) else: "A value…")
+    proc onclick(ev: Event, n: VNode) =
+      start_pick(key, "Pick gear with a knob or a number, or + Gear for new gear.", W_KNOB,
+                 (if gid == "": @[] else: @[("gear", gid)]), false,
+                 proc (t, id: string) = put(id, doc.gear(id).first_part(KNOBS)),
+                 part_done = proc (gid, pid: string) = put(gid, pid),
+                 part = (if on: b["part"].get_str else: ""))
+
+proc heard_button(v: JsonNode, upd: SourceEdit): VNode =
+  ## What came in (a step run by MIDI heard): its note, velocity or channel.
+  let on = v.source_kind in ["note", "velocity", "channel"]
+  build_html(button(class = if on: "on" else: "", `aria-pressed` = (if on: "true" else: "false"))):
+    text "Heard"
+    proc onclick(ev: Event, n: VNode) =
+      if not on: upd(proc (d: JsonNode, v: JsonNode): JsonNode = new_source("note", nil, d))
+
+proc has_details(v: JsonNode): bool = v.source_kind in ["knob", "note", "velocity", "channel"]
+  ## A value, not a number: `value_details` has something to show.
+
+proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit): VNode =
+  ## Under a value's radio group: which of the gear's knobs, or what heard; scaled to a range.
+  let k = v.source_kind
+  let b = v.source_base
+  let (sc, slo, shi) = v.scaled_of
+  proc rebase(nb: JsonNode) =
+    upd(proc (d: JsonNode, v: JsonNode): JsonNode =
+      let (sc, lo, hi) = v.scaled_of
+      with_scale(nb, sc, lo, hi))
+  build_html(tdiv(class = "lsmore")):
+    if k == "knob":
+      let gid = b["knob"].get_str
+      let g = doc.gear(gid)
+      let pid = b["part"].get_str
+      if part_choice_shown(g, KNOBS, PU_READ, pid):
+        let here = g.find_in(KNOBS, pid)
+        choice(pid, (if here == nil: @[("", "Pick one…")] else: @[]) & g.part_pairs(KNOBS, PU_READ),
+               prompt & ": which", proc (x: string) = rebase(%*{"knob": gid, "part": x}))
+    else:
+      choice(k, SOURCE_KINDS.filter_it(it[0] in ["note", "velocity", "channel"]), prompt & ": heard", proc (x: string) = rebase(new_source(x, nil, doc)))
+    label(class = "scaled"):
+      input(`type` = "checkbox", checked = sc):
+        proc onchange(ev: Event, n: VNode) =
+          let on = ev.checked_of
+          upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, on, lo, hi))
+      text "scaled to"
+    if sc:
+      num_in(slo, prompt & ": scaled from", proc (n: int) =
+        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
+      text "–"
+      num_in(shi, prompt & ": scaled to", proc (n: int) =
+        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
+
 proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
-  ## Set a light: which switch, its color (a palette color, off, or one
-  ## from a value), how bright.
+  ## Set an LED: which switch (picked on the left, or a value), its color (one of the palette's,
+  ## off, or a value: a palette number), how bright (a number, or a value). Each a radio group.
   let c = a{"color"}
   let ckind = if c.kind == JInt: "color" elif c.kind == JString: "off" else: "from"
   let level = a{"level"}
+  let lvv = if level == nil: %FULL_LEVEL else: level
   let lv = if level == nil: FULL_LEVEL elif level.kind == JInt: level.get_int else: FULL_LEVEL
-  build_html(span(class = "lightstep")):
-    text "switch"
-    source_editor(key & ":sw", prompt & ": switch", a{"switch"}, nil, heard, 1, drawn.switches,
-      proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"})))
-    choice(ckind, @[("color", "a color"), ("off", "off"), ("from", "a color by number")], prompt & ": color",
-      proc (v: string) =
-        upd(proc (d, x: JsonNode) =
-          case v
-          of "off": x["color"] = %"off"
-          of "from": x["color"] = %*{"palette": 1}
-          else: x["color"] = %DEFAULT_LIT))
-    if ckind == "from":
-      source_editor(key & ":col", prompt & ": color number", c["palette"], nil, heard, 1, doc.colors,
-        proc (f: proc (d, v: JsonNode): JsonNode) =
-          upd(proc (d, x: JsonNode) = x["color"]["palette"] = f(d, x["color"]["palette"])))
-    if ckind != "off":
-      text "brightness"
-      source_editor(key & ":lv", prompt & ": brightness", (if level == nil: %FULL_LEVEL else: level), nil, heard,
-        0, 100, proc (f: proc (d, v: JsonNode): JsonNode) =
-          upd(proc (d, x: JsonNode) =
-            let n = f(d, (if x{"level"} == nil: %FULL_LEVEL else: x["level"]))
-            if n.kind == JInt and n.get_int == FULL_LEVEL: x.drop "level" else: x["level"] = n))
-      if level == nil or level.kind == JInt: text "%"
+  let sw = a{"switch"}
+  let sw_plain = sw.source_kind == "number"
+  let skey = key & ":sw"
+  let swn = if sw_plain: clamp(sw.source_base.get_int, 1, drawn.switches) else: 0
+  let sw_words = if sw_plain: slot_name(sw_slot(swn)) else: "A switch…"
+  proc set_sw(f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"}))
+  proc set_col(f: proc (d, v: JsonNode): JsonNode) =
+    upd(proc (d, x: JsonNode) = x["color"]["palette"] = f(d, x["color"]["palette"]))
+  proc set_lv(f: proc (d, v: JsonNode): JsonNode) =
+    upd(proc (d, x: JsonNode) =
+      let n = f(d, (if x{"level"} == nil: %FULL_LEVEL else: x["level"]))
+      if n.kind == JInt and n.get_int == FULL_LEVEL: x.drop "level" else: x["level"] = n)
+  let sw_active = picking != nil and picking.key == skey
+  build_html(tdiv(class = "lightstep")):
+    tdiv(class = "lsrow"):
+      span(class = "lslab"): text "Switch"
+      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": switch"):
+        button(class = "pick" & (if sw_plain: " on" else: "") & (if sw_active: " picking" else: ""),
+               `data-pk` = skey, `aria-pressed` = (if sw_plain: "true" else: "false"),
+               title = "Click, then pick a footswitch on the left"):
+          text sw_words
+          proc onclick(ev: Event, n: VNode) =
+            start_pick(skey, "Pick the footswitch whose LED it sets.", W_NONE,
+                       (if sw_plain: @[("switch", $swn)] else: @[]), false,
+                       proc (t, id: string) = set_sw(proc (d, v: JsonNode): JsonNode = %parse_int(id)),
+                       ctl_ok = proc (t, id: string): string =
+                         (if t == "switch": "" else: "pick a footswitch"),
+                       ctl_words = "Its LED isn't one a step sets")
+        value_button(key & ":swv", prompt & ": switch", sw, 1, drawn.switches, set_sw)
+        if heard: heard_button(sw, set_sw)
+    if has_details(sw): value_details(key & ":swv", prompt & ": switch", sw, 1, drawn.switches, set_sw)
+    tdiv(class = "lsrow"):
+      span(class = "lslab"): text "Color"
+      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": color"):
+        for (v, t) in [("color", "A color"), ("off", "Off")]:
+          let v = v
+          button(class = if ckind == v: "on" else: "", `aria-pressed` = (if ckind == v: "true" else: "false")):
+            text t
+            proc onclick(ev: Event, n: VNode) =
+              if ckind != v:
+                upd(proc (d, x: JsonNode) = x["color"] = (if v == "off": %"off" else: %DEFAULT_LIT))
+        value_button(key & ":col", prompt & ": color number",
+                     (if ckind == "from": c["palette"] else: %1), 1, doc.colors,
+                     proc (f: proc (d, v: JsonNode): JsonNode) =
+                       upd(proc (d, x: JsonNode) =
+                         let was = if x["color"].kind == JObject: x["color"]["palette"] else: %1
+                         x["color"] = %*{"palette": f(d, was)}))
     if ckind == "color":
       tdiv(class = "swatches-row"):
         swatches(c.get_int, lv, "Color ", proc (n: int) = upd(proc (d, x: JsonNode) = x["color"] = %n))
+    elif ckind == "from":
+      value_details(key & ":col", prompt & ": color number", c["palette"], 1, doc.colors, set_col)
+    if ckind != "off":
+      tdiv(class = "lsrow"):
+        span(class = "lslab"): text "Brightness"
+        tdiv(class = "seg", role = "group", `aria-label` = prompt & ": brightness"):
+          if lvv.kind == JInt:
+            span(class = "segnum on"):
+              percent_in(lv, prompt & ": brightness", proc (n: int) = set_lv(proc (d, v: JsonNode): JsonNode = %n), 0)
+          else:
+            button(`aria-pressed` = "false"):
+              text "A number"
+              proc onclick(ev: Event, n: VNode) = set_lv(proc (d, v: JsonNode): JsonNode = %FULL_LEVEL)
+          value_button(key & ":lv", prompt & ": brightness", lvv, 0, 100, set_lv)
+          if heard: heard_button(lvv, set_lv)
+      if has_details(lvv): value_details(key & ":lv", prompt & ": brightness", lvv, 0, 100, set_lv)
 
 proc value_words(r: JsonNode): string =
   ## Where an option comes from, for "the option Loop mode holds", "the
@@ -590,11 +703,6 @@ proc steps_editor(at: StepList, owner: string): VNode =
       button_to("+ Add a step", proc () =
         edit_steps(at, proc (d, xs: JsonNode) =
           xs.add new_step(first_step_kind(at.root))), if at.path.len > 0: "btn small" else: "btn")
-
-proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNode =
-  build_html(span(class = "pct")):
-    num_in(value, aria, commit_to, lo, 100)
-    text "%"
 
 const OFF_CHOICES = ["rig", "off", "level", "other"]
 

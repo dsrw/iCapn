@@ -334,8 +334,11 @@ ordinary steps, which can then be seen and edited like any others.
   - "Set a knob or number" sets from a number, "step by ±n", another knob or
     the Pedal's number (its brightness, battery, memories), or (in a When it hears list) the note, velocity or channel
     heard, each optionally "scaled to lo–hi";
-  - "Set a light": which switch, a palette color (swatches at the step's
-    brightness, ringed at full), off, or a color by number, and how bright;
+  - "Set an LED": a row each, each a radio group (no dropdowns): Switch, a footswitch picked on the
+    drawing or A value… (a knob or number, picked on the left: its Which under it, scaled to);
+    Color, A color (swatches at the step's brightness, ringed at full), Off, or A value… (a palette
+    number); Brightness, a number (%) or A value…; in a When it hears list, Heard too (the note,
+    velocity or channel);
   - "Clear lights": all, or one switch's;
   - "Start a timer" / "Stop a timer", with "+ New timer" in the list;
   - **"Send MIDI"** (2026-12-17): one or more messages (CC, program change,

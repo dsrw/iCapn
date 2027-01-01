@@ -311,6 +311,8 @@ svg.lines circle{fill:var(--accent-fill)}
 /* Screen's panel, at its top: the screen larger, its buttons under it */
 .sim.bigscreen{flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px}
 .sim.bigscreen canvas{width:min(240px,100%,max(120px,100vh - 190px));height:auto;aspect-ratio:1}   /* (a short window: its buttons in sight) */
+.panel-body .sim.bigscreen canvas{width:min(260px,100%)}   /* (the app's panel: one size, the sheet pulled up or not) */
+@media (orientation:landscape) and (max-height:500px){.panel-body .sim.bigscreen canvas{width:min(260px,100%,max(120px,100vh - 150px))}}   /* (a phone on its side: its buttons in sight) */
 .sim.bigscreen .hint{text-align:center;margin-top:4px}
 .enc{display:flex;justify-content:center;gap:6px;margin-top:6px}
 .enc button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}   /* (held: they repeat, no callout or selection) */
@@ -540,8 +542,16 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 /* values a step sets from, lights, the rig's events */
 .source{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .scaled{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--dim)}
-.lightstep{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
-.swatches-row{flex-basis:100%;padding:2px 0 0 26px}
+.lightstep{display:flex;flex-direction:column;gap:6px;margin-top:6px;flex-basis:100%}   /* (Set an LED: a row each, a radio group in each) */
+.lsrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lslab{min-width:5.6em;color:var(--dim)}
+.lsmore{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:calc(5.6em + 8px)}
+.lightstep .seg{max-width:100%}
+.lightstep .seg .pick{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lightstep .seg .pick.picking{outline:2px dashed var(--accent);outline-offset:-4px}
+.seg .segnum{display:inline-flex;align-items:center;padding:0 6px;background:var(--accent-fill)}
+.seg .segnum+button{border-left:1px solid var(--line)}
+.swatches-row{padding:2px 0 0 calc(5.6em + 8px)}
 .eventbox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);color:var(--ink)}
 .evhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .evhead h4{margin:0;flex:1 1 auto}
@@ -754,6 +764,7 @@ html.panel-doc .panelhead{display:none}
 @media (max-width:820px){.scrim:has(.picker){padding:0;align-items:stretch}.dialog.picker{max-width:none;max-height:none;height:100%;border-radius:0}.picker .prow{min-height:44px}}
 .devmenu select.in{font-size:12px;padding:2px 4px;min-height:0;width:auto;max-width:180px}
 .pedalhead .devmenu{margin-left:6px}
+.shorttabs .devmenu{flex:none;margin-right:4px}.shorttabs .devmenu select.in{height:20px;padding:0 4px;max-width:9em;field-sizing:content}   /* (a short window: the device in the tab row, the buttons' height) */
 /* A drawing folded to its heading (the pedal's, a controller's): the caret turned */
 /* the left's sections: full width, shaded in turn; each under a title bar that folds it (all of the bar
    a button, but its own buttons and menus), saying what's in it when folded */

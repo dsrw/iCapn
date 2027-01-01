@@ -102,9 +102,14 @@ proc pedal_rest(): seq[VNode] =
   rest.add v
   rest
 
+proc device_lead(): seq[VNode] =
+  ## The device menu, leading the pedal's title bar (a short window's tab row): none in the plugin on
+  ## This device (it's the only one).
+  if in_plugin() and not drawn.present: @[] else: @[device_menu()]
+
 proc pedal_head(dname: string): VNode =
   ## The pedal's title bar: its device, and `pedal_rest`.
-  result = band_head("pedal", dname, pedal_rest(), cls = "pedalhead", lead = (if in_plugin() and not drawn.present: @[] else: @[device_menu()]))
+  result = band_head("pedal", dname, pedal_rest(), cls = "pedalhead", lead = device_lead())
   if drawn.name != dname: result.set_attr("title", (if folded("pedal"): "Show " else: "Fold away ") & drawn.name)
 
 # A short window (a plugin's, a phone on its side): the left one section at a time, chosen in a
@@ -171,7 +176,7 @@ proc short_tabs(): VNode =
     for (id, name) in short_tabs_of(): short_tab_button(id, name)
     span(class = "grow")
     if short_tab == "pedal":
-      for r in pedal_rest(): r
+      for r in device_lead() & pedal_rest(): r
     else:
       let g = doc.gear(short_tab)
       if g != nil and g.is_controller:
