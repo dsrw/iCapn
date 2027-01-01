@@ -1,0 +1,385 @@
+{
+  "icapn_gear": 1,
+  "id": "sourceaudio_ventris",
+  "openmidi": {
+    "brand": "sourceaudio",
+    "model": "ventris"
+  },
+  "title": "Source Audio Ventris",
+  "maker": "Source Audio",
+  "model": "Ventris Dual Reverb",
+  "kind": "pedal",
+  "covers": "Source Audio's Ventris MIDI Parameter Details (linked from its Ventris page) and the Ventris manual (3-26-20); DIN MIDI and USB MIDI",
+  "sources": [
+    {
+      "id": "chart",
+      "ref": "Source Audio, Ventris \"MIDI Parameter Details\" (the CC table)",
+      "url": "https://s3.us-west-2.amazonaws.com/assets.ernieball.com/sa/files/manuals/midi-implementation-complete-2.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "guide",
+      "ref": "Source Audio Ventris Dual Reverb manual (3-26-20), \"MIDI Channel\" and the presets",
+      "url": "https://s3.us-west-2.amazonaws.com/assets.ernieball.com/sa/files/manuals/ventris-manual-3-26-20-2.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "chart",
+  "notes": "Presets 1-128 by program change (PC 0-127); 1-8 listed (the pedal's own 8). MIDI channel 1 by default (Neuro Editors, Hardware Options). Two reverbs, A (CC 1-20) and B (25-44), the same parameters 24 apart; A's main knobs and B's engine here, the rest left out to fit (diffusion, modulation, pre-delay feedback, sizes, low cuts, engine parameters 15-20 / 39-44). Bypass/Engage (101): 0-64 bypass, 65-127 engage; Toggle Bypass/Engage (102) any value. Preset Decrement (80), Increment (82), Remote Tap (93) and Remote Hold (97, sustains the active reverb's trail) take any value. Recall Preset - Bypass / Engage (103 / 104) load the preset the value names, bypassed or engaged. Dual/Single Mode (50): 0 A, 1 B, 2 A&B parallel, 3 A&B cascade (no spillover). I/O Routing (53) 0-7, Reverb Send (54), A/B Crossfade (55) left out but the crossfade. It syncs to MIDI clock. OpenMIDI's file matches, but gives CC 38's low cut values as 0-127 each (they're 0-7, as CC 14's) and no program changes; a correction is drafted (db/upstream).",
+  "gear": {
+    "name": "Ventris",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 5
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 6
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 7
+          }
+        ],
+        "source": "guide"
+      },
+      {
+        "id": "engine_a",
+        "name": "Reverb A",
+        "send": {
+          "cc": 1
+        },
+        "options": [
+          {
+            "id": "room",
+            "name": "Room",
+            "value": 0
+          },
+          {
+            "id": "hall",
+            "name": "Hall",
+            "value": 1
+          },
+          {
+            "id": "e_dome",
+            "name": "E-Dome",
+            "value": 2
+          },
+          {
+            "id": "true_spring",
+            "name": "True Spring",
+            "value": 3
+          },
+          {
+            "id": "plate",
+            "name": "Plate",
+            "value": 4
+          },
+          {
+            "id": "lo_fi",
+            "name": "Lo-Fi",
+            "value": 5
+          },
+          {
+            "id": "modverb",
+            "name": "Modverb",
+            "value": 6
+          },
+          {
+            "id": "shimmer",
+            "name": "Shimmer",
+            "value": 7
+          },
+          {
+            "id": "echoverb",
+            "name": "Echoverb",
+            "value": 8
+          },
+          {
+            "id": "swell",
+            "name": "Swell",
+            "value": 9
+          },
+          {
+            "id": "offspring",
+            "name": "Offspring",
+            "value": 10
+          },
+          {
+            "id": "reverse",
+            "name": "Reverse",
+            "value": 11
+          },
+          {
+            "id": "outboard_spring",
+            "name": "Outboard Spring",
+            "value": 12
+          },
+          {
+            "id": "metal_box",
+            "name": "Metal Box",
+            "value": 13
+          }
+        ]
+      },
+      {
+        "id": "engine_b",
+        "name": "Reverb B",
+        "send": {
+          "cc": 25
+        },
+        "options": [
+          {
+            "id": "room",
+            "name": "Room",
+            "value": 0
+          },
+          {
+            "id": "hall",
+            "name": "Hall",
+            "value": 1
+          },
+          {
+            "id": "e_dome",
+            "name": "E-Dome",
+            "value": 2
+          },
+          {
+            "id": "true_spring",
+            "name": "True Spring",
+            "value": 3
+          },
+          {
+            "id": "plate",
+            "name": "Plate",
+            "value": 4
+          },
+          {
+            "id": "lo_fi",
+            "name": "Lo-Fi",
+            "value": 5
+          },
+          {
+            "id": "modverb",
+            "name": "Modverb",
+            "value": 6
+          },
+          {
+            "id": "shimmer",
+            "name": "Shimmer",
+            "value": 7
+          },
+          {
+            "id": "echoverb",
+            "name": "Echoverb",
+            "value": 8
+          },
+          {
+            "id": "swell",
+            "name": "Swell",
+            "value": 9
+          },
+          {
+            "id": "offspring",
+            "name": "Offspring",
+            "value": 10
+          },
+          {
+            "id": "reverse",
+            "name": "Reverse",
+            "value": 11
+          },
+          {
+            "id": "outboard_spring",
+            "name": "Outboard Spring",
+            "value": 12
+          },
+          {
+            "id": "metal_box",
+            "name": "Metal Box",
+            "value": 13
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "name": "Dual/single mode",
+        "send": {
+          "cc": 50
+        },
+        "options": [
+          {
+            "id": "a",
+            "name": "Reverb A",
+            "value": 0
+          },
+          {
+            "id": "b",
+            "name": "Reverb B",
+            "value": 1
+          },
+          {
+            "id": "parallel",
+            "name": "A&B parallel",
+            "value": 2
+          },
+          {
+            "id": "cascade",
+            "name": "A&B cascade",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 101,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "time_a",
+        "name": "Time A",
+        "cc": 2
+      },
+      {
+        "id": "mix_a",
+        "name": "Mix A",
+        "cc": 3
+      },
+      {
+        "id": "predelay_a",
+        "name": "Pre-delay A",
+        "cc": 4
+      },
+      {
+        "id": "treble_a",
+        "name": "Treble A",
+        "cc": 5
+      },
+      {
+        "id": "output_a",
+        "name": "Output A",
+        "cc": 6
+      },
+      {
+        "id": "bass_a",
+        "name": "Bass A",
+        "cc": 7
+      },
+      {
+        "id": "time_b",
+        "name": "Time B",
+        "cc": 26
+      },
+      {
+        "id": "mix_b",
+        "name": "Mix B",
+        "cc": 27
+      },
+      {
+        "id": "crossfade",
+        "name": "A/B crossfade",
+        "cc": 55
+      },
+      {
+        "id": "exp",
+        "name": "Remote expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "toggle",
+        "name": "Bypass/engage",
+        "send": [
+          {
+            "cc": 102,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 93,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "hold",
+        "name": "Hold",
+        "send": [
+          {
+            "cc": 97,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev",
+        "name": "Preset down",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next",
+        "name": "Preset up",
+        "send": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

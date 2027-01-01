@@ -1,0 +1,320 @@
+{
+  "icapn_gear": 1,
+  "id": "sourceaudio_nemesis",
+  "openmidi": {
+    "brand": "sourceaudio",
+    "model": "nemesis"
+  },
+  "title": "Source Audio Nemesis",
+  "maker": "Source Audio",
+  "model": "Nemesis Delay",
+  "kind": "pedal",
+  "covers": "the Nemesis MIDI Implementation (linked from Source Audio's Nemesis page, dated 2-19) and the User's Guide v2; DIN MIDI and USB MIDI",
+  "sources": [
+    {
+      "id": "chart",
+      "ref": "Source Audio, \"Nemesis MIDI Implementation\" (CC table)",
+      "url": "https://s3.us-west-2.amazonaws.com/assets.ernieball.com/sa/files/manuals/nemesis-midi-implementation-2-19-2.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "guide",
+      "ref": "Source Audio Nemesis Delay User's Guide (SA260), \"MIDI\" and \"MIDI Implementation\": channel, program changes, clock",
+      "url": "https://s3.us-west-2.amazonaws.com/assets.ernieball.com/sa/files/manuals/sa260-nemesis-delay-user-guide-v2-2.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "openmidi",
+      "ref": "OpenMIDI, data/brands/sourceaudio/nemesis.yaml (newer engines and taps than the chart Source Audio links)",
+      "url": "https://github.com/Morningstar-Engineering/openmidi/blob/7f5899229718c1affda761c85d84ddb709d24beb/data/brands/sourceaudio/nemesis.yaml",
+      "kind": "community",
+      "confidence": "medium"
+    }
+  ],
+  "source": "chart",
+  "notes": "Presets 1-128 on PC 0-127, fixed (the guide: PC 1 recalls preset 1, counting from 1); 1-8 listed (1-4, or 1-8 in Preset Extension Mode, also on the pedal). MIDI channel 1 by default (Neuro App, Hardware Options; not saved per preset); it ignores other channels except MIDI clock, and syncs to MIDI beat clock (DIN, USB, the Neuro Hub). Bypass (102, and 38): 0-63 bypassed, 64-127 on. Infinite Hold (97): 64-127 holds, 0-63 lets go. Remote Tap (93), Preset Down (80) and Up (82) take any value (up and down stay within presets 1-4, or 1-8). Engine (1) loads a factory engine with its parameters (0-23 in the chart). Left out to fit: the filters, wow and flutter, the sweep filter, the knob remaps and routing (11-42), the pitch tables (24, 50), Delay Send (51), Input Level (53). OpenMIDI's file, from a newer chart, has engines 24-25 (Binson Drum Echo) and Tap 2 controls (25-29) that the chart Source Audio links doesn't; it lacks CC 102 and 53, and has Preset Increment on 81 and \"On/Off Status (MIDI Recall)\" on 82 where the linked chart has Preset Up on 82 (81 unused): which is right for the current firmware is unsettled; a correction adding CC 102, 53 and the program changes is drafted (db/upstream), 80-82 left for the owner. What it sends: nothing documented.",
+  "gear": {
+    "name": "Nemesis",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 5
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 6
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 7
+          }
+        ],
+        "source": "guide"
+      },
+      {
+        "id": "engine",
+        "name": "Engine",
+        "send": {
+          "cc": 1
+        },
+        "options": [
+          {
+            "id": "digital",
+            "name": "Digital",
+            "value": 0
+          },
+          {
+            "id": "diffuse",
+            "name": "Diffuse",
+            "value": 1
+          },
+          {
+            "id": "analog",
+            "name": "Analog",
+            "value": 2
+          },
+          {
+            "id": "tape",
+            "name": "Tape",
+            "value": 3
+          },
+          {
+            "id": "noise_tape",
+            "name": "Noise Tape",
+            "value": 4
+          },
+          {
+            "id": "degrade",
+            "name": "Degrade",
+            "value": 5
+          },
+          {
+            "id": "shifter",
+            "name": "Shifter",
+            "value": 6
+          },
+          {
+            "id": "helix",
+            "name": "Helix",
+            "value": 7
+          },
+          {
+            "id": "reverse",
+            "name": "Reverse",
+            "value": 8
+          },
+          {
+            "id": "sweeper",
+            "name": "Sweeper",
+            "value": 9
+          },
+          {
+            "id": "rhythmic",
+            "name": "Rhythmic",
+            "value": 10
+          },
+          {
+            "id": "slapback",
+            "name": "Slapback",
+            "value": 11
+          },
+          {
+            "id": "resonant_analog",
+            "name": "Resonant Analog",
+            "value": 12
+          },
+          {
+            "id": "tremolo",
+            "name": "Tremolo",
+            "value": 13
+          },
+          {
+            "id": "sequenced_filters",
+            "name": "Sequenced Filters",
+            "value": 14
+          },
+          {
+            "id": "dub",
+            "name": "Dub",
+            "value": 15
+          },
+          {
+            "id": "chorus",
+            "name": "Chorus",
+            "value": 16
+          },
+          {
+            "id": "flanger",
+            "name": "Flanger",
+            "value": 17
+          },
+          {
+            "id": "double_helix",
+            "name": "Double Helix",
+            "value": 18
+          },
+          {
+            "id": "complex_rhythmic",
+            "name": "Complex Rhythmic",
+            "value": 19
+          },
+          {
+            "id": "lo_fi_retro",
+            "name": "Lo-Fi Retro",
+            "value": 20
+          },
+          {
+            "id": "warped_record",
+            "name": "Warped Record",
+            "value": 21
+          },
+          {
+            "id": "compound_shifter",
+            "name": "Compound Shifter",
+            "value": 22
+          },
+          {
+            "id": "oil_can",
+            "name": "Oil Can",
+            "value": 23
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "time",
+        "name": "Delay time",
+        "cc": 2
+      },
+      {
+        "id": "max_time",
+        "name": "Maximum delay time",
+        "cc": 3
+      },
+      {
+        "id": "feedback",
+        "name": "Feedback",
+        "cc": 5
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 6
+      },
+      {
+        "id": "mod_depth",
+        "name": "Mod depth",
+        "cc": 7
+      },
+      {
+        "id": "mod_rate",
+        "name": "Mod rate",
+        "cc": 8
+      },
+      {
+        "id": "intensity",
+        "name": "Intensity",
+        "cc": 9
+      },
+      {
+        "id": "output",
+        "name": "Output",
+        "cc": 10
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 93,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "hold",
+        "name": "Infinite hold",
+        "send": [
+          {
+            "cc": 97,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 97,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "prev",
+        "name": "Preset down",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next",
+        "name": "Preset up",
+        "send": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

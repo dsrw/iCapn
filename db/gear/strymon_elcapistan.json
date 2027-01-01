@@ -1,0 +1,320 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_elcapistan",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "elcapistan"
+  },
+  "title": "Strymon El Capistan",
+  "maker": "Strymon",
+  "model": "El Capistan dTape Echo (v2)",
+  "kind": "pedal",
+  "covers": "the v2 pedal (TRS MIDI on the EXP/MIDI jack, USB-C MIDI); User Manual Rev C, \"MIDI Specifications\" (pp. 32-33). The first El Capistan had no MIDI",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon El Capistan v2 User Manual Rev C, \"MIDI Functionality\" (pp. 26-31) and \"MIDI Specifications\" (pp. 32-33)",
+      "url": "https://www.strymon.net/manuals/ElCapistan_v2_UserManual_RevC.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "setup": "For MIDI over its EXP/MIDI jack (a TRS MIDI cable), set the jack to MIDI mode first: power up holding TAP, then turn MIX until the ON LED is blue.",
+  "notes": "300 presets by program change in three MIDI banks chosen by CC 0 (0: presets 0-127, 1: 128-255, 2: 256-299); it powers up in bank 0. PC 0 is the Favorite (the MiniSwitch's), 1-3 the MultiSwitch Plus's three, 127 (bank 0) Manual (the knobs as set); 0-6 and Manual listed. MIDI channel 1 by default (power-up menu: 1-3, or 4-16 taken from the next program change). MIDI OUT mode (power-up menu): Off by default; Thru, or sending its own CCs, PCs and SysEx. On/off CCs: 0 off, any other value on (127 sent). Footswitch CCs: 1-127 pressed, 0 let go, as pressing it on the pedal. Infinite Repeats (97) is 127 held, 0 let go. Tape Head (11) and Mode (15) take 1-3. Left out to fit: MIDI Expression on/off (60), MIDI Clock on/off (63). It syncs its echo to MIDI clock when its MIDI Clock Sync setting is on (off by default). OpenMIDI's file lacks CC 25 (clock multiplier), the program changes and the MIDI settings; a correction is drafted (db/upstream).",
+  "gear": {
+    "name": "El Capistan",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "fav",
+            "name": "Favorite",
+            "value": 0
+          },
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 1
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 2
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 3
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 4
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 5
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 6
+          },
+          {
+            "id": "manual",
+            "name": "Manual",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "Presets 0-127",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "Presets 128-255",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "Presets 256-299",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "head",
+        "name": "Tape head",
+        "send": {
+          "cc": 11
+        },
+        "options": [
+          {
+            "id": "fixed",
+            "name": "Fixed",
+            "value": 1
+          },
+          {
+            "id": "multi",
+            "name": "Multi",
+            "value": 2
+          },
+          {
+            "id": "single",
+            "name": "Single",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "name": "Mode",
+        "send": {
+          "cc": 15
+        },
+        "options": [
+          {
+            "id": "a",
+            "name": "A",
+            "value": 1
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "value": 2
+          },
+          {
+            "id": "c",
+            "name": "C",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "clock_div",
+        "name": "Clock mult/div",
+        "send": {
+          "cc": 25
+        },
+        "options": [
+          {
+            "id": "x4",
+            "name": "x4",
+            "value": 0
+          },
+          {
+            "id": "x3",
+            "name": "x3",
+            "value": 1
+          },
+          {
+            "id": "x2",
+            "name": "x2",
+            "value": 2
+          },
+          {
+            "id": "x1",
+            "name": "x1",
+            "value": 3
+          },
+          {
+            "id": "d2",
+            "name": "1/2",
+            "value": 4
+          },
+          {
+            "id": "d3",
+            "name": "1/3",
+            "value": 5
+          },
+          {
+            "id": "d4",
+            "name": "1/4",
+            "value": 6
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "time",
+        "name": "Time",
+        "cc": 12
+      },
+      {
+        "id": "wow",
+        "name": "Wow & flutter",
+        "cc": 13
+      },
+      {
+        "id": "age",
+        "name": "Tape age",
+        "cc": 14
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 16
+      },
+      {
+        "id": "spring",
+        "name": "Spring",
+        "cc": 17
+      },
+      {
+        "id": "repeats",
+        "name": "Repeats",
+        "cc": 18
+      },
+      {
+        "id": "contour",
+        "name": "Low end contour",
+        "cc": 19
+      },
+      {
+        "id": "bias",
+        "name": "Tape bias",
+        "cc": 20
+      },
+      {
+        "id": "crinkle",
+        "name": "Tape crinkle",
+        "cc": 21
+      },
+      {
+        "id": "boost",
+        "name": "Boost/cut",
+        "cc": 22
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 93,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "infinite",
+        "name": "Infinite repeats",
+        "send": [
+          {
+            "cc": 97,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 97,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fs_a",
+        "name": "Footswitch A",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 27,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fs_b",
+        "name": "Footswitch B",
+        "send": [
+          {
+            "cc": 28,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 28,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

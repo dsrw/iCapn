@@ -1,0 +1,303 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_iridium",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "iridium"
+  },
+  "title": "Strymon Iridium",
+  "maker": "Strymon",
+  "model": "Iridium Amp & IR Cab",
+  "kind": "pedal",
+  "covers": "User Manual Rev D, \"MIDI Specifications\" (pp. 31-32); TRS MIDI on the EXP/MIDI jack, USB MIDI",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon Iridium User Manual Rev D, the power-up MIDI settings (pp. 26-28) and \"MIDI Specifications\" (pp. 31-32)",
+      "url": "https://www.strymon.net/manuals/Iridium_UserManual_RevD.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "setup": "For MIDI over its EXP jack (a TRS MIDI cable), set EXP JACK MODE to Digital first: power up holding FAV, then turn LEVEL until the ON LED is blue.",
+  "notes": "300 presets by program change in three MIDI banks chosen by CC 0 (0: presets 0-127, 1: 128-255, 2: 256-299); it powers up in bank 0; PC 0 is the Favorite, 1-3 the MultiSwitch Plus's three, bank 0 PC 127 Manual. 0-6 and Manual listed. MIDI channel 1 by default (power-up menu: 1-3, or 4-16 from the next program change); MIDI out Off by default (or Through, or its own messages). Footswitch CCs (Fav 27, On 28): 1-127 pressed, 0 let go. Amp Disable (21): 0 enabled, 1-127 disabled (the cab and room alone). Volume Pedal Pre/Post (9): 0 pre, 1-127 post. Cab (20) 0-8: round a-c, chime a-c, punch a-c. Left out to fit: MIDI Expression on/off (60). It has no MIDI clock (no time-based effect). OpenMIDI's file lacks CC 9 and 21; a correction is drafted (db/upstream).",
+  "gear": {
+    "name": "Iridium",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "amp_disable",
+        "name": "Amp disable",
+        "cc": 21,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "vol_post",
+        "name": "Volume post",
+        "cc": 9,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "fav",
+            "name": "Favorite",
+            "value": 0
+          },
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 1
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 2
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 3
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 4
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 5
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 6
+          },
+          {
+            "id": "manual",
+            "name": "Manual",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "Presets 0-127",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "Presets 128-255",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "Presets 256-299",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "amp",
+        "name": "Amp",
+        "send": {
+          "cc": 19
+        },
+        "options": [
+          {
+            "id": "round",
+            "name": "Round",
+            "value": 1
+          },
+          {
+            "id": "chime",
+            "name": "Chime",
+            "value": 2
+          },
+          {
+            "id": "punch",
+            "name": "Punch",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "cab",
+        "name": "Cab",
+        "send": {
+          "cc": 20
+        },
+        "options": [
+          {
+            "id": "ra",
+            "name": "Round a",
+            "value": 0
+          },
+          {
+            "id": "rb",
+            "name": "Round b",
+            "value": 1
+          },
+          {
+            "id": "rc",
+            "name": "Round c",
+            "value": 2
+          },
+          {
+            "id": "ca",
+            "name": "Chime a",
+            "value": 3
+          },
+          {
+            "id": "cb",
+            "name": "Chime b",
+            "value": 4
+          },
+          {
+            "id": "cc",
+            "name": "Chime c",
+            "value": 5
+          },
+          {
+            "id": "pa",
+            "name": "Punch a",
+            "value": 6
+          },
+          {
+            "id": "pb",
+            "name": "Punch b",
+            "value": 7
+          },
+          {
+            "id": "pc",
+            "name": "Punch c",
+            "value": 8
+          }
+        ]
+      },
+      {
+        "id": "room_size",
+        "name": "Room size",
+        "send": {
+          "cc": 18
+        },
+        "options": [
+          {
+            "id": "small",
+            "name": "Small",
+            "value": 1
+          },
+          {
+            "id": "medium",
+            "name": "Medium",
+            "value": 2
+          },
+          {
+            "id": "large",
+            "name": "Large",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "level",
+        "name": "Level",
+        "cc": 12
+      },
+      {
+        "id": "drive",
+        "name": "Drive",
+        "cc": 13
+      },
+      {
+        "id": "bass",
+        "name": "Bass",
+        "cc": 14
+      },
+      {
+        "id": "mid",
+        "name": "Mid",
+        "cc": 15
+      },
+      {
+        "id": "treble",
+        "name": "Treble",
+        "cc": 16
+      },
+      {
+        "id": "room",
+        "name": "Room level",
+        "cc": 17
+      },
+      {
+        "id": "volume",
+        "name": "Volume pedal",
+        "cc": 7
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "fs_fav",
+        "name": "FAV footswitch",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 27,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fs_on",
+        "name": "ON footswitch",
+        "send": [
+          {
+            "cc": 28,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 28,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

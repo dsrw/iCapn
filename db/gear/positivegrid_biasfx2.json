@@ -1,0 +1,175 @@
+{
+  "icapn_gear": 1,
+  "id": "positivegrid_biasfx2",
+  "openmidi": {
+    "brand": "positivegrid",
+    "model": "",
+    "why": "not in OpenMIDI: software with no fixed CC map (MIDI Learn); the program changes are documented, the CCs are our proposed scheme"
+  },
+  "title": "Positive Grid BIAS FX 2",
+  "maker": "Positive Grid",
+  "model": "BIAS FX 2 (desktop and mobile)",
+  "kind": "plugin",
+  "covers": "BIAS FX 2 Mobile (Pro or Elite: MIDI needs one) per Positive Grid's support article; the desktop app's MIDI Settings are the same kind (PC and CC only); the CCs are our proposed MIDI Learn scheme",
+  "sources": [
+    {
+      "id": "mobile",
+      "ref": "Positive Grid support, \"Use MIDI Controller with BIAS FX 2 Mobile\": the MIDI PC chart (bank 1 1A-1D PC 0-3 ... bank 8 8A-8D PC 28-31, the chosen bank only), MIDI Learn, the channel",
+      "url": "https://pg-support.github.io/supt-km/1.%20FAQs/Products/Software/Mobile/BIAS%20FX%202%20Mobile/Use%20MIDI%20Controller%20with%20BIAS%20FX%202%20Mobile",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "desktop",
+      "ref": "Positive Grid support, \"MIDI Troubleshooting\" (BIAS FX 2 Desktop): MIDI Control on in MIDI Settings, the input chosen in Audio Settings, PC and CC only",
+      "url": "https://pg-support.github.io/supt-km/2.%20Troubleshooting/Product/Software/Desktop/BIAS%20FX%202%20Desktop/MIDI%20Troubleshooting",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "proposal",
+      "ref": "our proposed MIDI Learn scheme: CC 20-27 for the pedals, amp, tuner and the preset arrows, CC 11 expression",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "mobile",
+  "setup": "Turn on MIDI Control in its MIDI Settings and pick the channel. Program changes choose presets in the bank that's open; the rest have no fixed CC: learn each part here (long-press it in the chain, or MIDI Learn).",
+  "notes": "Presets by program change within the chosen bank only (the mobile chart: 8 banks of four, 1A-1D PC 0-3 ... 8A-8D PC 28-31, the PC picking that place in the open bank); the desktop app's banks hold more presets and its PC chart isn't published: PC 0-7 listed for the open bank. No fixed CCs: each pedal's power, a knob, the tuner, the metronome are assigned in the MIDI assignment window (Learn). The scheme here (ours): pedals 1-4 on CC 20-23 (127 on, 0 off), amp on 24, tuner 25, next / previous preset 26 / 27, wah or volume on CC 11. Positive Grid warns it reads one message per command: a controller sending two messages for one press acts twice. It sends nothing back.",
+  "gear": {
+    "name": "BIAS FX 2",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 5
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 6
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "pedal1",
+        "name": "Pedal 1",
+        "cc": 20,
+        "on": 127,
+        "off": 0,
+        "source": "proposal"
+      },
+      {
+        "id": "pedal2",
+        "name": "Pedal 2",
+        "cc": 21,
+        "on": 127,
+        "off": 0,
+        "source": "proposal"
+      },
+      {
+        "id": "pedal3",
+        "name": "Pedal 3",
+        "cc": 22,
+        "on": 127,
+        "off": 0,
+        "source": "proposal"
+      },
+      {
+        "id": "pedal4",
+        "name": "Pedal 4",
+        "cc": 23,
+        "on": 127,
+        "off": 0,
+        "source": "proposal"
+      },
+      {
+        "id": "amp",
+        "name": "Amp",
+        "cc": 24,
+        "on": 127,
+        "off": 0,
+        "source": "proposal"
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 25,
+        "on": 127,
+        "off": 0,
+        "source": "proposal"
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp",
+        "name": "Wah / volume",
+        "cc": 11,
+        "source": "proposal"
+      }
+    ],
+    "actions": [
+      {
+        "id": "next",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ],
+        "source": "proposal"
+      },
+      {
+        "id": "prev",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ],
+        "source": "proposal"
+      }
+    ]
+  }
+}

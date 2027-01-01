@@ -1,0 +1,255 @@
+{
+  "icapn_gear": 1,
+  "id": "singular_sound_beatbuddy2",
+  "openmidi": {
+    "brand": "singular_sound",
+    "model": "",
+    "why": "not in OpenMIDI (only the first BeatBuddy): drafted for upstream (db/upstream)"
+  },
+  "title": "Singular Sound BeatBuddy 2",
+  "maker": "Singular Sound",
+  "model": "BeatBuddy 2",
+  "kind": "other",
+  "covers": "the BeatBuddy 2, firmware 1.0.0 and later (the sheet's \"Firmware version added\")",
+  "sources": [
+    {
+      "id": "sheet",
+      "ref": "Singular Sound, \"Singular Sound MIDI Commands\" (Google Sheets, linked from their forum), tab \"BeatBuddy 2\"",
+      "url": "https://docs.google.com/spreadsheets/d/16cNt2v0RL5adPzcpQASpr0PcTM8iEyBzbF6eOaz3j1o/edit",
+      "kind": "official",
+      "confidence": "high",
+      "note": "read 2026-12-31 as CSV"
+    }
+  ],
+  "source": "sheet",
+  "setup": "Its MIDI settings: set the receive channel to the pedal's (or Omni).",
+  "notes": "The BeatBuddy's commands (db/gear/singular_sound_beatbuddy.json) and more: Mute (CC 123: 1-127 mute, 0 unmute, the song playing on), drum folders (CC 16 opens a folder, then CC 116 picks its kit), the dynamic control offset up and down by the value sent (CC 78 / 79). Start (114) plays the intro, Outro (115) the outro; Pause (111) 0 unpause, 1 pause, 2-127 toggle; Fill (112); Accent hit (110, 0-127: 100 as recorded). Parts: CC 113 = 1-32 (the BeatBuddy's range: the BeatBuddy 2 tab names no values) starts the transition fill toward that part, looping until CC 113 = 0 (then it moves at the end of the measure; stopped, 0 starts it); 126 / 127 previous / next, 125 cancels. CC 121 is the same for the BeatBuddy alone, CC 122 without a fill. CC 120 = 1-127 / 0 is the main pedal pressed / let go. Songs: bank select CC 0 (folder MSB) and 32 (LSB) then a program change, as set in Main Pedal > MIDI Settings > MIDI In > Program Change; left out (per library). Tempo: CC 80 / 81 add / take the value; 106 / 107 set it (MSB, LSB); half and double time CC 82 / 83 (1-127 on, 0 off); Data Increment / Decrement (96 / 97) step the tempo by default. Main and headphone volume 0-100 (108, 109). What it sends: CC 102 to an Aeros when a part changes, MIDI start and stop, song select (bank and program change) as a song opens, the time signature (SysEx, or CC 103 if set).",
+  "gear": {
+    "name": "BeatBuddy 2",
+    "toggles": [
+      {
+        "id": "pause",
+        "name": "Pause",
+        "cc": 111,
+        "on": 1,
+        "off": 0
+      },
+      {
+        "id": "mute",
+        "name": "Mute",
+        "cc": 123,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "half",
+        "name": "Half time",
+        "cc": 82,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "double",
+        "name": "Double time",
+        "cc": 83,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "actions": [
+      {
+        "id": "start",
+        "name": "Start",
+        "send": [
+          {
+            "cc": 114,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "name": "Outro",
+        "send": [
+          {
+            "cc": 115,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "pause_toggle",
+        "name": "Pause / unpause",
+        "send": [
+          {
+            "cc": 111,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fill",
+        "name": "Fill",
+        "send": [
+          {
+            "cc": 112,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_part",
+        "name": "Next part",
+        "send": [
+          {
+            "cc": 113,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_part",
+        "name": "Previous part",
+        "send": [
+          {
+            "cc": 113,
+            "value": 126
+          }
+        ]
+      },
+      {
+        "id": "go",
+        "name": "Finish transition",
+        "send": [
+          {
+            "cc": 113,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "cancel",
+        "name": "Cancel transition",
+        "send": [
+          {
+            "cc": 113,
+            "value": 125
+          }
+        ]
+      },
+      {
+        "id": "main",
+        "name": "Main pedal",
+        "send": [
+          {
+            "cc": 120,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 120,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "accent",
+        "name": "Accent hit",
+        "send": [
+          {
+            "cc": 110,
+            "value": 100
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 117,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tempo_up",
+        "name": "Tempo +1",
+        "send": [
+          {
+            "cc": 80,
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "tempo_down",
+        "name": "Tempo -1",
+        "send": [
+          {
+            "cc": 81,
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "lists": [
+      {
+        "id": "part",
+        "name": "Part",
+        "send": {
+          "cc": 113
+        },
+        "options": [
+          {
+            "id": "part1",
+            "name": "Part 1",
+            "value": 1
+          },
+          {
+            "id": "part2",
+            "name": "Part 2",
+            "value": 2
+          },
+          {
+            "id": "part3",
+            "name": "Part 3",
+            "value": 3
+          },
+          {
+            "id": "part4",
+            "name": "Part 4",
+            "value": 4
+          },
+          {
+            "id": "part5",
+            "name": "Part 5",
+            "value": 5
+          },
+          {
+            "id": "part6",
+            "name": "Part 6",
+            "value": 6
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "volume",
+        "name": "Main volume",
+        "cc": 108,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "phones",
+        "name": "Headphone volume",
+        "cc": 109,
+        "min": 0,
+        "max": 100
+      }
+    ]
+  }
+}

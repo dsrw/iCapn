@@ -1,0 +1,347 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_bigskymx",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "bigskymx"
+  },
+  "title": "Strymon BigSky MX",
+  "maker": "Strymon",
+  "model": "BigSky MX",
+  "kind": "pedal",
+  "covers": "User Manual Rev B, \"MIDI Program Changes Reference\" and \"MIDI CC Reference\" (pp. 68-76); DIN MIDI, TRS MIDI, USB MIDI",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon BigSky MX User Manual Rev B, \"Global Settings\" (pp. 50-51), \"MIDI Program Changes Reference\" (p. 68) and \"MIDI CC Reference\" (pp. 70-76)",
+      "url": "https://www.strymon.net/manuals/BigSky_MX_UserManual_RevB.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "order",
+      "ref": "the Type values taken as the order of the TYPE encoder's ring on the front panel (Room, Hall, Chamber, Plate, Spring, Impulse, Cloud, Shimmer, Bloom, Chorale, Magneto, Nonlinear): the chart gives only 0-11",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "manual",
+  "notes": "Presets 000A-149B (300) by program change in three MIDI banks chosen by CC 0 (0: 000A-063B, 1: 064A-127B, 2: 128A-149B, PC 0-43), in order (000A 0, 000B 1, 001A 2); it powers up in bank 0. 000A-003B listed. Two reverbs: each parameter has a CC for Reverb 1 and one for Reverb 2 (Type 1 / 2, Decay 3 / 4, Pre-Delay 5 / 6, Output Level 7 / 8 (0-16), Pan 9 / 10 (0-16, 8 center), Tone 11 / 12, Mod 13 / 14, Mix 15 / 16, Infinite Mode 17 / 18 (0 freeze, 1 infinite, 2 off), Param 1 19 / 20, Param 2 21 / 22, Low End 23 / 24 (0-20)); Reverb 1's here, Reverb 2's and the per-type parameters (25-126) left out to fit. The Type values (0-11) aren't named in the chart: taken as the TYPE ring's order (Room 0 ... Nonlinear 11), inferred. Footswitch CCs (A 80, B 81, Infinite 82): 0 pressed, 127 let go (the reverse of the small Strymon pedals). Value encoder (83): 0 one step counter-clockwise, 1 clockwise. Dual Mode (99): 0 off, 1 parallel, 2 series 1>>2, 3 series 1<<2, 4 split L|R, 5 split R|L. Infinite Latch (98): 0 momentary, 1-127 latching. Boost (79) 0-60 (30 is 0 dB). The chart misprints Shimmer Shift 2 as CC 72 / 73 (72 is Shift 1 of Reverb 2); OpenMIDI's file has Shift 1 71 / 73 and Shift 2 72 / 74, and CCs the Rev B chart hasn't (31 / 32 reverb clock, 101 tap tempo): from a newer chart or firmware we haven't found. MIDI channel 1 by default (Globals); MIDI CC and PC sending off by default, MIDI THRU off. OpenMIDI's file lacks the program changes; a correction is drafted (db/upstream).",
+  "gear": {
+    "name": "BigSky MX",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "infinite",
+        "name": "Infinite",
+        "cc": 97,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "persist",
+        "name": "Persist",
+        "cc": 84,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "latch",
+        "name": "Infinite latch",
+        "cc": 98,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p000a",
+            "name": "000A",
+            "value": 0
+          },
+          {
+            "id": "p000b",
+            "name": "000B",
+            "value": 1
+          },
+          {
+            "id": "p001a",
+            "name": "001A",
+            "value": 2
+          },
+          {
+            "id": "p001b",
+            "name": "001B",
+            "value": 3
+          },
+          {
+            "id": "p002a",
+            "name": "002A",
+            "value": 4
+          },
+          {
+            "id": "p002b",
+            "name": "002B",
+            "value": 5
+          },
+          {
+            "id": "p003a",
+            "name": "003A",
+            "value": 6
+          },
+          {
+            "id": "p003b",
+            "name": "003B",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "000A-063B",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "064A-127B",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "128A-149B",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "name": "Reverb 1 type",
+        "send": {
+          "cc": 1
+        },
+        "options": [
+          {
+            "id": "room",
+            "name": "Room",
+            "value": 0
+          },
+          {
+            "id": "hall",
+            "name": "Hall",
+            "value": 1
+          },
+          {
+            "id": "chamber",
+            "name": "Chamber",
+            "value": 2
+          },
+          {
+            "id": "plate",
+            "name": "Plate",
+            "value": 3
+          },
+          {
+            "id": "spring",
+            "name": "Spring",
+            "value": 4
+          },
+          {
+            "id": "impulse",
+            "name": "Impulse",
+            "value": 5
+          },
+          {
+            "id": "cloud",
+            "name": "Cloud",
+            "value": 6
+          },
+          {
+            "id": "shimmer",
+            "name": "Shimmer",
+            "value": 7
+          },
+          {
+            "id": "bloom",
+            "name": "Bloom",
+            "value": 8
+          },
+          {
+            "id": "chorale",
+            "name": "Chorale",
+            "value": 9
+          },
+          {
+            "id": "magneto",
+            "name": "Magneto",
+            "value": 10
+          },
+          {
+            "id": "nonlinear",
+            "name": "Nonlinear",
+            "value": 11
+          }
+        ],
+        "source": "order",
+        "confidence": "low"
+      },
+      {
+        "id": "dual",
+        "name": "Dual mode",
+        "send": {
+          "cc": 99
+        },
+        "options": [
+          {
+            "id": "off",
+            "name": "Off",
+            "value": 0
+          },
+          {
+            "id": "parallel",
+            "name": "Parallel",
+            "value": 1
+          },
+          {
+            "id": "series12",
+            "name": "Series 1>>2",
+            "value": 2
+          },
+          {
+            "id": "series21",
+            "name": "Series 1<<2",
+            "value": 3
+          },
+          {
+            "id": "split_lr",
+            "name": "Split L|R",
+            "value": 4
+          },
+          {
+            "id": "split_rl",
+            "name": "Split R|L",
+            "value": 5
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "decay",
+        "name": "Decay",
+        "cc": 3
+      },
+      {
+        "id": "predelay",
+        "name": "Pre-delay",
+        "cc": 5
+      },
+      {
+        "id": "tone",
+        "name": "Tone",
+        "cc": 11
+      },
+      {
+        "id": "mod",
+        "name": "Mod",
+        "cc": 13
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 15
+      },
+      {
+        "id": "param1",
+        "name": "Param 1",
+        "cc": 19
+      },
+      {
+        "id": "param2",
+        "name": "Param 2",
+        "cc": 21
+      },
+      {
+        "id": "boost",
+        "name": "Boost",
+        "cc": 79,
+        "min": 0,
+        "max": 60
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "fs_a",
+        "name": "A footswitch",
+        "send": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_b",
+        "name": "B footswitch",
+        "send": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_inf",
+        "name": "Infinite footswitch",
+        "send": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

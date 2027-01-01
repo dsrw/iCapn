@@ -1,0 +1,196 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_bluesky",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "bluesky"
+  },
+  "title": "Strymon blueSky",
+  "maker": "Strymon",
+  "model": "blueSky Reverberator (v2)",
+  "kind": "pedal",
+  "covers": "the v2 pedal (TRS MIDI on the EXP/MIDI jack, USB-C MIDI); User Manual Rev C, \"MIDI Specifications\" (pp. 25-26). The first blueSky had no MIDI",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon blueSky v2 User Manual Rev C, \"MIDI Functionality\" and \"MIDI Specifications\" (pp. 25-26)",
+      "url": "https://www.strymon.net/manuals/blueSky_v2_UserManual_RevC.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "setup": "For MIDI over its EXP/MIDI jack (a TRS MIDI cable), set the jack to MIDI mode first: power up holding FAV, then turn MIX until the ON LED is blue.",
+  "notes": "300 presets by program change in three MIDI banks chosen by CC 0 (0: presets 0-127, 1: 128-255, 2: 256-299); it powers up in bank 0. PC 0 is the Favorite (the MiniSwitch's), 1-3 the MultiSwitch Plus's three, 127 (bank 0) Manual (the knobs as set); 0-6 and Manual listed. MIDI channel 1 by default (power-up menu: 1-3, or 4-16 taken from the next program change). MIDI OUT mode (power-up menu): Off by default; Thru, or sending its own CCs, PCs and SysEx. On/off CCs: 0 off, any other value on (127 sent). Verb Type (11): 1 plate, 2 room, 3 spring; Mod Type (15): 1 off, 2 light, 3 deep. The chart prints bank select's third value as \"3=Bank 3\" (2, as the program-change page says). Left out to fit: MIDI Expression on/off (60), MIDI Clock on/off (63). OpenMIDI's file matches the CCs but lacks the program changes and the MIDI settings; a correction is drafted (db/upstream).",
+  "gear": {
+    "name": "blueSky",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Bypass",
+        "cc": 102,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "fav",
+            "name": "Favorite",
+            "value": 0
+          },
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 1
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 2
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 3
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 4
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 5
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 6
+          },
+          {
+            "id": "manual",
+            "name": "Manual",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "Presets 0-127",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "Presets 128-255",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "Presets 256-299",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "name": "Verb type",
+        "send": {
+          "cc": 11
+        },
+        "options": [
+          {
+            "id": "plate",
+            "name": "Plate",
+            "value": 1
+          },
+          {
+            "id": "room",
+            "name": "Room",
+            "value": 2
+          },
+          {
+            "id": "spring",
+            "name": "Spring",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "mod",
+        "name": "Mod type",
+        "send": {
+          "cc": 15
+        },
+        "options": [
+          {
+            "id": "off",
+            "name": "Off",
+            "value": 1
+          },
+          {
+            "id": "light",
+            "name": "Light",
+            "value": 2
+          },
+          {
+            "id": "deep",
+            "name": "Deep",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "decay",
+        "name": "Decay",
+        "cc": 12
+      },
+      {
+        "id": "low",
+        "name": "Low",
+        "cc": 13
+      },
+      {
+        "id": "predelay",
+        "name": "Pre-delay",
+        "cc": 14
+      },
+      {
+        "id": "mix",
+        "name": "Mix",
+        "cc": 16
+      },
+      {
+        "id": "high",
+        "name": "High",
+        "cc": 17
+      },
+      {
+        "id": "shimmer",
+        "name": "Shimmer",
+        "cc": 18
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ]
+  }
+}

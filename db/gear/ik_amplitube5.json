@@ -1,0 +1,159 @@
+{
+  "icapn_gear": 1,
+  "id": "ik_amplitube5",
+  "openmidi": {
+    "brand": "ikmultimedia",
+    "model": "",
+    "why": "not in OpenMIDI: software with no fixed map (MIDI Learn and a program change table the user fills); this is our proposed scheme"
+  },
+  "title": "IK Multimedia AmpliTube 5",
+  "maker": "IK Multimedia",
+  "model": "AmpliTube 5 (standalone or plugin)",
+  "kind": "plugin",
+  "covers": "AmpliTube 5 as its users describe it (the manual's MIDI chapter is in the IK User Area, not read); the messages are our proposed scheme",
+  "sources": [
+    {
+      "id": "forum",
+      "ref": "IK Multimedia forum, \"How to change presets in Amplitube 5 with midi keyboard?\": Settings, Control, Program Change assigns presets to PC numbers; MIDI Learn for controls; the manual's MIDI chapter (Chapter 5) cited by a moderator",
+      "url": "https://forum.ikmultimedia.com/viewtopic.php?p=120356",
+      "kind": "forum",
+      "confidence": "low"
+    },
+    {
+      "id": "proposal",
+      "ref": "our proposed scheme: presets on PC 0-7 (filled in its Program Change table), CC 20-27 for the stomps, amp, tuner and preset arrows, CC 11 expression",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "proposal",
+  "setup": "AmpliTube has no fixed MIDI: fill its Program Change table (Settings > Control) with the presets here, and MIDI Learn each other part (right-click it). In a DAW the plugin's track must get the MIDI.",
+  "notes": "It takes CCs and program changes only (no notes or pitch bend, per a forum quote of the manual). Presets: program changes map to presets through a table in its settings (Control > Program Change), none by default: PC 0-7 here. Controls: MIDI Learn on any knob or switch (the MIDI panel lists what's assigned). Our scheme: stomps 1-4 on CC 20-23 (127 on, 0 off), amp 24, tuner 25, next / previous preset 26 / 27, wah or volume on CC 11. The manual's MIDI chapter (Chapter 5) is in the IK User Area (a login) and wasn't read: db/SOURCING.md §6. It sends nothing back.",
+  "gear": {
+    "name": "AmpliTube",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 5
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 6
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "stomp1",
+        "name": "Stomp 1",
+        "cc": 20,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "stomp2",
+        "name": "Stomp 2",
+        "cc": 21,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "stomp3",
+        "name": "Stomp 3",
+        "cc": 22,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "stomp4",
+        "name": "Stomp 4",
+        "cc": 23,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "amp",
+        "name": "Amp",
+        "cc": 24,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 25,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp",
+        "name": "Wah / volume",
+        "cc": 11
+      }
+    ],
+    "actions": [
+      {
+        "id": "next",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

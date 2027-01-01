@@ -1,0 +1,231 @@
+{
+  "icapn_gear": 1,
+  "id": "boss_rv_500",
+  "openmidi": {
+    "brand": "boss",
+    "model": "rv-500"
+  },
+  "title": "BOSS RV-500",
+  "maker": "BOSS",
+  "model": "RV-500 Reverb",
+  "kind": "pedal",
+  "covers": "Owner's Manual (\"MIDI Messages That Can Be Transmitted and Received\": its default CCs) and the MIDI Implementation (eng01); CC IN and PC IN on",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "BOSS RV-500 Owner's Manual, \"Parameter List: MIDI\" and \"Synchronizing with a DAW or External MIDI Device\" (p. 24)",
+      "url": "https://static.roland.com/assets/media/pdf/RV-500_eng01_W.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "imple",
+      "ref": "BOSS RV-500 MIDI Implementation (eng01): bank select MSB 0-2, program change through the MIDI PC MAP, CC#1-31 / 64-95",
+      "url": "https://static.roland.com/assets/media/pdf/RV-500_MIDI_Imple_eng01_W.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "pcmap",
+      "ref": "the MIDI PC MAP's default taken as patches in order (bank 0 PC 0 = 01A), as for the DD-500",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "manual",
+  "notes": "Patches (01A-99C, 297) by bank select CC 0 (MSB 0-2; CC 32 is 0) then a program change, through the MIDI PC MAP (which patch each bank and program number loads: settable in EDIT > MIDI PC MAP, its default not printed; taken as in order, 01A-03B listed). After power-up it takes bank 0 until a bank select comes. The CCs are the defaults of the system MIDI settings (each knob and switch has its CC there, settable to CC#1-31 or 64-95; a knob set to CC#1-31 also takes the LSB, 33-63). ON / OFF CCs: 127 / 0 here (the Owner's Manual says only ON, OFF); CTL 1 and 2 send 127 pressed and 0 let go. ASSIGN can also take CC#1-31 / 64-95 as a source for any parameter. What it sends back: a program change (and bank select, MSB or M+L) when a patch is chosen (PC OUT), its knobs' and switches' CCs (CC OUT), MIDI clock. MIDI channel: Rx CHANNEL, 1-16 or OFF (neither document prints its default; 1 here). It syncs to MIDI clock with SYNC set to AUTO or EXT. The knobs have a CC for the reverb (17-21) and one for the delay (22-26: TIME/VALUE the delay time, PRE-DELAY its feedback, E. LEVEL its level, LOW / HIGH its tone). Effect on/bypass (27) turns the selected patch on and off in A/B SIMUL; 28 / 29 turn patch A / B. OpenMIDI's file has the same CCs but no program changes or MIDI settings; a correction is drafted (db/upstream).",
+  "gear": {
+    "name": "RV-500",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "patch",
+        "name": "Patch",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 0
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 1
+          },
+          {
+            "id": "p01c",
+            "name": "01C",
+            "value": 2
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 3
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 4
+          },
+          {
+            "id": "p02c",
+            "name": "02C",
+            "value": 5
+          },
+          {
+            "id": "p03a",
+            "name": "03A",
+            "value": 6
+          },
+          {
+            "id": "p03b",
+            "name": "03B",
+            "value": 7
+          }
+        ],
+        "source": "pcmap"
+      },
+      {
+        "id": "bank",
+        "name": "PC map bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "Bank 0",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "Bank 1",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "Bank 2",
+            "value": 2
+          }
+        ],
+        "source": "imple"
+      }
+    ],
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Effect",
+        "cc": 27,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a_on",
+        "name": "Effect A",
+        "cc": 28,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b_on",
+        "name": "Effect B",
+        "cc": 29,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "time",
+        "name": "Reverb time/value",
+        "cc": 17
+      },
+      {
+        "id": "predelay",
+        "name": "Pre-delay",
+        "cc": 18
+      },
+      {
+        "id": "e_level",
+        "name": "Reverb E. level",
+        "cc": 19
+      },
+      {
+        "id": "low",
+        "name": "Reverb low",
+        "cc": 20
+      },
+      {
+        "id": "high",
+        "name": "Reverb high",
+        "cc": 21
+      },
+      {
+        "id": "d_time",
+        "name": "Delay time",
+        "cc": 22
+      },
+      {
+        "id": "d_feedback",
+        "name": "Delay feedback",
+        "cc": 23
+      },
+      {
+        "id": "d_level",
+        "name": "Delay E. level",
+        "cc": 24
+      },
+      {
+        "id": "d_low",
+        "name": "Delay low",
+        "cc": 25
+      },
+      {
+        "id": "d_high",
+        "name": "Delay high",
+        "cc": 26
+      },
+      {
+        "id": "exp",
+        "name": "EXP pedal",
+        "cc": 16
+      }
+    ],
+    "actions": [
+      {
+        "id": "ctl1",
+        "name": "CTL 1",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "ctl2",
+        "name": "CTL 2",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

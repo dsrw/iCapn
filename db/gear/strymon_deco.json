@@ -1,0 +1,290 @@
+{
+  "icapn_gear": 1,
+  "id": "strymon_deco",
+  "openmidi": {
+    "brand": "strymon",
+    "model": "deco"
+  },
+  "title": "Strymon Deco",
+  "maker": "Strymon",
+  "model": "Deco Tape Saturation & Doubletracker (v2)",
+  "kind": "pedal",
+  "covers": "the v2 pedal (TRS MIDI on the EXP/MIDI jack, USB-C MIDI); User Manual Rev D, \"MIDI Specifications\" (pp. 33-34). The first Deco had no MIDI",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Strymon Deco v2 User Manual Rev D, \"MIDI Functionality\" and \"MIDI Specifications\" (pp. 33-34)",
+      "url": "https://www.strymon.net/manuals/Deco_v2_UserManual_RevD.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "setup": "For MIDI over its EXP/MIDI jack (a TRS MIDI cable), set the jack to MIDI mode first: power up holding TAPE SATURATION, then turn LAG TIME until the DOUBLETRACKER ON LED is blue.",
+  "notes": "300 presets by program change in three MIDI banks chosen by CC 0 (0: presets 0-127, 1: 128-255, 2: 256-299); it powers up in bank 0. PC 0 is the Favorite (the MiniSwitch's), 1-3 the MultiSwitch Plus's three, 127 (bank 0) Manual (the knobs as set); 0-6 and Manual listed. MIDI channel 1 by default (power-up menu: 1-3, or 4-16 taken from the next program change). MIDI OUT mode (power-up menu): Off by default; Thru, or sending its own CCs, PCs and SysEx. On/off CCs: 0 off, any other value on (127 sent). Footswitch CCs: 1-127 pressed, 0 let go, as pressing it on the pedal. Tape Saturation (10) and Doubletracker (16) switch each side; CC 33 both at once. Left out to fit: MIDI Expression on/off (60), MIDI Clock on/off (63). It syncs its lag time to MIDI clock when its MIDI Clock Sync setting is on. OpenMIDI's file calls CC 11 Mode (the chart: Voice) and lacks CC 25 (clock multiplier), the program changes and the MIDI settings; a correction is drafted (db/upstream).",
+  "gear": {
+    "name": "Deco",
+    "channel": 1,
+    "toggles": [
+      {
+        "id": "saturation",
+        "name": "Tape saturation",
+        "cc": 10,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "doubletracker",
+        "name": "Doubletracker",
+        "cc": 16,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "both",
+        "name": "Saturation & doubletracker",
+        "cc": 33,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "wide",
+        "name": "Wide stereo",
+        "cc": 23,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "flange",
+        "name": "Auto-flange",
+        "cc": 97,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "fav",
+            "name": "Favorite",
+            "value": 0
+          },
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 1
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 2
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 3
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 4
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 5
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 6
+          },
+          {
+            "id": "manual",
+            "name": "Manual",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "Presets 0-127",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "Presets 128-255",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "Presets 256-299",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "voice",
+        "name": "Voice",
+        "send": {
+          "cc": 11
+        },
+        "options": [
+          {
+            "id": "classic",
+            "name": "Classic",
+            "value": 1
+          },
+          {
+            "id": "cassette",
+            "name": "Cassette",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "type",
+        "name": "Type",
+        "send": {
+          "cc": 17
+        },
+        "options": [
+          {
+            "id": "sum",
+            "name": "Sum",
+            "value": 1
+          },
+          {
+            "id": "invert",
+            "name": "Invert",
+            "value": 2
+          },
+          {
+            "id": "bounce",
+            "name": "Bounce",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "clock_div",
+        "name": "Clock mult/div",
+        "send": {
+          "cc": 25
+        },
+        "options": [
+          {
+            "id": "x23",
+            "name": "x2/3",
+            "value": 0
+          },
+          {
+            "id": "x1",
+            "name": "x1",
+            "value": 1
+          },
+          {
+            "id": "x2",
+            "name": "x2",
+            "value": 2
+          },
+          {
+            "id": "x3",
+            "name": "x3",
+            "value": 3
+          },
+          {
+            "id": "x4",
+            "name": "x4",
+            "value": 4
+          },
+          {
+            "id": "x6",
+            "name": "x6",
+            "value": 5
+          },
+          {
+            "id": "x8",
+            "name": "x8",
+            "value": 6
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "id": "sat",
+        "name": "Saturation",
+        "cc": 12
+      },
+      {
+        "id": "volume",
+        "name": "Volume",
+        "cc": 13
+      },
+      {
+        "id": "tone",
+        "name": "Tone",
+        "cc": 14
+      },
+      {
+        "id": "low_trim",
+        "name": "Low trim",
+        "cc": 15
+      },
+      {
+        "id": "lag",
+        "name": "Lag time",
+        "cc": 18
+      },
+      {
+        "id": "wobble",
+        "name": "Wobble",
+        "cc": 19
+      },
+      {
+        "id": "blend",
+        "name": "Blend",
+        "cc": 20
+      },
+      {
+        "id": "dt_boost",
+        "name": "Doubletracker boost/cut",
+        "cc": 21
+      },
+      {
+        "id": "flange_time",
+        "name": "Auto-flange time",
+        "cc": 22
+      },
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap",
+        "send": [
+          {
+            "cc": 93,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}
