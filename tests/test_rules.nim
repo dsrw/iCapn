@@ -1592,7 +1592,7 @@ suite "a program replaced live":
     for c in [0, 1]: old.switch_event(c, EV_PRESS)       # a on, n 7, m z
     check old.state_named("a") == 1 and old.state_named("n") == 7 and old.state_named("m") == 2
     let kept = old.keep
-    check kept.memories.len == 5          # (and the rig's tempo)
+    check kept.memories.len == 6          # (and the rig's tempo, with the one it started from)
     # The new program: m's options reordered and one added, n's range narrower,
     # a memory added and one removed.
     let new_states = %*[{"id": "fresh", "type": "int", "min": 0, "max": 5, "default": 3},

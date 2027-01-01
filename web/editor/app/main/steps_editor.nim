@@ -92,7 +92,7 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(v)))
           num_in(x.cond_number, prompt & ": the number", proc (n: int) =
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(x.cond_kind, %n)), kn.knob_lo, kn.knob_hi)
-          if is_builtin_part(gid, pid): text "%"
+          if builtin_unit(gid, pid) != "": text builtin_unit(gid, pid).strip
         of PADS:
           let n = x.cond_number
           let (shown, opts) = pad_cond_choices(k, n)
@@ -416,6 +416,15 @@ proc channel_choices(own: int, a: JsonNode): seq[(string, string)] =
   elif a{"channel"} == nil: result.add ("", "Pick a channel…")
   for n in 1 .. 16: result.add ($n, "channel " & $n)
 
+const
+  TAP_TEMPO_WORDS = "Sets the rig's tempo from the time between presses: the average of the last four, " &
+    "and a pause of 2 seconds starts the count again. To tap a delay's or a looper's tempo as well, put its " &
+    "own tap step beside this one. While a MIDI clock comes in, the clock has the tempo. A switch with this " &
+    "step blinks with the tempo (its LED's Blink with tempo)."
+  TRANSPORT_WORDS = "Sends MIDI Start, Stop or Continue on every port (real-time messages: no channel), " &
+    "to start, stop or carry on a drum machine, looper or DAW that follows MIDI clock. Start goes from the " &
+    "top, Continue from where it stopped. The pedal never sends these by itself."
+
 proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode =
   let kind = doc.shown_kind(a)                 # (a two-state switch's pick: its Turn on, …)
   let switch_toggle = kind != a.step_kind
@@ -471,6 +480,12 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
         if one:
           source_editor(key & ":sw", prompt & ": switch", a["switch"], nil, heard, 1, drawn.switches,
             proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"})))
+      of "tap_tempo":
+        info(TAP_TEMPO_WORDS)
+      of "transport":
+        choice(a{"message"}.get_str("start"), @[("start", "Start"), ("stop", "Stop"), ("continue", "Continue")],
+               prompt & ": which", proc (v: string) = upd(proc (d, x: JsonNode) = x["message"] = %v))
+        info(TRANSPORT_WORDS)
       of "start", "stop":
         timer_choice(a{"timer"}.get_str, prompt, proc (id: string) =
           upd(proc (d, x: JsonNode) = x["timer"] = %id))
@@ -514,7 +529,7 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
             text "to"
             source_editor(key & ":v", prompt, a{"value"}, %*{"knob": sg, "part": sp}, heard, kn.knob_lo, kn.knob_hi,
               proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["value"] = f(d, x{"value"})))
-            if is_builtin_part(sg, sp) and a{"value"}.kind == JInt: text "%"
+            if builtin_unit(sg, sp) != "" and a{"value"}.kind == JInt: text builtin_unit(sg, sp).strip
         of "sweep":
           let kn = g.knob(sp)
           if kn != nil:

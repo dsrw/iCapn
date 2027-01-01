@@ -10,7 +10,7 @@
 ##   its screen (a real one: this device's), larger, alone in a box of its own;
 ## - a connected board described in full (`device_json`): its name, its switches'
 ##   rows, LEDs a switch, jacks, encoder, how much of a label its screen
-##   shows (0: no screen), and whether it has a battery.
+##   shows (0: no screen), whether it has a battery, DIN jacks and a wireless port.
 
 import std/json
 import ../../../src/icaptain/boards
@@ -32,6 +32,9 @@ type Device* = object
   encoder*: bool
   label_chars*: int    ## how much of a switch's label its screen shows (0: no screen)
   battery*: bool       ## it has a battery (its charge, on power or not: the Pedal's parts)
+  din*: bool           ## DIN MIDI jacks
+  wireless*: bool      ## a wireless MIDI port of its own (a radio, BLE MIDI); not the STD10's,
+                       ## whose radio is DIN's wire (`din_shares_radio`): as its menus say
 
 const SHIPPED* = [("std10", "STD10"), ("diy", "DIY"), ("s3_devkitc", "ESP32-S3 DevKitC"),
                   ("s3_supermini", "ESP32-S3 SuperMini")]
@@ -59,7 +62,8 @@ proc hardware_layout*(dv: Device): tuple[screen, encoder: int] =
 proc device_of*(b: Board, key = ""): Device =
   Device(key: key, name: b.name, rows: b.switch_rows, switches: b.switches.len,
          leds: max(1, b.leds.per_switch), jacks: b.expression.len, encoder: b.encoder.present,
-         label_chars: (if b.display.present: b.display.label_chars else: 0), battery: b.battery_adc >= 0)
+         label_chars: (if b.display.present: b.display.label_chars else: 0), battery: b.battery_adc >= 0,
+         din: b.din.present, wireless: b.radio.present and not b.din_shares_radio)
 
 const APP* = "This device"   ## what the editor calls no hardware: the rig runs here (the app, the plugin, the editor)
 
@@ -114,13 +118,15 @@ proc device_of_json*(j: JsonNode): Device =
     else: j{"label_chars"}.get_int(0)
   let bat = j{"battery_adc"}                 # (READ 3's pin; the rig's own: `battery`)
   result.battery = if bat != nil: bat.get_int(-1) >= 0 else: j{"battery"}.get_bool(false)
+  result.din = j{"din"}.get_bool(false)       # (READ 3's, and the rig's own)
+  result.wireless = j{"wireless"}.get_bool(j{"radio"}.get_bool(false))
 
 proc device_json*(dv: Device): JsonNode =
   ## How the rig keeps it: a shipped board's key, or the whole description.
   if dv.key != "": return %*{"key": dv.key}
   result = %*{"name": dv.name, "switches": dv.switches, "rows": dv.rows, "leds": dv.leds,
               "expression": dv.jacks, "encoder": dv.encoder, "label_chars": dv.label_chars,
-              "battery": dv.battery}
+              "battery": dv.battery, "din": dv.din, "wireless": dv.wireless}
 
 proc same_shape*(a, b: Device): bool =
   ## Drawn alike: the same switches, rows, jacks, encoder and screen.

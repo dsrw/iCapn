@@ -591,6 +591,8 @@ proc pedal_parts(): VNode =
         builtin_row("Brightness", "Its LEDs and screen, 0–100%, till a restart", false)
       if PEDAL_TUNER notin lacking:
         builtin_row("Tuner", "On while its tuner shows (its steps: Screen)", false)
+      builtin_row("Tempo", "The tempo playing, " & $TEMPO_LO & "–" & $TEMPO_HI &
+                  " BPM: the rig's to start (Settings), then Tap tempo's, a MIDI clock heard's", false)
       if PEDAL_BATTERY notin lacking:
         builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
         builtin_row("On power", "Yes on power (USB), no on its battery", true)

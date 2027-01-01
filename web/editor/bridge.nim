@@ -127,6 +127,7 @@ proc js_take_midi(): JsObject =
         of MIDI_PROGRAM_CHANGE: "PC " & $m.data1
         of MIDI_NOTE_ON: "Note on " & $m.data1 & " vel " & $m.data2
         of MIDI_NOTE_OFF: "Note off " & $m.data1
+        of MIDI_REALTIME: realtime_name(m.data1)
       lines.add cstring("ch" & $m.channel & "  " & s)
   to_js(lines)
 

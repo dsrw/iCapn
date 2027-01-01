@@ -707,14 +707,6 @@ proc lower_actions(l: var Lowering, acts: JsonNode): JsonNode =
 
 # --- controls -------------------------------------------------------------------
 
-proc has_tap*(steps: JsonNode): bool =
-  ## Steps with a Tap tempo step among them (in an If's too): its switch's light
-  ## flashes with the tempo unless it says otherwise (`blink`).
-  for a in steps.get_elems:
-    if a{"op"}.get_str == "tap_tempo": return true
-    if a{"op"}.get_str == "if":
-      if has_tap(a{"then"}) or has_tap(a{"else"}): return true
-
 proc control_id(c: JsonNode): string =
   if c{"id"} != nil: return c["id"].get_str
   case c["kind"].get_str

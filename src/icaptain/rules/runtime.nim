@@ -155,6 +155,9 @@ const TEMPO_ID* = "~tempo"
   ## The rig's tempo among what's kept (`Kept.memories`): a memory of the pedal's own, as
   ## its standard controls' are (`~`), though the runtime holds it (`tempo`).
 let tempo_key = fnv1a(TEMPO_ID)
+let tempo_start_key = fnv1a(TEMPO_ID & "_start")
+  ## ...with the rig's tempo it started from: a rig whose tempo's been changed since (an
+  ## editor, the menus) starts at its new one, not the one it was left at.
 
 proc kept_value(p: Program, s: int, v: int32): KeptValue =
   result = KeptValue(ty: p.state_type(s), n: v)
@@ -179,6 +182,7 @@ proc keep*(self: Runtime, changed = false): Kept =
     result.params.add KeptParam(channel: p.param_channel(i), cc: p.param_cc(i), value: int(self.params[i]))
   if not changed or self.tempo != self.tempo_start:
     result.memories.add KeptMemory(id: tempo_key, v: KeptValue(ty: ST_INT, n: int32(self.tempo)))
+    result.memories.add KeptMemory(id: tempo_start_key, v: KeptValue(ty: ST_INT, n: int32(self.tempo_start)))
 
 proc carried(p: Program, s: int, v: KeptValue): tuple[ok: bool, n: int] =
   ## A kept value as state s's: the same type, an amount clamped to its
@@ -205,8 +209,13 @@ proc restore*(self: var Runtime, kept: Kept) =
         let (ok, v) = carried(p, s, m.v)
         if ok: self.values[s] = int32(v)
         break
+  var (kept_tempo, kept_start) = (-1, -1)
   for m in kept.memories:
-    if m.id == tempo_key and m.v.ty == ST_INT and not self.following: self.tempo = clamp_bpm(int(m.v.n))
+    if m.v.ty != ST_INT: continue
+    if m.id == tempo_key: kept_tempo = int(m.v.n)
+    elif m.id == tempo_start_key: kept_start = int(m.v.n)
+  if kept_tempo >= 0 and not self.following and (kept_start < 0 or kept_start == self.tempo_start):
+    self.tempo = clamp_bpm(kept_tempo)
   for i in 0 ..< self.params.len:
     for k in kept.params:
       if k.channel == p.param_channel(i) and k.cc == p.param_cc(i):

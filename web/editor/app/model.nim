@@ -33,6 +33,7 @@ const
                 ("apply", "Apply group"), ("clear", "Clear group"),
                 ("store", "Store in group"),
                 ("trigger", "Trigger"), ("press", "Press a pad"), ("send", "Send MIDI"),
+                ("tap_tempo", "Tap tempo"), ("transport", "Start / Stop / Continue"),
                 ("light", "Set an LED"), ("clear_lights", "Clear LEDs"),
                 ("start", "Start a timer"), ("stop", "Stop a timer"),
                 ("if", "If…")]
@@ -972,6 +973,41 @@ proc hold_ms*(d: JsonNode): int = d{"hold_ms"}.get_int(DEFAULT_HOLD_MS)
 proc set_hold_ms*(d: JsonNode, ms: int) =
   if ms == DEFAULT_HOLD_MS: d.drop "hold_ms" else: d["hold_ms"] = %ms
 
+const
+  DEFAULT_TEMPO* = 120    ## the rig's tempo when it doesn't say (UNIFIED-CONFIG.md, "Tempo")
+  CLOCK_PORTS* = [("usb", "USB"), ("din", "DIN"), ("wireless", "Wireless")]
+    ## The ports the rig can send MIDI clock on (`clock_out`), in the order it's written.
+
+proc rig_tempo*(d: JsonNode): int =
+  ## The rig's tempo as it starts, in BPM (Settings).
+  clamp(d{"tempo"}.get_int(DEFAULT_TEMPO), TEMPO_LO, TEMPO_HI)
+
+proc set_rig_tempo*(d: JsonNode, bpm: int) =
+  let v = clamp(bpm, TEMPO_LO, TEMPO_HI)
+  if v == DEFAULT_TEMPO: d.drop "tempo" else: d["tempo"] = %v
+
+proc clock_out*(d: JsonNode, port: string): bool =
+  ## The rig sends MIDI clock on this port ("usb", "din", "wireless").
+  d{"clock_out"}.get_elems.any_it(it.get_str == port)
+
+proc set_clock_out*(d: JsonNode, port: string, on: bool) =
+  ## MIDI clock out on a port or not; none: no `clock_out`.
+  var ports: seq[string]
+  for (p, _) in CLOCK_PORTS:
+    if (if p == port: on else: d.clock_out(p)): ports.add p
+  if ports.len == 0: d.drop "clock_out" else: d["clock_out"] = %ports
+
+proc clock_ports_shown*(d: JsonNode, dv: Device): seq[(string, string)] =
+  ## The Clock out ports the editor offers: those the device has, as its menus do (USB always;
+  ## DIN with DIN jacks; wireless with a radio of its own, not the STD10's, which is DIN's wire),
+  ## and any the rig has on all the same (to turn off).
+  for (p, name) in CLOCK_PORTS:
+    let has = case p
+      of "din": dv.din
+      of "wireless": dv.wireless
+      else: true
+    if has or d.clock_out(p): result.add (p, name)
+
 proc secs_text*(ms: int): string =
   ## 500 -> "0.5 s", 2000 -> "2 s", 150 -> "0.15 s".
   var s = $(ms div 1000)
@@ -1016,6 +1052,7 @@ proc new_step*(kind: string, prev: JsonNode = nil): JsonNode =
     of "if": %*{"op": "if", "cond": {"on": "", "part": ""}, "then": []}
     of "light": %*{"op": "light", "switch": 1, "color": DEFAULT_LIT}
     of "clear_lights": %*{"op": "clear_lights"}
+    of "transport": %*{"op": "transport", "message": "start"}
     of "start", "stop": %*{"op": kind, "timer": ""}
     of "send": %*{"op": "send", "midi": [{"cc": 20, "value": 127}]}
     else: %*{"op": kind}
@@ -1310,9 +1347,10 @@ proc cond_text*(d: JsonNode, x: JsonNode): string =
     of PEDAL_PAGE:
       if k == "option":
         return "the pedal is on " & d.gear(gid).list_part(pid).option(x["eq"][1].get_str).name_of("?")
-    of PEDAL_BATTERY, PEDAL_BRIGHTNESS:
-      if k == "at_least": return what & " is at least " & $x.cond_number & "%"
-      if k == "below": return what & " is below " & $x.cond_number & "%"
+    of PEDAL_BATTERY, PEDAL_BRIGHTNESS, PEDAL_TEMPO:
+      let unit = builtin_unit(gid, pid)
+      if k == "at_least": return what & " is at least " & $x.cond_number & unit
+      if k == "below": return what & " is below " & $x.cond_number & unit
     else: discard
   case k
   of "on": what & (if mem: " is yes" else: " is on")

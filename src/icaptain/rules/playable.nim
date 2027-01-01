@@ -111,8 +111,11 @@ proc can*(g: JsonNode, w: Want): bool =
 proc two_or_more*(g: JsonNode, kind: string): bool = g.parts(kind).len >= 2
   ## Its parts of a kind need their own names (one goes by the gear's).
 
+const TRANSPORT_MESSAGES* = ["start", "stop", "continue"]   ## the Transport step's (MIDI's real-time Start, Stop, Continue)
+
 const BUILTIN_WORDS = {PEDAL_PAGE: "the page", PEDAL_BRIGHTNESS: "the brightness", PEDAL_BATTERY: "the battery",
-                      PEDAL_POWER: "power", PEDAL_HAS_BATTERY: "a battery", PEDAL_TUNER: "the tuner"}.to_table
+                      PEDAL_POWER: "power", PEDAL_HAS_BATTERY: "a battery", PEDAL_TUNER: "the tuner",
+                      PEDAL_TEMPO: "the tempo"}.to_table
   ## What steps and conditions call the Pedal's built-in parts.
 
 proc ref_text*(d: JsonNode, gid, pid: string): string =
@@ -160,7 +163,8 @@ proc step_kind*(a: JsonNode): string =
   of "toggle": "toggle"
   of "turn":
     if a{"on"} != nil and a["on"].kind == JBool: (if a["on"].get_bool: "on" else: "off") else: ""
-  of "pick", "next", "prev", "apply", "clear", "store", "trigger", "press", "light", "clear_lights", "start", "stop":
+  of "pick", "next", "prev", "apply", "clear", "store", "trigger", "press", "light", "clear_lights", "start", "stop",
+     "tap_tempo", "transport":
     a["op"].get_str
   of "knob": "set"
   of "sweep": "sweep"
@@ -442,6 +446,9 @@ proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
     return d.color_missing(a{"color"})
   of "clear_lights":
     if a{"switch"} != nil and a["switch"].kind != JInt: return d.source_missing(a["switch"])
+  of "tap_tempo": discard
+  of "transport":
+    if a{"message"}.get_str notin TRANSPORT_MESSAGES: return "has no message picked (Start, Stop or Continue)"
   else:
     let (gid, pid) = a.subject
     let g = d.gear(gid)
@@ -625,6 +632,10 @@ proc derived_light*(d: JsonNode, c: JsonNode, k: Look, sound = true): JsonNode =
   ## see `light_when`).
   let first = c{"on"}{"press"}{0}
   if first == nil: return nil
+  if first.step_kind == "tap_tempo":              # a Tap tempo switch: lit, flashing with the beat
+    result = new_j_object()
+    result.put_look(k)
+    return
   if first.step_kind == "press" and (if sound: d.step_missing(first) == "" else: first.subject[0] != ""):
     let (g, p) = first.subject
     return %*{"pad": g, "part": p}               # a pad: the host's color for it (PADS.md)
@@ -680,6 +691,24 @@ proc auto_light*(d: JsonNode, c: JsonNode) =
   let x = d.derived_light(c, light_colors(c))
   if x == nil: c.drop "light"
   else: c["light"] = x
+
+proc tempo_blink*(c: JsonNode): bool =
+  ## Its light flashes with the rig's tempo (`"blink": "tempo"`; a switch's press with a Tap
+  ## tempo step does unless it says `"blink": false`: v1's lowering).
+  if c == nil or c{"same_as"} != nil: return false
+  let b = c{"blink"}
+  if b == nil: has_tap(c{"on"}{"press"}) else: b == %"tempo"
+
+proc can_tempo_blink*(c: JsonNode): bool =
+  ## "Blink with tempo" applies: a footswitch or pad with a light (its own or its states'),
+  ## not mirroring, whose `blink` isn't another kind (a file's reactive one).
+  c != nil and c{"same_as"} == nil and c{"kind"}.get_str in ["switch", "pad"] and
+    (c{"light"} != nil or c.has_states) and (c{"blink"} == nil or c["blink"] in [%"tempo", %false])
+
+proc set_tempo_blink*(c: JsonNode, on: bool) =
+  ## Blink with tempo on or off, written only where it isn't what the switch does anyway.
+  if on == has_tap(c{"on"}{"press"}): c.drop "blink"
+  else: c["blink"] = (if on: %"tempo" else: %false)
 
 proc pick_own*(c: JsonNode, k: int): JsonNode =
   %*{"op": "pick", "gear": PEDAL_ID, "part": states_list_id(c), "option": c["states"][k]["id"]}

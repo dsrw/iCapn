@@ -2357,7 +2357,9 @@ toe (11) and the boot message (31).
    - **The tempo:** one per rig, the document's `tempo` (40..300 BPM, 120 when left out), the
      config's `system.tempo`. The one playing is the Pedal's built-in knob `tempo` (read as
      any knob, set by a `knob` step, lowered to `set_tempo`), the runtime's and kept with the
-     rig's state (the memory `~tempo`, live_store), so a rig comes back at the tempo it was left at.
+     rig's state (the memory `~tempo`, live_store, with the rig's tempo it started from: a rig
+     whose tempo's been changed since, by an editor or the menus, starts at its new one), so a rig
+     comes back at the tempo it was left at.
    - **Tap tempo** (`{"op": "tap_tempo"}`): the average of the last 4 intervals, a whole BPM;
      a gap of 2 s starts over; beside a gear's own tap in one press. A switch whose press is
      only that, its light one color, is standard: the new mode **tap tempo**
@@ -2388,6 +2390,10 @@ toe (11) and the boot message (31).
      out: USB**, **Clock out: DIN**, **Clock out: wireless** (those the board has; DIN and
      wireless one wire on the STD10: DIN's shown). A switch's mode **tap tempo**, and
      **Blink with tempo** on a switch that can (on for tap tempo, off for the others).
+   - **In the editor** (phase B; ADVANCED-EDITOR.md): Settings' **Tempo** and **MIDI clock out**
+     (the ports the device has), the steps **Tap tempo** and **Start / Stop / Continue**, a
+     footswitch LED's **Blink with tempo**, the Pedal's Tempo wherever a knob or number is picked
+     (in BPM). No live tempo of its own: a real pedal's would need a stream event.
    - **Formats:** the program's `FORMAT_VERSION` is 26 (`OP_SET_TEMPO`, `OP_TAP_TEMPO`,
      `OP_TRANSPORT`, the value `PV_TEMPO`); the config's layout changed (`CONFIG_LAYOUT`: the
      system's tempo and clock flags, a switch's `tempo_light`), and with it
@@ -2401,5 +2407,6 @@ toe (11) and the boot message (31).
    runtime and the reference engine the same), `tests/test_both_ways.nim` (random rigs get Tap
    tempo switches, lights with the tempo, a tempo and clock out), `tests/test_editor_model.nim`
    (the Pedal's Tempo), `sim/tempo_selftest.mjs` (both engines: taps, the clock out's rate and
-   jitter, clock in, thru, the blink, the tempo kept across a restart on the emulator). The app is
-   7456 B bigger (509724 B, now 517180 B of 589824 B).
+   jitter, clock in, thru, the blink, the tempo kept across a restart on the emulator),
+   `sim/editor_tempo_selftest.mjs` (Chrome: the editor's, and the pedal live). The app is
+   7624 B bigger (509724 B, now 517348 B of 589824 B).

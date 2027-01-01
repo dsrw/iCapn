@@ -229,6 +229,12 @@ suite "the tempo: taps, the clock heard, the clock sent":
     fresh.rules.restore(kept)
     check fresh.rules.rt.tempo == 92
     check fresh.rules.keep(changed = true).memories.len >= 1
+    var edited = tap_tempo_rig()
+    edited.system.tempo = 60                           # the rig's tempo changed since (an editor, the menus):
+    var newer = tempo_boot(edited)                     # it starts at its new one, not the one it was left at
+    discard newer.pass(10)
+    newer.rules.restore(kept)
+    check newer.rules.rt.tempo == 60
     var untouched = tempo_boot(tap_tempo_rig())
     discard untouched.pass(10)
     check untouched.rules.keep(changed = true).memories.len == 0   # (at its start: nothing kept)

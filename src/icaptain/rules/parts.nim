@@ -95,6 +95,22 @@ proc is_states*(p: JsonNode): bool = p != nil and p{"control"}.get_bool(false)
 
 proc is_builtin_part*(gid, pid: string): bool = gid == PEDAL_ID and pid in BUILTIN_PARTS
 
+proc builtin_unit*(gid, pid: string): string =
+  ## How the Pedal's built-in knob's number reads: "%" (the brightness, the battery), " BPM"
+  ## (the tempo); "" for anything else.
+  if gid != PEDAL_ID: ""
+  elif pid in [PEDAL_BRIGHTNESS, PEDAL_BATTERY]: "%"
+  elif pid == PEDAL_TEMPO: " BPM"
+  else: ""
+
+proc has_tap*(steps: JsonNode): bool =
+  ## Steps with a Tap tempo step among them (in an If's too): its switch's light
+  ## flashes with the tempo unless it says otherwise (`blink`).
+  for a in steps.get_elems:
+    if a{"op"}.get_str == "tap_tempo": return true
+    if a{"op"}.get_str == "if":
+      if has_tap(a{"then"}) or has_tap(a{"else"}): return true
+
 proc is_read_only_part*(gid, pid: string): bool = gid == PEDAL_ID and pid in READ_ONLY_PARTS
 
 proc tuner_steps_home*(doc: JsonNode, make = false): JsonNode =

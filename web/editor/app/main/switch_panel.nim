@@ -210,6 +210,9 @@ proc state_body(s: Slot, c: JsonNode, tag: string, colors: bool): VNode =
       h4: text "On press"
       steps_editor(ctl_steps(s), tag)
 
+const BLINK_WORDS = "Flashes its LED on each beat of the rig's tempo while it's lit (a quarter of the beat, " &
+  "at the dim level between), so the tempo shows at a glance. On by itself for a switch with a Tap tempo step."
+
 proc switch_panel(i: int): VNode =
   let s = sw_slot(i)
   let c = doc.control(s, page_of(s))
@@ -303,6 +306,14 @@ proc switch_panel(i: int): VNode =
       else:
         look_editor(if c != nil: light_colors(c) else: look_of(nil), "Its LED", proc (k: Look) =
           edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), with_off = lmode != "always")
+      if c.can_tempo_blink:
+        label(class = "field tempoblink"):
+          input(`type` = "checkbox", checked = c.tempo_blink, `aria-label` = "Blink with tempo"):
+            proc onchange(ev: Event, v: VNode) =
+              let on = ev.checked_of
+              edit_ctl(s, proc (d, c: JsonNode) = c.set_tempo_blink(on))
+          text "Blink with tempo"
+          info(BLINK_WORDS)
       if c != nil and c{"light"} != nil and not stated:
         tdiv: button_to("No LED", proc () =
           edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")

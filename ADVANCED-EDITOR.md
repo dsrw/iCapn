@@ -48,7 +48,8 @@ switch's or pad's light), **Dim level** (off brightness), **Initial state** / **
 parts), **MIDI Learn**, **Min** / **Max**, **Encoding** (a controller's knobs), **Pickup** (a
 fader's soft takeover), **Variables** (the Pedal's memories: On/off, List, Number), **On startup**,
 **On any input**, **On power change**, **On MIDI in**, **On page enter**, **Unchanged** (a group
-leaving a part as it is). The pedal's own menus keep theirs for now.
+leaving a part as it is), **Tempo** (BPM), **MIDI clock out**, **Tap tempo**, **Start / Stop / Continue**,
+**Blink with tempo** (the pedal's own name for it, its Setup's). The pedal's own menus keep theirs for now.
 
 ## Layout
 
@@ -681,6 +682,21 @@ and its light again; other states' second state's steps become the press's.
 
 - **Settings** has the rig's hold time (the rig's own steps are Cap'n's:
   "The Pedal", above).
+- **Tempo** (Settings, under Hold time; UNIFIED-CONFIG.md, "Tempo"; FIRMWARE-CHANGES 119): the
+  rig's **Tempo** in BPM (40 to 300, 120 left out of the rig), and **MIDI clock out**, a box
+  a port: USB always, DIN on a device with DIN jacks, Wireless on one with a wireless port of
+  its own (the ESP32-S3's BLE MIDI; the STD10's radio is DIN's wire, so it shows DIN alone, as
+  its menus do), and any port the rig has on anyway, so it can be turned off (`clock_out`,
+  none left out). Tempo's ⓘ: "The rig's tempo as it starts, in BPM (beats a minute). A Tap
+  tempo step changes it as you play, and the pedal keeps it where you left it; a MIDI clock
+  coming in sets it while it runs. Steps and If… can use it: the Pedal's Tempo." MIDI clock
+  out's: "Sends MIDI clock (24 ticks a beat) at the rig's tempo on these ports, all the time,
+  so delays, loopers and drum machines that follow MIDI clock keep time with it. It doesn't
+  start or stop them: a Start / Stop / Continue step does. MIDI thru doesn't pass on a clock
+  heard on these ports: the pedal sends its own." The rig's tempo changed reaches the pedal
+  at once (the tempo playing with it); a tap changes only the one playing, never the rig.
+  The live tempo isn't shown apart from the pedal's screen (its popup after a tap): a real
+  pedal's would need a stream event, a SysEx protocol change.
 
 ## Patterns
 
@@ -1138,6 +1154,28 @@ What it costs, today:
    over as long. A wah or a volume swell without rocking a pedal. It sends the knob's CC as the
    value changes, every 10 ms at most. Moving an expression pedal that turns this knob stops the
    sweep where it is." One on a number or the Pedal's says it sends nothing (a problem).
+   A step **Tap tempo** (FIRMWARE-CHANGES 119; after Send MIDI in the step kinds), nothing to
+   pick; ⓘ: "Sets the rig's tempo from the time between presses: the average of the last four,
+   and a pause of 2 seconds starts the count again. To tap a delay's or a looper's tempo as
+   well, put its own tap step beside this one. While a MIDI clock comes in, the clock has the
+   tempo. A switch with this step blinks with the tempo (its LED's Blink with tempo)." A switch
+   whose first step it is gets a light that's Always lit (in its color: it flashes with the
+   beat), and with nothing else it's the pedal's own Tap tempo switch (standard).
+   A step **Start / Stop / Continue** (after it): which (Start at first); ⓘ: "Sends MIDI Start,
+   Stop or Continue on every port (real-time messages: no channel), to start, stop or carry on
+   a drum machine, looper or DAW that follows MIDI clock. Start goes from the top, Continue from
+   where it stopped. The pedal never sends these by itself."
+   A footswitch's LED has **Blink with tempo** when it has a light (its own or its states') and
+   isn't mirroring: on by itself with a Tap tempo step in its press (off writes `"blink":
+   false`), off for the rest (on writes `"blink": "tempo"`), nothing written while it's what the
+   switch does anyway; ⓘ: "Flashes its LED on each beat of the rig's tempo while it's lit (a
+   quarter of the beat, at the dim level between), so the tempo shows at a glance. On by itself
+   for a switch with a Tap tempo step." A light with a reactive `blink` of a file's has none. The
+   editor has no switch modes of its own: a Tap tempo switch is a switch whose step is Tap tempo.
+   The Pedal's built-in **Tempo** (a number, 40 to 300) is among its knobs wherever one is
+   picked: Set a knob or number ("to 100 BPM"), If… ("the tempo is at least 100 BPM"), its
+   Built in table ("The tempo playing, 40–300 BPM: the rig's to start (Settings), then Tap
+   tempo's, a MIDI clock heard's"); Sweep a knob refuses it (it sends nothing).
 3. Steps and patterns. **Built, first pass:**
    - Each "when…" lists its steps as items (`model.step_items`), common jobs
      folded with their pickers in place: flip / turn on / turn off an effect,

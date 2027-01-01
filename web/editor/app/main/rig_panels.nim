@@ -300,6 +300,24 @@ proc screen_panel(): VNode =
         edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
     tuner_steps_section()
 
+const
+  TEMPO_WORDS = "The rig's tempo as it starts, in BPM (beats a minute). A Tap tempo step changes it as " &
+    "you play, and the pedal keeps it where you left it; a MIDI clock coming in sets it while it runs. " &
+    "Steps and If… can use it: the Pedal's Tempo."
+  CLOCK_OUT_WORDS = "Sends MIDI clock (24 ticks a beat) at the rig's tempo on these ports, all the time, so " &
+    "delays, loopers and drum machines that follow MIDI clock keep time with it. It doesn't start or stop " &
+    "them: a Start / Stop / Continue step does. MIDI thru doesn't pass on a clock heard on these ports: " &
+    "the pedal sends its own."
+
+proc clock_box(port, name: string): VNode =
+  ## One port's MIDI clock out (a proc of its own: each box's handler keeps its port).
+  build_html(label(class = "field")):
+    input(`type` = "checkbox", checked = doc.clock_out(port), `aria-label` = "MIDI clock out: " & name):
+      proc onchange(ev: Event, v: VNode) =
+        let on = ev.checked_of
+        edit(proc (d: JsonNode) = d.set_clock_out(port, on))
+    text name
+
 proc settings_panel(): VNode =
   build_html(tdiv(class = "form")):
     tdiv(class = "title"): text "Settings"
@@ -320,6 +338,17 @@ proc settings_panel(): VNode =
         else: edit(proc (d: JsonNode) = d.set_hold_ms(ms)), "in secs")
       info("How long a press lasts before it counts as a hold, for everything a hold does: " &
            "Edit knobs, Run steps, Momentary, and an If… that checks how long it's held.")
+    h4: text "Tempo"
+    label(class = "field tempo"):
+      text "Tempo"
+      num_in(doc.rig_tempo, "Tempo", proc (v: int) =
+        edit(proc (d: JsonNode) = d.set_rig_tempo(v)), TEMPO_LO, TEMPO_HI)
+      text "BPM"
+      info(TEMPO_WORDS)
+    tdiv(class = "field clockout"):
+      text "MIDI clock out"
+      for (port, name) in doc.clock_ports_shown(drawn): clock_box(port, name)
+      info(CLOCK_OUT_WORDS)
     h4: text "LEDs"
     label(class = "field"):
       text "Dim level"

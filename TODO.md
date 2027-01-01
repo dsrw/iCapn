@@ -17,8 +17,8 @@ slot now with 18 KB to spare (114, 115), the same path, nothing new; the owner's
 From the market survey (`MARKET-SURVEY-2026-12-18.md`, item 3): nearly every
 mid- and high-end controller has these, and users ask for a clear blink.
 
-Designed with the owner 2026-12-31. Phase A (the format, the pedal, the simulator) done
-(FIRMWARE-CHANGES 119; UNIFIED-CONFIG.md, "Tempo"); phase B, the editor, to do.
+Designed with the owner 2026-12-31. Done (FIRMWARE-CHANGES 119; UNIFIED-CONFIG.md, "Tempo";
+ADVANCED-EDITOR.md): the format, the pedal, the simulator and the editor.
 
 - **Where the tempo lives:** done (119): the rig's `tempo` (40..300 BPM, 120), the one
   playing the Pedal's built-in knob `tempo`, kept with the rig's state.
@@ -30,9 +30,9 @@ Designed with the owner 2026-12-31. Phase A (the format, the pedal, the simulato
   own. Start / Stop / Continue from the Transport step only.
 - **The blink:** done (119): a Tap tempo switch flashes with the beat (`"blink": false`
   to keep it steady), any light can (`"blink": "tempo"`).
-- **The editor (phase B):** the rig's Tempo and Clock out in its settings; the Tap tempo
-  and Transport steps (with their ⓘ); a light's "with the tempo"; the Pedal's Tempo in the
-  pickers is there already (`pedal_gear`). The live tempo in the editor's stream, if wanted.
+- **The editor:** done (119): Settings' Tempo and MIDI clock out, the Tap tempo and Start /
+  Stop / Continue steps, Blink with tempo, the Pedal's Tempo in BPM. Not done: the live tempo
+  shown in the editor apart from the pedal's screen (a stream event: a SysEx change), if wanted.
 - **Tempo-synced timers:** not done: a timer's length in beats as well as ms, so steps,
   LFO-like sweeps and the looper can follow the tempo.
 

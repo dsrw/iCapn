@@ -17,7 +17,7 @@ from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
 from ../src/icaptain/rules/standard import compile_standard, with_standard
 from ../src/icaptain/models/midi import MidiKind
-from ../src/icaptain/models/controls import SEND_PAD, CURVE_EXPONENTIAL
+from ../src/icaptain/models/controls import SEND_PAD, SEND_TAP, SEND_TOGGLE, CURVE_EXPONENTIAL
 from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
 from ../tools/gear_library import OUT_FILE, library_source, records, check_record, load_openmidi, load_sidecars, assemble,
   parse_device, parse_meanings, find, convert, without_sources, CcKind, CcFrom, ParsedCc, ParsedDevice, OpenMidi, CC_RANGE, CC_TOGGLE,
@@ -3616,3 +3616,139 @@ suite "the Sweep step":
     c.steps[0]["part"] = %"n"
     check "sends nothing" in d.step_missing(c.steps[0])
     check d.problems.len > 0                              # (the upload leaves it out)
+
+suite "the rig's tempo (UNIFIED-CONFIG.md, \"Tempo\")":
+  proc back_of(up: Upload): JsonNode =
+    ## The document again, from what the pedal has (its config), as the editor reads a pedal's.
+    var cfg = default_config()
+    load_config_blob(up.config, cfg)
+    merge(controls_to_json(cfg), source_json(cfg.advanced_src), parse_json(system_to_json(cfg.system))).doc
+
+  test "its tempo and MIDI clock out: written only when not the default, the ports the device has":
+    var d = new_doc()
+    check d.rig_tempo == 120 and not d.clock_out("usb")
+    d.set_rig_tempo(96)
+    check d["tempo"] == %96 and d.rig_tempo == 96
+    d.set_rig_tempo(500)
+    check d.rig_tempo == 300
+    d.set_rig_tempo(120)
+    check d{"tempo"} == nil                              # (the default: none written)
+    d.set_clock_out("din", true)
+    d.set_clock_out("usb", true)
+    check d["clock_out"] == %*["usb", "din"]             # (in the ports' order)
+    d.set_clock_out("usb", false)
+    d.set_clock_out("din", false)
+    check d{"clock_out"} == nil
+    let std10 = device_of(STD10, "std10")
+    let s3 = device_of(S3_DEVKITC, "s3_devkitc")
+    check std10.din and not std10.wireless               # (its radio is DIN's wire: the pedal's menus say DIN)
+    check s3.wireless and not s3.din                     # (BLE MIDI)
+    check d.clock_ports_shown(std10).map_it(it[1]) == @["USB", "DIN"]
+    check d.clock_ports_shown(s3).map_it(it[1]) == @["USB", "Wireless"]
+    check d.clock_ports_shown(no_device()).map_it(it[1]) == @["USB"]
+    d.set_clock_out("din", true)
+    check d.clock_ports_shown(s3).map_it(it[1]) == @["USB", "DIN", "Wireless"]   # (on, so it can be turned off)
+    check device_of_json(device_json(s3)).wireless and device_of_json(parse_json(board_to_json(S3_DEVKITC))).wireless
+    let own = device_of_json(%*{"name": "Mine", "switches": 4, "din": true})
+    check own.din and not own.wireless and device_of_json(device_json(own)).din
+    d.set_rig_tempo(96)
+    check d.problems.len == 0
+    let up = upload(d)
+    check up.error == ""
+    let back = back_of(up)
+    check back["tempo"] == %96 and back["clock_out"] == %*["din"]
+
+  test "the Tap tempo step: a switch with only it is the pedal's own, lit and blinking with the tempo":
+    var d = new_doc()
+    check ("tap_tempo", "Tap tempo") in STEP_KINDS
+    let c = d.ensure_control(sw(1))
+    let a = new_step("tap_tempo")
+    check a == %*{"op": "tap_tempo"} and a.step_kind == "tap_tempo" and want("tap_tempo") == W_NONE
+    c.steps.add a
+    d.auto_light(c)                                      # (as the editor does for a first step)
+    check d.light_mode(c) == "always" and c["light"]{"while"} == nil and c["light"]{"when"} == nil
+    check d.step_missing(c.steps[0]) == "" and d.problems.len == 0
+    check c.can_tempo_blink and c.tempo_blink and c{"blink"} == nil   # (on by itself: nothing written)
+    var up = upload(d)
+    check up.error == "" and up.advanced.len == 0        # standard: the pedal's Tap tempo switch
+    var cfg = default_config()
+    load_config_blob(up.config, cfg)
+    check cfg.switches[0].send_mode == SEND_TAP and cfg.switches[0].tempo_light
+    check back_of(up).control(sw(1)){"blink"} == nil
+    c.set_tempo_blink(false)                             # Blink with tempo off
+    check c["blink"] == %false and not c.tempo_blink
+    up = upload(d)
+    cfg = default_config()
+    load_config_blob(up.config, cfg)
+    check up.advanced.len == 0 and cfg.switches[0].send_mode == SEND_TAP and not cfg.switches[0].tempo_light
+    check back_of(up).control(sw(1))["blink"] == %false
+    c.set_tempo_blink(true)
+    check c{"blink"} == nil
+    # beside a gear's own tap: the program's, blinking all the same
+    d["gear"]["dly"] = %*{"name": "Delay", "channel": 2, "actions": [{"id": "tap", "name": "Tap", "send": [{"cc": 64, "value": 127}]}]}
+    c.steps.add %*{"op": "trigger", "gear": "dly", "part": "tap"}
+    check d.problems.len == 0 and c.tempo_blink
+    up = upload(d)
+    check up.error == "" and up.advanced.len > 0
+
+  test "Blink with tempo on another switch's light; not on one with no light, nor a mirror":
+    var d = new_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 1, "toggles": [{"id": "boost", "cc": 20}]}
+    let c = d.ensure_control(sw(2))
+    c.steps.add %*{"op": "toggle", "gear": "amp", "part": "boost"}
+    d.auto_light(c)
+    check c.can_tempo_blink and not c.tempo_blink
+    c.set_tempo_blink(true)
+    check c["blink"] == %"tempo" and c.tempo_blink
+    var up = upload(d)
+    var cfg = default_config()
+    load_config_blob(up.config, cfg)
+    check up.error == "" and up.advanced.len == 0 and cfg.switches[1].send_mode == SEND_TOGGLE and cfg.switches[1].tempo_light
+    check back_of(up).control(sw(2))["blink"] == %"tempo"
+    c.set_tempo_blink(false)
+    check c{"blink"} == nil
+    c.drop "light"
+    check not c.can_tempo_blink                          # (no LED: nothing to blink)
+    let m = d.ensure_control(sw(3))
+    d.set_same(sw(3), sw(2))
+    check not d.control(sw(3)).can_tempo_blink and m != nil
+    let r = d.ensure_control(sw(4))
+    r["light"] = %1
+    r["blink"] = %*{"on": "amp", "part": "boost"}        # (a file's reactive blink: not this option's)
+    check not r.can_tempo_blink
+
+  test "Start / Stop / Continue: MIDI's real-time messages, on every port":
+    var d = new_doc()
+    check ("transport", "Start / Stop / Continue") in STEP_KINDS
+    let c = d.ensure_control(sw(1))
+    let a = new_step("transport")
+    check a == %*{"op": "transport", "message": "start"} and a.step_kind == "transport"
+    c.steps.add a
+    check d.step_missing(c.steps[0]) == "" and d.problems.len == 0
+    let up = upload(d)
+    check up.error == "" and up.advanced.len > 0
+    c.steps[0]["message"] = %"pause"
+    check "Start, Stop or Continue" in d.step_missing(c.steps[0])
+
+  test "the Pedal's Tempo: set by a step, read by If…, in BPM":
+    var d = new_doc()
+    let g = d.gear(PEDAL_ID)
+    check g.knob("tempo") != nil and d.ref_text(PEDAL_ID, "tempo") == "the tempo"
+    check builtin_unit(PEDAL_ID, "tempo") == " BPM" and builtin_unit(PEDAL_ID, "brightness") == "%"
+    let c = d.ensure_control(sw(1))
+    var a = new_step("set")
+    c.steps.add a
+    d.set_step_target(c.steps[0], PEDAL_ID)
+    d.set_step_part(c.steps[0], "tempo")
+    c.steps[0]["value"] = %100
+    check c.steps[0]["gear"] == %PEDAL_ID and c.steps[0]["part"] == %"tempo" and d.step_missing(c.steps[0]) == ""
+    let x = d.set_cond_part(d.set_cond_target(new_cond("is"), PEDAL_ID), "tempo").set_cond_value("at_least", %100)
+    check x == %*{"ge": [{"knob": "pedal", "part": "tempo"}, 100]} and d.cond_text(x) == "the tempo is at least 100 BPM"
+    c.steps.add %*{"op": "if", "cond": x, "then": [{"op": "transport", "message": "stop"}]}
+    check d.problems.len == 0
+    let up = upload(d)
+    check up.error == "" and up.advanced.len > 0
+    c.steps[0]["op"] = %"sweep"                          # (a sweep sends a CC: not the tempo)
+    c.steps[0]["to"] = %140
+    c.steps[0]["ms"] = %500
+    check "sends nothing" in d.step_missing(c.steps[0])
