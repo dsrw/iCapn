@@ -922,8 +922,8 @@ async function short(base) {
     await ev(`__t.setting('edit'); [...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === "Cap'n").click(); 1`);
     await until(`!!document.querySelector('#left .band.on .sw')`, 3000);
     await ev(`document.querySelector('#left .sw').click(); 1`);
-    await until(`!!document.querySelector('.right.open .rbody .pickbtn')`, 3000);
-    await ev(`document.querySelector('.rbody .pickbtn').click(); 1`);
+    await until(`!!document.querySelector('.right.open .rbody .seg .pick')`, 3000);
+    await ev(`document.querySelector('.rbody .seg .pick').click(); 1`);
     const inSight = (sel) => `(() => { const e = document.querySelector('${sel}'); if (!e) return false; const r = e.getBoundingClientRect();
       const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.bottom <= innerHeight && !!at && e.contains(at); })()`;
     check('picking gear: the Gear tab, the banner\'s Cancel in sight over the panel', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Gear' &&
@@ -952,11 +952,11 @@ async function short(base) {
     await ev(`document.querySelector('.bar>.banner .btn').click(); 1`);
     check('...cancelled: the panel back', await until(`!document.querySelector('.bar>.banner') && !!document.querySelector('.right.open') &&
           getComputedStyle(document.querySelector('.right')).visibility === 'visible'`, 3000));
-    await ev(`document.querySelector('.rbody .pickbtn').click(); 1`);
+    await ev(`document.querySelector('.rbody .seg .pick').click(); 1`);
     await until(`!!document.querySelector('.bar>.banner')`, 3000);
     await ev(`[...document.querySelectorAll('#left .target[data-t="gear"]')].find((e) => /TH-U Bass/.test(e.textContent)).click(); 1`);
     check('...a pick made: the panel back, the button it was made from focused, showing it', await until(`!!document.querySelector('.right.open') &&
-          getComputedStyle(document.querySelector('.right')).visibility === 'visible' && document.activeElement?.matches('.rbody .pickbtn') &&
+          getComputedStyle(document.querySelector('.right')).visibility === 'visible' && document.activeElement?.matches('.rbody .seg .pick') &&
           /TH-U Bass/.test(document.activeElement.textContent)`, 3000), await ev(`document.activeElement?.className + ' ' + document.activeElement?.textContent`));
     check('no lines in a short window (a section at a time)', await ev(`!document.querySelector('#lines path')`));
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join(' | '));
