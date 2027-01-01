@@ -138,8 +138,8 @@ try {
   check('a phone: selecting opens the panel (the sheet)', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].panelOpen; })()`));
   // Picking (gear for a step): the sheet down while it runs, back when it ends (Cancel, or a pick).
   const last = `window.__posts.filter((p) => p.type === 'state').pop()`;
-  check('...a pick button in it', await until(`!!${P}?.querySelector('.rbody .pickbtn')`, 5000));
-  await ev(`${P}.querySelector('.rbody .pickbtn').click(); 1`);
+  check('...a pick button in it', await until(`!!${P}?.querySelector('.rbody .pickbtn, .rbody .seg .pick')`, 5000));
+  await ev(`${P}.querySelector('.rbody .pickbtn, .rbody .seg .pick').click(); 1`);
   check('...picking: the sheet down (panelOpen false), the pick in the bar', await until(`(() => { const s = ${last}; return !s.panelOpen && s.pick !== ''; })()`, 3000),
         JSON.stringify(await ev(`(() => { const s = ${last}; return [s.panelOpen, s.pick]; })()`)));
   await app('end_pick');
