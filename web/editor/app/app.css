@@ -270,7 +270,8 @@ svg.lines circle{fill:var(--accent-fill)}
 .right{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
 .seg button{border:0;background:none;padding:4px 12px;min-height:30px}
-.seg button+button{border-left:1px solid var(--line)}
+.seg button+button,.seg button+button:hover{border-left:1px solid var(--line)}   /* (the divider: the same whichever is on or hovered) */
+.seg button:not(.on):not(:disabled):hover{background:var(--raise)}
 .seg button.on{background:var(--accent-fill);color:#1a0019;font-weight:600}
 .seg.statefrom{max-width:100%;margin-bottom:8px}
 .seg.statefrom .pick{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* (what it follows, named: cut to fit) */
@@ -478,7 +479,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .seg{display:inline-flex;flex:none}
 .seg>.btn.icon{border-radius:0}
 .seg>.btn.icon:first-child{border-radius:6px 0 0 6px}
-.seg>.btn.icon:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.seg>.btn.icon:last-child{border-radius:0 6px 6px 0}
 .seg>.btn.icon.on{background:var(--accent-fill);color:#1a0019;position:relative}   /* (its divider the line's color, whichever is on) */
 #left [data-t]{cursor:default}
 .app.play #left [data-t]{cursor:pointer}
