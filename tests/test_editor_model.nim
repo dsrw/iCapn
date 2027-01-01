@@ -3631,6 +3631,16 @@ suite "State (ADVANCED-EDITOR.md, \"State\")":
           c["light"]["when"] == %*{"on": "amp", "part": "boost"}
     d.set_state_from(c, "toggle", "amp", "drive")
     check not c.has_states and c["on"]["press"][0]["part"].get_str == "drive"
+    c["on"]["press"].elems.set_len 1
+    d.set_state_from(c, "toggle", "amp", "drive")         # + A color and steps for each state
+    check c.has_states and d.can_unstate(c)
+    c["states"][1]["color"] = %5
+    d.unstate(c)                                          # Back to one color: On's
+    check not c.has_states and c["on"]["press"] == %*[{"op": "toggle", "gear": "amp", "part": "drive"}] and
+          c["light"]["color"].get_int == 5 and d.state_from(c) == StateFrom(kind: "toggle", gear: "amp", part: "drive")
+    d.set_state_from(c, "toggle", "amp", "drive")
+    c["states"][1]["do"].add step                         # a step of its own: not offered
+    check not d.can_unstate(c)
     uploads(d)
 
   test "changing what it follows: steps stay with a state of the same name, else go (counted for the toast)":

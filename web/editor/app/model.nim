@@ -3450,6 +3450,26 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
   c["state_from"] = %(if kind in ["none", "internal"]: kind else: "follows")
   if h == "while_held": discard d.tap_or_hold(c)
 
+proc can_unstate*(d: JsonNode, c: JsonNode): bool =
+  ## Its states are + A color and steps for each state's, with nothing of their own: two, following a
+  ## toggle, no steps past their links, not Momentary; it can be the plain shape again (`unstate`).
+  c != nil and c.has_states and c["states"].len == 2 and d.state_from(c).kind == "toggle" and
+    d.user_steps(c) == 0 and c.states_mode != "momentary"    # (a hold of Edit knobs or steps stays as it is)
+
+proc unstate*(d: JsonNode, c: JsonNode) =
+  ## The plain shape again (`can_unstate`): a press toggling what its states followed, its light
+  ## following it in its lit state's color (its unlit state's color goes).
+  let f = d.state_from(c)
+  let lit = c["states"][1]
+  let color = lit{"color"}.get_int(DEFAULT_LIT)
+  c.drop "states"
+  c.drop "start"
+  c.drop "every_change"
+  c.obj("on")["press"] = %*[{"op": "toggle", "gear": f.gear, "part": f.part}]
+  c["light"] = %*{"color": color}
+  d.auto_light(c)
+  c["state_from"] = %"follows"
+
 proc sync_following*(d: JsonNode) =
   ## States following a list take its options as they are now (new ones added, gone ones
   ## dropped, renamed with them), each keeping its color and steps.

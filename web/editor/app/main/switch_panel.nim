@@ -194,6 +194,12 @@ proc state_body(s: Slot, c: JsonNode, tag: string, colors: bool): VNode =
         states_options(s, c, c.states_mode == "momentary", follow = true)
         h4(class = "above"): text "States"
         states_editor(s, c.states_mode == "momentary", colors, follow = true)
+        if doc.can_unstate(c):
+          tdiv(class = "field unstate"):
+            button_to("Back to one color", proc () =
+              edit_ctl(s, proc (d, c: JsonNode) = d.unstate(c)), "btn small")
+            info("Its states have no steps of their own, so it can be a plain switch again: lit in On's " &
+                 "color while the toggle is on, dim while it's off. Off's own color goes.")
       else:
         h4(class = "above"): text "On press"
         var at = ctl_steps(s)

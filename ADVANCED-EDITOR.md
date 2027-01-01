@@ -641,8 +641,9 @@ and its light again; other states' second state's steps become the press's.
   (Runs on every change too; that control's own state steps are its own), with **Mirror** (`same_as`: pressing it presses that one; a control without
   states can only be mirrored, so picking one mirrors it). A group: each press applies it, lit
   while the rig matches it. A press turning a toggle with its light following (the plain shape)
-  reads as Follows too, its toggle step hidden; "+ A color and steps for each state" makes it the
-  states. Each state's link (its first step, the turn or pick) is never shown (`StepList.skip`,
+  reads as Follows too, its toggle step hidden; Which another toggle keeps it plain; "+ A color and
+  steps for each state" makes it the states, and **Back to one color** (`unstate`: while they have no
+  steps of their own and aren't Momentary) the plain shape again, lit in On's color. Each state's link (its first step, the turn or pick) is never shown (`StepList.skip`,
   `link_skip`). Changing it keeps what fits (the states' steps by id with the same source, else
   by name, never by place; one state's steps alone to None or a group; another control's colors
   for new states) and says how many steps had nowhere to go, with Undo. It's written down
