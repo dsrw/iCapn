@@ -51,15 +51,19 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
       span(class = "hint"): text "A condition the editor doesn't show yet"
     of "held":
       let own = x["held"].kind == JInt
-      choice(if own: "own" else: "rig", @[("rig", "the hold time (" & secs_text(doc.hold_ms) & ")"),
-                                          ("own", "a time of its own")], prompt & ": how long", proc (v: string) =
-        upd(proc (d, x: JsonNode): JsonNode =
-          if v == "own": %*{"held": d.hold_ms + 1000} else: %*{"held": true}))
-      if own:
-        text_in(secs_text(x["held"].get_int), prompt & ": seconds", proc (v: string) =
-          let ms = parse_secs(v)
-          if ms <= 0: (say("A time in seconds, like 1.5."); redraw())
-          else: upd(proc (d, x: JsonNode): JsonNode = %*{"held": ms}), "in secs")
+      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": how long"):
+        radio_button("The hold time (" & secs_text(doc.hold_ms) & ")", not own, "rig", proc (v: string) =
+          upd(proc (d, x: JsonNode): JsonNode = %*{"held": true}))
+        if own:
+          span(class = "segnum on"):
+            text_in(secs_text(x["held"].get_int), prompt & ": seconds", proc (v: string) =
+              let ms = parse_secs(v)
+              if ms <= 0: (say("A time in seconds, like 1.5."); redraw())
+              else: upd(proc (d, x: JsonNode): JsonNode = %*{"held": ms}), "in secs")
+            span(class = "unit"): text "s"
+        else:
+          radio_button("Its own", false, "own", proc (v: string) =
+            upd(proc (d, x: JsonNode): JsonNode = %*{"held": d.hold_ms + 1000}))
     of "group":
       let tid = x.cond_target
       target_button(key & ":cond", prompt, W_GROUP, "group", tid, proc (tt, id: string) =
@@ -78,8 +82,8 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
       if g != nil and g.find_part(pid) != nil:
         case g.part_kind(pid)
         of TOGGLES:
-          choice(k, @[("on", "is on"), ("off", "is off")],
-                 prompt & ": is", proc (v: string) =
+          radio(k, @[("on", "is on"), ("off", "is off")],
+                prompt & ": is", proc (v: string) =
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(v)))
         of LISTS:
           text "is"
@@ -88,7 +92,7 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value("option", %v)))
         of KNOBS:
           let kn = g.knob(pid)
-          choice(k, @[("at_least", "is at least"), ("below", "is below")], prompt & ": is", proc (v: string) =
+          radio(k, @[("at_least", "is at least"), ("below", "is below")], prompt & ": is", proc (v: string) =
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(v)))
           num_in(x.cond_number, prompt & ": the number", proc (n: int) =
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(x.cond_kind, %n)), kn.knob_lo, kn.knob_hi)
@@ -209,72 +213,73 @@ proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNo
     num_in(value, aria, commit_to, lo, 100)
     text "%"
 
-proc value_button(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit): VNode =
-  ## A value's button in a radio group beside a number (or a pick): "From a knob…", then "From" the gear
-  ## whose knob or number it is; a click picks it on the left (its knob: `value_details`).
-  let on = v.source_kind == "knob"
-  let b = v.source_base
-  let gid = if on: b["knob"].get_str else: ""
-  let g = doc.gear(gid)
-  let active = picking != nil and picking.key == key
-  proc put(gid, pid: string) =
-    upd(proc (d: JsonNode, v: JsonNode): JsonNode =
-      let (sc, slo, shi) = v.scaled_of
-      with_scale(%*{"knob": gid, "part": pid}, sc, slo, shi))
-  build_html(button(class = "pick" & (if on: " on" else: "") & (if active: " picking" else: ""),
-                    `data-pk` = key, `aria-pressed` = (if on: "true" else: "false"),
-                    title = "Click, then pick on the left the gear whose knob or number it is")):
-    text(if g != nil: "From " & g.name_of(gid) else: "From a knob…")
-    proc onclick(ev: Event, n: VNode) =
-      start_pick(key, "Pick gear with a knob or a number, or + Gear for new gear.", W_KNOB,
-                 (if gid == "": @[] else: @[("gear", gid)]), false,
-                 proc (t, id: string) = put(id, doc.gear(id).first_part(KNOBS)),
-                 part_done = proc (gid, pid: string) = put(gid, pid),
-                 part = (if on: b["part"].get_str else: ""))
+proc switch_seg(key, prompt: string, sw: JsonNode, heard: bool, set_sw: SourceEdit, all = false): VNode =
+  ## Which switch, a radio group: (`all`: All of them,) a footswitch picked on the drawing, From a
+  ## knob…, Heard; a knob's details under it.
+  let plain = sw != nil and sw.source_kind == "number"
+  let skey = key & ":sw"
+  let n = if plain: clamp(sw.source_base.get_int, 1, drawn.switches) else: 0
+  let active = picking != nil and picking.key == skey
+  let v = if sw == nil: %1 else: sw
+  build_html(tdiv(class = "swseg")):
+    tdiv(class = "seg", role = "group", `aria-label` = prompt & ": switch"):
+      if all:
+        button(class = if sw == nil: "on" else: "", `aria-pressed` = (if sw == nil: "true" else: "false")):
+          text "All of them"
+          proc onclick(ev: Event, e: VNode) =
+            if sw != nil: set_sw(proc (d, v: JsonNode): JsonNode = nil)
+      button(class = "pick swpick" & (if plain: " on" else: "") & (if active: " picking" else: ""),
+             `data-pk` = skey, `aria-pressed` = (if plain: "true" else: "false"),
+             title = "Click, then pick a footswitch on the left"):
+        text(if plain: slot_name(sw_slot(n)) else: (if all: "One…" else: "A switch…"))
+        proc onclick(ev: Event, e: VNode) =
+          start_pick(skey, "Pick the footswitch whose LED it " & (if all: "clears." else: "sets."), W_NONE,
+                     (if plain: @[("switch", $n)] else: @[]), false,
+                     proc (t, id: string) = set_sw(proc (d, v: JsonNode): JsonNode = %parse_int(id)),
+                     ctl_ok = proc (t, id: string): string = (if t == "switch": "" else: "pick a footswitch"),
+                     ctl_words = "That's not a footswitch's LED")
+      value_button(key & ":swv", prompt & ": switch", v, 1, drawn.switches, set_sw)
+      if heard: heard_button(v, set_sw)
+    if sw != nil and has_details(sw): value_details(key & ":swv", prompt & ": switch", sw, 1, drawn.switches, set_sw)
 
-proc heard_button(v: JsonNode, upd: SourceEdit): VNode =
-  ## What came in (a step run by MIDI heard): its note, velocity or channel.
-  let on = v.source_kind in ["note", "velocity", "channel"]
-  build_html(button(class = if on: "on" else: "", `aria-pressed` = (if on: "true" else: "false"))):
-    text "Heard"
-    proc onclick(ev: Event, n: VNode) =
-      if not on: upd(proc (d: JsonNode, v: JsonNode): JsonNode = new_source("note", nil, d))
-
-proc has_details(v: JsonNode): bool = v.source_kind in ["knob", "note", "velocity", "channel"]
-  ## A value, not a number: `value_details` has something to show.
-
-proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit): VNode =
-  ## Under a value's radio group: which of the gear's knobs, or what heard; scaled to a range.
-  let k = v.source_kind
-  let b = v.source_base
-  let (sc, slo, shi) = v.scaled_of
-  proc rebase(nb: JsonNode) =
-    upd(proc (d: JsonNode, v: JsonNode): JsonNode =
-      let (sc, lo, hi) = v.scaled_of
-      with_scale(nb, sc, lo, hi))
-  build_html(tdiv(class = "lsmore")):
-    if k == "knob":
-      let gid = b["knob"].get_str
-      let g = doc.gear(gid)
-      let pid = b["part"].get_str
-      if part_choice_shown(g, KNOBS, PU_READ, pid):
-        let here = g.find_in(KNOBS, pid)
-        choice(pid, (if here == nil: @[("", "Pick one…")] else: @[]) & g.part_pairs(KNOBS, PU_READ),
-               prompt & ": which", proc (x: string) = rebase(%*{"knob": gid, "part": x}))
-    else:
-      choice(k, SOURCE_KINDS.filter_it(it[0] in ["note", "velocity", "channel"]), prompt & ": heard", proc (x: string) = rebase(new_source(x, nil, doc)))
-    label(class = "scaled"):
-      input(`type` = "checkbox", checked = sc):
-        proc onchange(ev: Event, n: VNode) =
-          let on = ev.checked_of
-          upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, on, lo, hi))
-      text "scaled to"
-    if sc:
-      num_in(slo, prompt & ": scaled from", proc (n: int) =
-        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
-      text "–"
-      num_in(shi, prompt & ": scaled to", proc (n: int) =
-        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
+proc group_seg(key, prompt: string, a: JsonNode, upd: proc (f: proc (d, x: JsonNode))): VNode =
+  ## Which group (Apply, Clear, Store), a radio group: one picked on the left, or From a list… (the
+  ## group a list's option names: a switch's states naming groups, the first offered); its list under it.
+  let named = a{"group"} != nil and a["group"].kind == JObject
+  let gkey = key
+  let lkey = key & ":list"
+  let gid = if named: "" else: a{"group"}.get_str
+  let grp = doc.group(gid)
+  let r = if named: a["group"] else: nil
+  let lg = if named: r{"option"}.get_str else: ""
+  let lp = if named: r{"part"}.get_str else: ""
+  let g = doc.gear(lg)
+  proc set_list(gid, pid: string) = upd(proc (d, x: JsonNode) = x["group"] = %*{"option": gid, "part": pid})
+  build_html(tdiv(class = "swseg")):
+    tdiv(class = "seg", role = "group", `aria-label` = prompt & ": which group"):
+      button(class = "pick" & (if not named: " on" else: "") & (if picking != nil and picking.key == gkey: " picking" else: ""),
+             `data-pk` = gkey, `aria-pressed` = (if named: "false" else: "true"),
+             title = "Click, then pick a group on the left"):
+        text(if grp != nil: grp.name_of(gid) else: "A group…")
+        proc onclick(ev: Event, e: VNode) =
+          start_pick(gkey, "Pick a group, or + Group for a new one.", W_GROUP,
+                     (if gid == "": @[] else: @[("group", gid)]), false, proc (tt, id: string) =
+            upd(proc (d, x: JsonNode) =
+              x.drop "group"
+              d.set_step_target(x, id)))
+      button(class = "pick" & (if named: " on" else: "") & (if picking != nil and picking.key == lkey: " picking" else: ""),
+             `data-pk` = lkey, `aria-pressed` = (if named: "true" else: "false"),
+             title = "Click, then pick on the left the gear whose list names the group: each option names one"):
+        text(if g != nil: "From " & g.name_of(lg) else: "From a list…")
+        proc onclick(ev: Event, e: VNode) =
+          start_pick(lkey, "Pick gear with a list whose options name groups (a switch's states: the Pedal).", W_OPTIONS,
+                     (if lg == "": @[] else: @[("gear", lg)]), false,
+                     proc (t, id: string) = set_list(id, doc.gear(id).first_part(LISTS)),
+                     part_done = proc (gid, pid: string) = set_list(gid, pid), part = lp)
+    if g != nil and part_choice_shown(g, LISTS, PU_READ, lp):
+      tdiv(class = "lsmore"):
+        choice(lp, (if g.find_in(LISTS, lp) == nil: @[("", "Pick one…")] else: @[]) & g.part_pairs(LISTS, PU_READ),
+               prompt & ": which list", proc (v: string) = set_list(lg, v))
 
 proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
   ## Set an LED: which switch (picked on the left, or a value), its color (one of the palette's,
@@ -285,10 +290,6 @@ proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: pro
   let lvv = if level == nil: %FULL_LEVEL else: level
   let lv = if level == nil: FULL_LEVEL elif level.kind == JInt: level.get_int else: FULL_LEVEL
   let sw = a{"switch"}
-  let sw_plain = sw.source_kind == "number"
-  let skey = key & ":sw"
-  let swn = if sw_plain: clamp(sw.source_base.get_int, 1, drawn.switches) else: 0
-  let sw_words = if sw_plain: slot_name(sw_slot(swn)) else: "A switch…"
   proc set_sw(f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"}))
   proc set_col(f: proc (d, v: JsonNode): JsonNode) =
     upd(proc (d, x: JsonNode) = x["color"]["palette"] = f(d, x["color"]["palette"]))
@@ -296,25 +297,10 @@ proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: pro
     upd(proc (d, x: JsonNode) =
       let n = f(d, (if x{"level"} == nil: %FULL_LEVEL else: x["level"]))
       if n.kind == JInt and n.get_int == FULL_LEVEL: x.drop "level" else: x["level"] = n)
-  let sw_active = picking != nil and picking.key == skey
   build_html(tdiv(class = "lightstep")):
     tdiv(class = "lsrow"):
       span(class = "lslab"): text "Switch"
-      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": switch"):
-        button(class = "pick swpick" & (if sw_plain: " on" else: "") & (if sw_active: " picking" else: ""),
-               `data-pk` = skey, `aria-pressed` = (if sw_plain: "true" else: "false"),
-               title = "Click, then pick a footswitch on the left"):
-          text sw_words
-          proc onclick(ev: Event, n: VNode) =
-            start_pick(skey, "Pick the footswitch whose LED it sets.", W_NONE,
-                       (if sw_plain: @[("switch", $swn)] else: @[]), false,
-                       proc (t, id: string) = set_sw(proc (d, v: JsonNode): JsonNode = %parse_int(id)),
-                       ctl_ok = proc (t, id: string): string =
-                         (if t == "switch": "" else: "pick a footswitch"),
-                       ctl_words = "Its LED isn't one a step sets")
-        value_button(key & ":swv", prompt & ": switch", sw, 1, drawn.switches, set_sw)
-        if heard: heard_button(sw, set_sw)
-    if has_details(sw): value_details(key & ":swv", prompt & ": switch", sw, 1, drawn.switches, set_sw)
+      switch_seg(key, prompt, sw, heard, set_sw)
     tdiv(class = "lsrow"):
       span(class = "lslab"): text "Color"
       tdiv(class = "seg", role = "group", `aria-label` = prompt & ": color"):
@@ -340,13 +326,8 @@ proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: pro
       tdiv(class = "lsrow"):
         span(class = "lslab"): text "Brightness"
         tdiv(class = "seg", role = "group", `aria-label` = prompt & ": brightness"):
-          if lvv.kind == JInt:
-            span(class = "segnum on"):
-              num_in(lv, prompt & ": brightness", proc (n: int) = set_lv(proc (d, v: JsonNode): JsonNode = %n), 0, 100, unit = "%")
-          else:
-            button(`aria-pressed` = "false"):
-              text "A number"
-              proc onclick(ev: Event, n: VNode) = set_lv(proc (d, v: JsonNode): JsonNode = %FULL_LEVEL)
+          num_choice(lvv.kind == JInt, (if lvv.kind == JInt: lv else: FULL_LEVEL), prompt & ": brightness", "A number",
+                     proc (n: int) = set_lv(proc (d, v: JsonNode): JsonNode = %n), 0, 100, unit = "%")
           value_button(key & ":lv", prompt & ": brightness", lvv, 0, 100, set_lv)
           if heard: heard_button(lvv, set_lv)
       if has_details(lvv): value_details(key & ":lv", prompt & ": brightness", lvv, 0, 100, set_lv)
@@ -388,7 +369,7 @@ proc msg_row(ms: JsonNode, n: int, aria: string, upd: MsgsEdit): VNode =
       if ms[n]{"channel"} != nil: x["channel"] = ms[n]["channel"]
       ms.elems[n] = x)
   build_html(tdiv(class = "step msg")):
-    choice(kind, @[("cc", "CC"), ("pc", "Program Change"), ("note", "Note on"), ("note_off", "Note off")], aria, proc (v: string) =
+    radio(kind, @[("cc", "CC"), ("pc", "Program Change"), ("note", "Note on"), ("note_off", "Note off")], aria, proc (v: string) =
       put(v, number, if v == "note": 100 else: 127))
     num_in(number, aria & (if kind == "pc": ": program" elif kind in ["note", "note_off"]: ": note" else: ": CC"), proc (v: int) =
       put(kind, v, value))
@@ -563,40 +544,18 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
         cond_editor(key, a{"cond"}, prompt, proc (f: proc (d, x: JsonNode): JsonNode) =
           upd(proc (d, x: JsonNode) = x["cond"] = f(d, x{"cond"})), switch_own)
       of "apply", "clear", "store":
-        let named = a{"group"} != nil and a["group"].kind == JObject
-        choice(if named: "named" else: "fixed", @[("fixed", "a group"), ("named", "the group a list names")],
-               prompt & ": which group", proc (v: string) =
-          upd(proc (d, x: JsonNode) =
-            if v == "named":
-              var (g, p) = ("", "")
-              for c in d.states_with:                      # a switch's states naming groups, first
-                if c["states"].get_elems.any_it(it{"group"} != nil): (g, p) = (PEDAL_ID, states_list_id(c))
-              x["group"] = %*{"option": g, "part": p}
-            else: x.drop "group"))
-        if named:
-          let r = a["group"]
-          part_picker(key, prompt, W_OPTIONS, r{"option"}.get_str, r{"part"}.get_str,
-            proc (id: string) = upd(proc (d, x: JsonNode) =
-              x["group"] = %*{"option": id, "part": d.gear(id).first_part(LISTS)}),
-            proc (v: string) = upd(proc (d, x: JsonNode) = x["group"]["part"] = %v))
-        else:
-          target_button(key, prompt, W_GROUP, "group", a{"group"}.get_str, proc (tt, id: string) =
-            upd(proc (d, x: JsonNode) = d.set_step_target(x, id)))
+        group_seg(key, prompt, a, upd)
       of "light":
         light_step(key, prompt, a, heard, upd)
       of "clear_lights":
-        let one = a{"switch"} != nil
-        choice(if one: "one" else: "all", @[("all", "all of them"), ("one", "one switch's")], prompt & ": which",
-          proc (v: string) =
-            upd(proc (d, x: JsonNode) =
-              if v == "one": x["switch"] = %1 else: x.drop "switch"))
-        if one:
-          source_editor(key & ":sw", prompt & ": switch", a["switch"], nil, heard, 1, drawn.switches,
-            proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"})))
+        switch_seg(key, prompt, a{"switch"}, heard, proc (f: proc (d, v: JsonNode): JsonNode) =
+          upd(proc (d, x: JsonNode) =
+            let n = f(d, x{"switch"})
+            if n == nil: x.drop "switch" else: x["switch"] = n), all = true)
       of "tap_tempo":
         info(TAP_TEMPO_WORDS)
       of "transport":
-        choice(a{"message"}.get_str("start"), @[("start", "Start"), ("stop", "Stop"), ("continue", "Continue")],
+        radio(a{"message"}.get_str("start"), @[("start", "Start"), ("stop", "Stop"), ("continue", "Continue")],
                prompt & ": which", proc (v: string) = upd(proc (d, x: JsonNode) = x["message"] = %v))
         info(TRANSPORT_WORDS)
       of "start", "stop":
@@ -726,22 +685,31 @@ proc look_editor(k: Look, what: string, commit: proc (k: Look), with_off = true,
           x.level = v
           commit(x))
     if with_off:
-      span: text off_label
-      tdiv(class = "lit-when"):
+      span(class = "offlab"):
+        text off_label
         let sw = build_html(italic(class = "pswatch", title = "Off"))
         discard sw.styled("background:" & doc.shade_hex(uc, ul) &
                           (if ul < FULL_LEVEL and ul > 0: ";--full:" & doc.shade_hex(uc, FULL_LEVEL) else: ""))
         sw
-        choice(OFF_CHOICES[ord(k.off_look)],
-               @[("rig", "The rig's (" & $rig & "%)"), ("off", "0%"), ("level", "Set…"),
-                 ("other", "Another color")], what & " dim level", proc (v: string) =
+      tdiv(class = "lit-when"):
+        proc pick_off(v: string) =
           var x = k
           x.off_look = OffLook(OFF_CHOICES.find(v))
           if x.off_look == OL_LEVEL: x.off_level = (if k.off_level >= 0: k.off_level else: rig)
           if x.off_look == OL_OTHER and x.off_color <= 0:
             x.off_color = if k.color == 1: min(2, doc.colors) else: 1
-          commit(x))
-        if k.off_look in {OL_LEVEL, OL_OTHER}:
+          commit(x)
+        tdiv(class = "seg", role = "group", `aria-label` = what & " dim level"):
+          radio_button("The rig's (" & $rig & "%)", k.off_look == OL_RIG, "rig", pick_off)
+          radio_button("0%", k.off_look == OL_ZERO, "off", pick_off)
+          num_choice(k.off_look == OL_LEVEL, (if k.off_level >= 0: k.off_level else: rig), what & " dim level, set",
+                     "Set…", proc (v: int) =
+                       var x = k
+                       x.off_look = OL_LEVEL
+                       x.off_level = v
+                       commit(x), 0, 100, unit = "%")
+          radio_button("Another color", k.off_look == OL_OTHER, "other", pick_off)
+        if k.off_look == OL_OTHER:
           percent_in(ul, what & " dim level, set", proc (v: int) =
             var x = k
             x.off_level = v

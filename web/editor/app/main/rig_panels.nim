@@ -102,24 +102,20 @@ proc hears_block(k: int, h: JsonNode): VNode =
   build_html(tdiv(class = "eventbox")):
     tdiv(class = "evhead"):
       text "Hears"
-      choice(h{"event"}.get_str("note"), @[("note", "a note"), ("cc", "a CC"), ("pc", "a Program Change")],
-             "What it hears", proc (v: string) = upd(proc (h: JsonNode) = h["event"] = %v))
-      choice(if any_num: "any" else: "one", @[("any", "any number"), ("one", "number…")], "Which number",
-        proc (v: string) =
+      radio(h{"event"}.get_str("note"), @[("note", "Note"), ("cc", "CC"), ("pc", "Program Change")],
+            "What it hears", proc (v: string) = upd(proc (h: JsonNode) = h["event"] = %v))
+      tdiv(class = "seg", role = "group", `aria-label` = "Which number"):
+        radio_button("Any number", any_num, "any", proc (v: string) =
+          upd(proc (h: JsonNode) =
+            if h{"cases"}.get_elems.len > 0: h["cases"][0].drop "match"))
+        num_choice(not any_num, (if any_num: 60 else: c["match"].get_int), "Number", "Number…", proc (n: int) =
           upd(proc (h: JsonNode) =
             if h{"cases"}.get_elems.len == 0: h["cases"] = %*[{"do": []}]
-            let c = h["cases"][0]
-            if v == "any": c.drop "match" else: c["match"] = %60))
-      if not any_num:
-        num_in(c["match"].get_int, "Number", proc (n: int) =
-          upd(proc (h: JsonNode) = h["cases"][0]["match"] = %n))
-      choice(if any_ch: "any" else: "one", @[("any", "on any channel"), ("one", "on channel…")], "Which channel",
-        proc (v: string) =
-          upd(proc (h: JsonNode) =
-            if v == "any": h.drop "channel" else: h["channel"] = %1))
-      if not any_ch:
-        num_in(h["channel"].get_int, "Channel", proc (n: int) =
-          upd(proc (h: JsonNode) = h["channel"] = %n), 1, 16)
+            h["cases"][0]["match"] = %n), words = "Number")
+      tdiv(class = "seg", role = "group", `aria-label` = "Which channel"):
+        radio_button("Any channel", any_ch, "any", proc (v: string) = upd(proc (h: JsonNode) = h.drop "channel"))
+        num_choice(not any_ch, (if any_ch: 1 else: h["channel"].get_int), "Channel", "Channel…", proc (n: int) =
+          upd(proc (h: JsonNode) = h["channel"] = %n), 1, 16, words = "Channel")
       button(class = "x", title = "Remove this MIDI in"):
         text "✕"
         proc onclick(ev: Event, n: VNode) =
@@ -290,12 +286,12 @@ proc screen_panel(): VNode =
     if has_screen():
       label(class = "field"):
         text "Status"
-        choice(status, @[("always", "Always"), ("changes", "When something changes"), ("off", "Off")], "Status", proc (v: string) =
+        radio(status, @[("always", "Always"), ("changes", "When it changes"), ("off", "Off")], "Status", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["status"] = %v))
       hint("At rest: the page, and the group the rig is in.")
     label(class = "field"):
       text "MIDI log"
-      choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
+      radio(log_what, @[("both", "Both"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
              "MIDI log", proc (v: string) =
         edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
     tuner_steps_section()

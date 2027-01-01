@@ -862,7 +862,7 @@ async function words(base) {
     await frame();
     check('Hold: Momentary says what it does',
           /A tap turns it on or off; held \(1 s\), it goes back on release/.test(await panel()) &&
-          (await ev(`[...document.querySelectorAll('select')].find((s) => s.getAttribute('aria-label') === 'Hold' || s.title === 'Hold')?.value ?? 'none'`)) === 'while_held',
+          (await ev(`document.querySelector('.seg[aria-label="Hold"] > .on')?.textContent.trim() ?? 'none'`)) === 'Momentary',
           (await panel()).slice(0, 600));
     // an Else if: its condition as big as an If's, its ✕ on the same line
     await ev(`__t.sw(3)`);

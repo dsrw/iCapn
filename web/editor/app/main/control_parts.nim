@@ -331,7 +331,7 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
            "Run steps: a hold runs steps of its own.\n" &
            "Momentary: a tap latches as usual; held past the hold time, it goes back when let go.")
     tdiv(class = "field"):
-      choice(h, choices, "Hold", proc (v: string) =
+      radio(h, choices, "Hold", proc (v: string) =
         var ok = true
         edit_ctl(s, proc (d, c: JsonNode) = ok = d.set_holding(c, v))
         if not ok:
@@ -440,18 +440,22 @@ proc state_row(s: Slot, k: int, momentary, colors: bool, follow = false): VNode 
           upd(proc (x: JsonNode) = x.set_state_look(n, x{"level"}.get_int(FULL_LEVEL), x{"dim"}.get_bool(false))))
         tdiv(class = "lit-when"):
           let how = if sc == 0: "off" elif x{"dim"}.get_bool(false): "dim" elif x{"level"} != nil: "level" else: "full"
-          choice(how, @[("full", "Full"), ("dim", "The rig's (" & $doc.rig_off_level & "%)"), ("level", "Set…"), ("off", "0%")],
-                 "How bright", proc (v: string) =
+          proc pick_how(v: string) =
             upd(proc (x: JsonNode) =
               let col = if x{"color"}.get_int(0) > 0: x["color"].get_int else: DEFAULT_LIT
               case v
               of "off": x.set_state_look(0, FULL_LEVEL, false)
               of "dim": x.set_state_look(col, FULL_LEVEL, true)
-              of "level": x.set_state_look(col, 50, false)
-              else: x.set_state_look(col, FULL_LEVEL, false)))
-          if how == "level":
-            percent_in(x{"level"}.get_int(FULL_LEVEL), "Its brightness", proc (v: int) =
-              upd(proc (x: JsonNode) = x.set_state_look(x{"color"}.get_int(DEFAULT_LIT), v, false)))
+              else: x.set_state_look(col, FULL_LEVEL, false))
+          tdiv(class = "seg", role = "group", `aria-label` = "How bright"):
+            radio_button("Full", how == "full", "full", pick_how)
+            radio_button("The rig's (" & $doc.rig_off_level & "%)", how == "dim", "dim", pick_how)
+            num_choice(how == "level", (if how == "level": x{"level"}.get_int(FULL_LEVEL) else: 50), "Its brightness",
+                       "Set…", proc (v: int) =
+                         upd(proc (x: JsonNode) =
+                           let col = if x{"color"}.get_int(0) > 0: x["color"].get_int else: DEFAULT_LIT
+                           x.set_state_look(col, v, false)), 1, 100, unit = "%")
+            radio_button("0%", how == "off", "off", pick_how)
     let skip = c.link_skip
     if doc.read_doc_steps(root).get_elems.len > skip:
       var at = doc_steps_of(root)
@@ -587,7 +591,7 @@ proc range_fields(s: Slot, c: JsonNode, kn: JsonNode, lo_word, hi_word: string):
   build_html(tdiv):
     label(class = "field"):
       text "Range"
-      choice(if own: "own" else: "knob", @[("knob", "The knob's (" & $lo & "–" & $hi & ")"), ("own", "Its own")],
+      radio(if own: "own" else: "knob", @[("knob", "The knob's (" & $lo & "–" & $hi & ")"), ("own", "Its own")],
              "Range", proc (v: string) =
         edit_ctl(s, proc (d, c: JsonNode) =
           if v == "own": c["range"] = %*[lo, hi] else: c.drop "range"))

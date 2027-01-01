@@ -1,0 +1,238 @@
+// The editor's radio groups (ADVANCED-EDITOR.md: a few short, fixed choices are buttons, not a
+// menu), each clicked and what it writes checked in the rig. Steps: Set a knob or number's value
+// (A number, Step by, From a knob… picked on the left), Send MIDI's message, If…'s is on / is off,
+// is at least / is below, held (the hold time / its own), Clear LEDs (All of them, One… picked on
+// the drawing), Start / Stop / Continue, Apply group (a group / From a list…), Set an LED's
+// brightness. Panels: a switch's Hold and its LED's dim level, a state's brightness, an expression
+// pedal's Range and Curve, Screen's Status and MIDI log, the rig's When it hears.
+//   node sim/editor_radio_selftest.mjs
+// Needs Google Chrome (CHROME=path to override) and the built editor and simulator
+// (web/editor/build.sh, sim/web/build.sh).
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { exitWhenIdle } from './exit-when-idle.mjs';
+import { server as serve, chrome as launch_chrome } from './editor-harness.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let failed = 0;
+const check = (name, ok, extra = '') => {
+  if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name);
+};
+
+async function browser() {
+  const { proc: chrome, ws } = await launch_chrome(CHROME, mkdtempSync(join(tmpdir(), 'icapn-radio-')));
+  let id = 0;
+  const pending = new Map();
+  const errors = [];
+  ws.addEventListener('message', (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  });
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1000, deviceScaleFactor: 1, mobile: false });
+  const evaluate = async (js) => {
+    const r = await send('Runtime.evaluate', { expression: js, returnByValue: true, awaitPromise: true });
+    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'error');
+    return r.result?.result?.value;
+  };
+  return { send, evaluate, errors, close: () => { ws.close(); chrome.kill(); } };
+}
+
+const GEAR = {
+  amp: { name: 'Amp', channel: 1, toggles: [{ id: 'boost', name: 'Boost', cc: 20 }],
+         knobs: [{ id: 'gain', name: 'Gain', cc: 21 }],
+         lists: [{ id: 'ch', name: 'Channel', send: 'pc', options: [{ id: 'clean', name: 'Clean', value: 0 }, { id: 'lead', name: 'Lead', value: 1 }] }] },
+  amp2: { name: 'Bass', channel: 2, knobs: [{ id: 'level', name: 'Level', cc: 7 }] },
+};
+const STEPS = [
+  { op: 'knob', gear: 'amp', part: 'gain', value: 64 },
+  { op: 'send', channel: 1, midi: [{ cc: 20, value: 127 }] },
+  { op: 'if', cond: { on: 'amp', part: 'boost' }, then: [] },
+  { op: 'if', cond: { ge: [{ knob: 'amp', part: 'gain' }, 64] }, then: [] },
+  { op: 'if', cond: { held: true }, then: [] },
+  { op: 'clear_lights' },
+  { op: 'transport', message: 'start' },
+  { op: 'apply', group: 'grp' },
+  { op: 'light', switch: 1, color: 2 },
+];
+const CONTROLS = [
+  { kind: 'switch', index: 1, label: 'ALL', on: { press: STEPS } },
+  { kind: 'switch', index: 2, label: 'BST', on: { press: [{ op: 'toggle', gear: 'amp', part: 'boost' }] },
+    light: { when: { on: 'amp', part: 'boost' }, color: 1 } },
+  { kind: 'switch', index: 3, label: 'ST', state_from: 'internal', on: { press: [{ op: 'next', gear: 'pedal', part: 'sw3' }] },
+    states: [{ id: 'off', name: 'Off', color: 3, dim: true }, { id: 'on', name: 'On', color: 3 }] },
+];
+
+const H = `window.__t = {
+  doc() { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)); },
+  hit(el) {
+    const o = { bubbles: true, cancelable: true, button: 0 };
+    el.dispatchEvent(new PointerEvent('pointerdown', o));
+    window.dispatchEvent(new PointerEvent('pointerup', o));
+    el.dispatchEvent(new MouseEvent('click', o));
+    return 1;
+  },
+  ctl: (i) => __t.doc().controls.find((c) => c.kind === 'switch' && c.index === i),
+  step: (n) => __t.ctl(1).on.press[n - 1],
+  // Step n's (top-level, 1 based) radio group choice whose words are these: clicked (once drawn again).
+  steps: () => [...document.querySelectorAll('.rbody div.step')].filter((x) => !x.parentElement.closest('div.step')),
+  frames: () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  async pick(n, words) { await __t.frames(); const b = [...__t.steps()[n - 1].querySelectorAll('.seg > button')].find((e) => e.textContent.trim() === words);
+    if (!b) return 'no ' + words; b.click(); return 1; },
+  // A radio group (by its label) choice.
+  async seg(aria, words) { await __t.frames(); const g = [...document.querySelectorAll('.seg')].find((e) => e.getAttribute('aria-label') === aria);
+    if (!g) return 'no group ' + aria; const b = [...g.querySelectorAll(':scope > button')].find((e) => e.textContent.trim() === words);
+    if (!b) return 'no ' + words; b.click(); return 1; },
+  on: (aria) => [...document.querySelectorAll('.seg')].find((e) => e.getAttribute('aria-label') === aria)?.querySelector(':scope > .on')?.textContent.trim() ?? '',
+}; 1`;
+
+async function scenario(base) {
+  const b = await browser();
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 4000) => {
+    const end = Date.now() + ms;
+    for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
+  };
+  const J = async (js) => JSON.stringify(await ev(js));
+  const sw = async (i) => { await ev(`__t.hit(document.querySelector('#left .sw[data-id="${i}"]'))`); await sleep(250); };
+  const left = async (q) => { await ev(`__t.hit(document.querySelector('${q}'))`); await sleep(250); };
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example` });
+    await until(`!!document.querySelector('#left .sw')`, 15000);
+    await ev(`(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); const k = 'icapn-rig:' + r.current;
+      const was = JSON.parse(localStorage.getItem(k));
+      const d = { icapn: 1, name: 'Radio rig', gear: ${JSON.stringify(GEAR)}, controls: ${JSON.stringify(CONTROLS)},
+                  groups: { grp: { name: 'Lead', sets: { amp: { boost: true } } } },
+                  on_midi: [{ event: 'note', cases: [{ match: 60, do: [] }], channel: 2 }], editor: was.editor };
+      localStorage.setItem(k, JSON.stringify(d)); return 1; })()`);
+    await b.send('Page.reload');
+    await until(`!!document.querySelector('#left .sw[data-id="1"]')`, 15000);
+    await ev(H);
+    await ev(`document.querySelector('.bar .seg .btn.pick').click(); 1`);
+    await sleep(200);
+    await sw(1);
+
+    // Set a knob or number: A number, Step by, From a knob… (picked on the left).
+    check('Set a knob: A number chosen, with its − and +', await until(`!!__t.steps()[0].querySelector('.seg .segnum.on .stepper')`));
+    await ev(`__t.pick(1, 'Step by')`);
+    check('...Step by: adds 1 to it', await until(`JSON.stringify(__t.step(1).value) === '{"add":[{"knob":"amp","part":"gain"},1]}'`), await J(`__t.step(1).value`));
+    await ev(`__t.pick(1, 'A number')`);
+    check('...A number again: 64', await until(`__t.step(1).value === 64`), await J(`__t.step(1).value`));
+    await ev(`__t.pick(1, 'From a knob…')`);
+    await sleep(150);
+    await left('#left [data-t="gear"][data-id="amp2"]');
+    check('...From a knob…, Bass picked: its Level', await until(`JSON.stringify(__t.step(1).value) === '{"knob":"amp2","part":"level"}'`), await J(`__t.step(1).value`));
+    check('...named on its button', await until(`[...__t.steps()[0].querySelectorAll('.seg > button')].some((e) => e.textContent.trim() === 'From Bass')`));
+
+    // Send MIDI: the message's kind.
+    await ev(`__t.pick(2, 'Program Change')`);
+    check('Send MIDI: Program Change', await until(`__t.step(2).midi[0].pc !== undefined`), await J(`__t.step(2).midi`));
+
+    // If…: is on / is off; is at least / is below; held: the hold time / its own.
+    await ev(`__t.pick(3, 'is off')`);
+    check('If…: is off', await until(`JSON.stringify(__t.step(3).cond) === '{"not":{"on":"amp","part":"boost"}}'`), await J(`__t.step(3).cond`));
+    await ev(`__t.pick(4, 'is below')`);
+    check('If…: is below', await until(`JSON.stringify(__t.step(4).cond) === '{"not":{"ge":[{"knob":"amp","part":"gain"},64]}}'`), await J(`__t.step(4).cond`));
+    await ev(`__t.pick(5, 'Its own')`);
+    check('If… held: Its own: a time of its own', await until(`typeof __t.step(5).cond.held === 'number'`), await J(`__t.step(5).cond`));
+    await ev(`__t.pick(5, 'The hold time (1 s)')`);
+    check('...The hold time again', await until(`__t.step(5).cond.held === true`), await J(`__t.step(5).cond`));
+
+    // Clear LEDs: One… picked on the drawing, then All of them.
+    await ev(`__t.pick(6, 'One…')`);
+    await sleep(150);
+    await sw(2);
+    check('Clear LEDs: One…, footswitch 2 picked', await until(`__t.step(6).switch === 2`), await J(`__t.step(6)`));
+    await ev(`__t.pick(6, 'All of them')`);
+    check('...All of them: no switch', await until(`__t.step(6).switch === undefined`), await J(`__t.step(6)`));
+
+    // Start / Stop / Continue.
+    await ev(`__t.pick(7, 'Stop')`);
+    check('Start / Stop / Continue: Stop', await until(`__t.step(7).message === 'stop'`), await J(`__t.step(7)`));
+
+    // Apply group: From a list… (Amp's Channel), then a group picked on the left.
+    await ev(`__t.pick(8, 'From a list…')`);
+    await sleep(150);
+    await left('#left [data-t="gear"][data-id="amp"]');
+    check('Apply group: From a list…, Amp: its Channel', await until(`JSON.stringify(__t.step(8).group) === '{"option":"amp","part":"ch"}'`), await J(`__t.step(8).group`));
+    await ev(`__t.pick(8, 'A group…')`);
+    await sleep(150);
+    await left('#left [data-t="group"][data-id="grp"]');
+    check('...a group again: Lead', await until(`__t.step(8).group === 'grp'`), await J(`__t.step(8).group`));
+
+    // Set an LED: brightness from a knob, then a number (100%: nothing written).
+    await ev(`(() => { const r = __t.steps()[8].querySelectorAll('.lsrow')[2]; [...r.querySelectorAll('.seg > button')].find((e) => /From a knob/.test(e.textContent)).click(); return 1; })()`);
+    await sleep(150);
+    await left('#left [data-t="gear"][data-id="amp"]');
+    check('Set an LED: brightness From a knob…, Amp: its Gain', await until(`JSON.stringify(__t.step(9).level) === '{"knob":"amp","part":"gain"}'`), await J(`__t.step(9)`));
+    await ev(`__t.pick(9, 'A number')`);
+    check('...A number: 100% (nothing written)', await until(`__t.step(9).level === undefined`), await J(`__t.step(9)`));
+
+    // Footswitch 2: Hold, its LED's dim level.
+    await sw(2);
+    await ev(`__t.seg('Hold', 'Run steps')`);
+    check('Hold: Run steps', await until(`__t.on('Hold') === 'Run steps'`), await ev(`__t.on('Hold')`));
+    await ev(`__t.seg('Hold', 'None')`);
+    check('...None', await until(`__t.on('Hold') === 'None'`));
+    await ev(`__t.seg('Its LED dim level', '0%')`);
+    check('LED dim level: 0%', await until(`__t.on('Its LED dim level') === '0%'`), await J(`__t.ctl(2).light`));
+    await ev(`__t.seg('Its LED dim level', 'Set…')`);
+    check('...Set…: a number of its own, with its − and +', await until(`!!document.querySelector('.seg[aria-label="Its LED dim level"] .segnum.on .stepper')`), await J(`__t.ctl(2).light`));
+
+    // Footswitch 3: a state's brightness.
+    await sw(3);
+    await ev(`document.querySelector('.rbody .state .pswatch').click(); 1`);
+    await sleep(200);
+    await ev(`__t.seg('How bright', 'Set…')`);
+    check('A state\'s brightness: Set… (50%)', await until(`__t.ctl(3).states[0].level === 50`), await J(`__t.ctl(3).states[0]`));
+    await ev(`__t.seg('How bright', 'Full')`);
+    check('...Full', await until(`__t.ctl(3).states[0].level === undefined && !__t.ctl(3).states[0].dim`), await J(`__t.ctl(3).states[0]`));
+
+    // Expression pedal 1, continuous: Range, Curve.
+    await left('#left [data-t="exp"][data-id="1"]');
+    await ev(`[...document.querySelectorAll('.rbody .modes button')].find((e) => /Continuous/.test(e.textContent)).click(); 1`);
+    await sleep(250);
+    await ev(`__t.seg('Range', 'Its own')`);
+    const exp = `__t.doc().controls.find((c) => c.kind === 'expression' && c.index === 1)`;
+    check('Expression pedal: Range, Its own', await until(`Array.isArray(${exp}?.range)`), await J(exp));
+    await ev(`__t.seg('Curve', 'Logarithmic')`);
+    check('...Curve, Logarithmic', await until(`${exp}?.curve === 'logarithmic'`), await J(exp));
+
+    // Screen: Status, MIDI log.
+    await ev(`__t.hit(document.querySelector('#left .scr')); 1`);
+    await sleep(300);
+    await ev(`__t.seg('Status', 'Off')`);
+    check('Screen: Status, Off', await until(`__t.doc().display?.status === 'off'`), await J(`__t.doc().display`));
+    await ev(`__t.seg('MIDI log', 'Sent')`);
+    check('...MIDI log, Sent', await until(`__t.doc().display?.log_midi === 'out'`), await J(`__t.doc().display`));
+
+    // The rig: When it hears.
+    await ev(`__t.hit(document.querySelector('#left .pedal')); 1`);
+    await sleep(300);
+    await ev(`__t.seg('What it hears', 'CC')`);
+    check('When it hears: CC', await until(`__t.doc().on_midi[0].event === 'cc'`), await J(`__t.doc().on_midi`));
+    await ev(`__t.seg('Which number', 'Any number')`);
+    check('...Any number', await until(`__t.doc().on_midi[0].cases[0].match === undefined`), await J(`__t.doc().on_midi`));
+    await ev(`__t.seg('Which channel', 'Any channel')`);
+    check('...Any channel', await until(`__t.doc().on_midi[0].channel === undefined`), await J(`__t.doc().on_midi`));
+    await ev(`__t.seg('Which channel', 'Channel…')`);
+    check('...Channel…: 1, with its − and +', await until(`__t.doc().on_midi[0].channel === 1 && !!document.querySelector('.seg[aria-label="Which channel"] .segnum.on .stepper')`), await J(`__t.doc().on_midi`));
+
+    check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
+  } finally { b.close(); }
+}
+
+const srv = await serve(ROOT);
+try { await scenario(`http://127.0.0.1:${srv.port}`); } catch (e) { failed++; console.log('FAIL', e.stack || e); } finally { srv.stop(); }
+console.log(failed ? `${failed} FAILED` : 'all passed');
+process.exitCode = failed ? 1 : 0;
+exitWhenIdle();

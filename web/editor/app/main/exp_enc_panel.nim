@@ -118,7 +118,7 @@ proc exp_panel(j: int): VNode =
            else: "Heel down sends " & $r{0}.get_int & ", toe down " & $r{1}.get_int & ".")
       label(class = "field"):
         text "Curve"
-        choice(c{"curve"}.get_str("linear"), @[("linear", "Linear"), ("logarithmic", "Logarithmic"),
+        radio(c{"curve"}.get_str("linear"), @[("linear", "Linear"), ("logarithmic", "Logarithmic"),
                                                 ("exponential", "Exponential")], "Curve", proc (v: string) =
           edit_ctl(s, proc (d, c: JsonNode) =
             if v == "linear": c.drop "curve" else: c["curve"] = %v))

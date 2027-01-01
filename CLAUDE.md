@@ -88,6 +88,8 @@ Two layers (see memory `icaptain-binding-layers`):
   box at its right, This device's (no hardware: the rig runs here) alone and larger, a headless board's the simulator's as if it had one
   (the host engine's `+screen`), no Tuner offered there; the body or that box opens Cap'n, the rig's own
   steps and parts): `node sim/editor_device_selftest.mjs` (Chrome).
+  The editor's buttons in a row for short, fixed choices (ADVANCED-EDITOR.md, "Buttons in a row, not menus"):
+  `node sim/editor_radio_selftest.mjs` (Chrome).
   The editor and a pedal (or the simulator) both changing the rig at once:
   `node sim/editor_sync_selftest.mjs` (Chrome; PEDAL-CONNECT.md, "Kept in step").
   The editor's one mode (the pedal always live; Select or Play: their buttons, V, H, Esc, and their

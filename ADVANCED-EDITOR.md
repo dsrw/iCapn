@@ -53,6 +53,14 @@ leaving a part as it is), **Tempo** (BPM), **MIDI clock out**, **Tap tempo**, **
 
 ## Layout
 
+- **Buttons in a row, not menus** (2027-01-01): a setting with two to four short, fixed choices shows
+  them as buttons side by side, the chosen one black on green (`radio` in main/widgets.nim, the same
+  `aria-label` a menu had); a choice that's a number holds its − and + in its button (`num_choice`:
+  "− 100% +", "Step by − 1 +", "Channel − 2 +"), one picked on the left says what it is ("Footswitch 3",
+  "From Bass"). Menus stay for lists that grow (gear, parts, options, pages, timers, groups, channels
+  1–16), a step's kind, what a condition checks, the device, menus that do something (Add steps for…,
+  Swap with…), choices needing long words (a pad dialect, a knob encoding), and rows of gear's parts
+  table (too narrow). Checked by `node sim/editor_radio_selftest.mjs` (Chrome).
 - **No header over the panel:** the panel's own title says what's selected (with
   "‹ <where it was>" above it to go back). Select and Play (what a click on a
   switch, a group or gear does, "The pedal" below: an arrow and a hand, side by
@@ -331,15 +339,17 @@ ordinary steps, which can then be seen and edited like any others.
   not, do the common case (pressed one way, let go back) plainly.
 - **Steps:**
   - "Pick an option";
-  - "Set a knob or number" sets from a number, "step by ±n", another knob or
-    the Pedal's number (its brightness, battery, memories), or (in a When it hears list) the note, velocity or channel
-    heard, each optionally "scaled to lo–hi";
-  - "Set an LED": a row each, each a radio group (no dropdowns): Switch, a footswitch picked on the
+  - "Set a knob or number" sets from A number, Step by ±n, From a knob… (another knob or
+    the Pedal's number: its brightness, battery, memories, picked on the left, its Which under it), or (in a
+    When it hears list) Heard (the note, velocity or channel), each but a number optionally "scaled to lo–hi";
+  - "Set an LED": a row each, each buttons in a row (no menus): Switch, a footswitch picked on the
     drawing or From a knob… (a knob or the Pedal's number, picked on the left: its Which under it, scaled to);
     Color, A color (swatches at the step's brightness, ringed at full), Off, or From a knob… (a palette
     number); Brightness, a number (%) or From a knob…; in a When it hears list, Heard too (the note,
     velocity or channel);
-  - "Clear lights": all, or one switch's;
+  - "Clear LEDs": All of them, One… (a footswitch picked on the drawing), or From a knob…;
+  - Apply / Clear / Store group: the group (picked on the left), or From a list… (the group a list's
+    option names: a switch's states naming groups, say);
   - "Start a timer" / "Stop a timer", with "+ New timer" in the list;
   - **"Send MIDI"** (2026-12-17): one or more messages (CC, program change,
     note on, note off), in every list. In a gear's part's own steps (a

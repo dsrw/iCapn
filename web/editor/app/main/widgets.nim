@@ -106,6 +106,31 @@ proc choice(value: string, options: seq[(string, string)], aria: string, commit_
       option(value = v, selected = (v == value)): text t
     proc onchange(ev: Event, n: VNode) = commit_to($ev.value_of)
 
+proc radio_button(name: string, on: bool, value: string, commit_to: proc (v: string), title = ""): VNode =
+  ## One choice of a `radio` group.
+  build_html(button(class = if on: "on" else: "", `aria-pressed` = (if on: "true" else: "false"), title = title)):
+    text name
+    proc onclick(ev: Event, n: VNode) =
+      if not on: commit_to(value)
+
+proc radio(value: string, options: seq[(string, string)], aria: string, commit_to: proc (v: string)): VNode =
+  ## A few short, fixed choices as a radio group (`choice`'s, a menu, for a list that grows).
+  build_html(tdiv(class = "seg", role = "group", `aria-label` = aria)):
+    for (v, t) in options: radio_button(t, v == value, v, commit_to)
+
+proc num_choice(on: bool, value: int, aria, off_words: string, commit_to: proc (n: int), lo = 0, hi = 127,
+                unit = "", words = ""): VNode =
+  ## A radio group's choice that's a number: chosen, the number with its − and + (`words` before
+  ## them), black on its green; not, `off_words`, a click choosing it at `value`.
+  if on:
+    build_html(span(class = "segnum on")):
+      if words != "": span(class = "segwords"): text words
+      num_in(value, aria, commit_to, lo, hi, unit = unit)
+  else:
+    build_html(button(`aria-pressed` = "false")):
+      text off_words
+      proc onclick(ev: Event, n: VNode) = commit_to(value)
+
 proc button_to(label: string, act: proc (), cls = "btn", title = ""): VNode =
   build_html(button(class = cls, title = title)):
     text label

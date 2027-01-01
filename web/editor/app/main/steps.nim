@@ -69,63 +69,102 @@ proc part_picker(key, prompt: string, w: Want, gid, pid: string, gear_done: proc
 type SourceEdit = proc (f: proc (d, v: JsonNode): JsonNode)
   ## Changes a value: `f` gets it and gives the new one.
 
+proc value_button(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit): VNode =
+  ## A value's button in a radio group beside a number (or a pick): "From a knob…", then "From" the gear
+  ## whose knob or number it is; a click picks it on the left (its knob: `value_details`).
+  let on = v.source_kind == "knob"
+  let b = v.source_base
+  let gid = if on: b["knob"].get_str else: ""
+  let g = doc.gear(gid)
+  let active = picking != nil and picking.key == key
+  proc put(gid, pid: string) =
+    upd(proc (d: JsonNode, v: JsonNode): JsonNode =
+      let (sc, slo, shi) = v.scaled_of
+      with_scale(%*{"knob": gid, "part": pid}, sc, slo, shi))
+  build_html(button(class = "pick" & (if on: " on" else: "") & (if active: " picking" else: ""),
+                    `data-pk` = key, `aria-pressed` = (if on: "true" else: "false"),
+                    title = "Click, then pick on the left the gear whose knob or number it is")):
+    text(if g != nil: "From " & g.name_of(gid) else: "From a knob…")
+    proc onclick(ev: Event, n: VNode) =
+      start_pick(key, "Pick gear with a knob or a number, or + Gear for new gear.", W_KNOB,
+                 (if gid == "": @[] else: @[("gear", gid)]), false,
+                 proc (t, id: string) = put(id, doc.gear(id).first_part(KNOBS)),
+                 part_done = proc (gid, pid: string) = put(gid, pid),
+                 part = (if on: b["part"].get_str else: ""))
+
+proc heard_button(v: JsonNode, upd: SourceEdit): VNode =
+  ## What came in (a step run by MIDI heard): its note, velocity or channel.
+  let on = v.source_kind in ["note", "velocity", "channel"]
+  build_html(button(class = if on: "on" else: "", `aria-pressed` = (if on: "true" else: "false"))):
+    text "Heard"
+    proc onclick(ev: Event, n: VNode) =
+      if not on: upd(proc (d: JsonNode, v: JsonNode): JsonNode = new_source("note", nil, d))
+
+proc has_details(v: JsonNode): bool = v.source_kind in ["knob", "note", "velocity", "channel"]
+  ## A value, not a number: `value_details` has something to show.
+
+proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdit): VNode =
+  ## Under a value's radio group: which of the gear's knobs, or what heard; scaled to a range.
+  let k = v.source_kind
+  let b = v.source_base
+  let (sc, slo, shi) = v.scaled_of
+  proc rebase(nb: JsonNode) =
+    upd(proc (d: JsonNode, v: JsonNode): JsonNode =
+      let (sc, lo, hi) = v.scaled_of
+      with_scale(nb, sc, lo, hi))
+  build_html(tdiv(class = "lsmore")):
+    if k == "knob":
+      let gid = b["knob"].get_str
+      let g = doc.gear(gid)
+      let pid = b["part"].get_str
+      if part_choice_shown(g, KNOBS, PU_READ, pid):
+        let here = g.find_in(KNOBS, pid)
+        choice(pid, (if here == nil: @[("", "Pick one…")] else: @[]) & g.part_pairs(KNOBS, PU_READ),
+               prompt & ": which", proc (x: string) = rebase(%*{"knob": gid, "part": x}))
+    else:
+      choice(k, SOURCE_KINDS.filter_it(it[0] in ["note", "velocity", "channel"]), prompt & ": heard", proc (x: string) = rebase(new_source(x, nil, doc)))
+    label(class = "scaled"):
+      input(`type` = "checkbox", checked = sc):
+        proc onchange(ev: Event, n: VNode) =
+          let on = ev.checked_of
+          upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, on, lo, hi))
+      text "scaled to"
+    if sc:
+      num_in(slo, prompt & ": scaled from", proc (n: int) =
+        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
+      text "–"
+      num_in(shi, prompt & ": scaled to", proc (n: int) =
+        upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
+
 proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard: bool, lo, hi: int,
                    upd: SourceEdit): VNode =
-  ## Where a value comes from: a number, stepping, a knob or a number (the
-  ## Pedal's too: its brightness, its battery), what came in; all but a
-  ## number optionally scaled (0–127 over lo–hi).
+  ## Where a value comes from, a radio group: a number, stepping (`self_read`: what it steps), a knob
+  ## or the Pedal's number (its brightness, its battery: From a knob…), what came in (`heard`: Heard);
+  ## a knob's or what's heard's details under it (`value_details`).
   let k = v.source_kind
   if k in ["gear_on", "option"]:                       # (written by "Undo these when let go")
     return build_html(span(class = "hint")): text doc.source_text(v)
   let b = v.source_base
-  let (sc, slo, shi) = v.scaled_of
-  var kinds: seq[(string, string)]
-  if k == "": kinds.add ("", "Something else")
-  for (x, t) in SOURCE_KINDS:
-    if x == k or x in ["number", "knob"] or (x == "step" and self_read != nil) or
-       (x in ["note", "velocity", "channel"] and heard): kinds.add (x, t)
-  proc rebase(f: proc (b: JsonNode): JsonNode) =
-    upd(proc (d, v: JsonNode): JsonNode =
-      let (sc, lo, hi) = v.scaled_of
-      with_scale(f(v.source_base), sc, lo, hi))
   build_html(span(class = "source")):
-    if kinds.len > 1 or k != "number":
-      choice(k, kinds, prompt & ": from", proc (x: string) =
-        picking = nil
-        upd(proc (d, v: JsonNode): JsonNode =
-          let base = new_source(x, self_read, d)
-          if x == "number": %clamp(64, lo, hi)
-          elif x == "step": base
-          else: with_scale(base, sc, (if sc: slo else: lo), (if sc: shi else: hi))))
-    case k
-    of "number":
-      num_in(clamp(b.get_int, lo, hi), prompt, proc (n: int) = upd(proc (d, v: JsonNode): JsonNode = %n), lo, hi)
-    of "step":
-      num_in(b["add"][1].get_int, prompt & ": by", proc (n: int) =
-        rebase(proc (b: JsonNode): JsonNode =
-          b["add"].elems[1] = %n
-          b), -(hi - lo), hi - lo)
-    of "knob":
-      part_picker(key & ":src", prompt, W_KNOB, b["knob"].get_str, b["part"].get_str, proc (id: string) =
-        rebase(proc (b: JsonNode): JsonNode = %*{"knob": id, "part": doc.gear(id).first_part(KNOBS)}),
-        proc (x: string) =
-          rebase(proc (b: JsonNode): JsonNode =
-            b["part"] = %x
-            b))
-    else: discard
-    if k notin ["number", "step", ""]:
-      label(class = "scaled"):
-        input(`type` = "checkbox", checked = sc):
-          proc onchange(ev: Event, n: VNode) =
-            let on = ev.checked_of
-            upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, on, lo, hi))
-        text "scaled to"
-      if sc:
-        num_in(slo, prompt & ": scaled from", proc (n: int) =
-          upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
-        text "–"
-        num_in(shi, prompt & ": scaled to", proc (n: int) =
-          upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
+    tdiv(class = "seg", role = "group", `aria-label` = prompt & ": from"):
+      if k == "":
+        button(class = "on", disabled = true): text "Something else"
+      num_choice(k == "number", (if k == "number": clamp(b.get_int, lo, hi) else: clamp(64, lo, hi)), prompt,
+                 "A number", proc (n: int) = upd(proc (d, v: JsonNode): JsonNode = %n), lo, hi)
+      if self_read != nil:
+        num_choice(k == "step", (if k == "step": b["add"][1].get_int else: 1), prompt & ": by", "Step by",
+                   proc (n: int) =
+                     upd(proc (d, v: JsonNode): JsonNode =
+                       if v.source_kind == "step":
+                         let (sc, slo, shi) = v.scaled_of
+                         var nb = v.source_base
+                         nb["add"].elems[1] = %n
+                         with_scale(nb, sc, slo, shi)
+                       else: %*{"add": [self_read, n]}),
+                   -(hi - lo), hi - lo, words = "Step by")
+      value_button(key & ":src", prompt, v, lo, hi, upd)
+      if heard: heard_button(v, upd)
+    if has_details(v): value_details(key & ":src", prompt, v, lo, hi, upd)
 
 proc step_kinds(kind: string, depth: int): seq[(string, string)] =
   let paged = doc.page_owners.len > 0
