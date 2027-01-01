@@ -1,6 +1,10 @@
 ## The document: every edit (undo, redo), the device it's drawn for, its problems, and the rigs
 ## kept here. (Part of main.nim, which includes it.)
 
+# --- the document ------------------------------------------------------------------------------
+
+proc restart_sim()
+proc resend_sim_cal()
 
 proc page_key(owner, id: string): string =
   ## A page as a selection's id: the pedal's its id, a controller's "<gear>/<page>".

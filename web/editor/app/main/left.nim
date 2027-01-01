@@ -334,19 +334,3 @@ proc left(): VNode =
           sim_note()
           page_tabs(PEDAL_ID)
     pad_rows(rel)
-
-# --- the right: the pedal's screen and how things work ----------------------------------------------
-
-proc go_back(k: int) =
-  ## Back to an earlier place in the history, scrolled where it was left.
-  sel = hist[k]
-  back_scroll = sel.scroll
-  sel.scroll = 0
-  hist.set_len(k)
-
-proc back_link(): VNode =
-  ## Back to where it was before (the panel's own title says where it is).
-  let k = hist.len - 1
-  build_html(a(class = "back", title = "Back")):
-    text "‹ " & sel_label(hist[k])
-    proc onclick(ev: Event, n: VNode) = go_back(k)

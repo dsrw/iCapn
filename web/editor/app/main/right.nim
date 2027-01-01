@@ -1,5 +1,21 @@
-## The right: the panel for what's selected, its buttons; the whole page. (Part of main.nim, which
+## The right: the panel for what's selected, and the buttons beside it. (Part of main.nim, which
 ## includes it.)
+
+# --- the right: the pedal's screen and how things work ----------------------------------------------
+
+proc go_back(k: int) =
+  ## Back to an earlier place in the history, scrolled where it was left.
+  sel = hist[k]
+  back_scroll = sel.scroll
+  sel.scroll = 0
+  hist.set_len(k)
+
+proc back_link(): VNode =
+  ## Back to where it was before (the panel's own title says where it is).
+  let k = hist.len - 1
+  build_html(a(class = "back", title = "Back")):
+    text "‹ " & sel_label(hist[k])
+    proc onclick(ev: Event, n: VNode) = go_back(k)
 
 proc detail_panel(): VNode =
   if sel.t == "":
@@ -60,38 +76,3 @@ proc right(): VNode =
       if hist.len > 0: back_link()
       fieldset:
         detail_panel()
-
-proc render(): VNode =
-  drawn = rig_device(doc)
-  if drawn != probs_drawn: find_problems()     # (another device: connected, or picked)
-  steppers.set_len 0
-  drag_lists.set_len 0
-  valid_sel()
-  freeze_controls(true)                        # (the document stays as it is while it's drawn)
-  defer: freeze_controls(false)
-  build_html(tdiv(class = "app" & (if click_use == CLICK_PLAY: " play" else: "") & (if native_app(): " native" else: "") &
-                  (if short_window(): " short" else: "") & (if picking != nil or group_edit != "": " picking" else: ""))):
-    left()
-    right()
-    if adding != nil: gear_picker()
-    if replacing != nil: replace_view()
-    if updating != nil: update_view()
-    if making != nil: making_view()
-    if sync_open: sync_view()
-    if fw_dlg != nil: firmware_view()
-    if learn_gear != "": learn_view()
-    if notice != "":
-      tdiv(class = "notice" & (if notice_error: " bad" else: ""), role = (if notice_error: "alert" else: "status")):
-        span: text notice
-        if notice_act != nil:
-          button_to(notice_label, proc () =
-            let act = notice_act
-            notice = ""
-            notice_act = nil
-            act(), "btn link")
-        if notice_error or (notice_act != nil and notice_label != "Undo"):
-          button(class = "btn link close", `aria-label` = "Close"):
-            text "×"
-            proc onclick(ev: Event, n: VNode) =
-              notice = ""
-              notice_act = nil

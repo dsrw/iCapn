@@ -1,5 +1,4 @@
-## The app (apple/: native.js): its toolbar and panel; and what's done after each draw. (Part of
-## main.nim, which includes it.)
+## The app (apple/: native.js): its toolbar and panel. (Part of main.nim, which includes it.)
 
 # --- the app (apple/: native.js) --------------------------------------------------------------------
 # Its toolbar does what the top bar does here, and its panel holds the right side: after each
@@ -109,39 +108,3 @@ proc icap_app_do(action, arg: cstring) {.exportc.} =
   redraw()
 
 proc icap_app_redraw() {.exportc.} = redraw()
-
-
-proc logs_follow(snap: bool) {.importjs: "icapLogsFollow(#)".}
-
-proc after_render() =
-  if tip_open != "": fit_tip()
-  if adding != nil and adding.focus:
-    adding.focus = false
-    focus_picker()
-  # Somewhere new starts at the top; going back returns to where it was left.
-  let place = sel.t & ":" & sel.id & "@" & cur_page()
-  if place != shown_place:
-    set_panel_scroll(max(back_scroll, 0))
-    shown_place = place
-  back_scroll = -1
-  var pairs: seq[cstring]
-  if sel.t != "" and picking == nil and group_edit == "" and not quiet() and not short_window():   # (short: a section at a time)
-    let me = "#left [data-t=\"" & sel.t & "\"][data-id=\"" & sel.id & "\"]"
-    for (t, id) in links(sel):
-      let other = "#left [data-t=\"" & t & "\"][data-id=\"" & id & "\"]"
-      if is_control(sel.t):
-        pairs.add cstring(me)
-        pairs.add cstring(other)
-      elif is_control(t):
-        pairs.add cstring(other)
-        pairs.add cstring(me)
-  if pick_focus != "":                      # (a pick made: what it was for, in sight and focused)
-    focus_picked(cstring(pick_focus))
-    pick_focus = ""
-  if open_menu != "": clamp_menus()        # (inside the window: a narrow one's ⚠ ran off its right)
-  bar_rows()                               # (one row or two: the panel's button never wrapped)
-  fit_short(short_window())                # (first: the lines go where the drawings are, scaled)
-  draw_lines(pairs)
-  logs_follow(log_snap)
-  log_snap = false
-  if native_app(): native_after_render()

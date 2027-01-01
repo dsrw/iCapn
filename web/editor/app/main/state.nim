@@ -200,23 +200,7 @@ proc drawn_slot(s: Slot): (string, string) =
   of "dial", "fader": ("dial", s.pad)
   else: (if s.pad != "": ("dial", s.pad) else: ("enc", "0"))
 
-# --- the document ------------------------------------------------------------------------------
-
-proc restart_sim()
-proc resend_sim_cal()
-
 # --- an expression pedal's calibration (the pedal's own: SYSEX.md, "Calibrating a jack") ----------
-
-proc link_can_calibrate(s: JsSim): bool {.importjs: "((s) => !!(s.link && s.link.calibrate))(#)".}
-proc link_calibrate(s: JsSim, j: int, on: bool) {.
-  importjs: "((s, j, on) => s.link.calibrate(j, on).catch((e) => s.onError && s.onError(e)))(#, #, #)".}
-proc link_calibrating(s: JsSim, j: int): seq[int] {.
-  importjs: "((s, j) => { const c = s.link && s.link.calibrating; return c && c.index === j ? [c.reading, c.lowest, c.highest] : []; })(#, #)".}
-  ## Jack j's reading, lowest and highest since Calibrate… (the ADC's counts); none yet: empty.
-proc link_read_cal(s: JsSim, done: proc (cal: seq[int])) {.
-  importjs: "((s, d) => s.link.readSettings().then((x) => d([1, 2, 3, 4].flatMap((n) => [x['exp' + n + '_cal_min'] ?? -1, x['exp' + n + '_cal_max'] ?? -1])), () => d([])))(#, #)".}
-proc link_write_cal(s: JsSim, j, lo, hi: int, done: proc (ok: bool)) {.
-  importjs: "((s, j, lo, hi, d) => s.link.writeSettings({['exp' + (j + 1) + '_cal_min']: lo, ['exp' + (j + 1) + '_cal_max']: hi}).then(() => d(true), () => d(false)))(#, #, #, #, #)".}
 
 var
   cal_jack = 0                          ## the expression pedal (1-based) being calibrated (0: none)

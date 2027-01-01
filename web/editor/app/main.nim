@@ -9,12 +9,18 @@
 ## (Select) selects it; in Play a click on a group applies it and on gear flips it,
 ## and the left shows only what's live (`quiet`).
 ##
+## This file is the entry point: it draws the page (`render`) and starts it (`start`). The rest is
+## in main/, one file an area, included below in order (they share this file's state and the
+## forward declarations between them); the calls into the browser and into the simulator or a
+## pedal are modules of their own (browser.nim, js_sim.nim).
+##
 ##   nim js -d:release --path:web/vendor/karax -o:web/editor/app/app.js web/editor/app/main.nim
 
 import std/[json, strutils, tables, sequtils, math, sets]
 from std/unicode import rune_len
-import karax/[karax, karaxdsl, vdom, kdom]
-import ./[model, check, connect, gear_picker, gear_change, screen]
+import karax/[karax, karaxdsl, vdom]
+import karax/kdom except set_timeout, clear_timeout, set_interval   # (the editor's own: browser, js_sim)
+import ./[model, check, connect, gear_picker, gear_change, screen, browser, js_sim]
 from ../../../src/icaptain/rules/document import standard_switch
 from ../../../src/icaptain/rules/program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../../../src/icaptain/rules/knob_edit import KnobLayout, KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
@@ -45,32 +51,102 @@ const
 
 # The editor's parts, in order: each is read as if it were here (`include`), so
 # they share the state above and the forward declarations between them.
-include main/browser
-include main/js_sim
-include main/state
-include main/editing
-include main/sim
-include main/live
-include main/playing
-include main/picking
-include main/widgets
-include main/drawing
-include main/rigs
-include main/gear_list
-include main/left
-include main/pedal_connect
-include main/learn
-include main/steps
-include main/drag
-include main/steps_editor
-include main/control_parts
-include main/switch_panel
-include main/gear_panel
-include main/group_panel
-include main/exp_enc_panel
-include main/rig_panels
-include main/right
-include main/native_app
+include main/state          # the selection, what's open, what the pedal last said
+include main/editing        # the document: edits, undo, the rigs kept here
+include main/sim            # the simulator, started and restarted; the pedal's stream
+include main/live           # kept in step with the pedal or the simulator
+include main/playing        # what the pedal sends, heard; the pedal played here
+include main/picking        # selecting, and picking for the panel
+include main/widgets        # small inputs
+include main/drawing        # the left's drawings: the pedal, controllers, gear
+include main/rigs           # your rigs; the rig and problems menus
+include main/gear_list      # Add gear, Change… and Update
+include main/left           # the left, put together, and the top bar
+include main/pedal_connect  # a real pedal: connecting, syncing, firmware
+include main/learn          # MIDI learn
+include main/steps          # targets, parts, sources, step lists
+include main/drag           # drag to reorder
+include main/steps_editor   # the steps editor
+include main/control_parts  # a control's panel, its parts
+include main/switch_panel   # State; a switch's and a pad's panels
+include main/gear_panel     # gear's panel, a controller's, the Pedal's
+include main/group_panel    # a group's panel
+include main/exp_enc_panel  # an expression pedal's panel, the encoder's
+include main/rig_panels     # a page's panel, the rig's, the screen's, settings
+include main/right          # the right: the panel for what's selected
+include main/native_app     # the app (apple/: native.js)
+
+# --- the page: drawn, and after each draw ----------------------------------------------------------
+
+proc render(): VNode =
+  drawn = rig_device(doc)
+  if drawn != probs_drawn: find_problems()     # (another device: connected, or picked)
+  steppers.set_len 0
+  drag_lists.set_len 0
+  valid_sel()
+  freeze_controls(true)                        # (the document stays as it is while it's drawn)
+  defer: freeze_controls(false)
+  build_html(tdiv(class = "app" & (if click_use == CLICK_PLAY: " play" else: "") & (if native_app(): " native" else: "") &
+                  (if short_window(): " short" else: "") & (if picking != nil or group_edit != "": " picking" else: ""))):
+    left()
+    right()
+    if adding != nil: gear_picker()
+    if replacing != nil: replace_view()
+    if updating != nil: update_view()
+    if making != nil: making_view()
+    if sync_open: sync_view()
+    if fw_dlg != nil: firmware_view()
+    if learn_gear != "": learn_view()
+    if notice != "":
+      tdiv(class = "notice" & (if notice_error: " bad" else: ""), role = (if notice_error: "alert" else: "status")):
+        span: text notice
+        if notice_act != nil:
+          button_to(notice_label, proc () =
+            let act = notice_act
+            notice = ""
+            notice_act = nil
+            act(), "btn link")
+        if notice_error or (notice_act != nil and notice_label != "Undo"):
+          button(class = "btn link close", `aria-label` = "Close"):
+            text "×"
+            proc onclick(ev: Event, n: VNode) =
+              notice = ""
+              notice_act = nil
+
+proc logs_follow(snap: bool) {.importjs: "icapLogsFollow(#)".}
+
+proc after_render() =
+  if tip_open != "": fit_tip()
+  if adding != nil and adding.focus:
+    adding.focus = false
+    focus_picker()
+  # Somewhere new starts at the top; going back returns to where it was left.
+  let place = sel.t & ":" & sel.id & "@" & cur_page()
+  if place != shown_place:
+    set_panel_scroll(max(back_scroll, 0))
+    shown_place = place
+  back_scroll = -1
+  var pairs: seq[cstring]
+  if sel.t != "" and picking == nil and group_edit == "" and not quiet() and not short_window():   # (short: a section at a time)
+    let me = "#left [data-t=\"" & sel.t & "\"][data-id=\"" & sel.id & "\"]"
+    for (t, id) in links(sel):
+      let other = "#left [data-t=\"" & t & "\"][data-id=\"" & id & "\"]"
+      if is_control(sel.t):
+        pairs.add cstring(me)
+        pairs.add cstring(other)
+      elif is_control(t):
+        pairs.add cstring(other)
+        pairs.add cstring(me)
+  if pick_focus != "":                      # (a pick made: what it was for, in sight and focused)
+    focus_picked(cstring(pick_focus))
+    pick_focus = ""
+  if open_menu != "": clamp_menus()        # (inside the window: a narrow one's ⚠ ran off its right)
+  bar_rows()                               # (one row or two: the panel's button never wrapped)
+  fit_short(short_window())                # (first: the lines go where the drawings are, scaled)
+  draw_lines(pairs)
+  logs_follow(log_snap)
+  log_snap = false
+  if native_app(): native_after_render()
 
 # --- start ------------------------------------------------------------------------------------------
 

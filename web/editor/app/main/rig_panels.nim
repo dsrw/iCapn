@@ -1,5 +1,5 @@
-## A page's panel, the rig's, the screen's and the pedal's settings. (Part of main.nim, which
-## includes it.)
+## A page's panel, the rig's, the screen's and the pedal's settings (with its MIDI log). (Part of
+## main.nim, which includes it.)
 
 proc page_slots(owner: string): seq[Slot] =
   ## What a page has: the pedal's footswitches, or a controller's pads, knobs, faders and encoder.
@@ -191,6 +191,52 @@ proc rig_panel(): VNode =
     tdiv: button_to("+ Timer", proc () = edit(proc (d: JsonNode) = discard d.add_timer()), "btn")
     h3: text "Its parts"
     pedal_parts()
+
+proc pedal_setting(r: PedalSettingRow): VNode =
+  let key = r.key
+  let v = pedal_settings{key}
+  if r.check:
+    return build_html(tdiv):
+      label(class = "field"):
+        input(`type` = "checkbox", checked = v.get_bool(false)):
+          proc onchange(ev: Event, n: VNode) =
+            let x = ev.checked_of
+            pedal_settings[key] = %x
+            pedal.write_setting(cstring(key), ord(x))
+            redraw()
+        text r.label
+      if r.note != "": hint(r.note)
+  if r.choices.len > 0:
+    var opts: seq[(string, string)]
+    for k, c in r.choices: opts.add ($k, c)
+    return build_html(tdiv):
+      label(class = "field"):
+        text r.label
+        choice($v.get_int(0), opts, r.label, proc (x: string) =
+          if pedal_settings == nil: return
+          let k = try: parse_int(x) except ValueError: 0
+          pedal_settings[key] = %k
+          pedal.write_setting(cstring(key), k)
+          redraw())
+      if r.note != "": hint(r.note)
+  build_html(label(class = "field")):
+    text r.label
+    num_in(v.get_int(r.lo), r.label, proc (x: int) =
+      if pedal_settings == nil: return
+      pedal_settings[key] = %x
+      pedal.write_setting(cstring(key), x)
+      redraw(), r.lo, r.hi)
+
+proc midi_log_view(): VNode =
+  ## Oldest at the top, the newest at the bottom, as on the pedal; and as there, what the
+  ## pedal sends (the simulator's, or a connected one's) brings it back to the newest; scrolled
+  ## up, it stays till then (`logs_follow`).
+  build_html(tdiv(class = "log")):
+    h6: text "MIDI out"
+    tdiv(class = "lines"):
+      if midi_log.len == 0: tdiv: text "Nothing sent yet"
+      for k in max(0, midi_log.len - 60) ..< midi_log.len:
+        tdiv: text midi_log[k]
 
 proc tuner_steps_section(): VNode =
   ## The Pedal's tuner's own steps (`gear.pedal.tuner`, TUNER.md): what opening and

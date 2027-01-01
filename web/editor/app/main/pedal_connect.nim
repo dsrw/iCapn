@@ -1,5 +1,5 @@
-## A real pedal: connecting, syncing, the MIDI devices passed to and from it, its firmware. (Part
-## of main.nim, which includes it.)
+## A real pedal: connecting, syncing, the MIDI devices passed to and from it, its firmware, and the
+## header's Connect. (Part of main.nim, which includes it.)
 
 # --- a real pedal: connecting, syncing, and what it does while connected ---------------------------
 
@@ -541,3 +541,33 @@ proc firmware_view(): VNode =
         button(class = "btn link"):
           text "Disconnect"
           proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; disconnect())
+
+proc pedal_controls(): VNode =
+  ## The header's Connect, or the pedal connected (or coming back) and Disconnect.
+  if pedal == nil and fw_pedal == nil:
+    let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
+    return build_html(button(class = "btn connect", disabled = why != "" or pedal_state == "connecting",
+                            title = if why != "": why else: "Connect a pedal over USB")):
+      text(if pedal_state == "connecting": "Connecting…" else: "Connect")
+      proc onclick(ev: Event, v: VNode) = connect_now(true)
+  if pedal_state == "connected":
+    # (one button: its dot, lit and breathing, says it's connected; it lets the pedal go)
+    return build_html(span(class = "pedalconn connected")):
+      button(class = "btn small", title = "Connected: changes go to the pedal as you make them. Click to disconnect",
+             `aria-label` = "Connected. Disconnect"):
+        span(class = "dot")
+        text "Disconnect"
+        proc onclick(ev: Event, v: VNode) = disconnect()
+  build_html(span(class = "pedalconn " & pedal_state)):
+    span(class = "dot")
+    if pedal_state == "firmware":
+      button(class = "btn small", title = "The pedal runs other firmware than this editor carries"):
+        text "Needs an update"
+        proc onclick(ev: Event, v: VNode) =
+          fw_dlg = %*{"kind": "other", "firmware": parse_json($fw_pedal.pedal_firmware)}
+          redraw()
+    else:
+      text(if pedal_state == "lost": "Looking…" else: "Connected")
+    button(class = "btn small", title = "Let the pedal go: the simulator takes over"):
+      text(if pedal_state == "lost": "Use the simulator" else: "Disconnect")
+      proc onclick(ev: Event, v: VNode) = disconnect()
