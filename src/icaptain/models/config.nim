@@ -7,6 +7,8 @@
 ## — that belongs to the engine, so config stays a clean, serializable snapshot.
 
 import ./controls, ./palette, ./midi
+from ../tempo import DEFAULT_BPM, MIN_BPM, MAX_BPM
+export DEFAULT_BPM, MIN_BPM, MAX_BPM
 
 type
   SharedText* = ref object
@@ -66,6 +68,11 @@ type
     radio_id*: int             ## its Wireless ID, 0..255: units sharing one
                                ## hear each other (def 8, the Mate's default)
     usb_role*: UsbRole         ## what USB connects to, from the next power-on (def computer)
+    tempo*: int                ## the rig's tempo, BPM (MIN_BPM..MAX_BPM, def 120): the Pedal's
+                               ## `tempo` as the rig starts (steps, taps and a clock heard move it)
+    clock_usb*: bool           ## the pedal sends MIDI clock at the tempo on USB (def off)...
+    clock_din*: bool           ## ...on DIN (the STD10's one wire with the radio)
+    clock_air*: bool           ## ...on the wireless port (BLE on the ESP32-S3)
     boot_message*: seq[MidiMsg] ## one-shot message(s) emitted once at boot
                                 ## (def none; Clovis = the CC119 Loopy resync ping)
     group_names*: seq[string]  ## the exclusive groups' names, by number (Group 1's first): what the
@@ -129,7 +136,8 @@ proc default_system*(): SystemConfig =
     thru_usb: false,
     thru_din: false,
     radio_on: false,
-    radio_id: 8)
+    radio_id: 8,
+    tempo: DEFAULT_BPM)
 
 proc default_switch*(cc: uint8): Switch =
   Switch(

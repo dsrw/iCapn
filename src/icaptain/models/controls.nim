@@ -18,6 +18,8 @@ type
     SEND_PREV_PAGE  ## goes to the previous page (round to the last)
     SEND_GO_PAGE    ## goes to page `to_page`; lit while the pedal's on it
     SEND_TUNER      ## opens the tuner, or closes it (TUNER.md); lit while it's up
+    SEND_TAP        ## Tap tempo: sets the rig's tempo from its presses (`tempo.nim`); lit in
+                    ## its color, flashing with the tempo unless `tempo_light` is off
 
   PushMode* = enum
     ## Encoder push (SPEC §4c). Hold is reserved for setup, so no hold action.
@@ -92,6 +94,8 @@ type
     to_page*: int                 ## SEND_GO_PAGE: the page it goes to (0-based)
     group*: int                   ## an exclusive group (1..MAX_SWITCH_GROUPS; 0: none): turned
                                   ## on, it turns the others in it off (toggles and momentaries)
+    tempo_light*: bool            ## its light flashes with the tempo while it's lit (a Tap tempo
+                                  ## switch's, by default: the document's `"blink": "tempo"`)
 
   Encoder* = object
     ## Rotary encoder (SPEC §4b).
@@ -140,9 +144,9 @@ const MAX_EXTRA_MESSAGES* = 1
 
 const PAGE_MODES* = {SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE}
   ## A switch that changes the page (sends nothing).
-const QUIET_MODES* = PAGE_MODES + {SEND_TUNER}
-  ## A switch that moves the pedal itself (its page, its tuner): it sends
-  ## nothing, and has only its label and colors.
+const QUIET_MODES* = PAGE_MODES + {SEND_TUNER, SEND_TAP}
+  ## A switch that moves the pedal itself (its page, its tuner, its tempo): it
+  ## sends nothing, and has only its label and colors.
 
 # --- pad helpers -----------------------------------------------------------
 

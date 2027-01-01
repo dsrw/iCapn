@@ -171,7 +171,8 @@ Tagged by `kind`:
   },
   "params": [ <param>... ],            // presence enables param-edit on this switch
   "color": <expr -> "RRGGBB">,         // reactive
-  "blink": <expr -> bool>,             // reactive (optional; param-edit sets blink automatically)
+  "blink": <expr -> bool> | "tempo",   // reactive (optional; param-edit sets blink automatically);
+                                       // "tempo": flashing with the tempo while lit (the beat's first quarter)
   "label": <expr -> string> }          // reactive
 ```
 
@@ -256,6 +257,9 @@ recalled by `apply`: SCHEMA-V1.md), which lowers to ordinary states and `set`s.
 | `set_light` | `{"op":"set_light","switch":expr,"color":expr,"level":expr}` | show the color (at `level`%, or its own without) on switch n (1-based) above its own light, until cleared |
 | `clear_lights` | `{"op":"clear_lights","switch":expr}` | that switch back to its own light; without `switch`, every switch |
 | `set_brightness` | `{"op":"set_brightness","value":expr}` | the brightness the pedal shows (0..100: LEDs and screen), for now: never saved; its own brightness changing (the encoder, setup, an editor), another `set_brightness`, or the rig replaced ends it |
+| `set_tempo` | `{"op":"set_tempo","value":expr}` | the rig's tempo (BPM, clamped to 40..300), kept with the rig's state; nothing while a MIDI clock comes in (it has the tempo) |
+| `tap_tempo` | `{"op":"tap_tempo"}` | a tap: the rig's tempo from the time between taps (the average of the last 4 intervals; the first tap, and the first after a gap of 2 s or more, only starts the count); nothing while a MIDI clock comes in |
+| `transport` | `{"op":"transport","message":"start"}` | MIDI Start, Continue (`"continue"`) or Stop (`"stop"`): real-time, no channel, everywhere |
 | `set_switch` | `{"op":"set_switch","switch":n,"on":expr}` / `…"value":expr` | put standard switch n in that state as if pressed: it sends its own messages (toggles: value ≥ 64 is on) |
 | `script` | `{"op":"script","lang":"nim","src":"...","note":"escape hatch"}` | **STUB, off required path** |
 
@@ -276,7 +280,7 @@ tagged object below.
 | control prop | `{"ctl":controlId,"prop":"held"}` | `held`\|`pressed`\|`down` (bool) — **cross-reference** |
 | group active | `{"group":groupId,"prop":"active"}` | the active enum member |
 | event input | `{"input":"position"}` | triggering event's bound value: `position` (exp), `value` (inbound cc value or velocity, or a bridged switch's value), `rotate` (encoder delta), `switch` (which standard switch changed), `number` / `channel` (inbound: the cc, program or note number; its channel) |
-| the pedal | `{"pedal":"power"}` | `power` (bool: on USB power, or a pedal with no battery), `battery` (its charge 0..100; 100 without one), `has_battery` (bool), `brightness` (what it shows now, 0..100) |
+| the pedal | `{"pedal":"power"}` | `power` (bool: on USB power, or a pedal with no battery), `battery` (its charge 0..100; 100 without one), `has_battery` (bool), `brightness` (what it shows now, 0..100), `tuner` (bool), `tempo` (the rig's tempo, BPM) |
 | standard switch | `{"switch":n,"prop":"on"}` | `on` (bool, the default) or `value` (int: what it last sent, 127/0 for toggles) — the bridge |
 | equality | `{"eq":[a,b]}` / `{"ne":[a,b]}` | bool |
 | ordering | `{"lt":[a,b]}` `{"le":...}` `{"gt":...}` `{"ge":...}` | bool |

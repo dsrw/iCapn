@@ -30,9 +30,10 @@ Note Off (velocity 0). A pad switch is momentary: nothing is remembered.
 
 - **Dark**: velocity 0, or a Note Off on the note (any channel).
 
-Pulsing and blinking keep time with the MIDI clock coming in (24 ticks a
-quarter note; Start puts the beat's first tick on the next tick); with no
-clock, or none for half a second, 120 BPM. The color is shown at the
+Pulsing and blinking keep time with the rig's beat (UNIFIED-CONFIG.md, "Tempo"): the
+MIDI clock coming in (24 ticks a quarter note; Start puts the beat's first tick on the
+next tick) while it runs, else the rig's tempo (120 BPM unless it says; a tap starts a
+beat). The color is shown at the
 pedal's brightness; the rig's off brightness and palette don't apply.
 Before the computer sends a color, the pad is dark; its label still shows.
 
@@ -97,7 +98,7 @@ in.
 - Documented: the color message, the palette, the brightness of channels
   1–7, the rates of 8–16, that they follow MIDI clock.
 - The pedal's own choices (not in the documents): a Note Off (any channel,
-  any velocity) turns a pad dark as velocity 0 does; 120 BPM with no clock;
+  any velocity) turns a pad dark as velocity 0 does; the rig's tempo with no clock;
   the clock lost after 500 ms; a pulse fades in a straight line from full to
   15% and back over its period; a blink is lit the first half of its period;
   the beat's phase is set by Start, else by the first tick after the clock

@@ -2350,3 +2350,56 @@ toe (11) and the boot message (31).
    `tests/test_editor_model.nim` ("the Sweep step"), `sim/expression_selftest.mjs` (both engines),
    `sim/editor_expression_selftest.mjs` (the step's fields). The app is 352 B bigger (539148 B, now
    539500 B of 589824 B).
+
+119. **The rig's tempo: Tap tempo, MIDI clock and a beat to blink with** (the owner, 2026-12-31;
+   phase A, everything but the editor; UNIFIED-CONFIG.md, "Tempo"; `tempo.nim`, the clock that
+   was the pads' moved there and made the rig's).
+   - **The tempo:** one per rig, the document's `tempo` (40..300 BPM, 120 when left out), the
+     config's `system.tempo`. The one playing is the Pedal's built-in knob `tempo` (read as
+     any knob, set by a `knob` step, lowered to `set_tempo`), the runtime's and kept with the
+     rig's state (the memory `~tempo`, live_store), so a rig comes back at the tempo it was left at.
+   - **Tap tempo** (`{"op": "tap_tempo"}`): the average of the last 4 intervals, a whole BPM;
+     a gap of 2 s starts over; beside a gear's own tap in one press. A switch whose press is
+     only that, its light one color, is standard: the new mode **tap tempo**
+     (`"send_mode": "tap_tempo"`). A tap pops the tempo up as a knob moved does.
+   - **Clock out** per port (`clock_out`: `usb`, `din`, `wireless`; the config's `clock_usb`,
+     `clock_din`, `clock_air`; off by default): 0xF8, 24 a quarter note, all the time, straight
+     to the port (not the queue or the log), on the µs timer. core0's loop wakes for each tick:
+     a one-shot alarm on the RP2040 (`idle_wake_at`), the wait cut short on the ESP32-S3, the
+     host engine's next pass then. On the emulator (dual core, 0.1 ms stamps) each tick is
+     within 0.33 ms of a perfect grid (0.14 ms rms) at 100 BPM, the pass it lands in the
+     lateness (at the 4 ms cadence alone it was 1.5 ms, intervals 24 to 28 ms); on the host
+     engine, exact. Start, Stop and Continue: the new **Transport** step only
+     (`{"op": "transport", "message": "start" | "stop" | "continue"}`, every port), never
+     by itself: a real-time message has no channel, so not Send MIDI.
+   - **Clock in:** a clock heard on any port has the tempo while it runs (whole BPM, 0.75 BPM
+     hysteresis): taps and steps setting it change nothing meanwhile; stopped (500 ms without
+     a tick), the last tempo stays. The pads' beat is the same beat.
+   - **Thru** now passes real-time messages as it does the rest (before, none), but the clock
+     on a port sending its own (the pedal's goes there instead, at the tempo it follows);
+     Start, Stop and Continue pass.
+   - **The blink:** a light's `"blink": "tempo"` flashes with the beat (lit a quarter of it,
+     150 ms at most; the rig's off brightness between; off, as it is); a switch or pad whose
+     press has a Tap tempo step has it unless `"blink": false`. The record's `tempo_light`
+     (tap tempo: on unless turned off; toggle, momentary, page and Tuner switches: off unless
+     on). The program's control blink is 2 for it (`BLINK_TEMPO`).
+   - **On the pedal:** Setup > Rig > **Tempo** ("120 BPM") opens Tempo: the tempo, set with the
+     encoder (the rig's and the one playing); "Following MIDI clock" while one runs; **Clock
+     out: USB**, **Clock out: DIN**, **Clock out: wireless** (those the board has; DIN and
+     wireless one wire on the STD10: DIN's shown). A switch's mode **tap tempo**, and
+     **Blink with tempo** on a switch that can (on for tap tempo, off for the others).
+   - **Formats:** the program's `FORMAT_VERSION` is 26 (`OP_SET_TEMPO`, `OP_TAP_TEMPO`,
+     `OP_TRANSPORT`, the value `PV_TEMPO`); the config's layout changed (`CONFIG_LAYOUT`: the
+     system's tempo and clock flags, a switch's `tempo_light`), and with it
+     every rig's fingerprint (the tempo and the clock flags are the rig's). The JSON config:
+     `system.tempo`, `clock_usb` / `clock_din` / `clock_air` (when on), a switch's
+     `"send_mode": "tap_tempo"` and `tempo_light`, a real-time message `"realtime"`. SysEx
+     itself unchanged.
+   Tests: `tests/test_tempo.nim` (in `test_all`: taps, the beat, the clock out's rate and
+   spacing, clock in and its priority, thru, the pedal's Tap tempo switch and its light, the
+   kept tempo, the menus, the format round trip), `dsl/v1/evals/tempo.json` (test_rules: the
+   runtime and the reference engine the same), `tests/test_both_ways.nim` (random rigs get Tap
+   tempo switches, lights with the tempo, a tempo and clock out), `tests/test_editor_model.nim`
+   (the Pedal's Tempo), `sim/tempo_selftest.mjs` (both engines: taps, the clock out's rate and
+   jitter, clock in, thru, the blink, the tempo kept across a restart on the emulator). The app is
+   7456 B bigger (509724 B, now 517180 B of 589824 B).

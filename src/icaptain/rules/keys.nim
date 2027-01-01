@@ -36,6 +36,7 @@ const
                    k("touched", SH_STEPS), k("power_changed", SH_STEPS), k("on_midi", SH_LIST, "on_midi"),
                    k("timers", SH_LIST, "timer"), k"hold_ms",
                    k("display", SH_OBJ, "display"), k"palette",
+                   k"tempo", k"clock_out",   # (the rig's tempo and where it sends MIDI clock: UNIFIED-CONFIG.md, "Tempo")
                    k"editor"]),     # (the editor's own notes, §5a: never lowered, never read here)
     ("display", @[k"switches", k"status", k"log_midi", k"off_level"]),
     # gear (§2) and the Pedal (§4)
@@ -129,6 +130,8 @@ const
     ("step stop", @[k"op", k"timer"]),
     ("step send", @[k"op", k("midi", SH_SEND_MIDI), k"channel"]),
     ("step store", @[k"op", k"group"]),
+    ("step tap_tempo", @[k"op"]),                 # (UNIFIED-CONFIG.md, "Tempo")
+    ("step transport", @[k"op", k"message"]),     # (MIDI Start, Continue, Stop)
     # expressions (§7), by their operator
     ("expr on", @[k"on", k"part"]),
     ("expr option", @[k"option", k"part"]),

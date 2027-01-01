@@ -52,6 +52,8 @@ proc gear_changes*(self: Hal): uint32 = 0
 proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] = discard
 
 proc ticks_ms*(self: Hal): uint32 = uint32(host_io.now_us div 1000)
+proc ticks_us*(self: Hal): uint64 = uint64(host_io.now_us)
+  ## Microseconds, on the clock `ticks_ms` is of (the MIDI clock out is timed on it).
 
 proc read_switches*(self: Hal): seq[bool] =
   result = new_seq[bool](self.board.switch_count)

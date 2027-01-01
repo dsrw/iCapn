@@ -145,7 +145,8 @@ proc settable(gid: string, p: JsonNode, where: string) =
 proc pedal_read(gid, pid: string): JsonNode =
   ## A read of one of the Pedal's values the program has of its own (nil
   ## for a memory: the page, the owner's parts).
-  if gid == PEDAL_ID and pid in [PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER]:
+  if gid == PEDAL_ID and pid in [PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER,
+                                 PEDAL_TEMPO]:
     %*{"pedal": pid}
   else: nil
 
@@ -469,10 +470,12 @@ proc sweep_name(m, what: string): string = m & ".sweep" & what
 proc set_knob(l: Lowering, gid: string, k: JsonNode, value: JsonNode, sweeping = false): seq[JsonNode] =
   ## A knob takes a value, within its range, and gear sends it (a number, a
   ## knob with no CC or the Pedal's, is only remembered; its memory's range
-  ## keeps it inside). The Pedal's brightness is the pedal's, for now (§6a).
+  ## keeps it inside). The Pedal's brightness is the pedal's, for now (§6a); its tempo
+  ## the rig's (`set_tempo`).
   ## A knob a Sweep moves stops sweeping when anything else sets it (its pedal moved).
   let g = l.gear[gid]
-  if is_builtin_part(gid, k.part_id): return @[%*{"op": "set_brightness", "value": value}]
+  if is_builtin_part(gid, k.part_id):
+    return @[%*{"op": (if k.part_id == PEDAL_TEMPO: "set_tempo" else: "set_brightness"), "value": value}]
   let m = memory_name(gid, k.part_id)
   if m in l.swept and not sweeping: result.add %*{"op": "cancel", "timer": sweep_name(m, "")}
   result.add %*{"op": "set", "target": m, "value": value}
@@ -649,6 +652,16 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     var x = %*{"op": "set_light", "switch": l.lower_expr(a["switch"]), "color": col,
                "level": (if a{"level"} != nil: l.lower_expr(a["level"]) else: %FULL_LEVEL)}
     result.add x
+  of "tap_tempo":
+    # a tap: the rig's tempo from the time between taps (UNIFIED-CONFIG.md, "Tempo")
+    if a.len > 1: fail(where & ": Tap tempo takes nothing more")
+    result.add %*{"op": "tap_tempo"}
+  of "transport":
+    # MIDI Start / Continue / Stop: real-time, no channel, everywhere
+    let m = a{"message"}.get_str("")
+    if m notin ["start", "continue", "stop"]:
+      fail(where & ": a transport step sends \"start\", \"continue\" or \"stop\" (`message`)")
+    result.add %*{"op": "transport", "message": m}
   of "clear_lights":
     var x = %*{"op": "clear_lights"}
     if a{"switch"} != nil: x["switch"] = l.lower_expr(a["switch"])
@@ -693,6 +706,14 @@ proc lower_actions(l: var Lowering, acts: JsonNode): JsonNode =
     for x in l.lower_action(a): result.add x
 
 # --- controls -------------------------------------------------------------------
+
+proc has_tap*(steps: JsonNode): bool =
+  ## Steps with a Tap tempo step among them (in an If's too): its switch's light
+  ## flashes with the tempo unless it says otherwise (`blink`).
+  for a in steps.get_elems:
+    if a{"op"}.get_str == "tap_tempo": return true
+    if a{"op"}.get_str == "if":
+      if has_tap(a{"then"}) or has_tap(a{"else"}): return true
 
 proc control_id(c: JsonNode): string =
   if c{"id"} != nil: return c["id"].get_str
@@ -1003,7 +1024,10 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     let (col, lab) = l.lower_light(c, light, id)
     result["color"] = col
     label = lab
-  if c{"blink"} != nil: result["blink"] = l.lower_expr(c["blink"])
+  if c{"blink"} == %"tempo": result["blink"] = %"tempo"
+  elif c{"blink"} != nil: result["blink"] = l.lower_expr(c["blink"])
+  elif kind in ["switch", "pad"] and c{"same_as"} == nil and has_tap(c{"on"}{"press"}):
+    result["blink"] = %"tempo"      # (a Tap tempo switch flashes with the tempo, unless it says `false`)
   if c{"label"} != nil and kind != "pad": label = l.lower_expr(c["label"])
   if label == nil and same_label != "": label = %same_label
   if label == nil and c["kind"].get_str == "switch": label = %""
@@ -1888,6 +1912,15 @@ proc check_document*(doc: JsonNode) =
   ## a color past its palette (`keys.check_keys`), saying where.
   let bad = check_keys(doc, doc_palette(doc).count)
   if bad != "": fail(bad)
+  let t = doc{"tempo"}
+  if t != nil and (t.kind != JInt or t.get_int notin TEMPO_LO .. TEMPO_HI):
+    fail("tempo: the rig's tempo is a number of BPM, " & $TEMPO_LO & " to " & $TEMPO_HI)
+  let co = doc{"clock_out"}
+  if co != nil:
+    if co.kind != JArray: fail("clock_out: a list of where the pedal sends MIDI clock (\"usb\", \"din\", \"wireless\")")
+    for p in co:
+      if p.kind != JString or p.get_str notin ["usb", "din", "wireless"]:
+        fail("clock_out: the pedal sends MIDI clock on \"usb\", \"din\" or \"wireless\" (not " & $p & ")")
 
 proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: JsonNode] =
   ## The controllers the rig plays (CONTROLLERS.md): each one's dialect,

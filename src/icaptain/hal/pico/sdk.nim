@@ -32,6 +32,15 @@ proc add_repeating_timer_us*(delay_us: int64, callback: RepeatingTimerCallback,
     user_data: pointer, out_timer: ptr RepeatingTimer): bool {.importc,
     header: "pico/time.h", discardable.}
 
+type AlarmCallback* = proc (id: int32, user_data: pointer): int64 {.cdecl.}   ## (alarm_id_t: int32_t)
+  ## `alarm_callback_t`: 0, not again; else when (µs: later, below 0 from the last).
+
+{.push header: "pico/time.h".}
+proc add_alarm_at*(at: uint64, callback: AlarmCallback, user_data: pointer,
+                   fire_if_past: bool): int32 {.importc.}   ## absolute_time_t; an alarm_id_t (> 0)
+proc cancel_alarm*(id: int32): bool {.importc, discardable.}
+{.pop.}
+
 {.push header: "hardware/sync.h".}
 proc save_and_disable_interrupts*(): uint32 {.importc.}
 proc restore_interrupts*(status: uint32) {.importc.}

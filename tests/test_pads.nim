@@ -20,7 +20,7 @@ suite "pads: the config and the clock (PADS.md)":
     check c.switches[0].pad.pad_note == 36 and c.switches[3].pad.pad_note == 39
 
   test "no clock: pulsing and blinking at 120 BPM":
-    var b = PadBeat.init                         # 500 ms a beat, 20.833 ms a tick
+    var b = Beat.init                         # 500 ms a beat, 20.833 ms a tick
     let blink8 = pad_color(14, 5)               # channel 13 (0-based): blink every 1/8 (250 ms)
     check pad_look(blink8, b, 0) == 0xFF0000 and pad_look(blink8, b, 124) == 0xFF0000
     check pad_look(blink8, b, 126) == 0 and pad_look(blink8, b, 249) == 0
@@ -35,7 +35,7 @@ suite "pads: the config and the clock (PADS.md)":
     check look_rgb(pad_look(pulse4, b, 125)) == 0xFF0000
 
   test "with a clock: in step with its ticks, from Start; back to 120 BPM when it stops":
-    var c = PadClock.init
+    var c = TempoClock.init
     var t = 1000'u32
     c.realtime(CLOCK_START, t)
     for k in 0 ..< 24 * 4:                       # 4 beats at 100 BPM: 25 ms a tick
@@ -54,7 +54,7 @@ suite "pads: the config and the clock (PADS.md)":
     check not c.running and c.beat.tick_us == DEFAULT_TICK_US
 
   test "a clock that drifts or changes tempo is followed":
-    var c = PadClock.init
+    var c = TempoClock.init
     var t = 0'u32
     c.start()
     for k in 0 ..< 48:
@@ -100,7 +100,7 @@ suite "pads: the pedal (core0 and core1)":
     for k in 0 ..< 30:
       app.hal.midi_in_queue.add HalMidiIn(realtime: CLOCK_TICK, port: PORT_USB)
     discard app.pass()
-    check app.engine.pad_clock.running
+    check app.engine.tempo.running
     check app.midi_of().len == 0                         # (not thru, not a channel message)
 
   test "core1 draws a pad's color on its cell (the status carries it and the beat)":
@@ -114,7 +114,7 @@ suite "pads: the pedal (core0 and core1)":
     discard app.pass()
     discard ui.tick(app.hal.ticks_ms)
     check ui.view.sw[1].rgb == pad_code(6 * 128 + 13)
-    check look_now(ui.view.sw[1].rgb, ui.view.pad_clock.beat, 0) == pack_look(0xFFFF00, 100)
+    check look_now(ui.view.sw[1].rgb, ui.view.tempo.beat, 0) == pack_look(0xFFFF00, 100)
     check ui.view.sw[0].rgb == pad_code(0)               # dark, but still a pad's (its label stays)
 
 suite "pads: the pedal's menu for a pad switch":

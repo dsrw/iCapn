@@ -62,6 +62,8 @@ it now. (Before 2026-12-18 unknown keys were ignored.)
   "on_midi":  [ /* what the pedal does when it hears MIDI (§6a) */ ],
   "timers":   [ /* named timers with their own steps (§6a) */ ],
   "hold_ms":  1000, /* the rig's one hold time: "held" without a time of its own, `hold`, editing knobs (§5) */
+  "tempo":    120,  /* the rig's tempo, 40..300 BPM (below) */
+  "clock_out": [ "usb", "din", "wireless" ], /* the ports it sends MIDI clock on; none when left out */
   "display":  { "switches": true, "status": "always", "log_midi": "both", "off_level": 10 }, /* screen, lights */
   "palette":  [ "FF2B2B", ... ],  /* color n is entry n; none: the default */
   "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
@@ -82,6 +84,13 @@ rig brings its screen with it:
   "Off brightness").
 
 An upload writes them to `system.json` and `merge` reads them back.
+
+`tempo` is the rig's tempo as it starts (40..300 BPM, 120 when left out), and
+`clock_out` the ports the pedal sends MIDI clock on at it (`"usb"`, `"din"`,
+`"wireless"`: 24 a quarter note, all the time; Start, Stop and Continue only from a
+Transport step, §6). The tempo playing is the Pedal's `tempo` (§4): Tap tempo and steps
+move it, a MIDI clock heard has it while it runs (UNIFIED-CONFIG.md, "Tempo"). Both go
+to `system.json` and `merge` reads them back (`tempo` only when it isn't 120).
 
 `palette` is the rig's: the lights are palette numbers, and pedals don't share
 a palette, so a rig brings its own (palette.json's `colors`: each an "RRGGBB"
@@ -363,9 +372,10 @@ groups.
 | `power` | toggle, read only | on power (USB), or a pedal with no battery |
 | `has_battery` | toggle, read only | it has a battery |
 | `tuner` | toggle | its tuner is up: its own screen, fed the pitch over MIDI (`TUNER.md`) |
+| `tempo` | knob, 40..300 | the tempo playing, in BPM: the rig's `tempo` as it starts (§1), then Tap tempo's and steps', a MIDI clock heard's while it runs; kept with the rig's state |
 
 Steps and groups set the page (`pick`, and `next` / `prev`, which wrap), the
-brightness (`knob`) and the tuner (`turn`, `toggle`: on opens its screen, off
+brightness and the tempo (`knob`; the tempo too by `tap_tempo`, §6) and the tuner (`turn`, `toggle`: on opens its screen, off
 closes it); nothing sets the read-only ones: a step or a group that tries is
 refused. The tuner is on however it opened (a step, a Tuner switch, Setup >
 Tuner) until it closes (leaving its screen closes it too), and a condition or
@@ -535,6 +545,9 @@ has the names (the pedal says "Reverb on").
   state, a knob to edit, a `light` step). Without a light the switch is dark.
   A switch has no `color` of its own (v0.2's reactive form, gone
   2026-12-18: its light is `light`); the reactive `label` and `blink` stay.
+  `"blink": "tempo"`: lit, it flashes with the rig's beat (a quarter of the beat, 150 ms
+  at most, at its level; the rig's off brightness between); off, it's as it is. A switch
+  or pad whose press has a Tap tempo step has it unless `"blink": false`.
 - **Encoder**: `"turn"` is one of
   - `"midi"` with `"knob": {"gear": g, "part": k}` and an optional
     `"range": [min, max]` inside the knob's own (the knob's when left out):
@@ -795,7 +808,7 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `toggle` | `{"op":"toggle","gear":g,"part":t}` | a toggle flips |
 | `pick` | `{"op":"pick","gear":g,"part":l,"option":expr}` | choose a list's option (sends it, then its steps; the Pedal's `page`: go to that page). The option may come from a value: another list's (`{"option": g2, "part": l2}`, the page's too). `"send": false`: the pedal only remembers it (a reset that mustn't reach the rig, or gear that changed by itself) |
 | `next` / `prev` | `{"op":"next","gear":g,"part":l}` | the list's next / previous option, wrapping (the Pedal's `page`: the next or previous page) |
-| `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; the Pedal's number: remembered; its `brightness`: shown, for now, §6a), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}` (`{"knob": "pedal", "part": "battery"}` too), `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
+| `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; the Pedal's number: remembered; its `brightness`: shown, for now, §6a; its `tempo`: the tempo playing, §4), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}` (`{"knob": "pedal", "part": "battery"}` too), `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
 | `sweep` | `{"op":"sweep","gear":g,"part":k,"to":expr,"ms":n,"back":true}` | **Sweep**: a gear's knob (one with a CC; not a number or the Pedal's) from where it is to `to` (clamped to its range) over `ms` (1..30000), sending its CC as the value changes, every 10 ms at most; `"back": true` (left out: false) then back to where it started over as long. A sweep of the knob starting again starts from where it's got to; anything else setting the knob (its expression pedal moved, a `knob` step, a group) stops it there |
 | `trigger` | `{"op":"trigger","gear":g,"part":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
 | `press` | `{"op":"press","gear":g,"part":p}` | a pad: Note On, and Note Off when the control is let go (only if this press did it; outside a control, at once) (PADS.md) |
@@ -805,6 +818,8 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |
 | `if` | `{"op":"if","cond":expr,"then":[...],"else":[...]}` | as v0.2. An `else` holding one `if` and nothing else is an **Else if** (the editor's): `{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"clean"]},"then":[...],"else":[{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"lead"]},"then":[...],"else":[...]}]}`; the last one's `else` is the chain's Otherwise |
 | `send` | `{"op":"send","midi":[messages],"channel":c}` | **Send MIDI**: messages as gear's (`{"cc": n, "value": v}`, `{"pc": n}`, `{"note": n, "velocity": v}`, `{"note_off": n}`, no `channel` of their own) on channel `c`. In a gear's part's own steps (an option's `do`, a toggle's `do_on` / `do_off`) `channel` may be left out: the gear's; anywhere else it's needed. `"midi"` an object (`{"op":"send","midi":{...,"channel":c}}`) is a raw message, kept for the compiler's own use and internal tests |
+| `tap_tempo` | `{"op":"tap_tempo"}` | **Tap tempo**: the Pedal's `tempo` from the taps, the average of the last 4 intervals (a gap of 2 s starts over); nothing while a MIDI clock comes in. A switch or pad whose press has one blinks with the beat unless it says `"blink": false` (§5) |
+| `transport` | `{"op":"transport","message":"start"}` | **Transport**: MIDI Start, Stop or Continue (`"start"`, `"stop"`, `"continue"`) on every port. Real-time messages have no channel, so not Send MIDI; the pedal never sends them by itself |
 | `after`, `cancel` | as v0.2 | |
 
 `match` (Depending on: a list of steps per option) is gone (2026-12-17): an

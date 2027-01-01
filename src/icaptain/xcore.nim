@@ -22,7 +22,7 @@ from ./rules/knob_edit import EDIT_KNOBS_MAX  # knobs a switch edits
 export EDIT_KNOBS_MAX
 import ./core
 import ./models/[config, palette, midi, controls]
-from ./pad import PadBeat
+from ./pad import Beat
 import ./ui/model
 
 when defined(pico):
@@ -70,6 +70,8 @@ type
     CMD_TUNER         ## the tuner (TUNER.md): `arg` 1 open it, 0 close it
     CMD_AFRESH        ## start the rig afresh (Factory reset; the config core1 sent first):
                       ## what was kept of its state goes, and the fresh state's sent
+    CMD_TEMPO         ## the rig's tempo now `arg` BPM (Setup > Rig > Tempo; a MIDI clock
+                      ## coming in keeps its own)
 
   CommandReq* = object
     ## core1 -> core0: a command, and what it's about.
@@ -95,7 +97,9 @@ type
     rules_broken*: bool  ## advanced controls, but no program that fits them
     sw_rgb*: array[MAX_SWITCHES, int32]  ## 0xRRGGBB from the rules program, -1: the engine's LED;
                                          ## a pad's color (`pad.pad_code`, from -2 down), drawn in time
-    pad_beat*: PadBeat       ## where the beat is: what pads pulse and blink to (PADS.md)
+    beat*: Beat       ## where the beat is: what pads pulse and blink to (PADS.md)
+    tempo_bpm*: int16 ## the rig's tempo now (BPM: UNIFIED-CONFIG.md, "Tempo")
+    clock_in*: bool   ## ...a MIDI clock coming in has it
     sw_label*: array[MAX_SWITCHES, array[RULES_LABEL_LEN, char]] ## NUL-padded (rules)
     status_text*: array[STATUS_LEN, char] ## what the status says now (NUL-padded)
     status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest

@@ -26,7 +26,8 @@
 ##                                  -> picks: (group, value) word pairs
 ##                                  -> effects: (binding, on) word pairs
 ##   controls    CONTROL_WORDS each: kind, index, 4 handler offsets,
-##                                  color, label, blink expr offsets,
+##                                  color, label, blink expr offsets (blink: 0 steady,
+##                                  1 blinking, `BLINK_TEMPO` flashing with the tempo),
 ##                                  first param, param count,
 ##                                  the controls that depend on it (2 words,
 ##                                  bit per control), the standard switches
@@ -79,7 +80,10 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 25          ## 25: OP_LERP (a sweep, FIRMWARE-CHANGES 118); 24: the tuner's own steps (`H_TUNER`)
+  FORMAT_VERSION* = 26          ## 26: the tempo (PV_TEMPO, OP_SET_TEMPO, OP_TAP_TEMPO), Start /
+                                ## Stop / Continue (OP_TRANSPORT, MK_RT), a light with the tempo
+                                ## (`BLINK_TEMPO`: FIRMWARE-CHANGES 119)
+                                ## 25: OP_LERP (a sweep, FIRMWARE-CHANGES 118); 24: the tuner's own steps (`H_TUNER`)
                                 ## 23: the pedal's own section (`rules/standard`: its records,
                                 ## compiled on the pedal, after the editor's), its switches block
                                 ## 22: each controller's own pages (its page memory, their names),
@@ -177,12 +181,15 @@ const
   H_TUNER* = 35            ## code run when the tuner opens or closes, however it does (the
                            ## document's tuner steps: `tuner_changed`); -1: none
 
+  BLINK_TEMPO* = 2         ## a control's blink: its light flashes with the tempo while it's lit
   STD_SWITCH_WORDS* = 4    ## a standard switch in it: its control, the expression that's 1
                            ## while it's on, the code putting it on, and off (-1: none)
 
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
-  MsgKind* = enum MK_NONE, MK_CC, MK_PC, MK_NOTE
+  MsgKind* = enum
+    MK_NONE, MK_CC, MK_PC, MK_NOTE
+    MK_RT            ## a real-time message (`OutMsg.number`: Start 0xFA, Continue 0xFB, Stop 0xFC)
   ControlKind* = enum
     CK_SWITCH, CK_ENCODER, CK_EXPRESSION
     CK_PAD           ## a pad on a controller beside the pedal (CONTROLLERS.md): pressed by a Note On
@@ -207,6 +214,7 @@ type
     PV_HAS_BATTERY   ## 1: a battery is in
     PV_BRIGHTNESS    ## the brightness it shows now, 0..100 (a step's, or its own setting)
     PV_TUNER         ## 1: its tuner's up (TUNER.md)
+    PV_TEMPO         ## the rig's tempo, BPM (MIN_BPM..MAX_BPM): a step's, a tap's, the clock's
 
   Op* = enum
     ## Bytecode. Operands follow the opcode word. Expressions leave one value
@@ -267,6 +275,10 @@ type
     OP_FOLLOW        ## s, off, on: the input's value off: state s 0; on: 1; else nothing
     OP_LERP          ## pop d, n, b, a: push a + (b - a) * n / d, rounded half away from
                      ## zero (b when d <= 0): a sweep's value part way (FIRMWARE-CHANGES 118)
+    OP_SET_TEMPO     ## pop a BPM: the rig's tempo (clamped; nothing while a MIDI clock comes in)
+    OP_TAP_TEMPO     ## a tap: the rig's tempo from the last taps (`tempo.TapTempo`; nothing
+                     ## while a MIDI clock comes in)
+    OP_TRANSPORT     ## b: send the real-time message b (Start 0xFA, Continue 0xFB, Stop 0xFC)
 
 const OP_OPERANDS*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -279,7 +291,8 @@ const OP_OPERANDS*: array[Op, int] = [
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
   OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
-  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0, OP_CASE: -1, OP_CALL: 1, OP_FOLLOW: 3, OP_LERP: 0]
+  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0, OP_CASE: -1, OP_CALL: 1, OP_FOLLOW: 3, OP_LERP: 0,
+  OP_SET_TEMPO: 0, OP_TAP_TEMPO: 0, OP_TRANSPORT: 1]
   ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n; OP_CASE: 2 + n)
 
 # handler slots, per control kind
@@ -785,6 +798,8 @@ proc verify*(p: Program): string =
       if a < 0 or a > ord(high(RuleInput)): return "input kind at " & $pc
     of OP_PEDAL:
       if a < 0 or a > ord(high(PedalValue)): return "pedal value at " & $pc
+    of OP_TRANSPORT:
+      if a notin 0xFA .. 0xFC: return "real-time message at " & $pc
     of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE:
       if a < 0 or a >= MAX_BRIDGED: return "switch index at " & $pc
     of OP_JZ, OP_JMP:

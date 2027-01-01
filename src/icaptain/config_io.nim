@@ -91,6 +91,10 @@ const CONFIG_LAYOUT* = block:
 proc normal(m: MidiMsg): MidiMsg =
   result = m
   result.channel = clamp(m.channel, 1, 16)
+  if m.kind == MIDI_REALTIME:
+    result.data1 = clamp(m.data1, 0xFA'u8, 0xFC'u8)
+    result.data2 = 0
+    return
   result.data1 = min(m.data1, 127)
   result.data2 = if m.kind == MIDI_PROGRAM_CHANGE: 0 else: min(m.data2, 127)
 
@@ -102,7 +106,8 @@ proc normal(s: Switch, i: int): Switch =
     result.advanced = true
     return
   if s.send_mode in QUIET_MODES:
-    # What a page or tuner switch has: its label, colors and (Go to page) its page.
+    # What a page, tuner or Tap tempo switch has: its label, colors (flashing with the
+    # tempo or not) and (Go to page) its page.
     result = d
     result.label = s.label
     result.paged = s.paged
@@ -112,6 +117,7 @@ proc normal(s: Switch, i: int): Switch =
     result.on_level = clamp(s.on_level, 0, 100)
     result.off_color = clamp(s.off_color, 0, PALETTE_MAX_INDEX)
     result.off_level = clamp(s.off_level, -1, 100)
+    result.tempo_light = s.tempo_light
     return
   if s.send_mode == SEND_PAD:
     result = d
@@ -135,6 +141,7 @@ proc normal(s: Switch, i: int): Switch =
   result.on_level = clamp(s.on_level, 0, 100)
   result.off_color = clamp(s.off_color, 0, PALETTE_MAX_INDEX)
   result.off_level = clamp(s.off_level, -1, 100)
+  result.tempo_light = s.tempo_light and s.send_mode != SEND_DISABLED
 
 proc normal(e: Encoder): Encoder =
   if e.advanced:
@@ -177,6 +184,7 @@ proc normal(s: SystemConfig): SystemConfig =
   result.max_brightness = clamp(s.max_brightness, 0, 100)
   result.min_brightness = clamp(s.min_brightness, 0, 100)
   result.radio_id = clamp(s.radio_id, 0, 255)
+  result.tempo = clamp(s.tempo, MIN_BPM, MAX_BPM)
   for m in result.boot_message.mitems: m = normal(m)
 
 proc normal(p: Palette): Palette =

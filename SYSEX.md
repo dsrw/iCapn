@@ -356,7 +356,7 @@ it edited. INFO has all three and the fingerprint now.
 The **fingerprint** is `rig.rig_fingerprint`: FNV-1a (32-bit) over the binary
 form of the rig's part of the config: the system settings with only the
 rig's fields (name, switches, off_level, status, log_midi, encoder_use, boot_message,
-group_names;
+group_names, tempo and clock out (`tempo`, `clock_usb`, `clock_din`, `clock_air`);
 the rest at their defaults), the controls with each jack's calibration at its
 default and no trailing default switches, the palette, the learn list and
 the advanced source. The editor computes it

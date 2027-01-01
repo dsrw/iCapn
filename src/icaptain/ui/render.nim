@@ -72,6 +72,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_SAVED_RIG: saved_label(ui.saved_pick.name)
   of SC_LEARN_GEAR, SC_LEARN: "MIDI Teach"
   of SC_TUNER: "Tuner"
+  of SC_TEMPO: "Tempo"
   of SC_CALIBRATE: "Calibrate EXP " & $(ui.edit_index + 1)
 
 proc cut_to*(s: string, width: int, measure: proc (s: string): int): string =
@@ -813,7 +814,7 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       var lit_ink = false
       # (every switch's color is the program's: the pedal's own section's for a
       # standard switch, a pad's the host's, now: PADS.md)
-      fill = screen_of_look(look_now(eng.sw[i].rgb, eng.pad_clock.beat, eng.ticks_ms))
+      fill = screen_of_look(look_now(eng.sw[i].rgb, eng.tempo.beat, eng.ticks_ms))
       label = if eng.runs_rules(i): eng.sw[i].label else: eng.rec(i).label
       if not eng.runs_rules(i):
         let swc = eng.rec(i)

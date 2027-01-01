@@ -4,8 +4,9 @@
 ## double taps, the gear's feedback, a pad's color from its host, the expression
 ## pedals, the encoder and its push, time passing), once each way, and what the pedal did after every step is compared:
 ## the MIDI it sent, its LEDs, its page. Rigs: the examples (dsl/examples), and
-## random configs (every record the pedal's menus can make: pads, the tuner, page
-## switches, each encoder use, each push mode), each read into a document as the
+## random configs (every record the pedal's menus can make: pads, the tuner, Tap tempo, page
+## switches, lights blinking with the tempo, each encoder use, each push mode, the tempo and
+## its clock out), each read into a document as the
 ## editor reads a pedal's (`merge`); every third with the tuner's own steps, which a
 ## Tuner switch runs the same either way.
 ## Included by test_all.nim (after test_connect, test_sysex and test_rig_store,
@@ -295,8 +296,8 @@ proc both_ways(rig: string, doc: std_json.JsonNode, a_prog: seq[uint8], a_blob: 
 proc random_switch(r: var Rand, s: var Switch, i, pages: int) =
   ## A record the pedal's menus could make (page switches only with pages).
   const MODES = [SEND_MOMENTARY, SEND_TOGGLE, SEND_TOGGLE, SEND_TOGGLE, SEND_DISABLED, SEND_PAD,
-                 SEND_TUNER, SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE]
-  s.send_mode = MODES[r.rand(if pages >= 2: MODES.len - 1 else: 6)]
+                 SEND_TUNER, SEND_TAP, SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE]
+  s.send_mode = MODES[r.rand(if pages >= 2: MODES.len - 1 else: 7)]
   s.pad = pad_addr(r.rand(1) == 1, r.rand(1 .. 8))
   s.to_page = if s.send_mode == SEND_GO_PAGE: r.rand(pages - 1) else: 0
   s.channel = MidiChannel(r.rand(1 .. 3))
@@ -315,6 +316,9 @@ proc random_switch(r: var Rand, s: var Switch, i, pages: int) =
   s.off_level = [-1, -1, 0, 20][r.rand(3)]
   s.group = if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY} and r.rand(3) == 0: r.rand(1 .. 2) else: 0
   s.label = if r.rand(2) == 0: "S" & $(i + 1) else: ""
+  # blinking with the tempo: a Tap tempo switch most often, now and then another
+  s.tempo_light = if s.send_mode == SEND_TAP: r.rand(3) > 0
+                  else: s.send_mode notin {SEND_PAD, SEND_DISABLED} and r.rand(5) == 0
 
 proc random_config(r: var Rand): Config =
   ## A config of records the pedal's menus could make: every switch, both jacks and the
@@ -352,6 +356,8 @@ proc random_config(r: var Rand): Config =
   result.push.channel = MidiChannel(r.rand(1 .. 3))
   result.push.cc = uint8(r.rand(101 .. 110))
   result.push.feedback_mode = if result.push.send_mode == PUSH_TOGGLE and r.rand(1) == 0: FB_MIDI else: FB_DISABLED
+  result.system.tempo = [DEFAULT_BPM, DEFAULT_BPM, 96, 140][r.rand(3)]   # (the rig's: UNIFIED-CONFIG.md, "Tempo")
+  result.system.clock_usb = r.rand(3) == 0                              # (its clock out, tick for tick)
 
 proc with_tuner_steps(doc: std_json.JsonNode) =
   ## The tuner's own steps (TUNER.md: a mute while it's up, a memory a light could

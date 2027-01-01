@@ -9,8 +9,9 @@
 ## crosses between them goes through `xcore` as on the device: its rings,
 ## seqlocks and mailboxes work in one thread unchanged (one side writes, then
 ## the other reads). Passes come every PACE_US of host time, as core0's idle
-## cadence on the device, and at once after an input (the device wakes on a
-## switch edge or the encoder's IRQ).
+## cadence on the device, at once after an input (the device wakes on a
+## switch edge or the encoder's IRQ), and when the MIDI clock out's next tick is
+## due (an alarm wakes the device for it).
 ##
 ## Time is the host's: `icap_run(ms)` advances it, running the passes due.
 ##
@@ -155,6 +156,13 @@ proc icap_boot*(n: int32): int32 {.api.} =
 
 # --- time ---------------------------------------------------------------------------
 
+proc next_after_pass(): uint64 =
+  ## When the next pass is due: the cadence's, or sooner the MIDI clock out's next
+  ## tick (the device wakes for it: `idle_wake_at`).
+  result = host_io.now_us + PACE_US
+  let due = g_io.clock_due_us()
+  if due >= 0: result = min(result, max(uint64(due), host_io.now_us + 1))
+
 proc icap_run*(ms: float64) {.api.} =
   ## Advance the clock by `ms`, running every pass due on the way.
   if not booted or g_mirror: return
@@ -162,7 +170,7 @@ proc icap_run*(ms: float64) {.api.} =
   while fault.len == 0 and next_pass_us <= target:
     host_io.now_us = max(host_io.now_us, next_pass_us)
     pass()
-    next_pass_us = host_io.now_us + PACE_US
+    next_pass_us = next_after_pass()
   host_io.now_us = target
 
 proc icap_step*(limit_us: float64): int32 {.api.} =
@@ -173,7 +181,7 @@ proc icap_step*(limit_us: float64): int32 {.api.} =
   if next_pass_us <= limit:
     host_io.now_us = max(host_io.now_us, next_pass_us)
     pass()
-    next_pass_us = host_io.now_us + PACE_US
+    next_pass_us = next_after_pass()
     return 1
   host_io.now_us = max(host_io.now_us, limit)
   0

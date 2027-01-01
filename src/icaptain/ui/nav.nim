@@ -171,7 +171,7 @@ proc derived_off(m: MidiMsg): seq[MidiMsg] =
   case m.kind
   of MIDI_CC: @[cc(m.channel, m.data1, 0)]
   of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
-  of MIDI_PROGRAM_CHANGE: @[]
+  of MIDI_PROGRAM_CHANGE, MIDI_REALTIME: @[]
 
 proc cu_derive_off(self: Ui, cfg: var Config, before: seq[MidiMsg] = @[], always = true) =
   ## Re-derive a switch's off-message from its on-message. The boot message is
@@ -215,6 +215,14 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
   of AC_RIG_OFF_LEVEL:
     cfg.system.off_level = step_level(cfg.system.off_level, dir, lo = 0)
+  of AC_TEMPO_BPM:
+    # From the tempo now (a tap's, a step's, a clock's), a BPM a detent: the rig's
+    # tempo from here on (its config's), and now.
+    let from_bpm = if self.tempo_fresh: self.tempo_bpm else: cfg.system.tempo
+    self.tempo_fresh = false
+    cfg.system.tempo = clamp(from_bpm + dir, MIN_BPM, MAX_BPM)
+    self.tempo_bpm = cfg.system.tempo
+    self.tempo_request = cfg.system.tempo
   of AC_SW_ON_LEVEL:
     template s: untyped = cfg.on_page_var(self.page, self.edit_index)
     s.on_level = step_level(s.on_level, dir)
@@ -234,7 +242,10 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_RIG_ENC_USE:
     let n = ord(high(EncoderUse)) + 1
     cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
-  of AC_SW_MODE: cycle_send(cfg.on_page_var(self.page, self.edit_index).send_mode, dir, cfg.paged_rig)
+  of AC_SW_MODE:
+    template s: untyped = cfg.on_page_var(self.page, self.edit_index)
+    cycle_send(s.send_mode, dir, cfg.paged_rig)
+    s.tempo_light = s.send_mode == SEND_TAP     # (a Tap tempo switch blinks with it, to start with)
   of AC_SW_GROUP:
     template s: untyped = cfg.on_page_var(self.page, self.edit_index)
     s.group = (s.group + (if dir < 0: -1 else: 1) + MAX_SWITCH_GROUPS + 1) mod (MAX_SWITCH_GROUPS + 1)
@@ -374,6 +385,13 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       (if cfg.pages.len == 2: " With one page left, the rig has no pages." else: ""), AC_DO_DELETE_PAGE)
   of AC_SW_SHARED:
     cfg.set_paged(self.edit_index, self.page, not cfg.switches[self.edit_index].paged)
+  of AC_SW_TEMPO_LIGHT:
+    template s: untyped = cfg.on_page_var(self.page, self.edit_index)
+    s.tempo_light = not s.tempo_light
+  of AC_NAV_TEMPO: self.stack.add NavEntry(screen: SC_TEMPO, sel: 0)
+  of AC_TEMPO_CLOCK_USB: cfg.system.clock_usb = not cfg.system.clock_usb
+  of AC_TEMPO_CLOCK_DIN: cfg.system.clock_din = not cfg.system.clock_din
+  of AC_TEMPO_CLOCK_AIR: cfg.system.clock_air = not cfg.system.clock_air
   of AC_NAV_TUNER: self.tuner_request = true
   of AC_NAV_SYSTEM:
     self.stack.add NavEntry(screen: SC_SYSTEM, sel: 0)
@@ -478,8 +496,9 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_CURVE, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_ON_LEVEL, AC_SW_OFF_LEVEL,
      AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_RIG_OFF_LEVEL, AC_RIG_ENC_USE,
-     AC_RIG_LOG, AC_RIG_STATUS, AC_SW_TO_PAGE, AC_SW_GROUP:
+     AC_RIG_LOG, AC_RIG_STATUS, AC_SW_TO_PAGE, AC_SW_GROUP, AC_TEMPO_BPM:
     self.editing = true  # enter value-edit
+    self.tempo_fresh = it.act == AC_TEMPO_BPM
     if it.act == AC_SW_MODE: self.mode_before = cfg.on_page_var(self.page, self.edit_index).send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
 

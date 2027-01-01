@@ -8,9 +8,9 @@
 ## **The rig** is everything in the config but the pedal's own settings:
 ## the controls (less each jack's calibration), the palette, the advanced
 ## source, and the rig's part of `system.json` (name, home screen, off brightness, encoder
-## use, boot message, the groups' names). **The pedal's own** are brightness, show battery,
-## battery charging, the radio, its wireless ID, MIDI thru, what USB connects
-## to and calibration.
+## use, boot message, the groups' names, the tempo and where it sends clock). **The pedal's
+## own** are brightness, show battery, battery charging, the radio, its wireless ID, MIDI
+## thru, what USB connects to and calibration.
 ## The sync bookkeeping (`rig_id`, `rig_version`, `rig_edited`) is neither.
 
 import ./config_io
@@ -123,7 +123,8 @@ proc keep_pedal_own*(into: var Config, src: Config) =
 proc same_rig_system(a, b: SystemConfig): bool =
   a.name == b.name and a.switches == b.switches and a.off_level == b.off_level and a.status == b.status and
     a.log_midi == b.log_midi and a.encoder_use == b.encoder_use and
-    a.boot_message == b.boot_message and a.group_names == b.group_names
+    a.boot_message == b.boot_message and a.group_names == b.group_names and a.tempo == b.tempo and
+    a.clock_usb == b.clock_usb and a.clock_din == b.clock_din and a.clock_air == b.clock_air
 
 proc same_pages*(a, b: Config): bool =
   ## The same pages (by id, in order), and the same switches on each page of
@@ -182,6 +183,10 @@ proc rig_part*(c: Config): Config =
   sys.encoder_use = c.system.encoder_use
   sys.boot_message = c.system.boot_message
   sys.group_names = c.system.group_names
+  sys.tempo = c.system.tempo
+  sys.clock_usb = c.system.clock_usb
+  sys.clock_din = c.system.clock_din
+  sys.clock_air = c.system.clock_air
   result.system = sys
   for e in result.expression.mitems:
     e.cal_min = 0
@@ -232,6 +237,10 @@ proc with_rig_of(own, rig: SystemConfig): SystemConfig =
   result.encoder_use = rig.encoder_use
   result.boot_message = rig.boot_message
   result.group_names = rig.group_names
+  result.tempo = rig.tempo
+  result.clock_usb = rig.clock_usb
+  result.clock_din = rig.clock_din
+  result.clock_air = rig.clock_air
 
 proc merge_rig*(base, mine, theirs: Config): Config =
   ## The rig both sides changed since they last agreed on `base`: the pedal's

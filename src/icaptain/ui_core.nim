@@ -54,7 +54,7 @@ proc init*(self: var UiApp, board: Board, cfg: Config) =
   cfg.withhold()          # (built on core0, run on core1: core0 keeps the source)
   self.ui = Ui.init(board.display.label_chars, battery = int(board.battery_adc) >= 0,
                     din = board.din.present, radio = board.radio.present,
-                    radio_id = board.radio.kind != RK_BLE_MIDI)
+                    radio_id = board.radio.kind != RK_BLE_MIDI, din_shared = board.din_shares_radio)
   self.view = Engine.init(cfg, board)
   self.exp_lo = new_seq[int](cfg.expression.len)
   self.exp_hi = new_seq[int](cfg.expression.len)
@@ -129,6 +129,9 @@ proc apply_status(self: var UiApp, s: Status) =
     self.ui.notice_until = v.ticks_ms + GEAR_NAME_NOTICE_MS
   # Saved rigs (rig_store.nim): Load rig's list, and how a Save or Load went.
   self.ui.keeps_rigs = s.keeps_rigs
+  # The rig's tempo (Rig > Tempo shows it), and whether a MIDI clock has it.
+  if not (self.ui.editing and self.ui.screen == SC_TEMPO): self.ui.tempo_bpm = int(s.tempo_bpm)
+  self.ui.clock_in = s.clock_in
   self.ui.saved_more = int(s.saved_more)
   self.ui.saved_as = int(s.saved_as)
   self.ui.saved_room = s.saved_room
@@ -186,7 +189,7 @@ proc apply_status(self: var UiApp, s: Status) =
         if ch == '\0': break
         l.add ch
       if l != v.sw[i].label: v.sw[i].label = l
-  v.pad_clock.beat = s.pad_beat
+  v.tempo.beat = s.beat
   v.battery_pct = int(s.battery_pct)
   v.battery_present = s.battery_present
   v.on_usb = s.on_usb
@@ -461,7 +464,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   for i in 0 ..< eng.sw.len:
     if eng.sw[i].is_on: swbits = swbits or (1'u32 shl uint32(i and 31))
     # its color as it's drawn now: a pad's pulses and blinks (PADS.md)
-    mix(cast[uint32](int32(look_now(eng.sw[i].rgb, eng.pad_clock.beat, now))))
+    mix(cast[uint32](int32(look_now(eng.sw[i].rgb, eng.tempo.beat, now))))
   mix(swbits)
   if ui.hold_ring_visible(now):
     mix(0x4000_0000'u32 or uint32(ui.hold_percent(now)))
@@ -483,6 +486,8 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
     for n in ui.knob_edit.names:
       for ch in n: mix(uint32(ord(ch)))
     for c in ui.knob_edit.rgbs: mix(uint32(c))
+  if ui.screen in {SC_RIG, SC_TEMPO}:
+    mix(0x0100_0000'u32 or uint32(ui.tempo_bpm) or (uint32(ord(ui.clock_in)) shl 12))
   if ui.screen in {SC_RIG, SC_SAVED_RIGS}:
     # Saved rigs: Rig's rows, and Load rig's list (core0's, as it changes).
     mix(0x0400_0000'u32 or uint32(ord(ui.keeps_rigs)) or (uint32(ui.saved.len) shl 8) or
@@ -612,6 +617,9 @@ proc tick*(self: var UiApp, now: uint32): bool =
       send_config(self.view.config)
       self.sent_fp = fp
     send_command CMD_AFRESH
+  if self.ui.tempo_request >= 0:                # Tempo set on the pedal: now, as well as the rig's
+    send_command(CMD_TEMPO, int32(self.ui.tempo_request))
+    self.ui.tempo_request = -1
   if self.ui.go_page_request >= 0:              # Pages' Go to it, once the config's gone
     let fp = self.view.config.fingerprint
     if fp != self.sent_fp:

@@ -20,6 +20,10 @@ proc midi_str(m: OutMsg): string =
     if m.msb >= 0: s.add &" bank{m.msb}/{m.lsb}"
     s
   of MK_NOTE: &"note ch{m.channel} n{m.number} {m.value}"
+  of MK_RT: (case m.number
+              of 0xFA: "start"
+              of 0xFB: "continue"
+              else: "stop")
   of MK_NONE: "none"
 
 proc hex(c: int): string = look_text(c)   ## "RRGGBB", or "RRGGBB/NN" below full brightness

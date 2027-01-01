@@ -41,6 +41,7 @@ include ./test_group_names # the exclusive groups' names on the pedal
 include ./test_both_ways # a control run as a record and as the program, the same
 include ./test_tuner     # the tuner (TUNER.md)
 include ./test_live_store # the state the pedal keeps of each rig (live_store.nim)
+include ./test_tempo     # the rig's tempo: taps, the clock heard and sent (tempo.nim)
 include ./test_standard  # the pedal's own controls, as the pedal runs them
 include ./test_expression # expression pedals: calibration (jack_input.nim)
 
@@ -1109,10 +1110,14 @@ suite "set on the pedal, read into the editor, sent back unchanged":
 
   test "a switch: mode, CC channel, CC, on and off values":
     ui.open_switch_editor(0)
-    for _ in 1 .. 4:                                     # pad (its own), disabled, tuner, momentary
+    for _ in 1 .. 5:                                     # pad (its own), disabled, tuner, tap tempo, momentary
       ui.set_row(cfg, AC_SW_MODE, 1)
       if cfg.switches[0].send_mode != SEND_PAD:
         check round_trips(cfg)
+      if cfg.switches[0].send_mode == SEND_TAP:            # blinking with the tempo, or not
+        check cfg.switches[0].tempo_light
+        ui.set_row(cfg, AC_SW_TEMPO_LIGHT, 0)
+        check not cfg.switches[0].tempo_light and round_trips(cfg)
     ui.set_row(cfg, AC_SW_MODE, 1)
     check cfg.switches[0].send_mode == SEND_TOGGLE
     ui.set_row(cfg, AC_SW_CHANNEL, 3)
@@ -1355,7 +1360,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     if ui.screen == SC_CONFIRM: (ui.confirm_sel = 0; ui.click(cfg))   # Yes
 
   const RIG_SYSTEM = ["name", "switches", "off_level", "status", "log_midi", "encoder_use",
-                      "boot_message"]
+                      "boot_message", "tempo", "clock_usb", "clock_din", "clock_air"]
     ## The rig's part of `system.json` (`rig.same_rig_system`, `rig_part`).
 
   test "each screen's rows":
@@ -1363,13 +1368,22 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System", "Tuner"]
     ui.on(SC_RIG)
     check ui.labels(cfg) == @["Controls", "Pages", "Groups", "MIDI Teach", "Palette", "Footswitches", "Status", "MIDI log",
-                              "Off brightness", "Encoder", "Boot message", "New rig"]   # (no saved rigs here)
+                              "Off brightness", "Encoder", "Tempo", "Boot message", "New rig"]   # (no saved rigs here)
     ui.keeps_rigs = true                               # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
     check screen_title(ui, cfg) == FACTORY_RIG_NAME   # the rig's name is its title
     var nameless = cfg
     nameless.system.name = ""
     check screen_title(ui, nameless) == "Rig"
+    ui.on(SC_TEMPO)
+    check ui.labels(cfg) == @["Tempo", "Clock out: USB", "Clock out: DIN", "Clock out: wireless"]
+    check screen_title(ui, cfg) == "Tempo" and ui.items(cfg)[0].value == "120 BPM"
+    ui.clock_in = true                                 # a MIDI clock coming in has it
+    check ui.labels(cfg)[1] == "Following MIDI clock"
+    ui.clock_in = false
+    var one_wire = Ui.init(din_shared = true)          # the STD10: DIN is the radio's wire
+    one_wire.on(SC_TEMPO)
+    check one_wire.labels(cfg) == @["Tempo", "Clock out: USB", "Clock out: DIN"]
     ui.on(SC_MIDI)
     check ui.labels(cfg) == @["USB host mode", "Thru: USB to USB", "Thru: DIN and USB", "Wireless", "Wireless ID"]
     ui.on(SC_DISPLAY)
@@ -1401,6 +1415,10 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
       of "log_midi": c.system.log_midi = LM_IN
       of "encoder_use": c.system.encoder_use = EU_PAGE
       of "boot_message": c.system.boot_message = @[cc(1, 2, 3)]
+      of "tempo": c.system.tempo = 96
+      of "clock_usb": c.system.clock_usb = true
+      of "clock_din": c.system.clock_din = true
+      of "clock_air": c.system.clock_air = true
       check fields_changed(base.system, c.system) == @[k]
       check rig_fingerprint(c) != rig_fingerprint(base)
     for k in PEDAL_SETTINGS:
@@ -1417,8 +1435,9 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
       ui.on(s)
       for it in ui.items(cfg):
         if it.kind in {II_TOGGLE, II_VALUE}: result.add it.act
-    for act in ui.settings(cfg, SC_RIG):
-      ui.on(SC_RIG)
+    for (s, act) in ui.settings(cfg, SC_RIG).map_it((SC_RIG, it)) & ui.settings(cfg, SC_TEMPO).map_it((SC_TEMPO, it)):
+      if act == AC_NAV_TEMPO: continue                 # (Tempo's screen: its rows are next)
+      ui.on(s)
       let was = cfg
       ui.change_row(cfg, ui.item_row(cfg, act))
       check rig_fingerprint(cfg) != rig_fingerprint(was)   # a rig edit

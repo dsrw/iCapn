@@ -46,6 +46,7 @@ type
     SC_GROUPS        ## Rig > Groups: the exclusive groups a switch is in, by name
     SC_GROUP         ## ...one of them: its name, and its switches
     SC_CALIBRATE     ## an expression pedal's Calibrate: rocked heel to toe, then Save (`jack_input.nim`)
+    SC_TEMPO         ## Rig > Tempo: the rig's tempo, and where it sends MIDI clock
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -58,7 +59,9 @@ type
     # the rig
     AC_NAV_CONTROLS, AC_NAV_LEARN, AC_NAV_PALETTE,
     AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_OFF_LEVEL, AC_RIG_ENC_USE,
-    AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD, AC_NAV_PAGES, AC_NAV_GROUPS
+    AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD, AC_NAV_PAGES, AC_NAV_GROUPS, AC_NAV_TEMPO
+    # the tempo (Rig > Tempo)
+    AC_TEMPO_BPM, AC_TEMPO_CLOCK_USB, AC_TEMPO_CLOCK_DIN, AC_TEMPO_CLOCK_AIR
     # pages (Rig > Pages, then one)
     AC_PAGE_OPEN, AC_PAGE_ADD, AC_PAGE_NAME, AC_PAGE_GO, AC_PAGE_UP, AC_PAGE_DOWN, AC_PAGE_DELETE
     # groups (Rig > Groups, then one)
@@ -76,7 +79,7 @@ type
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
     AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_ON_LEVEL, AC_SW_OFF_LEVEL, AC_SW_OFF_COLOR,
-    AC_SW_SHARED, AC_SW_TO_PAGE, AC_SW_GROUP
+    AC_SW_SHARED, AC_SW_TO_PAGE, AC_SW_GROUP, AC_SW_TEMPO_LIGHT
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
@@ -224,6 +227,11 @@ type
     page*: int                 ## the page the pedal's on (core0's): Controls edits its switches
     page_pick*: int            ## the page Pages opened (SC_PAGE)
     group_pick*: int           ## the group Groups opened (SC_GROUP: 1..MAX_SWITCH_GROUPS)
+    tempo_bpm*: int            ## the rig's tempo now (core0's status says)
+    clock_in*: bool            ## ...a MIDI clock coming in has it
+    tempo_request*: int        ## a tempo set on the pedal, for core0 (`ui_core` sends it; -1: none)
+    tempo_fresh*: bool         ## Tempo's edit just opened: its first turn starts from the tempo now
+    din_shared*: bool          ## DIN and wireless are one wire (the STD10): Clock out's DIN is both
     go_page_request*: int      ## a page for core0 to go to (`ui_core` sends it, after the config; -1: none)
     fresh_request*: bool       ## Factory reset: core0 starts the rig afresh, what it kept of
                                ## its state dropped (`ui_core` sends it, after the config)
@@ -240,17 +248,20 @@ proc edits*(k: KnobEditView): bool = k.on and not k.view
   ## A switch's knobs are being edited (not a controller's turn only shown).
 
 proc init*(_: typedesc[Ui], label_chars = 4, battery = true, din = true, radio = true,
-           radio_id = true): Ui =
+           radio_id = true, din_shared = false): Ui =
   ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10); the rest,
   ## what it has (`Ui.has_battery`, …).
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   (result.has_battery, result.has_din, result.has_radio) = (battery, din, radio)
   result.radio_id = radio and radio_id
+  result.din_shared = din_shared
   result.log_follow = true
   result.label_chars = max(1, label_chars)
   result.knob_hold_sw = -1
   result.knob_hold_look = -1
   result.go_page_request = -1
+  result.tempo_request = -1
+  result.tempo_bpm = DEFAULT_BPM
 
 proc notice_shown*(self: Ui, now: uint32): bool =
   ## The home screen's notice is up (gear mode at power-on, a device attached).
@@ -360,6 +371,7 @@ proc send_str*(s: SendMode): string =
   of SEND_NEXT_PAGE: "next page"
   of SEND_PREV_PAGE: "prev page"
   of SEND_GO_PAGE: "go to page"
+  of SEND_TAP: "tap tempo"
   else: ($s)[5 .. ^1].to_lower_ascii
 
 proc members_str*(ms: seq[int]): string =
@@ -420,6 +432,7 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
       if s.off_level != 0:
         result.add color_item(AC_SW_OFF_COLOR, "Off color",
                               if s.off_color > 0: s.off_color else: s.color)
+    if s.color > 0: result.add toggle_item(AC_SW_TEMPO_LIGHT, "Blink with tempo", s.tempo_light)
     return
   if s.send_mode == SEND_PAD:
     # A pad (PADS.md): which pad (its note), and the channel it sends on. Its
@@ -451,12 +464,15 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     if s.off_level != 0:
       result.add color_item(AC_SW_OFF_COLOR, "Off color",
                             if s.off_color > 0: s.off_color else: s.color)
+    if s.send_mode != SEND_DISABLED:
+      result.add toggle_item(AC_SW_TEMPO_LIGHT, "Blink with tempo", s.tempo_light)
 
 proc cu_type_str(k: MidiKind): string =
   case k
   of MIDI_CC: "CC"
   of MIDI_PROGRAM_CHANGE: "Program"
   of MIDI_NOTE_ON, MIDI_NOTE_OFF: "Note"
+  of MIDI_REALTIME: "Real-time"
 
 proc cur_on_msgs*(self: Ui, cfg: Config): seq[MidiMsg] =
   ## The message seq SC_CUSTOM is currently editing (switch extra msg or boot).
@@ -625,6 +641,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_RIG_LOG, "MIDI log", log_midi_str(s.log_midi))
     result.add value_item(AC_RIG_OFF_LEVEL, "Off brightness", level_str(s.off_level))
     result.add value_item(AC_RIG_ENC_USE, "Encoder", enc_use_str(s.encoder_use))
+    result.add value_item(AC_NAV_TEMPO, "Tempo", $self.tempo_bpm & " BPM", editable = false, openable = true)
     result.add value_item(AC_RIG_BOOTMSG, "Boot message",
       (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),
       editable = false, openable = true)
@@ -669,6 +686,16 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     let n = self.group_pick
     result.add value_item(AC_GROUP_NAME, "Name", cfg.group_name(n), editable = false, openable = true)
     result.add note_item("Footswitches", members_str(cfg.group_members(n)))
+  of SC_TEMPO:
+    # The rig's tempo (set here, by steps, by taps, or a MIDI clock's while one comes
+    # in), and the ports it sends MIDI clock on at it (none, by default).
+    let s = cfg.system
+    result.add value_item(AC_TEMPO_BPM, "Tempo", $self.tempo_bpm & " BPM")
+    if self.clock_in: result.add note_item("Following MIDI clock")
+    result.add toggle_item(AC_TEMPO_CLOCK_USB, "Clock out: USB", s.clock_usb)
+    if self.has_din: result.add toggle_item(AC_TEMPO_CLOCK_DIN, "Clock out: DIN", s.clock_din)
+    if self.has_radio and not self.din_shared:
+      result.add toggle_item(AC_TEMPO_CLOCK_AIR, "Clock out: wireless", s.clock_air)
   of SC_SAVED_RIG:
     result.add action_item(AC_SAVED_LOAD, "Load")
     result.add action_item(AC_SAVED_DELETE, "Delete")

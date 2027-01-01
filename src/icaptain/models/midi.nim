@@ -9,6 +9,8 @@ type
     MIDI_PROGRAM_CHANGE
     MIDI_NOTE_ON
     MIDI_NOTE_OFF
+    MIDI_REALTIME   ## a real-time message a step sends: Start, Continue or Stop
+                    ## (`data1`: its byte; no channel). The clock itself is core0's (`tempo`)
 
   MidiChannel* = int ## 1..16; validated in constructors, not a range type
                      ## (range fields leave objects without a valid default,
@@ -41,25 +43,43 @@ proc note_on*(channel: MidiChannel, note, velocity: uint8): MidiMsg =
 proc note_off*(channel: MidiChannel, note, velocity: uint8 = 0): MidiMsg =
   MidiMsg(kind: MIDI_NOTE_OFF, channel: channel, data1: note, data2: velocity)
 
+proc realtime_msg*(b: uint8): MidiMsg =
+  ## A real-time message (Start 0xFA, Continue 0xFB, Stop 0xFC).
+  MidiMsg(kind: MIDI_REALTIME, channel: 1, data1: b)
+
 proc status_byte*(self: MidiMsg): uint8 =
-  let ch = uint8(self.channel - 1)
+  let ch = uint8(clamp(self.channel, 1, 16) - 1)
   case self.kind
   of MIDI_CC: 0xB0'u8 or ch
   of MIDI_PROGRAM_CHANGE: 0xC0'u8 or ch
   of MIDI_NOTE_ON: 0x90'u8 or ch
   of MIDI_NOTE_OFF: 0x80'u8 or ch
+  of MIDI_REALTIME: self.data1
 
 proc byte_count*(self: MidiMsg): int =
-  ## Program Change is 2 bytes; everything else here is 3.
-  if self.kind == MIDI_PROGRAM_CHANGE: 2 else: 3
+  ## Program Change is 2 bytes, a real-time message 1; everything else here is 3.
+  case self.kind
+  of MIDI_PROGRAM_CHANGE: 2
+  of MIDI_REALTIME: 1
+  else: 3
 
 proc to_bytes*(self: MidiMsg): seq[uint8] =
   ## Serialize to raw MIDI bytes (for USB-MIDI / DIN / air). Data bytes are
   ## masked to 7 bits as the spec requires.
   result.add self.status_byte
+  if self.byte_count == 1: return
   result.add (self.data1 and 0x7F'u8)
   if self.byte_count == 3:
     result.add (self.data2 and 0x7F'u8)
+
+proc realtime_name*(b: uint8): string =
+  ## What a real-time message is called: "Start", "Continue", "Stop" (the clock: "Clock").
+  case b
+  of 0xFA'u8: "Start"
+  of 0xFB'u8: "Continue"
+  of 0xFC'u8: "Stop"
+  of 0xF8'u8: "Clock"
+  else: "RT"
 
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
@@ -76,6 +96,7 @@ proc short_token*(self: MidiMsg): string =
     if self.data2 == 0: note_name(self.data1) & " off"   # running-status note off
     else: note_name(self.data1) & "=" & $self.data2
   of MIDI_NOTE_OFF: note_name(self.data1) & " off"
+  of MIDI_REALTIME: realtime_name(self.data1)
 
 proc scaled*(x, lo, hi: int): int =
   ## A 0..127 position over [lo, hi] (either way round), rounded: an

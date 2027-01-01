@@ -77,6 +77,10 @@ proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] =
 proc ticks_ms*(self: Hal): uint32 =
   uint32((sim_epoch - self.start).in_milliseconds)
 
+proc ticks_us*(self: Hal): uint64 =
+  ## Microseconds, on the clock `ticks_ms` is of (the MIDI clock out is timed on it).
+  uint64((sim_epoch - self.start).in_microseconds)
+
 proc read_switches*(self: Hal): seq[bool] = self.sw_down
 
 proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int] =

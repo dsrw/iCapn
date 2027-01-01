@@ -70,6 +70,7 @@ const TESTS = [
   t('fast', 'saved_rigs_selftest.mjs', ENGINES, { lane: 'bridge' }),
   t('fast', 'tuner_selftest.mjs', ENGINES, { lane: 'bridge' }),
   t('fast', 'expression_selftest.mjs', [...ENGINES, 'rulesc']),
+  t('fast', 'tempo_selftest.mjs', [...ENGINES, 'rulesc']),
   t('fast', 'usb_role_selftest.mjs', ['uf2', 'nemu']),
   t('fast', 'host/mirror_selftest.mjs', ['host', 'rulesc']),
   t('fast', 'host/s3_boards_selftest.mjs', ['host']),

@@ -131,6 +131,9 @@ Two layers (see memory `icaptain-binding-layers`):
   The tuner (`TUNER.md`: its screen fed our PITCH SysEx (the AUv3), Fractal's message, or note + pitch bend from other trackers, the Pedal's `tuner` and its own steps (`gear.pedal.tuner`, Screen's Tuner),
   TUNER on every output): `tests/test_tuner.nim` (in `test_all`) and `node sim/tuner_selftest.mjs`
   (both engines); the app's AUv3 (`apple/iCapnTuner`, its code `apple/TunerKit`): `swift test` there.
+  The rig's tempo (UNIFIED-CONFIG.md, "Tempo": Tap tempo, MIDI clock out per port from core0, a clock
+  heard having the tempo, thru, lights blinking with the beat; `tempo.nim`): `tests/test_tempo.nim` (in
+  `test_all`) and `node sim/tempo_selftest.mjs` (both engines; prints the clock out's jitter).
   Expression pedals (calibrated on the ADC's 12-bit counts, the pedal's own: `jack_input.nim`, Setup's
   Calibrate, the editor's panel; SYSEX.md, "Calibrating a jack"; then the rig's `curve`; the Sweep step): `tests/test_expression.nim` (in
   `test_all`), `node sim/expression_selftest.mjs` (both engines), `node sim/editor_expression_selftest.mjs` (Chrome).

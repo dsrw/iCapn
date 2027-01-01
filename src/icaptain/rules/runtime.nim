@@ -16,6 +16,7 @@
 import ./program
 from ../models/midi import scaled
 from ../models/palette import pack_look
+import ../tempo
 
 export program
 
@@ -47,7 +48,7 @@ type
   Led* = object
     color*: int      ## 0xRRGGBB and a brightness (`palette.pack_look`)
     label*: string
-    blink*: bool
+    blink*: int      ## 0 steady, 1 blinking, `BLINK_TEMPO` flashing with the tempo
 
   Runtime* = object
     prog*: Program
@@ -73,6 +74,12 @@ type
     brightness_set*: int        ## a step set the brightness to this, for the caller (-1: no)
     tuner*: bool                ## the tuner's up (TUNER.md)
     tuner_set*: int             ## a step opened (1) or closed (0) it, for the caller (-1: no)
+    tempo*: int                 ## the rig's tempo now, BPM (`PV_TEMPO`): a step's, a tap's, the
+                                ## pedal's menus', or (`following`) the MIDI clock's
+    tempo_start*: int           ## ...as the rig starts (its config's): what's kept is a change from it
+    following*: bool            ## a MIDI clock comes in: it has the tempo (steps and taps don't)
+    taps: TapTempo              ## the Tap tempo steps' presses
+    tapped*: int64              ## a tap set the tempo then (ms; -1: none since the caller took it)
     bridge_on: uint32           ## standard switches' state, as last reported
     bridge_value: array[MAX_BRIDGED, int32]
     switch_sets*: seq[SwitchSet]  ## bridge requests for the caller
@@ -110,6 +117,9 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.brightness = 100
   result.brightness_set = -1
   result.tuner_set = -1
+  result.tempo = DEFAULT_BPM
+  result.tempo_start = DEFAULT_BPM
+  result.tapped = -1
   for x in result.lights.mitems: x = -1
   result.enabled = not 0'u64
   result.editor_on = true
@@ -141,6 +151,11 @@ type
 
 proc str_hash(p: Program, idx: int): uint32 = fnv1a(p.str(idx))
 
+const TEMPO_ID* = "~tempo"
+  ## The rig's tempo among what's kept (`Kept.memories`): a memory of the pedal's own, as
+  ## its standard controls' are (`~`), though the runtime holds it (`tempo`).
+let tempo_key = fnv1a(TEMPO_ID)
+
 proc kept_value(p: Program, s: int, v: int32): KeptValue =
   result = KeptValue(ty: p.state_type(s), n: v)
   if result.ty == ST_ENUM: result.option = p.str_hash(p.state_names(s) + int(v))
@@ -162,6 +177,8 @@ proc keep*(self: Runtime, changed = false): Kept =
   for i in 0 ..< self.params.len:
     if changed and int(self.params[i]) == p.param_default(i): continue
     result.params.add KeptParam(channel: p.param_channel(i), cc: p.param_cc(i), value: int(self.params[i]))
+  if not changed or self.tempo != self.tempo_start:
+    result.memories.add KeptMemory(id: tempo_key, v: KeptValue(ty: ST_INT, n: int32(self.tempo)))
 
 proc carried(p: Program, s: int, v: KeptValue): tuple[ok: bool, n: int] =
   ## A kept value as state s's: the same type, an amount clamped to its
@@ -188,6 +205,8 @@ proc restore*(self: var Runtime, kept: Kept) =
         let (ok, v) = carried(p, s, m.v)
         if ok: self.values[s] = int32(v)
         break
+  for m in kept.memories:
+    if m.id == tempo_key and m.v.ty == ST_INT and not self.following: self.tempo = clamp_bpm(int(m.v.n))
   for i in 0 ..< self.params.len:
     for k in kept.params:
       if k.channel == p.param_channel(i) and k.cc == p.param_cc(i):
@@ -238,6 +257,7 @@ proc live_hash*(self: Runtime, h: var uint32) =
     h.fnv_add(b)
   for v in self.values: add(v)
   for v in self.params: add(v)
+  add(self.tempo)
 
 # --- the stack -----------------------------------------------------------------
 
@@ -330,7 +350,7 @@ proc send_effect(self: var Runtime, b: int, on: bool) =
   of MK_CC: self.emit(MK_CC, p.bind_word(b), p.bind_number(b), v)
   of MK_PC: self.emit(MK_PC, p.bind_word(b), p.bind_number(b), 0, p.bind_msb(b), p.bind_lsb(b))
   of MK_NOTE: self.emit(MK_NOTE, p.bind_word(b), p.bind_number(b), v)
-  of MK_NONE: discard
+  of MK_NONE, MK_RT: discard
   let s = p.bind_state(b)
   if s >= 0: self.set_value(s, ord(on))
   self.nested(if on: p.bind_on_code(b) else: p.bind_off_code(b))
@@ -482,7 +502,8 @@ proc run(self: var Runtime, entry: int): int =
                 of PV_BATTERY: self.battery
                 of PV_HAS_BATTERY: ord(self.has_battery)
                 of PV_BRIGHTNESS: self.brightness
-                of PV_TUNER: ord(self.tuner))
+                of PV_TUNER: ord(self.tuner)
+                of PV_TEMPO: self.tempo)
     of OP_SET_TUNER:
       let on = self.pop() != 0
       self.tuner_set = ord(on)
@@ -494,6 +515,20 @@ proc run(self: var Runtime, entry: int): int =
       let v = clamp(self.pop(), 0, 100)
       self.brightness = v
       self.brightness_set = v
+    of OP_SET_TEMPO:
+      let v = clamp_bpm(self.pop())
+      if not self.following and v != self.tempo:
+        self.tempo = v
+        self.dirty = true
+    of OP_TAP_TEMPO:
+      # (the tap's taken while a clock comes in, so the count goes on when it stops)
+      let v = self.taps.tap(self.now_ms)
+      if v > 0 and not self.following:
+        self.tempo = v
+        self.tapped = self.now_ms
+        self.dirty = true
+    of OP_TRANSPORT:
+      self.sent.add OutMsg(kind: MK_RT, channel: 1, output: OUT_BOTH, number: a)
     of OP_CLEAR_LIGHT:
       let sw = self.pop()
       for k in 0 ..< MAX_LIGHTS:
@@ -639,6 +674,29 @@ proc power_changed*(self: var Runtime, power: bool) =
   if code < 0 or not self.editor_on: return
   self.clear_inputs()
   self.handler(code)
+
+proc set_tempo_start*(self: var Runtime, bpm: int) =
+  ## The rig's tempo as it starts (its config's): the tempo now too (a clock coming in
+  ## keeps its own).
+  self.tempo_start = clamp_bpm(bpm)
+  if not self.following and self.tempo != self.tempo_start:
+    self.tempo = self.tempo_start
+    self.dirty = true
+
+proc set_tempo_now*(self: var Runtime, bpm: int) =
+  ## The rig's tempo now, as a step would set it (the pedal's menus).
+  let v = clamp_bpm(bpm)
+  if not self.following and v != self.tempo:
+    self.tempo = v
+    self.dirty = true
+
+proc follow_tempo*(self: var Runtime, following: bool, bpm = 0) =
+  ## A MIDI clock comes in (`following`): its tempo is the rig's (`bpm`, when it's
+  ## known). When it stops, the last tempo stays.
+  self.following = following
+  if following and bpm > 0 and clamp_bpm(bpm) != self.tempo:
+    self.tempo = clamp_bpm(bpm)
+    self.dirty = true
 
 proc tuner_changed*(self: var Runtime, open: bool) =
   ## The tuner opened or closed another way than a step (the encoder, the menus,
@@ -934,10 +992,10 @@ proc led*(self: var Runtime, c: int, with_label = true): Led =
     result.label = self.text_of(v)
   self.scratch.set_len(0)
   result.blink =
-    if self.editing == c: true
-    elif lit >= 0: false
-    elif p.ctl_blink(c) >= 0: self.eval_expr(p.ctl_blink(c)) != 0
-    else: false
+    if self.editing == c: 1
+    elif lit >= 0: 0
+    elif p.ctl_blink(c) >= 0: clamp(self.eval_expr(p.ctl_blink(c)), 0, BLINK_TEMPO)
+    else: 0
   self.scratch.set_len(0)
 
 proc edit_status*(self: Runtime): tuple[label: string, value: int] =

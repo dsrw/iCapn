@@ -17,18 +17,24 @@ slot now with 18 KB to spare (114, 115), the same path, nothing new; the owner's
 From the market survey (`MARKET-SURVEY-2026-12-18.md`, item 3): nearly every
 mid- and high-end controller has these, and users ask for a clear blink.
 
-- **Tap tempo:** a step (and a standard switch mode) that sets the rig's tempo
-  from the time between presses, averaged over the last few taps, and sends it on:
-  a CC or a message gear takes as a tap.
-- **MIDI clock:** the pedal sends clock (24 per beat) at the rig's tempo, per
-  port, and can follow clock it hears instead (priority settled: one master).
-  Start / Stop with it.
-- **The blink:** a switch (the tap switch, or any) flashes its color in time,
-  as the RGB LEDs can do far better than other pedals' small screen dot.
-- **Tempo-synced timers:** a timer's length in beats as well as ms, so steps,
+Designed with the owner 2026-12-31. Phase A (the format, the pedal, the simulator) done
+(FIRMWARE-CHANGES 119; UNIFIED-CONFIG.md, "Tempo"); phase B, the editor, to do.
+
+- **Where the tempo lives:** done (119): the rig's `tempo` (40..300 BPM, 120), the one
+  playing the Pedal's built-in knob `tempo`, kept with the rig's state.
+- **Tap tempo:** done (119): the `tap_tempo` step (the last 4 intervals; a 2 s gap starts
+  over), beside a gear's own tap in the same press; the pedal's own Tap tempo switch mode.
+- **MIDI clock:** done (119): Clock out per port (`clock_out`), 24 a beat from core0 (an
+  alarm for each tick: within 0.35 ms of a perfect grid on the emulator); a clock heard
+  has the tempo while it runs, the last stays; thru drops the clock on a port sending its
+  own. Start / Stop / Continue from the Transport step only.
+- **The blink:** done (119): a Tap tempo switch flashes with the beat (`"blink": false`
+  to keep it steady), any light can (`"blink": "tempo"`).
+- **The editor (phase B):** the rig's Tempo and Clock out in its settings; the Tap tempo
+  and Transport steps (with their ⓘ); a light's "with the tempo"; the Pedal's Tempo in the
+  pickers is there already (`pedal_gear`). The live tempo in the editor's stream, if wanted.
+- **Tempo-synced timers:** not done: a timer's length in beats as well as ms, so steps,
   LFO-like sweeps and the looper can follow the tempo.
-- Where the tempo lives: a Pedal number (a knob, BPM), so the editor, steps and
-  conditions see it like any other.
 
 ## Expression pedals: calibration, curves and sweeps
 

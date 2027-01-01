@@ -29,6 +29,10 @@ proc midi_str(m: OutMsg): string =
     if m.msb >= 0: s.add &" bank{m.msb}/{m.lsb}"
     s
   of MK_NOTE: &"note ch{m.channel} n{m.number} {m.value}"
+  of MK_RT: (case m.number
+              of 0xFA: "start"
+              of 0xFB: "continue"
+              else: "stop")
   of MK_NONE: "none"
 
 proc refusal(doc: JsonNode): string =
@@ -90,13 +94,15 @@ proc fire(rt: var Runtime, syms: Symbols, step: JsonNode) =
       else: IE_NOTE
     rt.inbound(ev, ib{"channel"}.get_int(1), ib{"number"}.get_int(0), ib{"value"}.get_int(0))
   elif step.has_key("pedal"):
-    # the pedal's own state: {"battery": %, "has_battery": bool, "power": bool, "tuner": bool}
-    # (the tuner opened or closed by the pedal: the encoder, the menus, an editor)
+    # the pedal's own state: {"battery": %, "has_battery": bool, "power": bool, "tuner": bool,
+    # "clock": bpm or false} (the tuner opened or closed by the pedal: the encoder, the menus,
+    # an editor; a MIDI clock coming in at a tempo, or stopped)
     let pd = step["pedal"]
     if pd{"battery"} != nil: rt.battery = pd["battery"].get_int
     if pd{"has_battery"} != nil: rt.has_battery = pd["has_battery"].get_bool
     if pd{"power"} != nil: rt.power_changed(pd["power"].get_bool)
     if pd{"tuner"} != nil: rt.tuner_changed(pd["tuner"].get_bool)
+    if pd{"clock"} != nil: rt.follow_tempo(pd["clock"].kind == JInt, pd["clock"].get_int(0))
 
 proc fire_ref(e: Engine, step: JsonNode) =
   if step.has_key("switch"):
@@ -118,6 +124,7 @@ proc fire_ref(e: Engine, step: JsonNode) =
     if pd{"has_battery"} != nil: e.has_battery = pd["has_battery"].get_bool
     if pd{"power"} != nil: e.power_changed(pd["power"].get_bool)
     if pd{"tuner"} != nil: e.tuner_changed(pd["tuner"].get_bool)
+    if pd{"clock"} != nil: e.follow_tempo(pd["clock"].kind == JInt, pd["clock"].get_int(0))
 
 proc run_spec(path: string): seq[string] =
   ## Problems found (empty = pass).
@@ -160,8 +167,9 @@ proc run_spec(path: string): seq[string] =
         result.add &"{label}: {id} color {mine.color.hex} vs reference {theirs.color}"
       if mine.label != theirs.label:
         result.add &"{label}: {id} label '{mine.label}' vs reference '{theirs.label}'"
-      if mine.blink != theirs.blink:
-        result.add &"{label}: {id} blink {mine.blink} vs reference {theirs.blink}"
+      let their_blink = if theirs.tempo: BLINK_TEMPO else: ord(theirs.blink)
+      if mine.blink != their_blink:
+        result.add &"{label}: {id} blink {mine.blink} vs reference {their_blink}"
     for s, id in syms.states:
       let theirs = val_str(reference.state[id])
       if rt.state_str(syms, s) != theirs:
@@ -173,12 +181,17 @@ proc run_spec(path: string): seq[string] =
           result.add &"{label}: {id} color {l.color.hex}, want {want[\"color\"].getStr}"
         if want.has_key("label") and l.label != want["label"].get_str:
           result.add &"{label}: {id} label '{l.label}', want '{want[\"label\"].getStr}'"
-        if want.has_key("blink") and l.blink != want["blink"].get_bool:
-          result.add &"{label}: {id} blink {l.blink}, want {want[\"blink\"].getBool}"
+        let want_blink = if want{"blink"} == %"tempo": BLINK_TEMPO else: ord(want{"blink"}.get_bool)
+        if want.has_key("blink") and l.blink != want_blink:
+          result.add &"{label}: {id} blink {l.blink}, want {want[\"blink\"]}"
     if rt.brightness != reference.brightness:
       result.add &"{label}: brightness {rt.brightness}, reference {reference.brightness}"
     if rt.tuner != reference.tuner:
       result.add &"{label}: tuner {rt.tuner}, reference {reference.tuner}"
+    if rt.tempo != reference.tempo:
+      result.add &"{label}: tempo {rt.tempo}, reference {reference.tempo}"
+    if step{"check_pedal"}{"tempo"} != nil and rt.tempo != step["check_pedal"]["tempo"].get_int:
+      result.add &"{label}: tempo {rt.tempo}, want {step[\"check_pedal\"][\"tempo\"].getInt}"
     if step{"check_pedal"}{"tuner"} != nil and rt.tuner != step["check_pedal"]["tuner"].get_bool:
       result.add &"{label}: tuner {rt.tuner}, want {step[\"check_pedal\"][\"tuner\"].getBool}"
     if step{"check_pedal"}{"brightness"} != nil and rt.brightness != step["check_pedal"]["brightness"].get_int:
@@ -1579,7 +1592,7 @@ suite "a program replaced live":
     for c in [0, 1]: old.switch_event(c, EV_PRESS)       # a on, n 7, m z
     check old.state_named("a") == 1 and old.state_named("n") == 7 and old.state_named("m") == 2
     let kept = old.keep
-    check kept.memories.len == 4
+    check kept.memories.len == 5          # (and the rig's tempo)
     # The new program: m's options reordered and one added, n's range narrower,
     # a memory added and one removed.
     let new_states = %*[{"id": "fresh", "type": "int", "min": 0, "max": 5, "default": 3},

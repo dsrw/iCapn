@@ -27,6 +27,7 @@ from ./playable import entry_toggle, exclusive_toggles
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src,
                             MAX_PAGES, trim_group_names, default_group_name
 from ../models/palette import FULL_LEVEL, DEFAULT_OFF_LEVEL
+from ../tempo import DEFAULT_BPM, MIN_BPM, MAX_BPM
 from ../models/controls import MAX_SWITCH_GROUPS, MAX_EXTRA_MESSAGES
 
 const DEFAULT_STATUS = "changes"
@@ -498,10 +499,45 @@ proc tuner_switch_record(ct, base: JsonNode): JsonNode =
     result.set_or_drop("off_level", colors["off_level"], %(-1))
   pedal_fields(ct, result)
 
+proc tap_switch_record(ct, base: JsonNode): JsonNode =
+  ## A Tap tempo switch (UNIFIED-CONFIG.md, "Tempo") as the pedal's record, or nil:
+  ## lit in a color of its own (or dark), flashing with the tempo unless it says not.
+  let on = ct{"on"}
+  if ct.has_states or on == nil or not on.only_keys(["press"]) or on["press"].kind != JArray or
+     on["press"].len != 1 or on["press"][0] != %*{"op": "tap_tempo"}:
+    return nil
+  let (ok, color, level) = constant_light(ct{"light"})
+  if not ok: return nil
+  result = from_base(base)
+  for k in ["channel", "cc", "cc_enabled", "on_value", "off_value", "on_messages", "off_messages",
+            "feedback_mode", "pad", "page", "group", "off_color", "off_level"]: result.drop k
+  if ct{"label"} != nil: result["label"] = ct["label"]
+  result["send_mode"] = %"tap_tempo"
+  result["color"] = %color
+  result.set_or_drop("on_level", %level, %FULL_LEVEL)
+  pedal_fields(ct, result)
+
+proc switch_record_base(doc, ct, base: JsonNode): JsonNode
+
 proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
+  ## The pedal's record for a switch, or nil; its light flashing with the tempo
+  ## (`"blink": "tempo"`) its `tempo_light` (a Tap tempo switch's unless `false`).
+  let blink = ct{"blink"}
+  if blink != nil and blink != %"tempo" and blink != %false: return nil
+  result = switch_record_base(doc, ct, base)
+  if result == nil: return
+  let mode = result{"send_mode"}.get_str
+  result.drop "tempo_light"
+  if mode == "tap_tempo": result["tempo_light"] = %(blink != %false)
+  elif blink == %"tempo":
+    if mode in ["pad", "disabled"]: return nil
+    result["tempo_light"] = %true
+
+proc switch_record_base(doc, ct, base: JsonNode): JsonNode =
   let paged = ct{"page"} != nil and ct["page"].kind == JString and ct["page"].get_str in page_ids(doc)
   if (ct{"page"} != nil and not paged) or
-     not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states", "page", "state_from"]) or
+     not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states", "page", "state_from",
+                       "blink"]) or      # (`blink`: `switch_record_of`'s)
      not ct.plain_label: return nil
   if not ct.has_states and ct{"on"}{"press"}{0}{"gear"}.get_str == PEDAL_ID and
      ct{"on"}{"press"}{0}{"part"}.get_str == PEDAL_PAGE:
@@ -509,6 +545,8 @@ proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
   if not ct.has_states and ct{"on"}{"press"}{0}{"gear"}.get_str == PEDAL_ID and
      ct{"on"}{"press"}{0}{"part"}.get_str == PEDAL_TUNER:
     return tuner_switch_record(ct, base)
+  if not ct.has_states and ct{"on"}{"press"}{0}{"op"}.get_str == "tap_tempo":
+    return tap_switch_record(ct, base)
   if not ct.has_states and ct{"on"}{"press"}{0}{"op"}.get_str == "press":
     return pad_record(doc, ct, base)
   if ct.has_states:
@@ -836,7 +874,8 @@ proc records_say_it_all(doc: JsonNode, controls_json, encoder_use, boot_message:
       for p in v.get_elems:
         if not p.only_keys(["id", "name"]): return false
       continue
-    if k notin ["icapn", "name", "gear", "controls", "editor", "palette", "display", "groups"] and
+    if k notin ["icapn", "name", "gear", "controls", "editor", "palette", "display", "groups", "tempo",
+                "clock_out"] and
        not (k == "start" and boot): return false
   var system = %*{"encoder_use": if encoder_use != "": encoder_use else: "midi"}
   if boot_message != "": system["boot_message"] = parse_json(boot_message)
@@ -1091,6 +1130,12 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   result.drop "group_names"
   let names = doc.group_names_of
   if names.len > 0: result["group_names"] = %names
+  # The rig's tempo and where it sends MIDI clock (UNIFIED-CONFIG.md, "Tempo"): the document's.
+  result["tempo"] = %doc{"tempo"}.get_int(DEFAULT_BPM).clamp(MIN_BPM, MAX_BPM)
+  let outs = doc{"clock_out"}.get_elems
+  for (k, port) in [("clock_usb", "usb"), ("clock_din", "din"), ("clock_air", "wireless")]:
+    result.drop k
+    if %port in outs: result[k] = %true
 
 proc record_channel(rec: JsonNode): int =
   ## A record's channel, as the pedal reads it (anything but 1..16 is 1).
@@ -1391,7 +1436,7 @@ proc merge*(controls_json: string, source: JsonNode,
       let mode = rec{"send_mode"}.get_str("toggle")
       const KNOWN = ["name", "label", "send_mode", "channel", "cc", "cc_enabled", "on_value", "off_value",
                      "on_messages", "off_messages", "feedback_mode", "color", "on_level", "off_color",
-                     "off_level", "paged", "page", "group"]
+                     "off_level", "paged", "page", "group", "tempo_light"]
       if paged and mode == "disabled":
         continue                        # nothing on this page: no control there
       if mode in ["next_page", "prev_page", "go_page"] and ids.len >= 2:
@@ -1405,6 +1450,13 @@ proc merge*(controls_json: string, source: JsonNode,
         let light = page_light(rec, if mode == "go_page": %*{"eq": [{"option": PEDAL_ID, "part": PEDAL_PAGE}, ids[to]]}
                                     else: nil)
         if light != nil: c["light"] = light
+        keep_pedal(rec, c, KNOWN)
+      elif mode == "tap_tempo":
+        # Tap tempo (UNIFIED-CONFIG.md, "Tempo"): in its color, flashing with the tempo or not
+        c["on"] = %*{"press": [{"op": "tap_tempo"}]}
+        let light = page_light(rec, nil)
+        if light != nil: c["light"] = light
+        if not rec{"tempo_light"}.get_bool(true): c["blink"] = %false
         keep_pedal(rec, c, KNOWN)
       elif mode == "tuner":
         # the tuner (TUNER.md): opened and closed, lit while it's up
@@ -1432,6 +1484,8 @@ proc merge*(controls_json: string, source: JsonNode,
         keep_pedal(rec, c, KNOWN)        # what it would send stays on the pedal
       else:
         keep_pedal(rec, c, ["name", "label", "paged", "page"])
+      if rec{"tempo_light"}.get_bool(false) and mode notin ["tap_tempo", "pad", "disabled"]:
+        c["blink"] = %"tempo"           # (its light flashing with the tempo)
       controls.add c
   block encoder:
     let rec = ctl{"encoder"}
@@ -1521,6 +1575,12 @@ proc merge*(controls_json: string, source: JsonNode,
                         "log_midi": system{"log_midi"}.get_str("both")}
     let ul = system{"off_level"}.get_int(DEFAULT_OFF_LEVEL)
     if ul != DEFAULT_OFF_LEVEL: doc["display"]["off_level"] = %ul
+    let bpm = system{"tempo"}.get_int(DEFAULT_BPM)
+    if bpm != DEFAULT_BPM: doc["tempo"] = %bpm.clamp(MIN_BPM, MAX_BPM)
+    var outs = new_j_array()
+    for (k, port) in [("clock_usb", "usb"), ("clock_din", "din"), ("clock_air", "wireless")]:
+      if system{k}.get_bool(false): outs.add %port
+    if outs.len > 0: doc["clock_out"] = outs
   doc["controls"] = controls
   # Groups one at a time (UNIFIED-CONFIG.md, "Exclusive groups"): the toggles the
   # records turn are theirs to say. Out of every group first (what an advanced

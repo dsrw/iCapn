@@ -1,0 +1,21 @@
+{
+  "icapn": 1,
+  "name": "The rig's tempo: taps, a step setting it, a condition reading it, Start and Stop, a MIDI clock coming in having it; lights flashing with it",
+  "tempo": 100,
+  "clock_out": ["usb"],
+  "controls": [
+    {"kind": "switch", "index": 1, "label": "TAP", "light": 4,
+     "on": {"press": [{"op": "tap_tempo"}]}},
+    {"kind": "switch", "index": 2, "label": "96",
+     "on": {"press": [{"op": "knob", "gear": "pedal", "part": "tempo", "value": 96}]}},
+    {"kind": "switch", "index": 3, "label": "PLAY",
+     "on": {"press": [{"op": "transport", "message": "start"}]}},
+    {"kind": "switch", "index": 4, "label": "STOP",
+     "on": {"press": [{"op": "transport", "message": "stop"}, {"op": "transport", "message": "continue"}]}},
+    {"kind": "switch", "index": 5, "label": "FAST",
+     "light": {"when": {"gt": [{"knob": "pedal", "part": "tempo"}, 130]}, "color": 1, "off": "off"}},
+    {"kind": "switch", "index": 6, "label": "TAP2", "light": 4, "blink": false,
+     "on": {"press": [{"op": "if", "cond": {"gt": [{"knob": "pedal", "part": "tempo"}, 0]}, "then": [{"op": "tap_tempo"}]}]}},
+    {"kind": "switch", "index": 7, "label": "BEAT", "light": 6, "blink": "tempo"}
+  ]
+}

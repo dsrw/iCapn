@@ -437,6 +437,53 @@ the page's name.
   footswitches so; its encoder has no per-page record, so it stays the same on
   every page there, and the editor's encoder of each page is the program's.
 
+## Tempo
+
+One per rig (FIRMWARE-CHANGES 119, `tempo.nim`): the document's `tempo`, 40..300 BPM
+(120 when left out), and its `clock_out`, the ports the pedal sends MIDI clock on
+(`["usb", "din", "wireless"]`, any of them; none when left out). Both are the config's
+(`system.json`'s `tempo`, `clock_usb`, `clock_din`, `clock_air`), so a rig brings them,
+the rig's fingerprint covers them, and `merge` writes them back (`tempo` only when it
+isn't 120).
+
+- **The tempo playing** starts at the rig's and moves with a Tap tempo step, a step
+  setting the Pedal's built-in knob `tempo` (`{"op": "knob", "gear": "pedal", "part":
+  "tempo", "value": ...}`), and Setup > Rig > Tempo; a condition or a value reads it
+  (`{"knob": "pedal", "part": "tempo"}`). It's the program's (the runtime's `~tempo`,
+  kept with the rest of what the pedal remembers), so a rig comes back at the tempo it
+  was left at. The menus' Tempo sets the rig's (the config's) and the one playing; a
+  tap or a step only the one playing.
+- **Tap tempo** (`{"op": "tap_tempo"}`): the average of the last 4 intervals between
+  taps, rounded to a whole BPM; a gap of 2 s or more starts the count over. It can sit
+  beside a gear's own tap (a `trigger` in the same press).
+- **MIDI clock out**: while a port's is on, the pedal sends 0xF8 on it all the time,
+  24 a quarter note, timed from core0 on the µs timer (the main loop wakes for each
+  tick: an alarm on the RP2040, the wait cut short on the ESP32-S3). It never sends
+  Start, Stop or Continue by itself: the Transport step does (`{"op": "transport",
+  "message": "start" | "stop" | "continue"}`, every port; real-time messages have no
+  channel, so not Send MIDI). On the STD10 DIN and wireless are one wire (the radio's
+  UART): either sends on it.
+- **A clock coming in** (any port) has the tempo while it runs (within 0.75 BPM it
+  keeps the whole BPM it has): the one playing follows it, Tap tempo and steps setting
+  it change nothing meanwhile (the taps are still counted), and when it stops (no tick
+  for 500 ms) the last tempo stays. A Start heard starts the beat with it.
+- **Thru** passes real-time messages as it passes the rest, but the clock itself on a
+  port with clock out on: the pedal sends its own there, at the tempo it follows.
+  Start, Stop and Continue pass, so what's downstream starts and stops with the master.
+- **The beat's light:** a switch or pad whose press has a Tap tempo step blinks with
+  the beat unless it says `"blink": false`; any control's light can (`"blink":
+  "tempo"`). Lit, it flashes at its level for a quarter of the beat (150 ms at most),
+  at the rig's off brightness between; off, it stays as it is. The pedal's pads (PADS.md)
+  go by the same beat.
+
+Standard records: a switch whose press is only Tap tempo, its light one color, is the
+pedal's own **Tap tempo** switch (`"send_mode": "tap_tempo"`, `"tempo_light"`: it
+blinks, true unless `blink` is false). A toggle, momentary, page or Tuner switch's
+`"tempo_light": true` is its `"blink": "tempo"`. Setup on the pedal: Rig > Tempo
+(the tempo, set with the encoder; "Following MIDI clock" while a clock runs; Clock
+out: USB, DIN, wireless, only those the board has), and a switch's mode "tap tempo"
+with "Blink with tempo" (on for a Tap tempo switch, off for the others).
+
 ## Exclusive groups
 
 A switch can be in an exclusive group (`Switch.group`, 1..8; 0: none): turned

@@ -34,7 +34,7 @@ type
     brightness_override*: int  ## a rig's step set the brightness to this, for now
                                ## (-1: none): never saved, gone when the pedal's own
                                ## brightness changes or the rig is replaced
-    pad_clock*: PadClock     ## the beat pads pulse and blink to (core1's copy: only its `beat`)
+    tempo*: TempoClock     ## the beat pads pulse and blink to (core1's copy: only its `beat`)
     page*: int               ## the page the pedal is on (core1's: core0's status says)
     tuner*: Tuner            ## the tuner (TUNER.md): up or not, and what it shows
 
@@ -47,7 +47,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   result.log.init(log_capacity)
   result.battery_pct = 100
   result.brightness_override = -1
-  result.pad_clock = PadClock.init
+  result.tempo = TempoClock.init
   result.tuner = Tuner.init
   # Start "absent" (gray) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.
@@ -95,9 +95,32 @@ proc runs_rules*(self: Engine, i: int): bool =
   i in 0 ..< self.sw.len and (self.sw[i].rgb >= 0 or
     (self.sw[i].rgb < -1 and i < self.config.switches.len and self.config.switches[i].advanced))
 
-proc on_realtime*(self: var Engine, b: uint8, now: uint32) =
-  ## A MIDI real-time byte heard: the clock pads pulse and blink to.
-  self.pad_clock.realtime(b, now)
+proc clock_ports*(self: Engine): set[MidiPort] =
+  ## Where the pedal sends MIDI clock at the rig's tempo (the rig's Clock out: none by
+  ## default). DIN on a board where it's the radio's wire (the STD10) is both.
+  let s = self.config.system
+  if s.clock_usb: result.incl PORT_USB
+  if s.clock_din:
+    result.incl PORT_DIN
+    if self.board.din_shares_radio: result.incl PORT_AIR
+  if s.clock_air:
+    result.incl PORT_AIR
+    if self.board.din_shares_radio: result.incl PORT_DIN
+
+proc on_realtime*(self: var Engine, b: uint8, now: uint32, port = PORT_USB, usb_gear = false) =
+  ## A MIDI real-time byte heard: the beat follows the clock (the rig's tempo: one
+  ## master), and it's passed thru as the thru settings say, but for the clock
+  ## itself on a port the pedal sends its own on (it sends it at the tempo
+  ## followed: never both). Start, Stop and Continue pass, so what's downstream
+  ## starts and stops with the master.
+  self.tempo.realtime(b, now)
+  var ports: set[MidiPort]
+  if self.config.system.thru_usb and port == PORT_USB and not usb_gear: ports.incl PORT_USB
+  if self.config.system.thru_din:
+    if port == PORT_USB: ports = ports + ports_of(OUT_DIN)
+    else: ports.incl PORT_USB
+  if b == CLOCK_TICK: ports = ports - self.clock_ports
+  if ports != {}: self.pending.add OutMsg(msg: realtime_msg(b), ports: ports)   # (not logged: a thru)
 
 proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false) =
   ## Incoming MIDI: logged (if "Log MIDI" says), and passed thru. What it means

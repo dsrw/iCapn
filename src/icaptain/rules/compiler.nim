@@ -325,14 +325,16 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     c.emit_op(OP_INPUT, ord(k))
     return ty(T_INT)
   if n.has_key("pedal"):
-    # the pedal itself: on power, its battery, whether it has one, its brightness, its tuner
+    # the pedal itself: on power, its battery, whether it has one, its brightness, its
+    # tuner, the rig's tempo
     let k = case n["pedal"].get_str
       of "power": PV_POWER
       of "battery": PV_BATTERY
       of "has_battery": PV_HAS_BATTERY
       of "brightness": PV_BRIGHTNESS
       of "tuner": PV_TUNER
-      else: fail(where & ": the pedal's values are power, battery, has_battery, brightness and tuner")
+      of "tempo": PV_TEMPO
+      else: fail(where & ": the pedal's values are power, battery, has_battery, brightness, tuner and tempo")
     c.emit_op(OP_PEDAL, ord(k))
     return (if k in {PV_POWER, PV_HAS_BATTERY, PV_TUNER}: ty(T_BOOL) else: ty(T_INT))
   for (key, op) in [("eq", OP_EQ), ("ne", OP_NE)]:
@@ -652,6 +654,22 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if not a.has_key("value"): fail(at & ": set_brightness needs a value")
     discard c.cexpr(a["value"], ty(T_INT), at)
     c.emit_op(OP_SET_BRIGHTNESS)
+  of "set_tempo":
+    # {"value": v}: the rig's tempo (BPM, clamped to 40..300); a clock coming in keeps its own
+    if not a.has_key("value"): fail(at & ": set_tempo needs a value")
+    discard c.cexpr(a["value"], ty(T_INT), at)
+    c.emit_op(OP_SET_TEMPO)
+  of "tap_tempo":
+    # a tap: the rig's tempo from the last taps (the first after a gap only starts the count)
+    c.emit_op(OP_TAP_TEMPO)
+  of "transport":
+    # {"message": "start" | "continue" | "stop"}: the real-time message, everywhere
+    let b = case a{"message"}.get_str
+      of "start": 0xFA
+      of "continue": 0xFB
+      of "stop": 0xFC
+      else: fail(at & ": transport sends \"start\", \"continue\" or \"stop\"")
+    c.emit_op(OP_TRANSPORT, b)
   of "set_tuner":
     # {"value": on}: the pedal's tuner open (true) or closed (TUNER.md)
     if not a.has_key("value"): fail(at & ": set_tuner needs a value")
@@ -689,6 +707,19 @@ proc chandler(c: var Compiler, acts: JsonNode, where: string): int =
   result = c.code.len
   c.cactions(acts, where)
   c.emit_op(OP_RET)
+
+proc tempo_blinks(n: JsonNode): JsonNode =
+  ## A blink with "tempo" in it (flashing with the tempo: the whole of it, or a page's
+  ## or a condition's value) as the program has it (`BLINK_TEMPO`).
+  if n == nil: return nil
+  if n == %"tempo": return %BLINK_TEMPO
+  if n.kind != JObject or (n{"match"} == nil and n{"cond"} == nil): return n
+  result = n.copy
+  if n{"else"} != nil: result["else"] = tempo_blinks(n["else"])
+  for k, v in n{"cases"}.get_fields: result["cases"][k] = tempo_blinks(v)
+  if n{"cond"} != nil:
+    for i, arm in n["cond"].get_elems:
+      if arm{"then"} != nil: result["cond"][i]["then"] = tempo_blinks(arm["then"])
 
 proc cexpr_block(c: var Compiler, n: JsonNode, want: Ty, where: string): int =
   if n == nil: return -1
@@ -1094,7 +1125,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
             if code >= 0: inbound.add (ev_of(evname), 0, number, code, ci)
     let color = c.cexpr_block(ct{"color"}, ty(T_COLOR), "controls/" & id & "/color")
     let label = c.cexpr_block(ct{"label"}, ty(T_STR), "controls/" & id & "/label")
-    let blink = c.cexpr_block(ct{"blink"}, ty(T_BOOL), "controls/" & id & "/blink")
+    let blink = c.cexpr_block(tempo_blinks(ct{"blink"}), ty(T_BOOL), "controls/" & id & "/blink")
     let first_param = params.len
     if ct{"params"} != nil:
       for p in ct["params"]: params.add c.param_rec(p, "controls/" & id & "/params")

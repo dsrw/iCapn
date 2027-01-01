@@ -63,6 +63,9 @@ type
     has_battery*: bool
     brightness*: int             ## what it shows now, 0..100
     tuner*: bool                 ## its tuner's up (TUNER.md)
+    tempo*: int                  ## the rig's tempo, BPM (40..300)
+    following*: bool             ## a MIDI clock comes in: it has the tempo (steps and taps don't)
+    taps: seq[int]               ## the times of the taps since the count started (ms)
     depth: int                   ## nested steps running now (`nested`)
     chained: int                 ## nested steps run in this event
     cut*: int                    ## nested steps skipped (too deep, or too many: a loop)
@@ -138,6 +141,7 @@ proc new_engine*(tree: JsonNode): Engine =
   result.power = true
   result.battery = 100
   result.brightness = 100
+  result.tempo = 120
   result.bindings = tree{"bindings"}
   if result.bindings == nil: result.bindings = new_j_object()
   result.scenes_node = tree{"scenes"}
@@ -290,6 +294,7 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
     of "has_battery": return vb(e.has_battery)
     of "brightness": return vi(e.brightness)
     of "tuner": return vb(e.tuner)
+    of "tempo": return vi(e.tempo)
     else: return vi(0)
   if n.has_key("eq"): return vb(val_eq(e.eval_expr(n["eq"][0]), e.eval_expr(n["eq"][1])))
   if n.has_key("ne"): return vb(not val_eq(e.eval_expr(n["ne"][0]), e.eval_expr(n["ne"][1])))
@@ -569,6 +574,22 @@ proc run_action(e: Engine, a: JsonNode) =
     if sw >= 1 and sw <= 32: e.lights[sw] = shown
   of "set_brightness":
     e.brightness = max(0, min(100, val_int(e.eval_expr(a["value"]))))
+  of "set_tempo":
+    let v = max(40, min(300, val_int(e.eval_expr(a["value"]))))
+    if not e.following: e.tempo = v
+  of "tap_tempo":
+    # The time between taps: the last 4 intervals' average (fewer at first); a tap 2 s or
+    # more after the last starts the count again. (Taken while a clock comes in too.)
+    if e.taps.len > 0 and (e.now_ms - e.taps[^1] >= 2000 or e.now_ms < e.taps[^1]): e.taps.set_len(0)
+    if e.taps.len == 0 or e.now_ms != e.taps[^1]:
+      e.taps.add e.now_ms
+      if e.taps.len > 5: e.taps.delete(0)
+      if e.taps.len >= 2 and not e.following:
+        let n = e.taps.len - 1
+        let total = e.taps[^1] - e.taps[0]
+        e.tempo = max(40, min(300, (120_000 * n + total) div (2 * total)))   # (rounded)
+  of "transport":
+    e.midi_log.add a["message"].get_str
   of "set_tuner":
     let on = val_bool(e.eval_expr(a["value"]))
     if on != e.tuner:                    # opened or closed: the tree's `tuner_changed`, once
@@ -642,6 +663,12 @@ proc tuner_changed*(e: Engine, open: bool) =
   if e.tree{"tuner_changed"} == nil: return
   e.clear_ctx()
   e.run_actions(e.tree["tuner_changed"])
+
+proc follow_tempo*(e: Engine, following: bool, bpm = 0) =
+  ## A MIDI clock comes in (`following`, at `bpm` once known): it has the tempo. When
+  ## it stops, the last tempo stays.
+  e.following = following
+  if following and bpm > 0: e.tempo = max(40, min(300, bpm))
 
 proc power_on*(e: Engine) =
   ## The tree's `start` steps, once when the pedal starts.
@@ -765,6 +792,7 @@ type Led* = object
   color*: string
   label*: string
   blink*: bool
+  tempo*: bool     ## flashing with the tempo (`"blink": "tempo"`)
 
 proc led*(e: Engine, ctl_id: string): Led =
   let ctl = e.controls.get_or_default(ctl_id, nil)
@@ -788,7 +816,10 @@ proc led*(e: Engine, ctl_id: string): Led =
   elif lit != "":
     result.blink = false
   elif ctl.has_key("blink"):
-    try: result.blink = val_bool(e.eval_expr(ctl["blink"]))
+    try:
+      let v = e.eval_expr(ctl["blink"])
+      if v.kind == VK_STR and v.s == "tempo": result.tempo = true
+      else: result.blink = val_bool(v)
     except ScriptUnimplemented: result.blink = false
   else:
     result.blink = false

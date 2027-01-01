@@ -24,7 +24,8 @@ proc midi_to_j(m: MidiMsg): JVal =
     of MIDI_CC: "cc"
     of MIDI_PROGRAM_CHANGE: "pc"
     of MIDI_NOTE_ON: "note_on"
-    of MIDI_NOTE_OFF: "note_off")
+    of MIDI_NOTE_OFF: "note_off"
+    of MIDI_REALTIME: "realtime")
   result["channel"] = jint(int(m.channel))
   result["data1"] = jint(int(m.data1))
   if m.kind != MIDI_PROGRAM_CHANGE: result["data2"] = jint(int(m.data2))   # a PC has one data byte
@@ -37,6 +38,7 @@ proc midi_from_j(v: JVal): MidiMsg =
   of "pc": program_change(ch, d1)
   of "note_on": note_on(ch, d1, d2)
   of "note_off": note_off(ch, d1, d2)
+  of "realtime": realtime_msg(uint8(v.get_int("data1", 0xFA).clamp(0xFA, 0xFC)))
   else: cc(ch, d1, d2)
 
 # --- palette ---------------------------------------------------------------
@@ -104,6 +106,10 @@ proc system_to_json*(s: SystemConfig): string =
   o["radio_on"] = jbool(s.radio_on)
   o["radio_id"] = jint(s.radio_id)
   o["usb_role"] = jstr(usb_role_key(s.usb_role))
+  o["tempo"] = jint(s.tempo)
+  if s.clock_usb: o["clock_usb"] = jbool(true)
+  if s.clock_din: o["clock_din"] = jbool(true)
+  if s.clock_air: o["clock_air"] = jbool(true)
   if s.boot_message.len > 0:
     let bm = jarr()
     for m in s.boot_message: bm.add midi_to_j(m)
@@ -146,6 +152,10 @@ proc load_system*(text: open_array[char]): SystemConfig =
   let ur = o.get_str("usb_role", "")
   for k in UsbRole:
     if ur == usb_role_key(k): result.usb_role = k
+  result.tempo = o.get_int("tempo", result.tempo).clamp(MIN_BPM, MAX_BPM)
+  result.clock_usb = o.get_bool("clock_usb", false)
+  result.clock_din = o.get_bool("clock_din", false)
+  result.clock_air = o.get_bool("clock_air", false)
   let bm = o.get("boot_message")
   if bm != nil and bm.kind == JArray:
     result.boot_message = @[]
@@ -175,6 +185,7 @@ proc send_mode_key*(m: SendMode): string =
   of SEND_PREV_PAGE: "prev_page"
   of SEND_GO_PAGE: "go_page"
   of SEND_TUNER: "tuner"
+  of SEND_TAP: "tap_tempo"
 
 proc switch_to_j(s: Switch): JVal =
   result = jobj()
@@ -190,6 +201,7 @@ proc switch_to_j(s: Switch): JVal =
     if s.on_level != FULL_LEVEL: result["on_level"] = jint(s.on_level)
     if s.off_color != 0: result["off_color"] = jint(s.off_color)
     if s.off_level >= 0: result["off_level"] = jint(s.off_level)
+    if s.send_mode == SEND_TAP or s.tempo_light: result["tempo_light"] = jbool(s.tempo_light)
     return
   result["channel"] = chan_to_j(s.channel)
   if s.send_mode == SEND_PAD:
@@ -215,6 +227,7 @@ proc switch_to_j(s: Switch): JVal =
     if s.off_color != 0: result["off_color"] = jint(s.off_color)
     if s.off_level >= 0: result["off_level"] = jint(s.off_level)
     if s.group > 0 and s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}: result["group"] = jint(s.group)
+    if s.tempo_light and s.send_mode != SEND_DISABLED: result["tempo_light"] = jbool(true)
 
 proc parse_send_mode(s: string): SendMode =
   result = SEND_MOMENTARY
@@ -241,6 +254,7 @@ proc switch_from_j(v: JVal, idx: int): Switch =
     result.on_level = v.get_int("on_level", FULL_LEVEL).clamp(0, 100)
     result.off_color = v.get_int("off_color", 0).clamp(0, PALETTE_MAX_INDEX)
     result.off_level = v.get_int("off_level", -1).clamp(-1, 100)
+    result.tempo_light = v.get_bool("tempo_light", result.send_mode == SEND_TAP)   # (a Tap tempo switch's: on)
     return
   result.channel = chan_from_j(v.get("channel"))
   if result.send_mode == SEND_PAD:
@@ -266,6 +280,7 @@ proc switch_from_j(v: JVal, idx: int): Switch =
     result.off_level = v.get_int("off_level", -1).clamp(-1, 100)
     if result.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}:
       result.group = v.get_int("group", 0).clamp(0, MAX_SWITCH_GROUPS)
+    result.tempo_light = result.send_mode != SEND_DISABLED and v.get_bool("tempo_light", false)
 
 proc encoder_to_j(e: Encoder): JVal =
   result = jobj()

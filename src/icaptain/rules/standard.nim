@@ -98,6 +98,7 @@ proc send_msg(b: var Builder, m: MidiMsg) =
     b.op(OP_PUSH, int(m.data2)); b.op(OP_SEND_NOTE, word(m.channel), int(m.data1))
   of MIDI_NOTE_OFF:
     b.op(OP_PUSH, 0); b.op(OP_SEND_NOTE, word(m.channel), int(m.data1))
+  of MIDI_REALTIME: b.op(OP_TRANSPORT, int(m.data1))
 
 proc send_record(b: var Builder, s: Switch, on: bool) =
   ## Its CC (if it sends one) at its on or off value, then its extra message.
@@ -192,6 +193,7 @@ proc press(b: var Builder, cfg: Config, k, i: int) =
       b.op(OP_PUSH, s.to_page); b.op(OP_SET, b.page)
   of SEND_TUNER:
     b.op(OP_PEDAL, ord(PV_TUNER)); b.op(OP_NOT); b.op(OP_SET_TUNER)
+  of SEND_TAP: b.op(OP_TAP_TEMPO)
   of SEND_DISABLED: discard
 
 proc release(b: var Builder, cfg: Config, k, i: int) =
@@ -241,7 +243,7 @@ proc light(b: var Builder, cfg: Config, k, i: int) =
   of SEND_PAD:
     b.op(OP_PUSH, -2); b.op(OP_GET, b.pad_mem[k][i]); b.op(OP_SUB)   # (`pad.pad_code`)
   of SEND_DISABLED: b.op(OP_PUSH, 0)
-  of SEND_NEXT_PAGE, SEND_PREV_PAGE: b.wide(lit)
+  of SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_TAP: b.wide(lit)
   of SEND_GO_PAGE:
     if b.page < 0: b.op(OP_PUSH, 0)
     else:
@@ -286,6 +288,14 @@ proc switch_control(b: var Builder, cfg: Config, i: int): int =
     ctl[7] = b.here
     b.by_page(paged, b.page, true):
       b.op(OP_PUSH, ids[k])
+    b.op(OP_RET)
+  var tempo = false            # (its light flashing with the tempo, on a page or all)
+  for k in 0 ..< (if paged: b.pages else: 1):
+    if cfg.on_page(k, i).tempo_light: tempo = true
+  if tempo:
+    ctl[8] = b.here
+    b.by_page(paged, b.page, true):
+      b.op(OP_PUSH, if cfg.on_page(k, i).tempo_light: BLINK_TEMPO else: 0)
     b.op(OP_RET)
   b.ctls.add ctl
   b.base_ctls + b.ctls.len - 1

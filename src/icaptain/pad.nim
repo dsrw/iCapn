@@ -14,9 +14,11 @@
 ## behavior (the channel, 0-based) times 128 plus the palette entry; 0 is dark.
 ## `pad_look` turns it into a program color (RGB and brightness,
 ## `palette.pack_look`) for a moment in time: pulsing and blinking follow the
-## beat (`PadBeat`), the clock's when one comes in, else 120 BPM.
+## beat (`tempo.Beat`): the clock's when one comes in, else the rig's tempo.
 
 import ./models/[controls, palette]
+import ./tempo
+export tempo
 
 const
   PAD_FIRST_NOTE* = 36       ## A1's note (bank A 36..43, bank B 44..51: the MPK's defaults)
@@ -50,37 +52,11 @@ const
   PULSE_TICKS = [6, 12, 24, 48]
   BLINK_TICKS = [4, 6, 12, 24, 48]
     ## Each period in MIDI clock ticks (24 a quarter note).
-  TICKS_PER_QUARTER* = 24
-  CYCLE_TICKS = 48           ## every period divides this: phases only need the ticks mod 48
   PULSE_FLOOR* = 15          ## a pulse fades to this brightness (%) and back
-  DEFAULT_TICK_US* = 20833'u32  ## 120 BPM (500 ms a quarter note) with no clock coming in
-  CLOCK_LOST_MS* = 500'u32   ## no clock tick for this long: back to 120 BPM
-  RESYNC_MS = 2              ## the clock this far from where the beat says it is: re-anchored
-  CLOCK_TICK* = 0xF8'u8      ## MIDI real-time messages the pedal takes in (`HalMidiIn.realtime`)
-  CLOCK_START* = 0xFA'u8
-  CLOCK_CONTINUE* = 0xFB'u8
-  CLOCK_STOP* = 0xFC'u8
 
 type
   PadColor* = int
     ## behavior (0..15) * 128 + palette entry (0..127); 0: dark.
-
-  PadBeat* = object
-    ## Where the beat is: tick 0 at `anchor_ms`, a tick every `tick_us`. Core0
-    ## keeps it (`PadClock`); core1 is handed it in the status, so both
-    ## animate a pad alike (and a mirror, on the pedal's clock).
-    anchor_ms*: uint32
-    tick_us*: uint32
-
-  PadClock* = object
-    ## Core0's: the incoming MIDI clock as a beat (`beat`), else 120 BPM.
-    beat*: PadBeat
-    running*: bool     ## a clock is coming in
-    restart*: bool     ## Start came: the next tick is the beat's first
-    count*: uint32     ## ticks since `beat.anchor_ms` (kept below 48 at each re-anchor)
-    last_ms*: uint32   ## the last tick
-    beat_ms*: uint32   ## the last tick on a beat (count a multiple of 24)
-    beat_seen*: bool   ## ...there's been one since the clock started
 
 proc pad_color*(channel, velocity: int): PadColor =
   ## A color message's color: its channel (1..16) and velocity.
@@ -101,75 +77,9 @@ proc pad_of_note*(note: int): tuple[ok: bool, pad: PadAddr] =
     (true, PadAddr.from_linear(note - PAD_FIRST_NOTE))
   else: (false, PadAddr())
 
-# --- the beat ---------------------------------------------------------------
-
-proc init*(_: typedesc[PadBeat]): PadBeat = PadBeat(anchor_ms: 0, tick_us: DEFAULT_TICK_US)
-
-proc position*(b: PadBeat, now: uint32): int =
-  ## Where the beat is at `now`, in 1/256 ticks, within its 48-tick cycle.
-  let us = if b.tick_us == 0: DEFAULT_TICK_US else: b.tick_us
-  let elapsed = uint64(now - b.anchor_ms)          # (wraps with the clock)
-  int((elapsed * 256_000'u64 div uint64(us)) mod uint64(CYCLE_TICKS * 256))
-
-proc init*(_: typedesc[PadClock]): PadClock = PadClock(beat: PadBeat.init)
-
-proc anchor(c: var PadClock, now: uint32) =
-  ## The beat's tick `count` (taken mod 48) at `now`.
-  c.count = c.count mod uint32(CYCLE_TICKS)
-  c.beat.anchor_ms = now - uint32(uint64(c.count) * uint64(c.beat.tick_us) div 1000)
-
-proc tick*(c: var PadClock, now: uint32) =
-  ## A MIDI clock tick (0xF8) at `now`.
-  if c.beat.tick_us == 0: c.beat = PadBeat.init
-  if c.restart:                       # Start: this is the beat's first tick
-    c.restart = false
-    c.count = 0
-    c.beat.anchor_ms = now
-    c.beat_ms = now
-    c.beat_seen = true
-  elif not c.running:                 # a clock appears: it carries on from where the beat is
-    c.count = uint32((c.beat.position(now) + 128) div 256)
-    c.anchor(now)
-    c.beat_seen = false
-  else:
-    inc c.count
-    if c.count mod uint32(TICKS_PER_QUARTER) == 0:
-      if c.beat_seen and now != c.beat_ms:
-        # Its tempo over the last beat; the beat moves to it when it's off by
-        # more than a little (the clock's own jitter stays out).
-        let measured = uint32(uint64(now - c.beat_ms) * 1000 div uint64(TICKS_PER_QUARTER))
-        let predicted = c.beat.anchor_ms + uint32(uint64(c.count) * uint64(c.beat.tick_us) div 1000)
-        let off = abs(int(cast[int32](now - predicted)))
-        if off > RESYNC_MS or abs(int(measured) - int(c.beat.tick_us)) * 100 > int(c.beat.tick_us):
-          c.beat.tick_us = max(measured, 1'u32)
-          c.anchor(now)
-      c.beat_ms = now
-      c.beat_seen = true
-  c.running = true
-  c.last_ms = now
-
-proc start*(c: var PadClock) =
-  ## MIDI Start (0xFA): the next tick is the beat's first.
-  c.restart = true
-
-proc idle*(c: var PadClock, now: uint32) =
-  ## Each pass: no tick for a while is no clock (back to 120 BPM, carrying on
-  ## from where the beat is).
-  if c.running and now - c.last_ms > CLOCK_LOST_MS:
-    let pos = c.beat.position(now)
-    c.running = false
-    c.restart = false
-    c.beat.tick_us = DEFAULT_TICK_US
-    c.beat.anchor_ms = now - uint32(uint64(pos) * uint64(DEFAULT_TICK_US) div 256_000)
-
-proc realtime*(c: var PadClock, b: uint8, now: uint32) =
-  ## A MIDI real-time byte heard (clock, Start; Continue and Stop change nothing).
-  if b == CLOCK_TICK: c.tick(now)
-  elif b == CLOCK_START: c.start()
-
 # --- how it looks -------------------------------------------------------------
 
-proc pad_look*(c: PadColor, b: PadBeat, now: uint32): int =
+proc pad_look*(c: PadColor, b: Beat, now: uint32): int =
   ## A pad's color at `now`, as a program color (RGB and brightness; 0: dark).
   let idx = pad_index(c)
   if idx == 0: return 0
@@ -195,7 +105,7 @@ proc pad_code*(c: PadColor): int = -2 - clamp(c, 0, 2047)
 proc is_pad_code*(v: int): bool = v <= -2
 proc code_pad*(v: int): PadColor = -2 - v
 
-proc look_now*(v: int, b: PadBeat, now: uint32): int =
+proc look_now*(v: int, b: Beat, now: uint32): int =
   ## A program color, a pad's (`pad_code`) as it shows at `now`.
   if v.is_pad_code: pad_look(code_pad(v), b, now) else: v
 

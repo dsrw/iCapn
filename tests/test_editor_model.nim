@@ -1287,14 +1287,15 @@ suite "the Pedal, the rig's events, and patterns":
     let g = d.gear(PEDAL_ID)
     check g.is_memory and g.toggles.map_it(it.part_id) == @["power", "has_battery", "tuner"]
     check g.lists.map_it(it.part_id) == @["sw3"] and g.lists[0].is_states       # (switch 3's states)
-    check g.knobs.map_it(it.part_id) == @["brightness", "battery"]
+    check g.knobs.map_it(it.part_id) == @["brightness", "battery", "tempo"]
     check g.toggles[0 .. 1].all_it(it.is_read_only) and g.knob("battery").is_read_only and not g.knob("brightness").is_read_only
     check not g.toggle_part("tuner").is_read_only and g.toggle_part("tuner").is_builtin
     check g.knob("brightness").knob_lo == 0 and g.knob("brightness").knob_hi == 100
     check g.can_use(W_ONOFF, PU_READ) and g.can_use(W_KNOB, PU_SET)
     check g.part_pairs(TOGGLES, PU_SET) == @[("tuner", "Tuner")]  # the one yes/no a step sets: the tuner
     check not g.can_use(W_KNOB, PU_OWN) and g.first_use(KNOBS, PU_SET) == "brightness"
-    check g.part_pairs(KNOBS, PU_SET) == @[("brightness", "Brightness")]
+    check g.part_pairs(KNOBS, PU_SET) == @[("brightness", "Brightness"), ("tempo", "Tempo")]
+    check g.knob("tempo").knob_lo == 40 and g.knob("tempo").knob_hi == 300 and g.knob("tempo").is_builtin
     d.delete_gear(PEDAL_ID)
     check d.gear(PEDAL_ID) != nil
     d.remove_part(PEDAL_ID, "brightness")                         # its own stay
@@ -1847,7 +1848,8 @@ suite "conditions: Something is…":
     check new_cond("group", x) == %*{"group": ""} and new_cond("is", %*{"group": "a"}) == %*{"on": "", "part": ""}
     # the Pedal: its yes or no, lists and numbers, the built-in ones too
     check d.cond_parts(PEDAL_ID).map_it(it[1]) == @["On power (yes or no)", "Has a battery (yes or no)",
-                                                   "Tuner (yes or no)", "Brightness (number)", "Battery (number)"]
+                                                   "Tuner (yes or no)", "Brightness (number)", "Battery (number)",
+                                                   "Tempo (number)"]
     let low = d.set_cond_part(d.set_cond_target(new_cond("is"), PEDAL_ID), "battery").set_cond_value("below", %20)
     check low == %*{"not": {"ge": [{"knob": "pedal", "part": "battery"}, 20]}} and d.cond_text(low) == "the battery is below 20%"
 

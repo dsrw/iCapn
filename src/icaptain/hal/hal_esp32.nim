@@ -101,6 +101,8 @@ proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] =
 proc deinit*(self: var Hal) = discard
 
 proc ticks_ms*(self: Hal): uint32 = uint32(icap_esp_time_us() div 1000'u64)
+proc ticks_us*(self: Hal): uint64 = uint64(icap_esp_time_us())
+  ## Microseconds, on the clock `ticks_ms` is of (the MIDI clock out is timed on it).
 
 # --- BLE MIDI out --------------------------------------------------------------
 

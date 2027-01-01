@@ -212,6 +212,9 @@ proc ticks_ms*(self: Hal): uint32 =
   ## core1's clock and the timestamps core0 puts on input events agree.
   uint32(time_us_64() div 1000'u64)
 
+proc ticks_us*(self: Hal): uint64 = time_us_64()
+  ## Microseconds, on the clock `ticks_ms` is of (the MIDI clock out is timed on it).
+
 # --- switches --------------------------------------------------------------
 
 proc read_switches*(self: Hal): seq[bool] =

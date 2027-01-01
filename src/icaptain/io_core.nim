@@ -138,6 +138,8 @@ type IoApp* = object
   moved_value, moved_lo, moved_hi: int
   turned_due: int64        ## a controller's knob's, as last seen (`Player.view_due`): changed, it's
   turned_newer: bool       ## ...newer than the one moved, till one's moved again
+  clock_out*: ClockOut     ## the MIDI clock the pedal sends at the rig's tempo (its Clock out)
+  tempo_cfg: int           ## the config's tempo the program was last given (`sync_tempo`)
   read_cache: string       ## the config blob being read back over SysEx (until it's read)...
   read_flash: bool         ## ...or it's read where it is, in flash (it's the live config)
   fw_trial: bool           ## a new firmware not yet confirmed: feeding the watchdog
@@ -360,7 +362,7 @@ proc sw_on*(self: IoApp, i: int): bool =
 proc look*(self: var IoApp, i: int): int =
   ## Switch i's (0-based) light now, as a look (`pack_look`: before the
   ## pedal's brightness).
-  self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
+  self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.tempo.beat)
 
 proc enc_value*(self: IoApp): int =
   ## The standard encoder's value now (-1: it keeps none).
@@ -547,6 +549,9 @@ proc build_player(self: var IoApp) =
                            self.engine.config.expression.len,
                            self.hal.board.switch_rows)
   self.rules.lab_hold = lab_hold
+  self.tempo_cfg = self.engine.config.system.tempo   # (the rig's tempo, as it starts; a clock
+  self.rules.set_tempo_start(self.tempo_cfg)         # coming in keeps its own)
+  if self.engine.tempo.running: self.rules.follow_tempo(true, self.engine.tempo.bpm)
   self.rules.set_power(self.engine.on_power)
   self.rules.set_tuner(self.engine.tuner.open)   # (as it is: not a change)
   self.stream.resend_states()      # (its memories are numbered its own way)
@@ -1688,7 +1693,7 @@ proc push_pixels(self: var IoApp) =
     let look =
       if self.ui.led_base != LB_ENGINE: -1
       elif self.rules.knob_editing: self.rules.edit_look(i, int64(self.engine.ticks_ms))
-      else: self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
+      else: self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.tempo.beat)
         # (every switch's: an advanced one's with its program out of date is dark)
     var own =
       case self.ui.led_base
@@ -1844,7 +1849,9 @@ proc publish_status(self: var IoApp): bool =
   if self.rules_on:
     s.bridge_mask = self.rules.rt.prog.bridge_mask
     s.links = self.links
-  s.pad_beat = eng.pad_clock.beat
+  s.beat = eng.tempo.beat
+  s.tempo_bpm = int16(self.rules.tempo_bpm)
+  s.clock_in = eng.tempo.running
   if self.rules_on and self.rules.knob_editing:
     template pl: untyped = self.rules
     s.edit_on = true
@@ -1992,9 +1999,49 @@ proc jack_position(self: var IoApp, j, raw: int): int =
     self.drive_jack[j] = -1
   position_of(self.engine.config.expression[j], raw)
 
+proc pump_clock*(self: var IoApp) =
+  ## The MIDI clock out (the rig's Clock out): a tick sent the moment it's due, straight
+  ## to its ports (not the log, the stream or the queue: nothing holds it up), on
+  ## the beat the pads and lights go by. Called first in a pass, and last.
+  let ports = self.engine.clock_ports
+  self.clock_out.set_on(ports != {})
+  if ports == {}: return
+  let us = self.hal.ticks_us
+  if self.clock_out.pump(self.engine.tempo, uint32(us div 1000), us):
+    for p in ports: self.hal.midi_send(@[CLOCK_TICK], p)
+
+proc clock_due_us*(self: var IoApp): int64 =
+  ## When the next clock tick is due (µs on `ticks_us`; -1: none): the main loop wakes for it.
+  if self.engine.clock_ports == {}: return -1
+  let us = self.hal.ticks_us
+  self.clock_out.due_us(self.engine.tempo, uint32(us div 1000), us)
+
+proc sync_tempo(self: var IoApp, now: uint32) =
+  ## The rig's tempo and the beat, each pass: a MIDI clock coming in has the tempo
+  ## while it runs (the program's follows it; the last stays when it stops); else
+  ## the beat goes at the program's (its steps', its taps', the menus'), starting
+  ## on a tap. A tap, or Tempo set in the menus, pops the tempo up as a knob would.
+  template c: untyped = self.engine.tempo
+  self.rules.off_level = self.engine.config.system.off_level   # (a light with the tempo: dim between flashes)
+  if self.engine.config.system.tempo != self.tempo_cfg:   # (the rig's tempo changed: the menus)
+    self.tempo_cfg = self.engine.config.system.tempo
+    self.rules.set_tempo_start(self.tempo_cfg)
+  if c.running: self.rules.follow_tempo(true, c.followed_bpm(self.rules.tempo_bpm))
+  elif self.rules.rt.following: self.rules.follow_tempo(false)
+  c.set_bpm(self.rules.tempo_bpm, now)
+  let tapped = self.rules.take_tapped()
+  if tapped >= 0:
+    c.tap_beat(uint32(tapped and 0xFFFF_FFFF))
+    self.moved_param = -1                  # (the tempo: as a knob moved shows)
+    (self.moved_name, self.moved_value) = ("Tempo", self.rules.tempo_bpm)
+    (self.moved_lo, self.moved_hi) = (MIN_BPM, MAX_BPM)
+    self.moved_until = now + uint32(VIEW_MS)
+    self.turned_newer = false
+
 proc tick*(self: var IoApp): bool {.noinline.} =
   ## One core0 pass. True if it sent core1 anything (so it should wake). Never
   ## inlined into the main loop: `sim/bench.mjs` counts the passes by its entry.
+  self.pump_clock()                  # (first: a tick due as the pass starts goes now)
   self.hal.usb_task()
   let now = self.hal.ticks_ms
   if self.usb_gear: self.track_gear()
@@ -2002,7 +2049,7 @@ proc tick*(self: var IoApp): bool {.noinline.} =
     self.hal.watchdog_feed()
     if now - self.fw_boot_ms >= TRIAL_CONFIRM_MS: self.confirm_firmware()
   self.engine.ticks_ms = now
-  self.engine.pad_clock.idle(now)
+  self.engine.tempo.idle(now)
   var sent = false
 
   # Core1's side: the UI state, and a new config if one was sent.
@@ -2056,6 +2103,7 @@ proc tick*(self: var IoApp): bool {.noinline.} =
     of CMD_GO_PAGE: discard self.go_page(int(cmd.arg))
     of CMD_TUNER: self.engine.tuner.set_open(cmd.arg != 0)
     of CMD_AFRESH: self.afresh = true           # (next pass: core1's config may land after this)
+    of CMD_TEMPO: self.rules.set_tempo(int(cmd.arg))   # (the rig's too: its config on the way)
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.plays_home or not self.rules_owns_encoder: self.rules.encoder_click()
@@ -2186,8 +2234,8 @@ proc tick*(self: var IoApp): bool {.noinline.} =
   # Incoming MIDI -> feedback. (The tuner, while it's up, reads notes and pitch
   # bends: TUNER.md. The HAL queues bends only then.)
   for m in self.hal.midi_poll():
-    if m.realtime != 0:                 # the clock (pads pulse and blink to it)
-      self.engine.on_realtime(m.realtime, now)
+    if m.realtime != 0:                 # the clock: the beat, the rig's tempo; thru
+      self.engine.on_realtime(m.realtime, now, m.port, self.usb_gear)
       continue
     if m.bend:
       if self.engine.tuner.open:
@@ -2216,6 +2264,7 @@ proc tick*(self: var IoApp): bool {.noinline.} =
   if b >= 0: self.engine.brightness_override = b
   let t = self.rules.take_tuner()
   if t >= 0: self.engine.tuner.set_open(t != 0)
+  self.sync_tempo(now)
   self.tell_tuner(now)
   if self.resync_at != 0 and cast[int32](now - self.resync_at) >= 0:
     # An upload's state, once it's all in (or its other half's not coming).
@@ -2231,6 +2280,7 @@ proc tick*(self: var IoApp): bool {.noinline.} =
   self.pads_tick(now)
   self.send_controllers()
   self.pace_resync(now)
+  self.pump_clock()                  # (before what's queued: a tick's due on time)
   self.flush_midi()
   for ev in self.inputs: send_input ev
   self.inputs.set_len(0)

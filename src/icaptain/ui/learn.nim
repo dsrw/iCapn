@@ -172,6 +172,7 @@ proc message_text*(m: MidiMsg): string =
   of MIDI_NOTE_ON:
     if m.data2 == 0: "Note " & $m.data1 & " off" else: "Note " & $m.data1 & " = " & $m.data2
   of MIDI_NOTE_OFF: "Note " & $m.data1 & " off"
+  of MIDI_REALTIME: realtime_name(m.data1)
 
 proc detail_text*(e: LearnEntry): string =
   ## Under the message: its channel, and any more it sends.

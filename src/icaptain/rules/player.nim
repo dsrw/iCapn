@@ -7,7 +7,7 @@
 import ./[runtime, gestures, knob_edit]
 import ../models/[midi, palette]
 from ../core import EXP_ON_PCT, EXP_OFF_PCT
-from ../pad import PadBeat, PadColor, init, look_now, pad_light, pad_message_of
+from ../pad import Beat, PadColor, init, look_now, pad_light, pad_message_of, on_flash
 import ../controllers
 
 export runtime, knob_edit, controllers
@@ -96,8 +96,9 @@ type
     turned: int            ## ...the dial or fader that turned it (-1: none)
     view_until: int64      ## ...until then (`viewing`)
     colors: seq[int]       ## per switch, refreshed when the runtime is dirty
-    blinks: seq[bool]
+    blinks: seq[int]       ## ...each one's blink (`Led.blink`)
     labels: seq[string]
+    off_level*: int        ## the rig's off brightness: a light with the tempo between flashes
     # Editing a switch's knobs from the footswitches (`knob_edit`).
     rows: seq[seq[int]]    ## the board's switches by row
     edit_ctl: int          ## the control whose knobs are being edited (-1: none)
@@ -196,7 +197,8 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   result.edit_pedal = new_seq[int](pedals)
   result.edit_pedal_knob = -1
   result.colors = new_seq[int](switches)
-  result.blinks = new_seq[bool](switches)
+  result.blinks = new_seq[int](switches)
+  result.off_level = 10
   result.labels = new_seq[string](switches)
 
 proc keep*(self: Player, changed = false): Kept = self.rt.keep(changed)
@@ -354,6 +356,23 @@ proc take_brightness*(self: var Player): int =
   ## The brightness a step set since the last call (0..100), or -1.
   result = self.rt.brightness_set
   self.rt.brightness_set = -1
+
+proc tempo_bpm*(self: Player): int = self.rt.tempo
+  ## The rig's tempo now (BPM).
+
+proc set_tempo_start*(self: var Player, bpm: int) = self.rt.set_tempo_start(bpm)
+  ## The rig's tempo as it starts (its config's), and now.
+
+proc follow_tempo*(self: var Player, following: bool, bpm = 0) = self.rt.follow_tempo(following, bpm)
+  ## A MIDI clock comes in, at `bpm` (0: not known yet): the rig's tempo is its.
+
+proc set_tempo*(self: var Player, bpm: int) = self.rt.set_tempo_now(bpm)
+  ## The rig's tempo now (the pedal's menus; a clock coming in keeps its own).
+
+proc take_tapped*(self: var Player): int64 =
+  ## When a Tap tempo step last set the tempo since the last call (ms), or -1.
+  result = self.rt.tapped
+  self.rt.tapped = -1
 
 proc take_tuner*(self: var Player): int =
   ## The tuner a step opened (1) or closed (0) since the last call, or -1.
@@ -994,6 +1013,7 @@ proc midi_in*(self: var Player, m: MidiMsg) =
   of MIDI_PROGRAM_CHANGE: self.rt.inbound(IE_PC, m.channel, int(m.data1), 0)
   of MIDI_NOTE_ON: self.rt.inbound(IE_NOTE, m.channel, int(m.data1), int(m.data2))
   of MIDI_NOTE_OFF: self.rt.inbound(IE_NOTE, m.channel, int(m.data1), 0)
+  of MIDI_REALTIME: discard
 
 proc midi_in*(self: var Player, m: MidiMsg, now: int64) =
   ## Incoming MIDI: a pad's note is it pressed (a Note On, velocity above 0)
@@ -1056,6 +1076,7 @@ proc take_routed*(self: var Player, upto = int.high): seq[tuple[msg: MidiMsg, ou
         result.add (cc(ch, 0, uint8(o.msb and 0x7F)), o.output)
         result.add (cc(ch, 32, uint8(o.lsb and 0x7F)), o.output)
       result.add (program_change(ch, uint8(o.number)), o.output)
+    of MK_RT: result.add (realtime_msg(uint8(o.number)), OUT_BOTH)
     of MK_NONE: discard
   for k in n ..< self.rt.sent.len: self.rt.sent[k - n] = self.rt.sent[k]
   self.rt.sent.set_len(self.rt.sent.len - n)
@@ -1085,7 +1106,7 @@ proc pad_color(self: var Player, k: int): PadColor =
   ## Pad k's light as the color the pedal sends it: Akai's (a `PadColor`),
   ## or a MiniLab's 7-bit RGB (CONTROLLERS.md: solid, it has no blink).
   var look: int
-  var blink = false
+  var blink = 0
   let w = self.pad_same[k]
   if w >= 0 and same_kind(w) == CK_PAD:    # mirroring a pad: its light
     let l = self.rt.led(same_index(w), with_label = false)
@@ -1097,7 +1118,7 @@ proc pad_color(self: var Player, k: int): PadColor =
     let l = self.rt.led(self.pad_ctl[k], with_label = false)
     (look, blink) = (l.color, l.blink)
   if self.pad_dialect(k) == DL_MINILAB3: minilab_rgb(look)
-  else: pad_light(look, blink)
+  else: pad_light(look, blink != 0)
 
 proc pad_msg(self: Player, k: int, c: PadColor): MidiMsg =
   ## Pad k's color message: a Note On on its note, the velocity the color,
@@ -1199,17 +1220,23 @@ proc refresh(self: var Player) =
     if c != self.pad_sent[k]: self.send_pad(k, c)
   self.knob_changes()                       # (a knob a MiniLab turns changed elsewhere: its text)
 
-proc switch_look*(self: var Player, i: int, now: int64, beat = PadBeat.init): int =
+proc switch_look*(self: var Player, i: int, now: int64, beat = Beat.init): int =
   ## Switch i's light now (blink applied; dark if no control), as a look (RGB and
-  ## brightness, `pack_look`). A pad's color (PADS.md) is drawn on `beat`.
+  ## brightness, `pack_look`). A pad's color (PADS.md) is drawn on `beat`; a light
+  ## with the tempo flashes on it (lit for the first part of each beat, at the
+  ## rig's off brightness between: a light that's off stays as it is).
   if i < 0 or i >= self.switch_ctl.len or (self.switch_ctl[i] < 0 and self.sw_same[i] < 0): return
   if self.sw_same[i] >= 0:                 # mirroring a footswitch: as its LED shows (`follow_light`)
     return (if self.sw_same[i] < self.sw_look.len: self.sw_look[self.sw_same[i]] else: 0)
   self.refresh()
-  if self.blinks[i] and (now div BLINK_MS) mod 2 == 1: return
-  look_now(self.colors[i], beat, uint32(now and 0xFFFF_FFFF))
+  let t = uint32(now and 0xFFFF_FFFF)
+  if self.blinks[i] == 1 and (now div BLINK_MS) mod 2 == 1: return
+  result = look_now(self.colors[i], beat, t)
+  if self.blinks[i] == BLINK_TEMPO and result > 0 and look_level(result) > self.off_level and
+     not beat.on_flash(t):
+    result = pack_look(look_rgb(result), self.off_level)
 
-proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Color =
+proc switch_led*(self: var Player, i: int, now: int64, beat = Beat.init): Color =
   ## The same as its LED: gamma-corrected and at its brightness (`led_of`),
   ## before the global brightness.
   led_of_look(self.switch_look(i, now, beat))

@@ -120,6 +120,29 @@ proc pace_cb(t: ptr RepeatingTimer): bool {.cdecl.} =
   sev()
   true
 
+var
+  wake_alarm {.volatile.}: int32       # a one-shot wake pending (`idle_wake_at`; 0: none)...
+  wake_at: uint64                     # ...for then (µs)
+
+proc wake_cb(id: int32, user: pointer): int64 {.cdecl.} =
+  wake_alarm = 0
+  paced = true                        # (a pass, as the cadence's: now, or straight after this one)
+  sev()
+  0
+
+proc idle_wake_at*(at_us: uint64) =
+  ## core0: a pass at `at_us` as well as the cadence's (the MIDI clock out's next tick),
+  ## so it's sent then rather than at the next pace tick. One wake pending at most: the
+  ## soonest. (One for a time gone by has fired, or is firing: an alarm due at once can
+  ## fire inside `add_alarm_at`, before its id is kept, so the id alone can't say.)
+  if wake_alarm > 0 and wake_at > time_us_64():
+    if wake_at <= at_us: return
+    cancel_alarm(wake_alarm)
+  wake_alarm = 0
+  wake_at = at_us
+  let id = add_alarm_at(at_us, wake_cb, nil, true)
+  if id > 0: wake_alarm = id
+
 proc idle_init*(period_us: uint32) =
   add_repeating_timer_us(-int64(period_us), pace_cb, nil, addr pace_timer)
 

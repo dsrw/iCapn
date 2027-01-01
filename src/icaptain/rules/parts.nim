@@ -62,7 +62,11 @@ const
   PEDAL_POWER* = "power"       ## on power (read only),
   PEDAL_HAS_BATTERY* = "has_battery" ## it has a battery (read only),
   PEDAL_TUNER* = "tuner"       ## its tuner's up (a toggle: TUNER.md)
-  BUILTIN_PARTS* = [PEDAL_PAGE, PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER]
+  PEDAL_TEMPO* = "tempo"       ## the rig's tempo (a knob, BPM 40..300: UNIFIED-CONFIG.md, "Tempo")
+  TEMPO_LO* = 40
+  TEMPO_HI* = 300
+  BUILTIN_PARTS* = [PEDAL_PAGE, PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER,
+                    PEDAL_TEMPO]
   READ_ONLY_PARTS* = [PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY]
   TUNER_STEPS* = ["do_on", "do_off"]
     ## The tuner's own steps (dsl/SCHEMA-V1.md §4): when it opens, when it closes, however
@@ -309,7 +313,8 @@ proc pedal_gear*(doc: JsonNode): JsonNode =
   if pages.len >= 2:
     lists.add %*{"id": PEDAL_PAGE, "name": "Page", "builtin": true, "options": pages}
   var knobs = %*[{"id": PEDAL_BRIGHTNESS, "name": "Brightness", "min": 0, "max": 100, "builtin": true},
-                 {"id": PEDAL_BATTERY, "name": "Battery", "min": 0, "max": 100, "builtin": true, "read_only": true}]
+                 {"id": PEDAL_BATTERY, "name": "Battery", "min": 0, "max": 100, "builtin": true, "read_only": true},
+                 {"id": PEDAL_TEMPO, "name": "Tempo", "min": TEMPO_LO, "max": TEMPO_HI, "builtin": true}]
   for (kind, xs) in [(TOGGLES, toggles), (LISTS, lists), (KNOBS, knobs)]:
     for p in own{kind}.get_elems: xs.add p
     result[kind] = xs

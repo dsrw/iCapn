@@ -114,7 +114,9 @@ proc main() =
       let t = uint32(icap_esp_time_us() div 1000)
       if g_ui.tick(t): g_ui.draw()
       g_io.apply_backlight()
-      icap_esp_wait_ms(PACE_MS)
+      let due = g_io.clock_due_us()       # (the MIDI clock out: its next tick, to the ms)
+      let left = if due < 0: int64(PACE_MS) else: (due - int64(icap_esp_time_us())) div 1000
+      icap_esp_wait_ms(uint32(clamp(left, 0'i64, int64(PACE_MS))))
   elif defined(pico):
     setup(board)
     # The simulator has no USB: MIDI goes through RAM there, with one core or two.
@@ -136,6 +138,8 @@ proc main() =
         discard lv_timer_handler()
         drawn = true
       if drawn: g_io.apply_backlight()
+      let due = g_io.clock_due_us()       # (the MIDI clock out: woken for its next tick)
+      if due >= 0: idle_wake_at(uint64(due))
       idle_wait()                         # park until the next pace tick or IRQ
   else:
     # Host smoke run: boot both sides, pass a few events through, exit.
