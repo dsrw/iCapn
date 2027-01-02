@@ -439,7 +439,7 @@ Before and after:
       Play's turns, the knobs it turns, mirroring, the gear's settings, and "?" / "connected".
   - In `hal/pico/radio.nim`, the LC12S config-frame write is a stub. The stock module setup works
     without it.
-  - The USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`). Never imitate
+  - The USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d4a`). Change the product ID whenever the USB ports change, because macOS and iOS keep a device's ports by its IDs. Never imitate
     another product's identity.
   - Gear mode (`USB-HOST.md`) works on a stock STD10 with the Pocket Master, over plain cables.
     The STD10 has no switch to power its USB-B port (`usb_vbus_en` is TBD). So gear that needs the

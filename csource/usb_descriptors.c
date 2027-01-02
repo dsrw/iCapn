@@ -20,9 +20,11 @@
 // ---------------------------------------------------------------------------
 
 // Generic placeholder IDs (TinyUSB examples). TODO: replace with allocated IDs.
+// The product ID changes when the ports change: macOS and iOS keep a USB MIDI device's ports by
+// its IDs, so the same IDs with a second port showed only the first (FIRMWARE-CHANGES 122).
 #define ICAP_USB_VID 0xCAFE
-#define ICAP_USB_PID 0x4D49 // 'M' 'I'
-#define ICAP_USB_BCD 0x0100
+#define ICAP_USB_PID 0x4D4A // 'M' 'J': two ports (0x4D49, 'M' 'I', had one)
+#define ICAP_USB_BCD 0x0101
 
 tusb_desc_device_t const desc_device = {
     .bLength            = sizeof(tusb_desc_device_t),

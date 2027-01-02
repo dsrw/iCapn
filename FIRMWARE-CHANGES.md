@@ -2446,3 +2446,10 @@ toe (11) and the boot message (31).
    "disconnected" again every 15 s while one isn't (none the first 15 s of a rig). core1 gets the
    note in the shared state (`ctl_note`, 48 bytes). Tests: `test_live_store`'s "the controller's
    notes", the editor's pads and MiniLab selftests.
+
+122. **A new USB product ID for the two ports** (2027-01-02). macOS and iOS keep a USB MIDI device's ports
+   by its IDs, so a pedal updated to the second port (120) still showed one port on a Mac that knew it:
+   its descriptor declared both, CoreMIDI kept the old layout. The product ID is now `0x4D4A` (the
+   placeholder `0x4D49` had one port) and the device release 1.01, so every computer reads the ports
+   fresh; the old entry stays behind as an offline device. Change the product ID again whenever the ports
+   change.
