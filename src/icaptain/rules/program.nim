@@ -80,7 +80,8 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 26          ## 26: the tempo (PV_TEMPO, OP_SET_TEMPO, OP_TAP_TEMPO), Start /
+  FORMAT_VERSION* = 27          ## 27: a controller's name (`controller_name`: the gear's, for CONTROLLERS)
+                                ## 26: the tempo (PV_TEMPO, OP_SET_TEMPO, OP_TAP_TEMPO), Start /
                                 ## Stop / Continue (OP_TRANSPORT, MK_RT), a light with the tempo
                                 ## (`BLINK_TEMPO`: FIRMWARE-CHANGES 119)
                                 ## 25: OP_LERP (a sweep, FIRMWARE-CHANGES 118); 24: the tuner's own steps (`H_TUNER`)
@@ -121,7 +122,7 @@ const
   CONTROL_WORDS* = 17
   INBOUND_WORDS* = 5
   PARAM_WORDS* = 12
-  CONTROLLER_WORDS* = 5
+  CONTROLLER_WORDS* = 6
   DIAL_WORDS* = 9
   MAX_CONTROLLERS* = 8
   MAX_DIALS* = 128            ## (a MiniLab's 13 on each of a few pages)
@@ -391,6 +392,7 @@ const
   OUT_BOTH* = 0
   OUT_USB* = 1
   OUT_DIN* = 2
+  OUT_CONTROLLERS* = 3   ## (the player's, never in a program: the controllers' pads' lights, `take_routed`)
   OUTPUT_SHIFT = 8
 
 proc channel_word*(channel, output: int): int = channel or (output shl OUTPUT_SHIFT)
@@ -527,6 +529,8 @@ proc controller_page_state*(p: Program, k: int): int = p.w(p.hdr(H_CONTROLLERS) 
 proc controller_page_name*(p: Program, k, i: int): int =
   ## Its page i's name (string index), by the page memory's value.
   p.w(p.hdr(H_CONTROLLERS) + p.w(p.hdr(H_CONTROLLERS) + 5 + CONTROLLER_WORDS * k) + i)
+proc controller_name_at*(p: Program, k: int): int = p.w(p.hdr(H_CONTROLLERS) + 6 + CONTROLLER_WORDS * k)
+  ## Its name (string index, -1: none): its gear's, as the rig names it (`controller_name`).
 proc dials_at(p: Program): int = p.hdr(H_CONTROLLERS) + 1 + CONTROLLER_WORDS * p.controller_count
 proc dial_count*(p: Program): int =
   if p.hdr(H_CONTROLLERS) <= 0: 0 else: p.w(p.dials_at)
@@ -636,6 +640,9 @@ proc str*(p: Program, idx: int): string =
 
 # --- the pedal's section: its page, its switches ------------------------------------
 
+
+proc controller_name*(p: Program, k: int): string = p.str(p.controller_name_at(k))
+  ## Controller k's name: its gear's, as the rig names it ("": none).
 proc std_page_state*(p: Program): int =
   ## The memory that's the pedal's page, its config's (-1: none: one page, or
   ## the editor's own pages only).
@@ -849,6 +856,7 @@ proc verify*(p: Program): string =
         if p.state_type(ps) != ST_ENUM or at < 1 or o + at + p.state_max(ps) >= p.words: return "controller page"
         for i in 0 .. p.state_max(ps):
           if p.controller_page_name(k, i) notin 0 ..< p.string_count: return "controller page name"
+      if p.controller_name_at(k) notin -1 ..< p.string_count: return "controller name"
     for d in 0 ..< m:
       if p.dial_controller(d) < 0 or p.dial_controller(d) >= n: return "dial controller"
       if p.dial_params(d) < 0 or (p.dial_params(d) > 0 and (p.dial_param(d) < 0 or

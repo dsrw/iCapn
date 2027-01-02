@@ -63,6 +63,8 @@ type
     OUT_BOTH     ## everywhere: USB and DIN
     OUT_USB      ## the pedal's USB only (a computer, an iPad)
     OUT_DIN      ## 5-pin MIDI only: the board's DIN jack, and the Mate over the radio
+    OUT_CONTROLLERS  ## the controllers the rig plays (their pads' lights): USB's Controllers
+                     ## port, and DIN as OUT_BOTH's (the player's only, never a program's)
 
   PadAddr* = object
     ## Which MPK pad a pad-switch maps to (SPEC §4a). bank A/B + pad 1..8.

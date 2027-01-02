@@ -14,6 +14,7 @@
 import std/sequtils
 import ./esp32/glue
 import ../ble_midi
+import ../usb_midi
 from ../dfu/layout import CONFIG_MAX, PROGRAM_MAX
 
 const
@@ -35,6 +36,7 @@ type
     pixels_shown_ms: uint32
     midi_in_queue*: seq[HalMidiIn]
     usb_parser: MidiParser
+    ctl_parser: MidiParser        ## the Controllers port's (cable 1)
     air_parser: MidiParser
     sysex_in_queue: seq[HalSysex]
     enc_accum: int
@@ -201,11 +203,27 @@ proc usb_write_all(self: var Hal, bytes: open_array[uint8]) =
       if icap_esp_time_us() - t0 > 100_000'u64: break
       icap_esp_usb_task()
 
+proc ctl_write(self: var Hal, bytes: open_array[uint8]) =
+  ## To the Controllers port (cable 1) as packets of its own, so they never land
+  ## inside a message the main port has in progress (up to 100 ms while the FIFO's
+  ## full). In gear mode (and on QEMU's UART) the one port.
+  if not icap_esp_usb_packets():
+    self.usb_write_all(bytes)
+    return
+  let t0 = icap_esp_time_us()
+  for p in packets(1, bytes):
+    var q = p
+    while not icap_esp_usb_packet_write(addr q[0]):
+      if not icap_esp_usb_ready() or icap_esp_time_us() - t0 > 100_000'u64: return
+      icap_esp_usb_task()
+
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   if bytes.len == 0: return
   case port
   of PORT_USB:
     if self.usb_up: self.usb_write_all(bytes)
+  of PORT_CTL:
+    if self.usb_up: self.ctl_write(bytes)
   of PORT_AIR:
     if self.board.is_ble: self.ble_send(bytes)
   of PORT_DIN: discard          # no DIN on these boards yet
@@ -237,16 +255,30 @@ proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int]
 # --- MIDI in ---------------------------------------------------------------
 
 var
-  usb_sysex, air_sysex: SysexAssembler   ## static: MAX_FRAME each, off the heap
-  midi_in_buf: array[MIDI_IN_BYTES, uint8]
+  usb_sysex, air_sysex, ctl_sysex: SysexAssembler   ## static: MAX_FRAME each, off the heap
+  midi_in_buf, ctl_in_buf: array[MIDI_IN_BYTES, uint8]
   ble_packet: array[BLE_MIDI_MAX_PAYLOAD + 8, uint8]
   ble_bytes: seq[uint8]
 
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # USB: what's come in (from a computer, or the gear). In gear mode the
   # device's SysEx is its own: no editor talks to the pedal there.
+  # A device reads packets: the main port's (cable 0) and the Controllers port's (1) apart.
   if self.usb_up:
-    let nu = int(icap_esp_usb_read(addr midi_in_buf[0], uint32(MIDI_IN_BYTES)))
+    var nu, nc = 0
+    if not icap_esp_usb_packets(): nu = int(icap_esp_usb_read(addr midi_in_buf[0], uint32(MIDI_IN_BYTES)))
+    else:
+      var p: UsbPacket
+      while nu + 3 <= MIDI_IN_BYTES and nc + 3 <= MIDI_IN_BYTES and icap_esp_usb_packet_read(addr p[0]):
+        case p.packet_cable
+        of 0: nu += p.packet_bytes(midi_in_buf, nu)
+        of 1: nc += p.packet_bytes(ctl_in_buf, nc)
+        else: discard
+    for i in 0 ..< nc:
+      let b = ctl_in_buf[i]
+      if ctl_sysex.feed(b):
+        self.sysex_in_queue.add HalSysex(bytes: ctl_sysex.message, port: PORT_CTL)
+      self.midi_in_queue.midi_byte(self.ctl_parser, b, PORT_CTL, self.bends)
     for i in 0 ..< nu:
       let b = midi_in_buf[i]
       if not self.gear and usb_sysex.feed(b):

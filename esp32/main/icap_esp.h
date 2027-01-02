@@ -35,6 +35,9 @@ void icap_esp_usb_task(void);
 bool icap_esp_usb_ready(void);             // something to send MIDI to
 uint32_t icap_esp_usb_write(const uint8_t* data, uint32_t n);   // the bytes taken
 uint32_t icap_esp_usb_read(uint8_t* data, uint32_t n);
+bool icap_esp_usb_packets(void);                         // MIDI as USB-MIDI packets (a device: two ports)...
+bool icap_esp_usb_packet_read(uint8_t* packet);          // ...one in
+bool icap_esp_usb_packet_write(const uint8_t* packet);   // ...one out
 bool icap_esp_usb_powered(void);
 void icap_esp_cdc_write(const char* text, uint32_t n);
 uint32_t icap_esp_gear_changes(void);

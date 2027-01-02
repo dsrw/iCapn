@@ -27,9 +27,12 @@ type
 
   MidiPort* = enum
     ## Where a message came from / goes to (SPEC §5).
-    PORT_USB
+    PORT_USB   ## USB: the main port (cable 0), or the gear in gear mode (USB-HOST.md)
     PORT_AIR   ## LC12S radio <-> the user's existing Mate
     PORT_DIN   ## 5-pin DIN, if the board has it (TBD-HW)
+    PORT_CTL   ## USB's second port, "iCap'n Controllers" (cable 1): the traffic of the
+               ## controllers the rig plays (CONTROLLERS.md, "Where it goes"); on USB's one
+               ## port where there's no second (gear mode, a HAL with one)
 
 proc cc*(channel: MidiChannel, controller, value: uint8): MidiMsg =
   MidiMsg(kind: MIDI_CC, channel: channel, data1: controller, data2: value)

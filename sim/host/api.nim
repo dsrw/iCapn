@@ -224,12 +224,22 @@ proc icap_midi_in*(n: int32) {.api.} =
   for i in 0 ..< int(n): host_io.midi_in.add buf[i]
   wake()
 
+proc icap_ctl_in*(n: int32) {.api.} =
+  ## MIDI in on USB's Controllers port (CONTROLLERS.md): the scratch buffer's first `n` bytes.
+  for i in 0 ..< int(n): host_io.ctl_in.add buf[i]
+  wake()
+
 # --- outputs ------------------------------------------------------------------------
 
 proc icap_midi_out_len*(): int32 {.api.} = int32(host_io.midi_out.len)
 proc icap_midi_out_ptr*(): pointer {.api.} =
   (if host_io.midi_out.len > 0: addr host_io.midi_out[0] else: nil)
 proc icap_midi_out_clear*() {.api.} = host_io.midi_out.set_len(0)
+proc icap_ctl_out_len*(): int32 {.api.} = int32(host_io.ctl_out.len)
+  ## MIDI out on the Controllers port, as `icap_midi_out_*`.
+proc icap_ctl_out_ptr*(): pointer {.api.} =
+  (if host_io.ctl_out.len > 0: addr host_io.ctl_out[0] else: nil)
+proc icap_ctl_out_clear*() {.api.} = host_io.ctl_out.set_len(0)
 
 proc icap_pixels_ptr*(): pointer {.api.} = addr host_io.pixels[0]
 proc icap_pixels_per_switch*(): int32 {.api.} = int32(max(1, g_board.leds.per_switch))

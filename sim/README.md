@@ -301,6 +301,16 @@ as if it came in over USB. It returns false while there's no ring (before boot,
 or an image from before it); bytes wait for the next call or `runFor`. The
 MCP server's `sim_midi` and the editor's Play panel ("Send it MIDI") use it.
 
+The pedal's second USB port, "iCap'n Controllers" (`CONTROLLERS.md`, "Where it
+goes": the controllers' pads' lights, a MiniLab's SysEx, the Device Inquiry) is
+the same pair of rings again, tagged `ICAPCTLO` (out) and `ICAPCTLI` (in):
+`core.takeMidi(PORT_CONTROLLERS)` and `core.sendMidi(bytes, PORT_CONTROLLERS)`
+(`PORT_MAIN` 0, the default, and `PORT_CONTROLLERS` 1, from `pedal-core.mjs`).
+All of it's there, our SysEx too (a CONTROLLERS answer). The host engine has
+them too (`sim/host/api.nim`: `icap_ctl_in`, `icap_ctl_out_len` / `_ptr` /
+`_clear`); an image from before it has no ring, and `sendMidi` on it returns
+false.
+
 The pedal's own SysEx (`SYSEX.md`) is kept out of `takeMidi`: `core.link`
 gets it. That's `pedal-link.mjs`'s `PedalLink`, the client an editor uses for a
 real pedal too: `readInfo`, `readBoard`, `subscribe(onEvent)`, `press`,

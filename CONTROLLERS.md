@@ -16,6 +16,44 @@ Code: `rules/player.nim` (presses, turns, lights, popups), `io_core.nim`
 (finding the controller, sending what the player made), `rules/v1.nim` and
 `rules/compiler.nim` (the rig's controllers block: program format 19).
 
+## Where it goes
+
+The pedal's USB has two MIDI ports (cables of one USB-MIDI interface,
+`csource/usb_descriptors.c`): the main one, "iCap'n MIDI Controller" (cable
+0), and **"iCap'n Controllers"** (cable 1). Everything the pedal sends a
+controller goes on the Controllers port, never the main one, so a DAW
+recording the pedal records none of it:
+
+- the pads' lights (Akai's color notes: with the rig's state, when they
+  change, and the refresh; DIN gets them as before, `OUT_CONTROLLERS`);
+- a MiniLab's SysEx (its init, screen text, popups, pad colors);
+- the Device Inquiry.
+
+Everything else stays on the main port: what the rig sends its gear, the
+clock, thru, the editor's protocol (`SYSEX.md`: answered there only),
+TUNER, and a footswitch in Pad mode (PADS.md: its notes are for the
+computer's software). The pedal hears controllers on either port: a press,
+a turn or an Identity Reply on the Controllers port is the same as on the
+main one. What comes in on the Controllers port is never passed thru (the
+USB thru setting echoes the main port's only), and the only frame of ours
+answered there is CONTROLLERS (`SYSEX.md`: the rig's controllers, for a
+plugin that asks). So route the controller to and from "iCap'n
+Controllers", the gear to and from the main port.
+
+Where there's no second port it's all on the one: gear mode (USB-HOST.md:
+the pedal the device's host; its controller traffic goes to the device), a
+HAL with one (the ESP32-S3 on Espressif's QEMU, its UART). Firmware:
+`models/midi.nim`'s `PORT_CTL`, the HALs' cable 1 as USB-MIDI packets
+(`usb_midi.nim`: TinyUSB's stream calls keep one message in progress for
+every cable, and say no cable on the way in). The simulators have it too:
+`takeMidi(PORT_CONTROLLERS)` and `sendMidi(bytes, PORT_CONTROLLERS)`
+(`sim/README.md`), and the plugin a second MIDI output, "Controllers"
+(`apple/PLUGIN.md`). Checked by `test_live_store` ("the Controllers port"),
+`node sim/pad_controls_selftest.mjs` and `node sim/minilab_selftest.mjs`
+(both engines: what goes where), `node sim/connect_selftest.mjs` (a pedal
+with two ports: connected to by its main one, a controller passed to and
+from the other).
+
 The pedal never claims another product's identity: it doesn't answer a
 Device Inquiry as Akai or Arturia, and nothing it sends poses as Analog Lab
 or any other Arturia software. It speaks to a controller only as a host
@@ -343,8 +381,8 @@ absolute.
   (`controllers.minilab_rgb`): lit at 100%, off at the rig's off
   brightness, floored as the pedal's LEDs are (a faint color stays colored;
   brightness 0 dark). Blinking shows solid. Pad n is color id 0x34 + n (pads
-  1–8; 9–16 at 0x44), kept across bank switches and presses. Sent over USB
-  only, with the rig's state and when they change.
+  1–8; 9–16 at 0x44), kept across bank switches and presses. Sent on USB's
+  Controllers port only, with the rig's state and when they change.
 - **Its init**: only when the MiniLab may be newly there: at power-on, USB
   coming up, and Arturia's reply after none (`io_core.lab_init_due`; not the
   reply to the inquiry that went with the init: it had it), once the rig
@@ -401,7 +439,7 @@ plugged in after the pedal sent its lights). While the rig plays a
 controller's pads, knobs, faders or encoders:
 
 - every 3 s the pedal sends a Universal Device Inquiry
-  (`F0 7E 7F 06 01 F7`) over USB;
+  (`F0 7E 7F 06 01 F7`) on USB's Controllers port ("Where it goes");
 - a controller is **answering** while an Identity Reply
   (`F0 7E <id> 06 02 <manufacturer> ...`) with its maker's manufacturer ID
   has come in the last 7 s: Akai's `47` for the rig's Akai gear, Arturia's
@@ -432,14 +470,19 @@ controller's pads, knobs, faders or encoders:
   the simulator, with nothing to answer, shows "?" too.
 
 **On the computer instead.** A controller plugged into the computer running the
-editor, not into the pedal or the phone (the MiniLab beside a pedal on a desk), or
-gear the editor alone should play (a Helix over USB): while a pedal's connected,
-the editor passes its MIDI to the pedal and the pedal's back to it, everything
+editor, not into the pedal or the phone (the MiniLab beside a pedal on a desk):
+while a pedal's connected, the editor passes its MIDI to the pedal's Controllers port and what the pedal sends
+there back to it ("Where it goes"; a pedal with one port: its USB port, all of it),
 both ways but the pedal's own SysEx with the editor (`F0 7D`) and active sensing,
 as if it were plugged into the pedal (`pedal.js`: `thruPorts`, `setThru`;
-PEDAL-CONNECT.md). With no pedal connected the editor's simulator takes its place
-(`LocalMidi`): what the simulator sends goes to the device, what the device sends
-plays the simulator. Only ever one of them: connecting moves the devices to the
+PEDAL-CONNECT.md). The editor finds the pedal by its main port and takes the one
+named "Controllers" (or a second port's system name: "... Port 2", "MIDIIN2 (...)")
+as its Controllers port (`isControllersPort`), never as a pedal or a device to pass.
+With no pedal connected the editor's simulator takes its place
+(`LocalMidi`): what the simulator sends on its Controllers port goes to the device,
+what the device sends goes in there. (So gear on the computer, a Helix over USB,
+gets none of what the rig sends its gear from a pedal with two ports: only what it
+sends the controllers.) Only ever one of them: connecting moves the devices to the
 pedal, Disconnect back to the simulator. (The simulator runs while the editor's
 tab shows, so a hidden tab passes nothing.) A device's echo of a message it was
 sent in the last 300 ms (a loopback port such as an IAC bus) goes no further, so

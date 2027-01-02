@@ -245,7 +245,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
   if f.cmd == CMD_BEGIN:                                # a new upload: no COMMIT before it is resent
     for a in self.answered.mitems:
       if a.cmd in [CMD_COMMIT, CMD_CLEAR]: a.reply = @[]
-  if f.cmd notin [CMD_HELLO, CMD_READ, CMD_SETTINGS_READ, CMD_RIGS, CMD_DATA, CMD_BEGIN, CMD_ABORT]:
+  if f.cmd notin [CMD_HELLO, CMD_READ, CMD_SETTINGS_READ, CMD_RIGS, CMD_CONTROLLERS, CMD_DATA, CMD_BEGIN, CMD_ABORT]:
     for a in self.answered.mitems:
       if a.reply.len == 0 or a.seq != sq: continue
       if a.check == check and now - a.at <= REPEAT_MS:
@@ -362,7 +362,8 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     result.reply = ack(sq, 0)
     result.action = RA_REBOOT
   of CMD_SUBSCRIBE, CMD_INPUT, CMD_MODE, CMD_SHOW, CMD_SETTINGS_READ, CMD_SETTINGS_WRITE,
-     CMD_SEND_MIDI, CMD_MIRROR_TEST, CMD_MIRROR_SUB, CMD_PAGE, CMD_DO, CMD_RIGS, CMD_ROOM, CMD_CALIBRATE:
+     CMD_SEND_MIDI, CMD_MIRROR_TEST, CMD_MIRROR_SUB, CMD_PAGE, CMD_DO, CMD_RIGS, CMD_ROOM, CMD_CALIBRATE,
+     CMD_CONTROLLERS:
     result.action = RA_CONNECT
     result.cmd = f.cmd
     result.seq = sq

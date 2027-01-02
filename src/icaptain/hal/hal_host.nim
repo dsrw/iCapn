@@ -32,6 +32,8 @@ type
     midi_in_queue*: seq[HalMidiIn]
     usb_parser: MidiParser
     usb_sysex: SysexAssembler
+    ctl_parser: MidiParser        ## the Controllers port's (CONTROLLERS.md)
+    ctl_sysex: SysexAssembler
     sysex_in_queue: seq[HalSysex]
     gear*: bool                   ## gear mode (`usb_start`): USB MIDI as ever, no SysEx for an editor
     bends*: bool                  ## the tuner's up: pitch bends are queued (TUNER.md); else dropped
@@ -101,8 +103,12 @@ proc battery_present_slope*(early_mv, late_mv: int): bool =
   (early_mv - late_mv) < BATT_DROP_MV and early_mv > BATT_ABSENT_MV
 
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
-  ## USB MIDI goes to the host; the radio and DIN go nowhere.
-  if port == PORT_USB: host_io.midi_out.add bytes
+  ## USB MIDI goes to the host, the Controllers port's apart (in gear mode USB's
+  ## one port: the host's the gear); the radio and DIN go nowhere.
+  case port
+  of PORT_USB: host_io.midi_out.add bytes
+  of PORT_CTL: (if self.gear: host_io.midi_out.add bytes else: host_io.ctl_out.add bytes)
+  of PORT_AIR, PORT_DIN: discard
 
 proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bool =
   ## (The host's MIDI out never fills.)
@@ -116,6 +122,11 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
       self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.message, port: PORT_USB)
     self.midi_in_queue.midi_byte(self.usb_parser, b, PORT_USB, self.bends)
   host_io.midi_in.set_len(0)
+  for b in host_io.ctl_in:
+    if self.ctl_sysex.feed(b):
+      self.sysex_in_queue.add HalSysex(bytes: self.ctl_sysex.message, port: PORT_CTL)
+    self.midi_in_queue.midi_byte(self.ctl_parser, b, PORT_CTL, self.bends)
+  host_io.ctl_in.set_len(0)
   result = self.midi_in_queue
   self.midi_in_queue = @[]
 

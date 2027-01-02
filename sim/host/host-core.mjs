@@ -21,7 +21,7 @@
 // flush drew, as the emulator feeds it SPI bytes; or `lcdDirect` and
 // lcdFrame() for the RGBA frame.
 
-import { PedalCore, PedalLink, REGION, REGION_HEAD } from '../pedal-core.mjs';
+import { PedalCore, PedalLink, REGION, REGION_HEAD, PORT_MAIN, PORT_CONTROLLERS } from '../pedal-core.mjs';
 
 const MIN_PRESS_NS = 30_000_000;   // a click is held at least this long (as the emulator's)
 const STEP_NS = 4_000_000;         // with a stop() to check: one pass at a time
@@ -78,6 +78,7 @@ export class HostCore {
     this._baseNs = 0;        // the clock before the last restart
     this._sx = null;         // a SysEx message coming out, while it's incomplete
     this._midiOut = [];      // MIDI out not yet taken
+    this._ctlOut = [];       // ...the Controllers port's
     this._link = null;       // the protocol's client (`link`)
     this.uniqueId = uniqueId ? Uint8Array.from(uniqueId) : null;
     this._pending = [];      // {at: ns, fn} actions scheduled in simulated time
@@ -169,6 +170,7 @@ export class HostCore {
     if (x.icap_fault_len()) { this.faulted = text(x, x.icap_fault_ptr(), x.icap_fault_len()); return; }
     this.instrs = x.icap_passes();
     this._readMidi();
+    this._readCtl();
     if (x.icap_pixels_take_dirty()) {
       const px = new Uint32Array(x.memory.buffer, x.icap_pixels_ptr(), this.leds.length * x.icap_pixels_per_switch());
       const per = x.icap_pixels_per_switch();
@@ -273,7 +275,21 @@ export class HostCore {
 
   // MIDI out since the last call, as bytes; the pedal's replies to an upload
   // are kept out of it (PedalCore's handling, shared).
-  takeMidi() { return PedalCore.prototype.takeMidi.call(this); }
+  // `port` PORT_CONTROLLERS: the Controllers port's (CONTROLLERS.md), all of it.
+  takeMidi(port = PORT_MAIN) {
+    if (port !== PORT_CONTROLLERS) return PedalCore.prototype.takeMidi.call(this);
+    this._readCtl();
+    const out = this._ctlOut;
+    this._ctlOut = [];
+    return out;
+  }
+  _readCtl() {
+    const x = this.x, n = x.icap_ctl_out_len?.() ?? 0;
+    if (!n) return;
+    this._ctlOut.push(...new Uint8Array(x.memory.buffer, x.icap_ctl_out_ptr(), n));
+    x.icap_ctl_out_clear();
+    if (this._ctlOut.length > 65536) this._ctlOut.splice(0, this._ctlOut.length - 65536);   // (never taken: the newest)
+  }
   _readMidi() {
     const x = this.x, n = x.icap_midi_out_len();
     if (!n) return;
@@ -288,11 +304,14 @@ export class HostCore {
     return this._link ??= new PedalLink((bytes) => this.sendMidi(bytes), { timeoutMs: 0 });
   }
 
-  // MIDI in, as if over USB: raw bytes, read on the firmware's next pass.
-  sendMidi(bytes = []) {
+  // MIDI in, as if over USB: raw bytes, read on the firmware's next pass (`port`
+  // PORT_CONTROLLERS: on the Controllers port).
+  sendMidi(bytes = [], port = PORT_MAIN) {
     if (!bytes.length) return true;
+    const ctl = port === PORT_CONTROLLERS;
+    if (ctl && !this.x.icap_ctl_in) return false;
     this._put(Uint8Array.from(bytes, (b) => b & 0xff));
-    this.x.icap_midi_in(bytes.length);
+    if (ctl) this.x.icap_ctl_in(bytes.length); else this.x.icap_midi_in(bytes.length);
     return true;
   }
 

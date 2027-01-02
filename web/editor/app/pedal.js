@@ -12,7 +12,7 @@
 //   pedal.board             the board descriptor (switches, jacks, display, ...)
 //   pedal.switchDown(i) ... the inputs, pressed on the pedal (INPUT)
 //   pedal.takeMidi()        MIDI the pedal sent since the last call (every port, from the stream; what
-//                           it sends a MiniLab 3, as it comes out its USB port)
+//                           it sends a MiniLab 3, as it comes out its USB port: its Controllers port)
 //   pedal.link.subscribe(fn)   the stream's events, as the simulator's link gives them
 //   await pedal.upload({program, config})      {ok, replies, error}; paced by the pedal's ACKs (its window)
 //   await pedal.readRig()   {config (the blob, as text), program (bytes)}
@@ -45,6 +45,11 @@
   'use strict';
 
   const NAME = /icap'?n/i;            // the USB product "iCap'n MIDI Controller" (csource/usb_descriptors.c)
+  // Its second port, "iCap'n Controllers" (cable 1: the traffic of the controllers the rig plays,
+  // CONTROLLERS.md): by its name, or as a system names a second port it has no name for ("... Port 2",
+  // Linux's "... MIDI 2", Windows' "MIDIIN2 (...)" / "MIDIOUT2 (...)"). Never the one connected to.
+  const CONTROLLERS_PORT = /controllers\b|\b(port|midi) 2$|^midi(in|out)\d+ \(/i;
+  const isControllersPort = (name) => CONTROLLERS_PORT.test(name || '');
   const PLUGIN_PORT = /^iCap'n plugin$/;  // the "iCap'n" plugin's engine (apple/iCapnPlugin/PluginViewController.swift)
   const ID_KEY = 'icapn-pedal-id';    // the last pedal's unique ID, for reconnecting next time
 
@@ -89,17 +94,37 @@
     };
     return {
       candidates() {
-        const ins = [...access.inputs.values()].filter((p) => match.test(p.name || '') && p.state !== 'disconnected');
-        const outs = [...access.outputs.values()].filter((p) => match.test(p.name || '') && p.state !== 'disconnected');
+        const live = (p) => match.test(p.name || '') && p.state !== 'disconnected';
+        const all = [...access.inputs.values(), ...access.outputs.values()].filter(live);
+        const ins = all.filter((p) => p.type === 'input' && !isControllersPort(p.name));
+        const outs = all.filter((p) => p.type === 'output' && !isControllersPort(p.name));
+        // Its Controllers port, in and out (pedals in order, as their main ports).
+        const ctlIns = all.filter((p) => p.type === 'input' && isControllersPort(p.name));
+        const ctlOuts = all.filter((p) => p.type === 'output' && isControllersPort(p.name));
         // An output and the input of the same name are one pedal (two pedals
         // share a name: pair them in order).
         const used = new Set();
-        return outs.flatMap((out) => {
+        return outs.flatMap((out, k) => {
           const inp = ins.find((i) => !used.has(i) && i.name === out.name) ?? ins.find((i) => !used.has(i));
           if (!inp) return [];
           used.add(inp);
+          const ci = ctlIns[k], co = ctlOuts[k];
           return [{
             key: out.name, name: out.name,
+            // The pedal's Controllers port, if it has one ({open(onMessage) -> {send, close, gone}}).
+            controllers: ci && co ? {
+              name: co.name,
+              open(onMessage) {
+                const handler = (m) => onMessage(m.data);
+                let closed = false;
+                ci.onmidimessage = handler;
+                return {
+                  send(bytes) { if (!closed && co.state !== 'disconnected') co.send(bytes); },
+                  close() { closed = true; if (ci.onmidimessage === handler) ci.onmidimessage = null; },
+                  gone() { return ci.state === 'disconnected' || co.state === 'disconnected'; },
+                };
+              },
+            } : null,
             open(onMessage) {
               // (Another connection may have the port since: its handler stays.)
               const handler = (m) => onMessage(m.data);
@@ -386,8 +411,10 @@
       this.leds = [];
       this._midiOut = [];
       // The devices on this computer passed to and from the pedal (`setThru`).
+      // With its Controllers port (CONTROLLERS.md, "Where it goes"), there: the controllers' traffic;
+      // a pedal without one (older firmware, a board with one port), its USB port.
       this._thru = new Thru(() => this.transport.others?.() ?? [], (data) => {
-        if (this.state === 'connected' && this._conn) this._conn.send(data);
+        if (this.state === 'connected' && this._conn) (this._conn.ctl ?? this._conn).send(data);
       });
       this._listeners = new Set();
       this._conn = null;
@@ -446,10 +473,16 @@
     encoderHold() { this._input((l) => l.hold().catch((e) => { if (!(e instanceof this.L.PedalError)) throw e; })); }
     encoderTurn(dir = 1, steps = 1) { this._input((l) => l.turn(dir > 0 ? steps : -steps)); }
     setExpression(j, f) { this._input((l) => l.move(j, f)); }
-    // MIDI the pedal sent (any port) since the last call, as bytes.
-    takeMidi() { const m = this._midiOut; this._midiOut = []; return m; }
+    // MIDI the pedal sent (any port) since the last call, as bytes (`port` 1, the simulator's
+    // Controllers port alone: none here, it's all in the one).
+    takeMidi(port = 0) { if (port) return []; const m = this._midiOut; this._midiOut = []; return m; }
     // MIDI to the pedal, as if from USB (its page CC, ...).
-    sendMidi(bytes) { if (!this._conn) return false; this._conn.send(bytes); return true; }
+    // `port` 1: on its Controllers port, if it has one (as a controller would).
+    sendMidi(bytes, port = 0) {
+      if (!this._conn) return false;
+      ((port && this._conn.ctl) || this._conn).send(bytes);
+      return true;
+    }
     getLeds() { return this.leds.slice(); }
     start() {}
     bootFast() {}
@@ -838,19 +871,25 @@
 
     _open(candidate) {
       let link = null;
-      const conn = candidate.open((data) => {
-        // What the pedal sends a MiniLab 3 (its screen, its pads' colors: CONTROLLERS.md) comes out
-        // its USB port, as the MiniLab gets it: the editor's drawing follows it (the stream carries
-        // no SysEx). Arturia's header: F0 00 20 6B 7F 42.
+      // What the pedal sends a MiniLab 3 (its screen, its pads' colors: CONTROLLERS.md) comes out
+      // its USB port (its Controllers port, if it has one), as the MiniLab gets it: the editor's
+      // drawing follows it (the stream carries no SysEx). Arturia's header: F0 00 20 6B 7F 42. The
+      // devices passed (`setThru`) get what comes out there.
+      const mine = () => this._conn?.key === candidate.key;
+      const toControllers = (data) => {
         if (data.length > 6 && data[0] === 0xF0 && data[1] === 0x00 && data[2] === 0x20 && data[3] === 0x6B &&
-            data[4] === 0x7F && data[5] === 0x42 && this._conn?.key === candidate.key) this._midiOut.push(...data);
-        if (this._conn?.key === candidate.key && this.state === 'connected') this._thru.send(data);
+            data[4] === 0x7F && data[5] === 0x42 && mine()) this._midiOut.push(...data);
+        if (mine() && this.state === 'connected') this._thru.send(data);
+      };
+      const ctl = candidate.controllers?.open(toControllers) ?? null;
+      const conn = candidate.open((data) => {
+        if (!ctl) toControllers(data);
         if (link) link.receive(data);
       });
       link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs, tries: this.tries });
       // Closing it closes its link too: whatever was waiting on it stops, nothing more is sent.
-      return { key: candidate.key, link, send: (b) => conn.send(b), close: () => { link.close(); conn.close(); },
-               gone: () => conn.gone?.() };
+      return { key: candidate.key, link, send: (b) => conn.send(b), ctl,
+               close: () => { link.close(); conn.close(); ctl?.close(); }, gone: () => conn.gone?.() };
     }
 
     // Does it run the firmware the editor carries? A build of '00000000' isn't
@@ -1069,6 +1108,7 @@
   Pedal.LocalMidi = LocalMidi;
   Pedal.Thru = Thru;
   Pedal.messagesOf = messagesOf;
+  Pedal.isControllersPort = isControllersPort;
   Pedal.PedalConnectError = PedalConnectError;
   Pedal.MESSAGES = MESSAGES;
   root.IcapPedal = Pedal;

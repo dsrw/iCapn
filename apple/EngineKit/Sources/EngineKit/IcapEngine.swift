@@ -7,8 +7,11 @@
 // the plugin in one host session shares it. It runs on a queue of its own, never the audio
 // thread: the host's MIDI comes in through `fromHost` (the audio thread writes it, never waiting),
 // the editor's through `midiIn`; what it sends is split between the host (`toHost`, which the
-// audio thread drains: everything but our own SysEx, a controller's SysEx included) and the
-// editors in the plugins' windows (our SysEx, F0 7D: `listen`).
+// audio thread drains: everything but our own SysEx) and the editors in the plugins' windows (our
+// SysEx, F0 7D: `listen`). The firmware's second USB port, "iCap'n Controllers" (the controllers
+// the rig plays: CONTROLLERS.md, "Where it goes"), is the plugin's second MIDI output: what goes
+// out there, all of it (a CONTROLLERS answer too), into `toControllers`; what the host sends the
+// plugin on that cable into `fromControllers`.
 
 import CIcapEngine
 import Foundation
@@ -26,6 +29,11 @@ public final class IcapEngine {
   /// (the audio thread drains it). Both whole messages.
   public let fromHost = ByteRing()
   public let toHost = ByteRing()
+  /// ...and the Controllers port's, the same way.
+  public let fromControllers = ByteRing()
+  public let toControllers = ByteRing()
+  /// What it sends the controllers (one message each), on the engine's queue (tests).
+  public var onControllerMIDI: (([UInt8]) -> Void)?
 
   public private(set) var booted = false
   public private(set) var boardName = ""
@@ -40,6 +48,7 @@ public final class IcapEngine {
   private let inLock = NSLock()
   private var inbox: [UInt8] = []
   private var parser = MIDIStream()
+  private var ctlParser = MIDIStream()
 
   public init() {}
 
@@ -105,7 +114,22 @@ public final class IcapEngine {
       put(Data(input))
       icap_midi_in(Int32(input.count))
     }
+    var ctl: [UInt8] = []
+    for m in fromControllers.readAll() { ctl.append(contentsOf: m) }
+    if !ctl.isEmpty {
+      put(Data(ctl))
+      icap_ctl_in(Int32(ctl.count))
+    }
     icap_run(ms)
+    let c = Int(icap_ctl_out_len())
+    if c > 0, let p = icap_ctl_out_ptr() {
+      let bytes = Array(UnsafeBufferPointer(start: p.assumingMemoryBound(to: UInt8.self), count: c))
+      icap_ctl_out_clear()
+      for m in ctlParser.take(bytes) {
+        toControllers.write(m)
+        onControllerMIDI?(m)
+      }
+    }
     let n = Int(icap_midi_out_len())
     if n > 0, let p = icap_midi_out_ptr() {
       let bytes = Array(UnsafeBufferPointer(start: p.assumingMemoryBound(to: UInt8.self), count: n))

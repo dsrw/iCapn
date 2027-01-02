@@ -1,7 +1,8 @@
 // A MiniLab 3 beside the simulated pedal (CONTROLLERS.md): a fake MiniLab that
 // behaves as the owner's did in DAW mode (2026-12-26), its knobs', fader's and
-// pads' messages sent in (core.sendMidi) as Cubasis would route them, and what
-// the pedal sends it taken as the MiniLab would take it:
+// pads' messages sent in on the pedal's Controllers port (CONTROLLERS.md, "Where it
+// goes") as Cubasis would route them, and what the pedal sends it there taken as the
+// MiniLab would take it (none of it on the main port):
 //   - its knobs absolute, its own 0..127 from 0, past either end sending the end
 //     again; knobs and faders on channel 1 (CC 86, 87; fader 1 CC 14), pads on 10;
 //   - the init answered with its bank report and its own "Bank A" popup, which
@@ -34,6 +35,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newCore } from './engine.mjs';
+import { PORT_CONTROLLERS } from './pedal-core.mjs';
 import { ST7789 } from './st7789.mjs';
 import { exitWhenIdle } from './exit-when-idle.mjs';
 
@@ -132,6 +134,7 @@ class MiniLab {
     this.texts = [];               // the plain text it took, in order
     this.lost = [];                // what it didn't show (a popup unasked; anything under its init's popup)
     this.inits = 0;
+    this.onMain = [];              // its SysEx on the main port (never)
   }
   now() { return this.core.clock.nanos / 1e6; }
   hear(m) {
@@ -140,7 +143,7 @@ class MiniLab {
     if (m.join() === INIT.join()) {
       this.inits++;
       this.initAt = t;
-      this.core.sendMidi(BANK_REPORT(0));         // (and its own "Bank A" popup)
+      this.send(BANK_REPORT(0));                  // (and its own "Bank A" popup)
       return;
     }
     const p = popupOf(m), x = textOf(m);
@@ -152,7 +155,13 @@ class MiniLab {
       this.popups.push(p);
     } else { this.text = x; this.texts.push(x); }
   }
-  send(m) { this.core.sendMidi(m); }
+  send(m) { this.core.sendMidi(m, PORT_CONTROLLERS); }
+  take() {                          // what went out (both ports'); the MiniLab hears its port's
+    const main = messages(this.core.takeMidi());
+    this.onMain.push(...main.filter(isMiniLab));
+    for (const m of main) this.out.push(m);
+    for (const m of messages(this.core.takeMidi(PORT_CONTROLLERS))) { this.out.push(m); this.hear(m); }
+  }
   turn(k, clicks) {                // a knob turned, a message a click (its end again, past it)
     const dir = Math.sign(clicks);
     const sent = [];
@@ -172,13 +181,13 @@ class MiniLab {
   step(ms) {
     for (let t = 0; t < ms; t++) {
       this.core.runFor({ untilNs: this.core.clock.nanos + 1e6, maxWallMs: 60_000 });
-      for (const m of messages(this.core.takeMidi())) { this.out.push(m); this.hear(m); }
+      this.take();
     }
   }
   run(ms) {                         // the same, 10 ms at a time (nothing turned meanwhile)
     for (let t = 0; t < ms; t += 10) {
       this.core.runFor({ untilNs: this.core.clock.nanos + 10e6, maxWallMs: 60_000 });
-      for (const m of messages(this.core.takeMidi())) { this.out.push(m); this.hear(m); }
+      this.take();
     }
   }
   took() { const o = this.out; this.out = []; return o; }
@@ -334,6 +343,7 @@ function differs(lcd, before) {
   check('...the stream: 1 + Arturia\'s bit (3)', padsSaid.at(-1) === 3, JSON.stringify(padsSaid));
   check('nothing the pedal sent the MiniLab was lost (a popup unasked, text under its init\'s popup)', lab.lost.length === 0,
         JSON.stringify(lab.lost));
+  check('...all of it on the Controllers port: none on the main one', lab.inits >= 1 && lab.onMain.length === 0, String(lab.onMain.length));
 }
 
 // --- a relative MiniLab, Status always -----------------------------------------------------
@@ -360,16 +370,18 @@ function differs(lcd, before) {
   const looped = (ms) => {                             // everything it sends, back in at once
     for (let t = 0; t < ms; t += 10) {
       core.runFor({ untilNs: core.clock.nanos + 10e6, maxWallMs: 60_000 });
-      const m = core.takeMidi();
-      if (m.length) { heard.push(...messages(m)); core.sendMidi(m); }
+      for (const port of [0, PORT_CONTROLLERS]) {
+        const m = core.takeMidi(port);
+        if (m.length) { heard.push(...messages(m)); core.sendMidi(m, port); }
+      }
     }
   };
   looped(3500);
   check('looped back: it boots, sends its init once', !core.faulted && count(heard, INIT) === 1, String(heard.filter(isMiniLab).length));
   const rest = shot(lcd);
   heard.length = 0;
-  core.sendMidi(cc(CH, KNOB_CCS[0], 1));               // where it is
-  core.sendMidi(cc(CH, KNOB_CCS[0], 3));               // +2
+  lab.send(cc(CH, KNOB_CCS[0], 1));                    // where it is
+  lab.send(cc(CH, KNOB_CCS[0], 3));                    // +2
   looped(150);
   check('Status off: a turn moves the knob, the pedal doesn\'t show it', has(heard, cc(2, 20, 66)) && differs(lcd, rest) < 300,
         String(differs(lcd, rest)));

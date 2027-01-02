@@ -17,11 +17,13 @@ type
     exp_raw*: seq[int]          ## expression jacks, 12-bit ADC counts (0..4095)
     on_usb*: bool               ## USB power present (VBUS sense)
     battery_mv*: int            ## the pack's voltage (0: no pack)
-    midi_in*: seq[uint8]        ## bytes in over USB, not yet read by the firmware
+    midi_in*: seq[uint8]        ## bytes in over USB, not yet read by the firmware...
+    ctl_in*: seq[uint8]         ## ...and on its Controllers port (CONTROLLERS.md)
     # --- outputs ------------------------------------------------------------
     pixels*: seq[uint32]        ## every NeoPixel, 0xRRGGBB
     pixels_dirty*: bool         ## a pixel changed since the host last looked
-    midi_out*: seq[uint8]       ## bytes out over USB, not yet taken by the host
+    midi_out*: seq[uint8]       ## bytes out over USB, not yet taken by the host...
+    ctl_out*: seq[uint8]        ## ...and on its Controllers port
     backlight*: int             ## display backlight, percent (recorded)
     charging*: bool             ## battery charge-enable (recorded)
     rebooted*: bool             ## the firmware asked for a restart

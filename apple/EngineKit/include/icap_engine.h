@@ -22,6 +22,10 @@ void icap_midi_in(int32_t n);                 // MIDI in (its USB port): the buf
 int32_t icap_midi_out_len(void);
 void *icap_midi_out_ptr(void);
 void icap_midi_out_clear(void);
+void icap_ctl_in(int32_t n);                  // ...and on its Controllers port (CONTROLLERS.md)
+int32_t icap_ctl_out_len(void);
+void *icap_ctl_out_ptr(void);
+void icap_ctl_out_clear(void);
 int32_t icap_expression_count(void);
 int32_t icap_board_name_len(void);
 void *icap_board_name_ptr(void);

@@ -179,9 +179,11 @@ proc sim_frame(t: float) =
                   if pedal != nil and sim == pedal: pedal.screen_filter else: "")
     if dirty: sim.clear_dirty
     let bytes = sim.take_midi
-    if bytes.len > 0:
-      if sim != pedal and local_midi != nil: local_midi.local_send(bytes)   # (to the devices passed: `sync_thru`)
+    let ctl = sim.take_midi_on(CONTROLLERS_PORT)    # (a connected pedal's: all in `bytes`)
+    if ctl.len > 0 and sim != pedal and local_midi != nil: local_midi.local_send(ctl)   # (to the devices passed: `sync_thru`)
+    if bytes.len > 0 or ctl.len > 0:
       heard(bytes)
+      heard(ctl)
       redraw()
   if has_element("tunerpv"): paint_tuner("tunerpv")
   if picking != nil and screen_binds().len > 1 and bind_shown(screen_binds(), now_ms()) != bind_was:
@@ -227,10 +229,10 @@ proc pad_press(key: string, down: bool) =
   if down:
     pad_down.add key
     follow_page(c{"on"}{"press"})
-    discard sim.send_midi(@[0x90 or ch, p.pad_note, 127])
+    discard sim.send_midi_on(@[0x90 or ch, p.pad_note, 127], CONTROLLERS_PORT)
   else:
     pad_down.keep_it_if(it != key)
-    discard sim.send_midi(@[0x80 or ch, p.pad_note, 0])
+    discard sim.send_midi_on(@[0x80 or ch, p.pad_note, 0], CONTROLLERS_PORT)
   redraw()
 
 const ENC_DETENT_DEG = 11.25     ## an encoder drawn turns this far a click: 16 ridges, 32 clicks a turn (as the simulator's)
@@ -273,17 +275,17 @@ proc dial_turn(key: string, n: int) =
     spin(key, clicks)
     if doc.same_of(doc.dial_slot(key[0 ..< k], key[k + 1 .. ^1]), page_of(doc.dial_slot(key[0 ..< k], key[k + 1 .. ^1]))).kind == ENC_SLOT.kind:
       spin("pedal", clicks)                               # (the pedal's, which it turns, turns with it)
-    for _ in 1 .. min(abs(n), 16): discard sim.send_midi(@[0xB0 or ch, cc, (if n > 0: 65 else: 63)])
+    for _ in 1 .. min(abs(n), 16): discard sim.send_midi_on(@[0xB0 or ch, cc, (if n > 0: 65 else: 63)], CONTROLLERS_PORT)
   elif g.part_kind(p.part_id) == FADERS or g.encoding == "absolute":
     let was = dial_pos.get_or_default(key, 64)
-    if key notin dial_pos: discard sim.send_midi(@[0xB0 or ch, cc, was])   # (where it is, first)
+    if key notin dial_pos: discard sim.send_midi_on(@[0xB0 or ch, cc, was], CONTROLLERS_PORT)   # (where it is, first)
     let at = clamp(was + n, 0, 127)
     dial_pos[key] = at
     # (an absolute knob turned on past an end sends the end again, as a MiniLab 3's does)
     if at != was or (at in [0, 127] and g.part_kind(p.part_id) == DIALS):
-      discard sim.send_midi(@[0xB0 or ch, cc, at])
-  elif g.encoding == "relative": discard sim.send_midi(@[0xB0 or ch, cc, clamp(64 + n, 1, 127)])
-  else: discard sim.send_midi(@[0xB0 or ch, cc, (if n > 0: min(n, 63) else: 128 + max(n, -64))])
+      discard sim.send_midi_on(@[0xB0 or ch, cc, at], CONTROLLERS_PORT)
+  elif g.encoding == "relative": discard sim.send_midi_on(@[0xB0 or ch, cc, clamp(64 + n, 1, 127)], CONTROLLERS_PORT)
+  else: discard sim.send_midi_on(@[0xB0 or ch, cc, (if n > 0: min(n, 63) else: 128 + max(n, -64))], CONTROLLERS_PORT)
   redraw()
 
 proc push(down: bool) =
@@ -332,7 +334,7 @@ proc enc_push(grab: string, down: bool) =
   if doc.same_of(doc.dial_slot(grab[0 ..< k], grab[k + 1 .. ^1]), page_of(doc.dial_slot(grab[0 ..< k], grab[k + 1 .. ^1]))).kind == ENC_SLOT.kind:
     enc_light("pedal", down)                              # (the pedal's, which it pushes, sinks with it)
   redraw()
-  discard sim.send_midi(@[0xB0 or (clamp(g{"channel"}.get_int(1), 1, 16) - 1), p["push_cc"].get_int, (if down: 127 else: 0)])
+  discard sim.send_midi_on(@[0xB0 or (clamp(g{"channel"}.get_int(1), 1, 16) - 1), p["push_cc"].get_int, (if down: 127 else: 0)], CONTROLLERS_PORT)
 
 proc enc_turn(grab: string, n: int) =
   if grab == "pedal":

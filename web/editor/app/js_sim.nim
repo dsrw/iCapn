@@ -30,6 +30,12 @@ proc lcd_dirty*(s: JsSim): bool {.importjs: "#.lcd.dirty".}
 proc clear_dirty*(s: JsSim) {.importjs: "#.lcd.dirty = false".}
 proc take_midi*(s: JsSim): seq[int] {.importjs: "#.takeMidi()".}
 proc send_midi*(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
+const CONTROLLERS_PORT* = 1
+  ## The pedal's second USB port, "iCap'n Controllers" (CONTROLLERS.md, "Where it goes"): the
+  ## traffic of the controllers the rig plays (sim/pedal-core.mjs's PORT_CONTROLLERS).
+proc take_midi_on*(s: JsSim, port: int): seq[int] {.importjs: "#.takeMidi(#)".}
+proc send_midi_on*(s: JsSim, bytes: seq[int], port: int): bool {.importjs: "#.sendMidi(#, #)".}
+  ## ...MIDI out on that port, and in on it (a connected pedal: its Controllers port, if it has one).
 proc link_show*(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch((e) => s.onError && s.onError(e)))(#, #, #, #)".}
 proc link_release*(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch((e) => s.onError && s.onError(e)))(#)".}

@@ -36,6 +36,9 @@ proc icap_esp_usb_task*()
 proc icap_esp_usb_ready*(): bool               ## something to send MIDI to
 proc icap_esp_usb_write*(data: ptr uint8, n: uint32): uint32   ## the bytes taken
 proc icap_esp_usb_read*(data: ptr uint8, n: uint32): uint32
+proc icap_esp_usb_packets*(): bool               ## MIDI as USB-MIDI packets (a device: two ports)...
+proc icap_esp_usb_packet_read*(packet: ptr uint8): bool   ## ...one in
+proc icap_esp_usb_packet_write*(packet: ptr uint8): bool  ## ...one out
 proc icap_esp_usb_powered*(): bool             ## a computer's (or anyone's) 5 V on the port
 proc icap_esp_cdc_write*(text: cstring, n: uint32)
 proc icap_esp_gear_changes*(): uint32

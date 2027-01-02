@@ -13,6 +13,7 @@ import ../src/icaptain/ui/[model, nav]
 from ../src/icaptain/ui/render import status_lines, fit_status, screen_title, cut_to
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
+import ../src/icaptain/usb_midi
 
 proc booted(board: Board, cfg: Config): IoApp =
   ## A pedal just started, without the state it sends after a boot
@@ -151,6 +152,28 @@ suite "MIDI in, a byte at a time (models/midi's parser, every HAL's)":
     for b in [0xE0'u8, 0, 64]: q.midi_byte(p, b, PORT_USB, bends = true)
     check q == @[HalMidiIn(msg: MidiMsg(channel: 1, data1: 0, data2: 64), bend: true, port: PORT_USB)]
 
+suite "USB-MIDI packets: the two ports by cable (usb_midi.nim)":
+  proc back(ps: seq[UsbPacket], cable: int): seq[uint8] =
+    var buf: array[3, uint8]
+    for p in ps:
+      let n = p.packet_bytes(buf, 0)
+      if p.packet_cable == cable: result.add buf[0 ..< n]
+
+  test "messages, SysEx of any length, real-time inside it: packets on the cable, and back":
+    let pc = packets(1, [0x96'u8, 36, 4, 0xC2, 5, 0xF8])
+    check pc == @[[0x19'u8, 0x96, 36, 4], [0x1C'u8, 0xC2, 5, 0], [0x1F'u8, 0xF8, 0, 0]]
+    for n in 0 .. 7:                     # (ends of 1, 2 and 3 bytes)
+      var sx = @[0xF0'u8]
+      for k in 0 ..< n: sx.add uint8(k)
+      sx.add 0xF7
+      let ps = packets(1, sx)
+      check ps.len == (sx.len + 2) div 3 and ps.back(1) == sx and ps.back(0).len == 0
+      check (ps[^1][0] and 0x0F) == uint8(4 + (sx.len - 1) mod 3 + 1)
+    let mixed = packets(0, [0xF0'u8, 1, 0xF8, 2, 3, 4, 0xF7, 0xB0, 7, 1, 8, 9])   # running status too
+    check mixed.back(0).filter_it(it != 0xF8) == @[0xF0'u8, 1, 2, 3, 4, 0xF7, 0xB0, 7, 1, 0xB0, 8, 9]
+    check mixed.back(0).count(0xF8) == 1   # (a packet of its own, where it lands)
+    check packets(0, [5'u8, 0xF0, 1, 0x90, 1, 2]).back(0) == @[0xF0'u8, 1, 0x90, 1, 2]   # (a stray byte; a cut SysEx)
+
 suite "the engine: MIDI out and the ready ping":
   test "a message goes where it says (a program's SEND_MIDI)":
     var eng = Engine.init(clovis_comet(), STD10)
@@ -158,6 +181,8 @@ suite "the engine: MIDI out and the ready ping":
     check eng.pending[^1].ports == {PORT_USB, PORT_AIR}
     eng.send(cc(1, 2, 3), OUT_USB)
     check eng.pending[^1].ports == {PORT_USB}
+    eng.send(cc(1, 2, 3), OUT_CONTROLLERS)
+    check eng.pending[^1].ports == {PORT_CTL, PORT_AIR}
 
   test "boot message: none by default, Clovis emits the CC119 resync ping":
     var e1 = Engine.init(default_config(10), STD10)

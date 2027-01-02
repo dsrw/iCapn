@@ -46,6 +46,26 @@ final class EngineTests: XCTestCase {
     XCTAssertTrue(sysex.contains { $0.count > 6 && $0[4] == 0x41 && $0[5] == 7 }, "\(sysex)")
   }
 
+  func testTheControllersPortIsASecondOutput() {
+    // CONTROLLERS asked on the Controllers port (as the tuner plugin asks): answered there, and
+    // never to the host's first output nor the editors. The first-run rig plays none: a count of 0.
+    let e = IcapEngine.shared
+    e.boot(board: "")
+    e.run(ms: 500)
+    var ctl: [[UInt8]] = []
+    e.onControllerMIDI = { m in ctl.append(m) }
+    defer { e.onControllerMIDI = nil }
+    _ = e.toHost.readAll()
+    sysex = []
+    let ask = frame(cmd: 0x2F, seq: 0x7E)
+    XCTAssertTrue(ask.withUnsafeBufferPointer { e.fromControllers.tryWrite($0.baseAddress!, $0.count) })
+    e.run(ms: 50)
+    XCTAssertTrue(ctl.contains { $0.count > 7 && $0[4] == 0x49 && $0[5] == 0x7E && $0[6] == 0 }, "\(ctl)")
+    XCTAssertTrue(e.toControllers.readAll().contains { $0.count > 6 && $0[4] == 0x49 })
+    XCTAssertFalse(e.toHost.readAll().contains { $0.count > 6 && $0[4] == 0x49 })
+    XCTAssertFalse(sysex.contains { $0.count > 6 && $0[4] == 0x49 })
+  }
+
   func testItsIDIsTheOneGiven() {
     let e = IcapEngine.shared
     e.boot(board: "", id: [1, 2, 3, 4, 5, 6, 7, 8])

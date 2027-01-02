@@ -41,6 +41,7 @@ const
   ROUTE_USB* = 0x01'u8         ## ...and where (one for heard, any for sent)
   ROUTE_RADIO* = 0x02'u8
   ROUTE_DIN* = 0x04'u8
+  ROUTE_CTL* = 0x10'u8         ## USB's Controllers port (protocol 19)
   NO_PAGE* = 0x3FFF
 
 proc event_len*(kind: uint8): int =
@@ -172,7 +173,7 @@ proc add_midi*(s: var EventStream, outgoing: bool, ports: uint8, bytes: open_arr
   ## A channel message (2 or 3 bytes, status first) sent to `ports` or
   ## heard on one (Route* bits).
   if not s.on or bytes.len < 2 or not s.room(5): return
-  s.buf.add [EV_MIDI, (if outgoing: ROUTE_OUT else: 0'u8) or (ports and 0x07),
+  s.buf.add [EV_MIDI, (if outgoing: ROUTE_OUT else: 0'u8) or (ports and 0x17),
              bytes[0] and 0x7F, bytes[1] and 0x7F, (if bytes.len > 2: bytes[2] and 0x7F else: 0'u8)]
 
 proc add_config*(s: var EventStream, rig, settings: bool, fingerprint: uint32) =

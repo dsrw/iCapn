@@ -203,7 +203,7 @@ async function scenario(engine) {
   // PAGE (protocol 8; the editor's page tabs, which editor_connect_selftest
   // runs on a rig with pages): this rig has one page, so nowhere to go.
   check('PAGE: a rig with one page refuses it (NAK 8)', await pedal.link.setPage(1).then(() => false, (e) => e.code === 8));
-  check('...on protocol 18', pedal.info.protocol === 18, String(pedal.info.protocol));
+  check('...on protocol 19', pedal.info.protocol === 19, String(pedal.info.protocol));
 
   // DO (protocol 9; the editor's Play: a click on a group or on gear): as a
   // step would, its MIDI and its lights (switch 2 is lit in the chorus).
@@ -405,8 +405,9 @@ async function lease(engine) {
 
 // A controller plugged into the computer, not the pedal (pedal.js: thruPorts, setThru): passed to and
 // from the pedal while connected, the pedal's own SysEx with the editor never; nothing once let go.
+// A pedal with one port (no Controllers port: older firmware, another board): all of it, there.
 async function thru(engine) {
-  console.log(`-- a controller on the computer, passed through (${engine})`);
+  console.log(`-- a controller on the computer, passed through (one port, ${engine})`);
   cores.clear();
   const core = boot(engine);
   const access = fakeAccess();
@@ -571,6 +572,74 @@ async function localThru(engine) {
   clearInterval(pump);
 }
 
+// A pedal with its Controllers port (CONTROLLERS.md, "Where it goes": "iCap'n Controllers", cable 1):
+// connected to once (its main port), and a controller on the computer passed to and from that port
+// only: the rig's controllers' traffic reaches it, the rest of what the pedal sends doesn't; what it
+// sends goes in there, and plays the rig's pads.
+async function thruControllers(engine) {
+  console.log(`-- a controller on the computer, passed through the Controllers port (${engine})`);
+  cores.clear();
+  const core = boot(engine);
+  const access = fakeAccess();
+  const usb = plugIn(access, core);
+  const n = portCount++;
+  const ctlIn = new FakePort('input', "iCap'n Controllers", n), ctlOut = new FakePort('output', "iCap'n Controllers", n);
+  ctlOut.to = (b) => core.sendMidi(b, 1);
+  access.inputs.set(ctlIn.id, ctlIn); access.outputs.set(ctlOut.id, ctlOut);
+  const each = (b, fn) => {
+    for (let i = 0; i < b.length;) {
+      const st = b[i];
+      const len = st === 0xF0 ? b.indexOf(0xF7, i) + 1 - i : st >= 0xF8 ? 1 : (st & 0xE0) === 0xC0 ? 2 : 3;
+      if (len <= 0) break;
+      fn(b.slice(i, i + len));
+      i += len;
+    }
+  };
+  const read = core._readMidi.bind(core);
+  core._readMidi = () => {
+    read();
+    const b = core._midiOut;
+    core._midiOut = [];
+    each(b, (m) => usb.inp.onmidimessage?.({ data: Uint8Array.from(m) }));
+    each(core.takeMidi(1), (m) => ctlIn.onmidimessage?.({ data: Uint8Array.from(m) }));
+  };
+  const labIn = new FakePort('input', 'MPK mini IV', n + 1), labOut = new FakePort('output', 'MPK mini IV', n + 1);
+  const toLab = [];
+  labOut.to = (b) => toLab.push(b);
+  access.inputs.set(labIn.id, labIn); access.outputs.set(labOut.id, labOut);
+  const events = [];
+  const pedal = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 20_000 });
+  pedal.link.subscribe((e) => events.push(e));
+  check('two ports: one pedal, found by its main port', Pedal.webMidiTransport(access).candidates().length === 1 &&
+        pedal.connected && !Pedal.isControllersPort(pedal._conn.key), pedal._conn?.key);
+  check('...its Controllers port no device to pass', !pedal.thruPorts().some((p) => Pedal.isControllersPort(p.name)),
+        JSON.stringify(pedal.thruPorts()));
+  const doc = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
+  doc.editor = { id: 'rig-thru-ctl' };
+  doc.gear.mpk = { name: 'MPK mini IV', channel: 10, pads: [{ id: 'a1', name: 'A1', note: 36 }] };
+  doc.controls.push({ kind: 'pad', gear: 'mpk', part: 'a1', light: { while: 'down', color: 8, off: 'off' } });
+  const up = C.upload(doc);
+  check('...a rig with a pad uploaded', (await pedal.upload({ program: Uint8Array.from(up.program), config: up.config })).ok);
+  pedal.setThru(['MPK mini IV']);
+  toLab.length = 0;
+  await wait(300);
+  pedal.switchDown(3); await wait(80); pedal.switchUp(3);
+  await until(() => toLab.some((m) => m[0] === 0x90 && m[1] === 36), 6000);
+  check('...the pad\'s light reaches the controller (its Controllers port)', toLab.some((m) => m[0] === 0x90 && m[1] === 36),
+        JSON.stringify(toLab.slice(0, 8)));
+  check('...but not what the rig sends its gear (the main port)', !toLab.some((m) => m[0] >> 4 === 0xB),
+        JSON.stringify(toLab.filter((m) => m[0] >> 4 === 0xB).slice(0, 3)));
+  events.length = 0;
+  labIn.onmidimessage?.({ data: Uint8Array.from([0x99, 36, 100]) });
+  await until(() => toLab.some((m) => m[0] === 0x96 && m[1] === 36), 2000);
+  check('...its pad pressed, in on the Controllers port: lit', toLab.some((m) => m[0] === 0x96 && m[1] === 36),
+        JSON.stringify(toLab.slice(-4)));
+  labIn.onmidimessage?.({ data: Uint8Array.from([0x89, 36, 0]) });
+  await pedal.close();
+  check('let go of the pedal: its Controllers port too', ctlIn.onmidimessage === null && labIn.onmidimessage === null);
+  leftOver('...nothing left running');
+}
+
 // Let go while it's looking for the pedal again (plugged back in, not
 // answering yet): it stays let go, even when the pedal answers after.
 async function letGoWhileLooking(engine) {
@@ -692,6 +761,7 @@ try {
   await lease(engines.includes('host') ? 'host' : engines[0]);
   await letGoWhileLooking(engines.includes('host') ? 'host' : engines[0]);
   await thru(engines.includes('host') ? 'host' : engines[0]);
+  for (const e of engines) await thruControllers(e);
   await localThru(engines.includes('host') ? 'host' : engines[0]);
 } catch (e) {
   failed++;

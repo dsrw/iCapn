@@ -931,3 +931,91 @@ suite "a MiniLab 3's controls the same as the pedal's, and a footswitch a pad's 
     app.lab(note_off(10, 38))
     for k in 0 ..< 3: discard app.pass()
     check @[0xB3'u8, 31, 0] in app.midi_of()
+
+suite "the Controllers port: the controllers' traffic apart (CONTROLLERS.md, \"Where it goes\")":
+  const INQUIRY = @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
+  const PAD_OFF = @[0x90'u8, 36, 4]
+  const LIT = @[0x96'u8, 36, 4]
+  proc booted(doc: string, thru = false): IoApp =
+    live_reset()
+    let up = upload(sj(doc))
+    var c = default_config()
+    do_assert load_config_blob(up.config, c)
+    c.system.thru_usb = thru
+    var h = Hal.init(STD10)
+    h.flash_save(config_blob(c))
+    discard h.rules_save(up.program)
+    result = boot()
+  proc ports_of(app: IoApp, m: seq[uint8]): set[MidiPort] =
+    for s in app.hal.sent:
+      if s.bytes == m: result.incl s.port
+  proc heard(app: var IoApp, m: MidiMsg, port: MidiPort) =
+    app.hal.midi_in_queue.add HalMidiIn(msg: m, port: port)
+    discard app.pass()
+
+  test "a pad's lights, the Device Inquiry: the Controllers port (and DIN), never the main one; what the pad plays: the main one":
+    var app = booted(PADS_DOC)
+    discard app.drained()
+    for k in 0 ..< 12: discard app.pass(250)
+    check app.ports_of(PAD_OFF) == {PORT_CTL, PORT_AIR}          # (the rig's state, then the refresh)
+    check app.ports_of(INQUIRY) == {PORT_CTL}
+    app.hal.sent.set_len(0)
+    app.heard(note_on(10, 36, 100), PORT_CTL)                     # pressed, heard on the Controllers port
+    check app.ports_of(@[0xB0'u8, 20, 127]) == {PORT_USB, PORT_AIR}
+    check app.ports_of(LIT) == {PORT_CTL, PORT_AIR}
+    app.heard(note_off(10, 36), PORT_CTL)
+    app.heard(note_on(10, 36, 100), PORT_USB)                     # ...and on the main one, the same
+    check app.ports_of(@[0xB0'u8, 20, 0]) == {PORT_USB, PORT_AIR}
+
+  test "a controller's answer on the Controllers port counts; USB thru echoes the main port's MIDI only":
+    var app = booted(PADS_DOC, thru = true)
+    discard app.drained()
+    discard app.pass(100)
+    app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x7E, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0x19, 0x00,
+                                                1, 0, 0, 0, 0xF7], port: PORT_CTL)
+    discard app.pass()
+    check app.pads_state == 2
+    app.hal.sent.set_len(0)
+    app.heard(cc(3, 7, 64), PORT_USB)
+    app.heard(cc(3, 7, 65), PORT_CTL)
+    app.hal.midi_in_queue.add HalMidiIn(realtime: 0xFA, port: PORT_CTL)
+    discard app.pass()
+    check app.ports_of(@[0xB2'u8, 7, 64]) == {PORT_USB}
+    check app.ports_of(@[0xB2'u8, 7, 65]) == {}
+    check app.ports_of(@[0xFA'u8]) == {}
+
+  test "a MiniLab's SysEx: the Controllers port":
+    var app = booted(LAB_DOC)
+    discard app.drained()
+    check app.ports_of(minilab_init()) == {PORT_CTL}
+    check app.ports_of(minilab_color(0, minilab_rgb(pack_look(0xFF2B2B, 10)))) == {PORT_CTL}
+
+  test "CONTROLLERS: each controller's dialect and name, on whichever port asked; nothing else of ours answered on the Controllers port":
+    proc asked(app: var IoApp, port: MidiPort, frame: seq[uint8]): seq[tuple[bytes: seq[uint8], port: MidiPort]] =
+      app.hal.sent.set_len(0)
+      app.hal.sysex_in_queue.add HalSysex(bytes: frame, port: port)
+      discard app.pass()
+      for s in app.hal.sent:
+        var f: Frame
+        if decode(s.bytes, f) and f.cmd != CMD_EVENT: result.add s
+    var app = booted(LAB_DOC)
+    discard app.drained()
+    let want = @[1'u8, 1, 9] & @"MiniLab 3".map_it(uint8(ord(it)))
+    for port in [PORT_USB, PORT_CTL]:
+      let got = app.asked(port, connect_frame(CMD_CONTROLLERS, sq = 5))
+      check got.len == 1 and got[0].port == port
+      var f: Frame
+      check decode(got[0].bytes, f) and f.cmd == CMD_CONTROLLER_LIST and f.seq == 5 and f.body == want
+    check app.asked(PORT_CTL, connect_frame(CMD_HELLO)).len == 0
+    check app.asked(PORT_USB, connect_frame(CMD_HELLO)).len == 1
+    var pads = booted(PADS_DOC)
+    discard pads.drained()
+    var f: Frame
+    let got = pads.asked(PORT_CTL, connect_frame(CMD_CONTROLLERS))
+    check got.len == 1 and decode(got[0].bytes, f) and f.body == @[1'u8, 0, 8] & @"MPK pads".map_it(uint8(ord(it)))
+    live_reset()
+    flashed()
+    var plain = boot()
+    discard plain.drained()
+    let none = plain.asked(PORT_CTL, connect_frame(CMD_CONTROLLERS))
+    check none.len == 1 and decode(none[0].bytes, f) and f.body == @[0'u8]

@@ -233,6 +233,8 @@ proc tud_midi_mounted*(): bool {.importc.}
 proc tud_midi_available*(): uint32 {.importc.}
 proc tud_midi_stream_write*(cable_num: uint8, buffer: ptr uint8, bufsize: uint32): uint32 {.importc, discardable.}
 proc tud_midi_stream_read*(buffer: pointer, bufsize: uint32): uint32 {.importc.}
+proc tud_midi_packet_read*(packet: ptr uint8): bool {.importc.}
+proc tud_midi_packet_write*(packet: ptr uint8): bool {.importc.}
 proc tud_cdc_connected*(): bool {.importc.}
 proc tud_cdc_write*(buffer: pointer, bufsize: uint32): uint32 {.importc, discardable.}
 proc tud_cdc_write_flush*(): uint32 {.importc, discardable.}

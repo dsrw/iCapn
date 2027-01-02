@@ -25,6 +25,7 @@ type
     radio_on*: bool               ## recorded only
     radio_id*: int
     midi_out*: seq[seq[uint8]]    ## captured outgoing MIDI frames
+    sent*: seq[tuple[bytes: seq[uint8], port: MidiPort]]   ## ...the same, each with its port
     midi_in_queue*: seq[HalMidiIn]
     sysex_in_queue*: seq[HalSysex]  ## tests push whole messages here
     rebooted*: bool
@@ -105,9 +106,11 @@ proc usb_ready*(self: Hal): bool = self.usb_mounted
 
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   self.midi_out.add bytes
+  self.sent.add (bytes, port)
 
 proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bool =
   self.midi_out.add @bytes
+  self.sent.add (@bytes, port)
   true
 
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =

@@ -4,13 +4,16 @@ The pedal's USB port runs one of two ways, chosen when it powers on and kept
 until it restarts:
 
 - **Computer** (the default): the pedal is a USB device, as it always was: a
-  computer or the editor sees a MIDI port (and a CDC serial); the editor
-  connects, mirrors the screen and updates the firmware over it.
+  computer or the editor sees its MIDI ports (and a CDC serial): the main one,
+  which the editor connects, mirrors the screen and updates the firmware over,
+  and "iCap'n Controllers", the controllers' own traffic (CONTROLLERS.md,
+  "Where it goes").
 - **Gear**: the pedal is the USB host and drives one USB MIDI class-compliant
   device straight from its port (a modeler such as the Sonicake Pocket
   Master, a synth), with no computer between. Its MIDI out goes to the
   device; the device's MIDI comes in as USB MIDI in always has (the MIDI log,
-  a rig's rules "hearing" it, MIDI thru).
+  a rig's rules "hearing" it, MIDI thru). One port: what the computer mode
+  sends on its Controllers port goes to the device too.
 
 On the ESP32-S3 boards (`ESP32-S3.md`) gear mode is the same, on ESP-IDF's USB
 host library, and the editor can still reach the pedal over Bluetooth.

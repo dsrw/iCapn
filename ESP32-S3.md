@@ -81,7 +81,10 @@ needs it.
 - **USB (computer mode):** TinyUSB (Espressif's registry component
   `espressif/tinyusb` 0.21, device only, `esp32/main/tusb_config.h`), with the
   Pico's own descriptors (`csource/usb_descriptors.c`): the same "iCap'n MIDI
-  Controller" MIDI port and CDC serial, the serial number from the chip's MAC.
+  Controller" MIDI port, its second one "iCap'n Controllers" (CONTROLLERS.md,
+  "Where it goes": read and written as packets by cable, `usb_midi.nim`) and CDC
+  serial, the serial number from the chip's MAC. On QEMU (its UART, no USB) it's
+  one port: the controllers' traffic goes there with the rest.
 - **USB host (gear mode, `USB-HOST.md`):** ESP-IDF's USB Host Library and a MIDI
   class client of our own (`esp32/main/icap_esp_gear.c`), a port of the Pico's
   `csource/icap_midi_host.c`: one class-compliant MIDI device, no hub. Chosen at

@@ -76,6 +76,7 @@ Host → device:
 | 2B | RIGS | from serial `num5` | RIG_LIST (protocol 14; "Saved rigs") |
 | 2C | PITCH | note, cents `num2` (hundredths, 8192 = 0); none: no pitch | — (never answered; protocol 13; "The tuner") |
 | 2E | CALIBRATE | jack (0-based), on (1) or off (0) | ACK 0 / NAK 8 (protocol 18; "Calibrating a jack") |
+| 2F | CONTROLLERS | — | CONTROLLER_LIST (protocol 19; "The rig's controllers") |
 | 2D | ROOM | below `num5`: a flash address | ACK saved rigs still below it (0: done, and none goes there again) / NAK 13 (no room above for them, nothing moved), 8 (it can't) (protocol 15; `SYSEX-DFU.md`, "Growing the slots") |
 
 Device → host:
@@ -91,12 +92,13 @@ Device → host:
 | 46 | MIRROR | offset `num5`, data; seq: the stream's epoch (MIRROR_SUB), 0 for MIRROR_TEST (both below) |
 | 47 | RIG_LIST | how many `num2`, free and total bytes `num5` each, next serial to ask from `num5` (0: no more), then a saved rig after another (protocol 14; "Saved rigs") |
 | 48 | TUNER | 1 the pedal's tuner opened, 0 it closed; seq 0, never an answer (protocol 12; "The tuner") |
+| 49 | CONTROLLER_LIST | how many (one byte), then each controller: its dialect (0 Akai, 1 MiniLab 3), its name's length (one byte), its name (ASCII) (protocol 19; "The rig's controllers") |
 
 ### INFO: who's there
 
 | offset | what |
 |---|---|
-| 0 | protocol version (18: CALIBRATE, EVENT 15, SETTINGS 11..18 (each jack's calibration), INPUT 4 a position as the rig reads it; 17: EVENT 14 a bit per controller's dialect, the MiniLab 3's; 16: EVENT 14, the pads' controller, and INFO's config CRC the one the config ends with; 15: a firmware's slots where the slot record says, ROOM, deflated firmware; 14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (19: CONTROLLERS, the Controllers port (EVENT 6's bit 4); 18: CALIBRATE, EVENT 15, SETTINGS 11..18 (each jack's calibration), INPUT 4 a position as the rig reads it; 17: EVENT 14 a bit per controller's dialect, the MiniLab 3's; 16: EVENT 14, the pads' controller, and INFO's config CRC the one the config ends with; 15: a firmware's slots where the slot record says, ROOM, deflated firmware; 14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -386,7 +388,7 @@ Each event is a type byte and a fixed length:
 | 3 | the encoder's push | flags |
 | 4 | a jack | index, position 0..127 (as read, before calibration; one an editor or a controller set, as set) |
 | 5 | an LED | index, color 0xRRGGBB `num4`: the switch's color at its own lit or off level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
-| 6 | MIDI | route (bit 3 sent, else heard; bits 0..2 USB, radio, DIN: on a pedal whose DIN jacks are the radio's UART, the STD10, what's heard there is both), status & 0x7F, data1, data2 (0 if none) |
+| 6 | MIDI | route (bit 3 sent, else heard; bits 0..2 USB, radio, DIN: on a pedal whose DIN jacks are the radio's UART, the STD10, what's heard there is both; bit 4 USB's Controllers port, protocol 19), status & 0x7F, data1, data2 (0 if none) |
 | 7 | the page | `num2` (0x3FFF none) |
 | 8 | the config changed on the pedal | flags (bit 0 the rig, bit 1 its own settings), the rig's fingerprint `num5` |
 | 9 | events dropped | count `num2` |
@@ -573,6 +575,30 @@ can't throw it off (`TUNER.md`). E♭2 four cents flat is
 `F0 7D 49 43 2C 00 27 70 3C 0C 40 05 7A 0F F7`, and no pitch
 `F0 7D 49 43 2C 00 51 72 21 47 07 F7`; the firmware's `pitch_frame` makes it,
 the app's `PedalSysEx.withPitch` (`apple/TunerKit`).
+
+### The rig's controllers
+
+The pedal's USB has a second MIDI port, "iCap'n Controllers" (cable 1;
+`CONTROLLERS.md`, "Where it goes"): what it sends the controllers the rig plays
+(their pads' lights, a MiniLab's SysEx, the Device Inquiry) goes there, not on
+the main port. Frames of ours are answered on the main port only, but for
+**CONTROLLERS** (protocol 19), answered on whichever port asked: for a plugin
+passing a controller's MIDI between it and the pedal, to know which it is. No
+body; the answer, **CONTROLLER_LIST**, echoes the seq: how many controllers the
+rig plays (one byte, 0..127; 0 with no rig, or one that plays none), then each
+in the rig's order: its dialect (0 Akai's pad colors, 1 a MiniLab 3), the
+length of its name (one byte, at most 63) and the name, the gear's, in ASCII
+(any other character `?`). A rig playing one MiniLab 3 named "MiniLab 3",
+asked with seq 7E:
+
+```
+F0 7D 49 43 49 7E 01 01 09 4D 69 6E 69 4C 61 62 20 33 <check> F7
+```
+
+PITCH is read on either port too (it's never answered). Anything else of ours
+that comes in on the Controllers port is dropped unanswered, with no NAK.
+Before protocol 19 there's no CONTROLLERS (a pedal on 18 doesn't answer it)
+and no second port.
 
 ### A throughput test
 

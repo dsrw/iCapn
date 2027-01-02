@@ -291,7 +291,7 @@ proc start_local_midi() =
   if not have_pedal_js() or in_plugin(): return
   local_midi = new_local_midi(
     proc (bytes: seq[int]) =
-      if sim_plays() and sim != nil: discard sim.send_midi(bytes),
+      if sim_plays() and sim != nil: discard sim.send_midi_on(bytes, CONTROLLERS_PORT),   # (its Controllers port)
     proc () =
       sync_thru()
       redraw())

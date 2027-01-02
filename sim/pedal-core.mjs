@@ -73,6 +73,20 @@ function fnv1a(bytes) {
 // left in a buffer), which the firmware's stack then overwrites.
 const MIDI_TAG = [73, 67, 65, 80, 77, 73, 68, 73];      // ICAPMIDI
 const MIDI_IN_TAG = [73, 67, 65, 80, 77, 73, 73, 78];   // ICAPMIIN
+const CTL_TAG = [73, 67, 65, 80, 67, 84, 76, 79];       // ICAPCTLO: the Controllers port's, out...
+const CTL_IN_TAG = [73, 67, 65, 80, 67, 84, 76, 73];    // ICAPCTLI: ...and in
+const findTag = (ram, tag) => {
+  outer: for (let i = 0; i + 8 <= ram.length; i += 4) {
+    for (let k = 0; k < 8; k++) if (ram[i + k] !== tag[k]) continue outer;
+    return i;
+  }
+  return -1;
+};
+
+// The pedal's two USB ports (CONTROLLERS.md, "Where it goes"): `takeMidi(port)`,
+// `sendMidi(bytes, port)`. The main one, and "iCap'n Controllers": the traffic of the
+// controllers the rig plays (their pads' lights, a MiniLab's SysEx, the Device Inquiry).
+export const PORT_MAIN = 0, PORT_CONTROLLERS = 1;
 const hasTag = (ram, at, tag) => tag.every((c, k) => ram[at + k] === c);
 
 export function storeToFlash(flash, offset, magic, bytes) {
@@ -95,6 +109,7 @@ export class PedalCore {
     this._midiInAt = -1;     // and its MIDI-in ring
     this._midiInPending = [];
     this._midiOut = [];      // MIDI out read from the ring, not yet taken
+    this._ctl = { at: -1, read: 0, out: [], inAt: -1, pending: [] };   // the Controllers port's rings
     this._sx = null;         // a SysEx message coming out, while it's incomplete
     this._link = null;       // the protocol's client (`link`), once asked for
     this.lcd = lcd;
@@ -168,6 +183,7 @@ export class PedalCore {
   // core is fast-forwarded to its next timer alarm, so idle time is nearly free.
   runFor({ untilNs = Infinity, maxWallMs = 1e9, stop = null, batch = 20_000 } = {}) {
     if (this._midiInPending.length) this.sendMidi();
+    if (this._ctl.pending.length) this._sendCtl();
     const t0 = performance.now();
     while (this.clock.nanos < untilNs && performance.now() - t0 < maxWallMs) {
       try {
@@ -175,6 +191,7 @@ export class PedalCore {
       } catch (e) { this.faulted = e.message; return; }
       this._firePending();
       if (this._midiInPending.length) this.sendMidi();   // (an upload fills the ring as it drains)
+      if (this._ctl.pending.length) this._sendCtl();
       if (this._link?.busy) this._readMidi();
       if (stop && stop()) return;
     }
@@ -258,11 +275,29 @@ export class PedalCore {
   // written, then 512 bytes: src/icaptain/hal/pico/usb.nim). Older images have
   // no ring: always [].
   // The pedal's own SysEx (replies, the stream) is kept out of it: `link` gets it.
-  takeMidi() {
+  // `port` PORT_CONTROLLERS: the Controllers port's, all of it (a second ring, "ICAPCTLO";
+  // an image without it sends the controllers' on the main port).
+  takeMidi(port = PORT_MAIN) {
+    if (port === PORT_CONTROLLERS) {
+      this._readCtl();
+      const out = this._ctl.out;
+      this._ctl.out = [];
+      return out;
+    }
     this._readMidi();
     const out = this._midiOut;
     this._midiOut = [];
     return out;
+  }
+
+  _readCtl() {
+    const ram = this._sram(), c = this._ctl;
+    if (c.at >= 0 && !hasTag(ram, c.at, CTL_TAG)) { c.at = -1; c.read = 0; }
+    if (c.at < 0 && (c.at = findTag(ram, CTL_TAG)) < 0) return;
+    const RING = 512, h = c.at + 8;
+    const head = (ram[h] | ram[h + 1] << 8 | ram[h + 2] << 16 | ram[h + 3] << 24) >>> 0;
+    if (head - c.read > RING) c.read = head - RING;   // overrun: keep the newest
+    for (; c.read < head; c.read++) c.out.push(ram[c.at + 12 + (c.read % RING)]);
   }
 
   _readMidi() {
@@ -315,6 +350,7 @@ export class PedalCore {
     this._midiRead = 0;
     this._midiInAt = -1;
     this._midiInPending = [];
+    this._ctl = { at: -1, read: 0, out: [], inAt: -1, pending: [] };
     this._sx = null;
     this.onRestart?.();
   }
@@ -340,7 +376,10 @@ export class PedalCore {
   // each pass. Bytes that don't fit yet, or come before the firmware has set
   // the ring up, wait for the next call or runFor. Returns false while there's
   // no ring (before boot, or an older image, which can't hear MIDI).
-  sendMidi(bytes = []) {
+  // `port` PORT_CONTROLLERS: on the Controllers port (its ring "ICAPCTLI"; an image
+  // without it: false, nothing sent).
+  sendMidi(bytes = [], port = PORT_MAIN) {
+    if (port === PORT_CONTROLLERS) return this._sendCtl(bytes);
     const ram = this._sram();
     if (this._midiInAt >= 0 && !hasTag(ram, this._midiInAt, MIDI_IN_TAG)) this._midiInAt = -1;
     if (this._midiInAt < 0) {
@@ -363,6 +402,26 @@ export class PedalCore {
       head = (head + 1) >>> 0;
     }
     this._midiInPending.splice(0, n);
+    ram[at + 8] = head & 0xff; ram[at + 9] = (head >>> 8) & 0xff;
+    ram[at + 10] = (head >>> 16) & 0xff; ram[at + 11] = (head >>> 24) & 0xff;
+    return true;
+  }
+
+  _sendCtl(bytes = []) {
+    const ram = this._sram(), c = this._ctl;
+    c.pending.push(...bytes);
+    if (c.inAt >= 0 && !hasTag(ram, c.inAt, CTL_IN_TAG)) c.inAt = -1;
+    if (c.inAt < 0 && (c.inAt = findTag(ram, CTL_IN_TAG)) < 0) return false;
+    const RING = 512, at = c.inAt;
+    const u32 = (o) => (ram[o] | ram[o + 1] << 8 | ram[o + 2] << 16 | ram[o + 3] << 24) >>> 0;
+    let head = u32(at + 8);
+    const tail = u32(at + 12);
+    let n = 0;
+    while (n < c.pending.length && ((head - tail) >>> 0) < RING) {
+      ram[at + 16 + (head % RING)] = c.pending[n++] & 0xff;
+      head = (head + 1) >>> 0;
+    }
+    c.pending.splice(0, n);
     ram[at + 8] = head & 0xff; ram[at + 9] = (head >>> 8) & 0xff;
     ram[at + 10] = (head >>> 16) & 0xff; ram[at + 11] = (head >>> 24) & 0xff;
     return true;

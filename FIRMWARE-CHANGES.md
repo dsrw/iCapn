@@ -2410,3 +2410,30 @@ toe (11) and the boot message (31).
    jitter, clock in, thru, the blink, the tempo kept across a restart on the emulator),
    `sim/editor_tempo_selftest.mjs` (Chrome: the editor's, and the pedal live). The app is
    7624 B bigger (509724 B, now 517348 B of 589824 B).
+
+120. **A second USB MIDI port for the controllers** (2027-01-01; CONTROLLERS.md, "Where it goes").
+   - **USB:** the MIDI interface has two cables (`csource/usb_descriptors.c`, written out by hand:
+     two embedded jacks in and two out, each named): cable 0 "iCap'n MIDI Controller" as before,
+     cable 1 **"iCap'n Controllers"**. TinyUSB's stream calls keep one message in progress for
+     every cable and read without the cable, so both ways go as USB-MIDI packets
+     (`usb_midi.nim`: running status, SysEx, real time inside it); the port `PORT_CTL`, the
+     output `OUT_CONTROLLERS` ({PORT_CTL, PORT_AIR}). The ESP32-S3 the same over TinyUSB; one
+     port on QEMU and in gear mode (the controllers' traffic to the device).
+   - **What goes there:** the pads' lights (USB's share; DIN's stays), a MiniLab's SysEx, the
+     Device Inquiry. The rest stays on the main port (gear, clock, thru, the editor, TUNER, a
+     Pad-mode footswitch's notes). Heard on either port; nothing on the Controllers port is
+     passed thru, and the only frame of ours answered there is CONTROLLERS.
+   - **SysEx:** protocol 19: **CONTROLLERS** (0x2F), answered on the port that asked by
+     **CONTROLLER_LIST** (0x49): a count byte, then each controller's dialect, name length and
+     ASCII name (SYSEX.md, "The rig's controllers"); EVENT 6's route bit 4 the Controllers port.
+   - **Formats:** the program's `FORMAT_VERSION` is 27 (a controller's record is 6 words: its
+     name, a string index). Config unchanged.
+   - **The simulators:** the emulator's rings `ICAPCTLO` / `ICAPCTLI`, the host engine's
+     `icap_ctl_*`, `takeMidi(PORT_CONTROLLERS)` / `sendMidi(bytes, PORT_CONTROLLERS)`; the editor
+     passes the computer's devices to and from the Controllers port (a pedal without one: its
+     USB port), and the plugin has a second MIDI output, "Controllers" (apple/PLUGIN.md).
+   Tests: `test_all` (the packets; `test_live_store`'s "the Controllers port"), `test_rules`,
+   `sim/pad_controls_selftest.mjs`, `sim/minilab_selftest.mjs`, `sim/connect_selftest.mjs` (both
+   engines: what goes where, a pedal with two ports), `sim/editor_connect_selftest.mjs`,
+   EngineKit's `swift test`. The app is 1976 B bigger (519320 B of 589824 B); RAM +2.6 KB static
+   (the Controllers port's SysEx and input buffers, its sim rings).

@@ -1,6 +1,7 @@
 // Pads you play (CONTROLLERS.md, "Pads you play") on the simulated pedal: a rig whose
 // `pad` controls are an MPK's pads (channel 10, notes 36..38). Sends the pads'
-// notes in (core.sendMidi) as Cubasis would route them, and checks the steps
+// notes in on its Controllers port (CONTROLLERS.md, "Where it goes") as Cubasis would
+// route them, and checks the steps
 // ran, the color messages the pedal sends each pad (Akai's: Note On on the
 // pad's note, velocity the palette entry, channel how it shows), a footswitch
 // changing a pad's light, a pad held and double-tapped, and finding the
@@ -8,7 +9,9 @@
 // couple of seconds while nothing Akai has answered, and once more when Akai's
 // Identity Reply comes late (then no more of the refresh, until it stops
 // answering: the refresh again, and the stream says "?"). Then its output
-// looped back into it, as a host can route it: no presses, no runaway.
+// looped back into it, as a host can route it: no presses, no runaway. What the
+// controller's sent (lights, inquiries) only ever on the Controllers port, what the pads
+// play only on the main one.
 //   node sim/pad_controls_selftest.mjs                     (the emulator: needs build/rulesc, sim/icaptain-sim.uf2)
 //   ICAP_SIM_ENGINE=host node sim/pad_controls_selftest.mjs  (the host engine)
 //   PNG=/some/dir node sim/pad_controls_selftest.mjs       the title bar's PAD / PAD? as pictures too
@@ -18,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newCore } from './engine.mjs';
+import { PORT_CONTROLLERS } from './pedal-core.mjs';
 import { ST7789 } from './st7789.mjs';
 import { exitWhenIdle } from './exit-when-idle.mjs';
 
@@ -77,7 +81,14 @@ function messages(bytes) {
   }
   return out;
 }
-const took = () => messages(core.takeMidi());
+// Both ports' (the checks below: which went where, `onCtl`, `onMain`).
+let onMain = [], onCtl = [];
+const took = () => {
+  onMain = messages(core.takeMidi());
+  onCtl = messages(core.takeMidi(PORT_CONTROLLERS));
+  return [...onMain, ...onCtl];
+};
+const ctl = (bytes) => core.sendMidi(bytes, PORT_CONTROLLERS);   // the MPK's, in
 const has = (ms, m) => ms.some((x) => x.join() === m.join());
 const count = (ms, m) => ms.filter((x) => x.join() === m.join()).length;
 const INQUIRY = [0xf0, 0x7e, 0x7f, 0x06, 0x01, 0xf7];
@@ -96,19 +107,23 @@ check('the lights go with the rig\'s state: A1 red 10%, A2 green 10%, A3 dark',
       has(out, A1_OFF) && has(out, A2_X) && has(out, A3_DARK), JSON.stringify(out));
 check('...one message a pad (only the pads with controls)', out.filter((m) => (m[0] & 0xf0) === 0x90 && m[1] >= 39).length === 0);
 check('a Device Inquiry went out', has(out, INQUIRY), JSON.stringify(out));
+check('...the lights and the inquiry on the Controllers port, none of it on the main one',
+      has(onCtl, A1_OFF) && has(onCtl, INQUIRY) && !has(onMain, A1_OFF) && !has(onMain, INQUIRY), JSON.stringify(onMain));
 
 // Pressing A1: its steps (Record on), then its light (red, 100%).
-core.sendMidi([0x99, 36, 100]); run(60);
+ctl([0x99, 36, 100]); run(60);
 out = took();
 check('A1 pressed (Note On, ch 10): Record on (CC 20 127)', has(out, [0xb0, 20, 127]), JSON.stringify(out));
 check('...and A1 lit: red at 100% (Note On ch 7, velocity 4)', has(out, A1_LIT), JSON.stringify(out));
-core.sendMidi([0x89, 36, 0]); run(60);
+check('...Record on the main port, the light on the Controllers port', has(onMain, [0xb0, 20, 127]) && !has(onCtl, [0xb0, 20, 127]) &&
+      has(onCtl, A1_LIT) && !has(onMain, A1_LIT));
+ctl([0x89, 36, 0]); run(60);
 check('let go (Note Off): nothing more', took().filter((m) => m[0] !== 0xf0).length === 0);
-core.sendMidi([0x99, 36, 90]); run(60); core.sendMidi([0x99, 36, 0]); run(60);
+ctl([0x99, 36, 90]); run(60); ctl([0x99, 36, 0]); run(60);
 out = took();
 check('pressed again, let go by velocity 0: Record off, A1 back to 10%', has(out, [0xb0, 20, 0]) && has(out, A1_OFF),
       JSON.stringify(out));
-core.sendMidi([0x9a, 36, 100, 0x8a, 36, 0]); run(60);
+ctl([0x9a, 36, 100, 0x8a, 36, 0]); run(60);
 check('the note on another channel: nothing', took().filter((m) => m[0] !== 0xf0).length === 0);
 
 // Footswitch 1 turns Record on: A1's light follows.
@@ -119,25 +134,25 @@ core.switchDown(0); run(60); core.switchUp(0); run(60);
 took();
 
 // A2: its states; double-tapped, its own steps instead.
-core.sendMidi([0x99, 37, 100]); run(40); core.sendMidi([0x89, 37, 0]); run(400);
+ctl([0x99, 37, 100]); run(40); ctl([0x89, 37, 0]); run(400);
 out = took();
 check('A2 pressed: its next state, blue at 100%', has(out, A2_Y), JSON.stringify(out));
-core.sendMidi([0x99, 37, 100]); run(40); core.sendMidi([0x89, 37, 0]); run(80);
-core.sendMidi([0x99, 37, 100]); run(40); core.sendMidi([0x89, 37, 0]); run(400);
+ctl([0x99, 37, 100]); run(40); ctl([0x89, 37, 0]); run(80);
+ctl([0x99, 37, 100]); run(40); ctl([0x89, 37, 0]); run(400);
 out = took();
 check('A2 double-tapped: its CC, not its press', has(out, [0xb2, 9, 9]) && !has(out, A2_X), JSON.stringify(out));
 
 // A3: lit while it's down.
-core.sendMidi([0x99, 38, 100]); run(60);
+ctl([0x99, 38, 100]); run(60);
 check('A3 down: white', has(took(), A3_LIT));
-core.sendMidi([0x89, 38, 0]); run(60);
+ctl([0x89, 38, 0]); run(60);
 check('A3 let go: dark', has(took(), A3_DARK));
 
 // A1 held (the rig's hold time, 1 s): its hold steps.
-core.sendMidi([0x99, 36, 100]); run(1200);
+ctl([0x99, 36, 100]); run(1200);
 out = took();
 check('A1 held: its hold steps (CC 5 on channel 2)', has(out, [0xb1, 5, 1]), JSON.stringify(out));
-core.sendMidi([0x89, 36, 0]); run(60);
+ctl([0x89, 36, 0]); run(60);
 took();
 
 // Nothing Akai has answered: the lights again every couple of seconds, an
@@ -154,10 +169,10 @@ check('...and an inquiry every few seconds (2 or 3)', count(out, INQUIRY) >= 2 &
 // (just after a refresh, so the next isn't due for a couple of seconds)
 const afterRefresh = () => { for (let t = 0; t < 3000; t += 50) { run(50); if (has(took(), A1_LIT)) return; } };
 afterRefresh();
-core.sendMidi(rolandReply); run(100);
+ctl(rolandReply); run(100);
 out = took(); check('a Roland Identity Reply: nothing', out.filter((m) => m[0] !== 0xf0).length === 0, JSON.stringify(out));
 afterRefresh();
-core.sendMidi(akaiReply); run(100);
+ctl(akaiReply); run(100);
 out = took();
 check('Akai\'s reply, late: every pad\'s light again', count(out, A1_LIT) === 1 && count(out, A2_Y) === 1 &&
       count(out, A3_DARK) === 1, JSON.stringify(out));
@@ -165,7 +180,7 @@ let lights = 0, asked = 0;
 for (let t = 0; t < 9000; t += 100) {
   run(100);
   for (const m of took()) {
-    if (m.join() === INQUIRY.join()) { asked++; core.sendMidi(akaiReply); }
+    if (m.join() === INQUIRY.join()) { asked++; ctl(akaiReply); }
     else if ((m[0] & 0xf0) === 0x90) lights++;
   }
 }
@@ -178,7 +193,7 @@ const padsSaid = [];
 const sub = core.link.subscribe((e) => { if (e.type === 'pads') padsSaid.push(e.value); });
 for (let t = 0; t < 1000; t += 100) {
   run(100);
-  for (const m of took()) if (m.join() === INQUIRY.join()) core.sendMidi(akaiReply);
+  for (const m of took()) if (m.join() === INQUIRY.join()) ctl(akaiReply);
 }
 await sub;
 snap('answering');
@@ -219,14 +234,16 @@ check('...and the refresh again (every 2 s once 7 s from the last reply have gon
   const looped = (ms) => {                              // everything it sends, back in at once
     for (let t = 0; t < ms; t += 10) {
       run2(10);
-      const m = c2.takeMidi();
-      if (m.length) { heard.push(...messages(m)); c2.sendMidi(m); }
+      for (const port of [0, PORT_CONTROLLERS]) {
+        const m = c2.takeMidi(port);
+        if (m.length) { heard.push(...messages(m)); c2.sendMidi(m, port); }
+      }
     }
   };
   looped(3000);
   check('looped back: it boots, its lights and state go once', !c2.faulted && count(heard, [0xb0, 20, 0]) === 1, JSON.stringify(heard.slice(0, 10)));
   heard.length = 0;
-  c2.sendMidi([0x96, 4, 100]); run2(40); c2.sendMidi([0x86, 4, 0]);
+  c2.sendMidi([0x96, 4, 100], PORT_CONTROLLERS); run2(40); c2.sendMidi([0x86, 4, 0], PORT_CONTROLLERS);
   looped(6000);
   const lit = [0x96, 4, 4];
   check('A1 pressed once: Record on once, never off (its light heard back on channel 7: no press)',

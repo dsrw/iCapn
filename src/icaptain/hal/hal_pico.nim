@@ -47,6 +47,7 @@ const
   LED_REFRESH_MS = 500'u32     ## re-stream unchanged WS2812 pixels this often (noise guard)
   MIDI_IN_BYTES = 512          ## MIDI in taken a pass: TinyUSB's whole RX FIFO (CFG_TUD_MIDI_RX_BUFSIZE:
                                ## 128 packets, 384 bytes of stream), or the simulator's whole ring
+  CTL_IN_BYTES = 384           ## ...the Controllers port's (the FIFO's, when all of it's that port's)
 
 type
   Hal* = object
@@ -56,6 +57,7 @@ type
     pixels_shown_ms: uint32       ## when the chain was last streamed
     midi_in_queue*: seq[HalMidiIn]
     usb_parser: MidiParser        ## incoming USB-MIDI byte parser
+    ctl_parser: MidiParser        ## ...the Controllers port's (cable 1)
     air_parser: MidiParser        ## incoming radio-MIDI byte parser
     sysex_in_queue: seq[HalSysex]
     enc_ab: uint8                 ## last encoder quadrature state (A<<1|B)
@@ -309,6 +311,8 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   case port
   of PORT_USB:
     midi_write(bytes)
+  of PORT_CTL:
+    ctl_write(bytes)
   of PORT_AIR:
     if self.board.radio.present: radio_write(bytes)
   of PORT_DIN:
@@ -347,9 +351,10 @@ proc read_encoder*(self: var Hal): tuple[delta: int, pushed: bool, presses: int]
 # --- MIDI in ---------------------------------------------------------------
 
 var
-  usb_sysex, air_sysex: SysexAssembler
+  usb_sysex, air_sysex, ctl_sysex: SysexAssembler
     ## Static, not in the Hal: MAX_FRAME each, kept off the heap and off core0's stack.
   midi_in_buf: array[MIDI_IN_BYTES, uint8]
+  ctl_in_buf: array[CTL_IN_BYTES, uint8]
 
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # USB-MIDI in: what TinyUSB holds (or the simulator's ring), up to a buffer's
@@ -358,12 +363,18 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # hold meanwhile stays with the host (it re-arms the endpoint only when its
   # FIFO has room for a packet: the host is NAKed, nothing is dropped).
   # In gear mode the device's SysEx is its own: no editor talks to the pedal there.
-  let nu = midi_read(midi_in_buf)
+  # The Controllers port's (cable 1) as another port's, with its own parser.
+  let (nu, nc) = midi_read(midi_in_buf, ctl_in_buf)
   for i in 0 ..< nu:
     let b = midi_in_buf[i]
     if not self.gear and usb_sysex.feed(b):
       self.sysex_in_queue.add HalSysex(bytes: usb_sysex.message, port: PORT_USB)
     self.midi_in_queue.midi_byte(self.usb_parser, b, PORT_USB, self.bends)
+  for i in 0 ..< nc:
+    let b = ctl_in_buf[i]
+    if ctl_sysex.feed(b):
+      self.sysex_in_queue.add HalSysex(bytes: ctl_sysex.message, port: PORT_CTL)
+    self.midi_in_queue.midi_byte(self.ctl_parser, b, PORT_CTL, self.bends)
   # Radio (air) MIDI in.
   if self.board.radio.present:
     let na = radio_read(midi_in_buf.to_open_array(0, 63))

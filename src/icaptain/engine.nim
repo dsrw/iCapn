@@ -78,6 +78,7 @@ proc ports_of*(o: MidiOutput): set[MidiPort] =
   of OUT_BOTH: ALL_OUT
   of OUT_USB: {PORT_USB}
   of OUT_DIN: {PORT_AIR, PORT_DIN}
+  of OUT_CONTROLLERS: ALL_OUT - {PORT_USB} + {PORT_CTL}
 
 proc send*(self: var Engine, m: MidiMsg, output = OUT_BOTH) =
   ## Send (and log) a message: the program's, MIDI learn's or an editor's
@@ -114,6 +115,7 @@ proc on_realtime*(self: var Engine, b: uint8, now: uint32, port = PORT_USB, usb_
   ## followed: never both). Start, Stop and Continue pass, so what's downstream
   ## starts and stops with the master.
   self.tempo.realtime(b, now)
+  if port == PORT_CTL: return         # (a controller's: never passed thru)
   var ports: set[MidiPort]
   if self.config.system.thru_usb and port == PORT_USB and not usb_gear: ports.incl PORT_USB
   if self.config.system.thru_din:
@@ -129,6 +131,7 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false
   ## MIDI back (a loop, with one that echoes): no thru.
   if self.config.system.log_midi in {LM_IN, LM_BOTH}:
     self.log.push(EV_MIDI_IN, m, self.ticks_ms)
+  if port == PORT_CTL: return         # (a controller's, on USB's Controllers port: never passed thru)
   if self.config.system.thru_usb and port == PORT_USB and not usb_gear:
     # Echo only: not logged and not a player action (it mustn't snap the log).
     self.pending.add OutMsg(msg: m, ports: {PORT_USB})

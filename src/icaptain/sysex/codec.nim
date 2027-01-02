@@ -15,7 +15,7 @@ import ../dfu/crc32
 
 const
   SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
-  PROTOCOL_VERSION* = 18         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  PROTOCOL_VERSION* = 19         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
                                  ## 11: saved rigs (RIGS, target 5, READ and CLEAR of 32 + slot), and the
@@ -33,6 +33,8 @@ const
                                  ## Arturia's (a MiniLab 3: CONTROLLERS.md); an MPK answering is still 2
                                  ## 18: CALIBRATE and EVENT 15 (a jack calibrated), SETTINGS 11..18 (each jack's
                                  ## calibration, the ADC's counts); INPUT 4 a position as the rig reads it
+                                 ## 19: CONTROLLERS (the rig's controllers, asked on either port), and
+                                 ## USB's second port, "iCap'n Controllers" (CONTROLLERS.md)
   CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -66,6 +68,8 @@ const
                                ## out of the way of bigger firmware slots, a few a call (protocol 15)
   CMD_CALIBRATE* = 0x2E'u8     ## jack, on (1) / off (0) -> ACK / NAK 8: EVENT 15 says its reading, lowest
                                ## and highest while on (protocol 18); SETTINGS 11.. keep a calibration
+  CMD_CONTROLLERS* = 0x2F'u8   ## -> CONTROLLER_LIST: the controllers the rig plays (protocol 19), answered
+                               ## on the Controllers port too (the only frame there that is)
   CMD_PITCH* = 0x2C'u8         ## note, cents(2) (hundredths, offset binary), or nothing (no pitch): a tuner
                                ## reading, read only while the tuner's up; never answered (TUNER.md, protocol 13)
   # device -> host
@@ -80,6 +84,7 @@ const
   CMD_RIG_LIST* = 0x47'u8      ## count, room, next serial (0: none), then a saved rig each (SYSEX.md)
   CMD_TUNER_STATE* = 0x48'u8   ## open (1) or closed (0): the pedal's tuner, unasked, seq 0, on every
                                ## output (TUNER.md: what the app's tuner listens for, protocol 12)
+  CMD_CONTROLLER_LIST* = 0x49'u8  ## count, then each controller: dialect, name (length, ASCII): CONTROLLERS' answer
 
   TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
   TARGET_CONFIG* = 2'u8        ## the config blob (config_io); applies at once

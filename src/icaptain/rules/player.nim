@@ -1056,8 +1056,9 @@ proc take_routed*(self: var Player, upto = int.high): seq[tuple[msg: MidiMsg, ou
   ## What the program sent since the last call, as wire messages (a PC with
   ## a bank goes out as CC0, CC32, PC), each with where it goes (`OUT_BOTH`,
   ## `OUT_USB`, `OUT_DIN`: its gear's `output`); then the pads' lights that
-  ## changed. Only its first `upto` messages: what came before a request to a
-  ## switch's record (`SwitchSet.at`), the rest staying for later.
+  ## changed (`OUT_CONTROLLERS`: USB's Controllers port). Only its first
+  ## `upto` messages: what came before a request to a switch's record
+  ## (`SwitchSet.at`), the rest staying for later.
   self.refresh()
   let n = clamp(upto, 0, self.rt.sent.len)
   for o in self.rt.sent.to_open_array(0, n - 1):
@@ -1082,7 +1083,7 @@ proc take_routed*(self: var Player, upto = int.high): seq[tuple[msg: MidiMsg, ou
   self.rt.sent.set_len(self.rt.sent.len - n)
   if n > 16 and self.rt.sent.len == 0: self.rt.sent = @[]   # (a resync's worth: its room back)
   for s in self.rt.switch_sets.mitems: s.at = max(0, s.at - n)
-  for m in self.pad_out: result.add (m, OUT_BOTH)
+  for m in self.pad_out: result.add (m, OUT_CONTROLLERS)
   self.pad_out.set_len(0)
 
 proc take_midi*(self: var Player): seq[MidiMsg] =

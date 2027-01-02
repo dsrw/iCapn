@@ -1944,7 +1944,7 @@ proc check_document*(doc: JsonNode) =
 
 proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: JsonNode] =
   ## The controllers the rig plays (CONTROLLERS.md): each one's dialect,
-  ## channel and dials' encoding; and each dial, fader or encoder with the
+  ## channel, dials' encoding and name (its gear's); and each dial, fader or encoder with the
   ## knobs it turns, as knobs a switch edits (`params`: each one value with its
   ## knob's memory, over its range or the control's), or the pedal control it's
   ## the same as.
@@ -1952,7 +1952,7 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
   for gid, k in l.controllers:
     let g = l.gear[gid]
     var x = %*{"dialect": g{"controller"}.get_str("akai"), "channel": g["channel"].get_int,
-               "encoding": g{"encoding"}.get_str("absolute")}
+               "encoding": g{"encoding"}.get_str("absolute"), "name": g{"name"}.get_str(gid)}
     if g.gear_pages.len >= 2:          # its own pages (CONTROLLERS.md, "Pages"): the memory, their names
       x["page"] = %memory_name(gid, PEDAL_PAGE)
       var names = new_jarray()

@@ -77,7 +77,11 @@ const SHIM = `(() => {
     S = function (o) {
       const s = new v(o), send = s.sendMidi.bind(s);
       s.__in = [];
-      s.sendMidi = (m = []) => { if (s !== window.__pedalSim) s.__in.push(Array.from(m)); return send(m); };
+      s.__ctl = [];                  // (what it's sent on its Controllers port)
+      s.sendMidi = (m = [], port = 0) => {
+        if (s !== window.__pedalSim) (port ? s.__ctl : s.__in).push(Array.from(m));
+        return send(m, port);
+      };
       window.__sims.push(s);
       return s;
     };
@@ -179,7 +183,7 @@ async function scenario(engine, base) {
     const labBox = `[...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Minilab3 MIDI')`;
     const allowBtn = `[...document.querySelectorAll('.rbody button')].find((b) => b.textContent.trim() === 'Allow MIDI')`;
     const labCC = (cc, v) => `(__labIn.onmidimessage && __labIn.onmidimessage({ data: Uint8Array.from([0xB0, ${cc}, ${v}]) }), 1)`;
-    const simHeard = (cc, v) => `(__esim()?.__in ?? []).some((m) => m[0] === 0xB0 && m[1] === ${cc} && m[2] === ${v})`;
+    const simHeard = (cc, v) => `(__esim()?.__ctl ?? []).some((m) => m[0] === 0xB0 && m[1] === ${cc} && m[2] === ${v})`;
     check('no MIDI asked for as the page loads', (await ev(`__asks.length`)) === 0, JSON.stringify(await ev(`__asks`)));
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     check('no pedal: Settings has the MIDI devices on this computer, and a button to allow MIDI',
@@ -198,12 +202,16 @@ async function scenario(engine, base) {
     check('...ticked: passed, and kept so', await until(`__labIn.onmidimessage !== null`, 4000) &&
           /"Minilab3 MIDI":true/.test(await ev(`localStorage.getItem('icapn-thru')`)));
     await ev(`window.__lab.length = 0; __esim().switchDown(1); setTimeout(() => __esim().switchUp(1), 100); 1`);
-    check('...what the simulator sends reaches it (its SysEx with the editor never, its DIN THRU nothing)',
-          await until(`__lab.some((m) => (m[0] & 0xF0) === 0xB0)`, 4000) && !(await ev(`__lab.some((m) => m[0] === 0xF0)`)) &&
+    // (What the simulator sends on its Controllers port (CONTROLLERS.md, "Where it goes"), none of
+    // what the rig sends its gear: the rig plays no controller, so nothing.)
+    await sleep(600);
+    check('...what the simulator sends its gear doesn\'t reach it (only its Controllers port does), nor its DIN THRU',
+          !(await ev(`__lab.some((m) => (m[0] & 0xF0) === 0xB0 || m[0] === 0xF0)`)) &&
           (await ev(`__din.length`)) === 0, JSON.stringify(await ev(`__lab.slice(0, 6)`)));
     await ev(labCC(86, 70));
-    check('...and what it sends reaches the simulator', await until(simHeard(86, 70), 3000),
-          JSON.stringify(await ev(`(__esim()?.__in ?? []).slice(-4)`)));
+    check('...and what it sends reaches the simulator, on its Controllers port', await until(simHeard(86, 70), 3000) &&
+          !(await ev(`__esim().__in.some((m) => m[1] === 86 && m[2] === 70)`)),
+          JSON.stringify(await ev(`(__esim()?.__ctl ?? []).slice(-4)`)));
     await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);   // (nothing selected: the log)
     check('...the MIDI log as ever (what the simulator sent)', await until(`/CC/.test(__t.text('.rbody .intro .log .lines'))`, 3000),
           await ev(`__t.text('.rbody').slice(0, 300)`));
@@ -237,7 +245,7 @@ async function scenario(engine, base) {
       check('connected: the device ticked is passed to the pedal', await until(`(__editorPedal.thruPorts().find((p) => p.name === 'Minilab3 MIDI') || {}).on === true`, 4000));
       await ev(`window.__ev.length = 0; ${labCC(87, 71)}`);
       check('...what it sends reaches the pedal, not the simulator', await until(`__ev.some((e) => e.type === 'midi' && e.dir === 'in' && e.bytes[1] === 87 && e.bytes[2] === 71)`, 4000) &&
-            !(await ev(`__sims.some((s) => s !== __pedalSim && s.__in.some((m) => m[1] === 87 && m[2] === 71))`)),
+            !(await ev(`__sims.some((s) => s !== __pedalSim && [...s.__in, ...s.__ctl].some((m) => m[1] === 87 && m[2] === 71))`)),
             JSON.stringify(await ev(`__ev.filter((e) => e.type === 'midi').slice(-4)`)) + ' ' +
             JSON.stringify(await ev(`__sims.map((s) => s === __pedalSim ? 'pedal' : s.__in.slice(-3))`)));
       await ev(`localStorage.removeItem('icapn-thru'); 1`);

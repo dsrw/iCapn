@@ -104,7 +104,9 @@ var client = MIDIClientRef()
 MIDIClientCreate("icapn-upload" as CFString, nil, nil, &client)
 
 var dest: MIDIEndpointRef = 0
-for i in 0..<MIDIGetNumberOfDestinations() where name(MIDIGetDestination(i)).lowercased().contains(want) {
+// (Not the pedal's second port, "iCap'n Controllers", unless asked for: it answers none of this.)
+func wanted(_ n: String) -> Bool { n.contains(want) && (want.contains("controllers") || !n.contains("controllers")) }
+for i in 0..<MIDIGetNumberOfDestinations() where wanted(name(MIDIGetDestination(i)).lowercased()) {
   dest = MIDIGetDestination(i)
   break
 }

@@ -16,6 +16,11 @@ is by hand (below).
 **Pressed**: Note On, velocity 127, on the pad's note and channel; **let go**:
 Note Off (velocity 0). A pad switch is momentary: nothing is remembered.
 
+Both ways on the pedal's main USB port, "iCap'n MIDI Controller", as the rig's
+other MIDI: the pedal is the pad controller here, for the computer's software.
+(Its second port, "iCap'n Controllers", carries what it sends the controllers
+a rig plays, their pads' lights among it: CONTROLLERS.md, "Where it goes".)
+
 **Color**: a Note On on the pad's note, on any channel.
 
 - The **velocity** is an entry in Akai's 128-color palette (`PAD_PALETTE`):

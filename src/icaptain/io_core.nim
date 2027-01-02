@@ -11,7 +11,8 @@ import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
 import ./rules/[player, standard]
-from ./rules/program import FORMAT_VERSION, fnv_add, FNV_BASIS, H_STATES, hdr, count, str, state_id
+from ./rules/program import FORMAT_VERSION, fnv_add, FNV_BASIS, H_STATES, hdr, count, str, state_id,
+                            controller_count, controller_dialect, controller_name
 from ./rules/runtime import EditKnob
 from ./rules/knob_edit import knob_rgb
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
@@ -1056,6 +1057,20 @@ proc rig_list(self: IoApp, sq: uint8, b: seq[uint8]): seq[uint8] =
     body.add e
   reply(CMD_RIG_LIST, sq, body)
 
+proc controller_list(self: IoApp, sq: uint8): seq[uint8] =
+  ## CONTROLLERS: the controllers the rig plays (CONTROLLERS.md), each its
+  ## dialect and its gear's name (ASCII; "?" for anything else); none while it
+  ## doesn't run its program.
+  let n = if self.rules_on: min(self.rules.rt.prog.controller_count, 127) else: 0
+  var body = @[uint8(n)]
+  for k in 0 ..< n:
+    let name = self.rules.rt.prog.controller_name(k)
+    body.add uint8(self.rules.rt.prog.controller_dialect(k).clamp(0, 127))
+    body.add uint8(min(name.len, receiver.RIG_ID_MAX))
+    for c in name.to_open_array(0, min(name.len, receiver.RIG_ID_MAX) - 1):
+      body.add (if ord(c) in 0x20 .. 0x7E: uint8(ord(c)) else: uint8(ord('?')))
+  reply(CMD_CONTROLLER_LIST, sq, body)
+
 proc rig_step(self: var IoApp, o: RxOut): seq[uint8] =
   ## A saved rig coming over SysEx (target 5, deflated): into free sectors (or,
   ## with too few, the rig it may replace deleted first), written as it comes,
@@ -1150,6 +1165,7 @@ proc route_of(port: MidiPort): uint8 =
   of PORT_USB: ROUTE_USB
   of PORT_AIR: ROUTE_RADIO
   of PORT_DIN: ROUTE_DIN
+  of PORT_CTL: ROUTE_CTL
 
 proc set_remote(self: var IoApp) = send_remote(self.remote)
 
@@ -1326,6 +1342,8 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     ack(sq, 0)
   of CMD_RIGS:
     self.rig_list(sq, b)
+  of CMD_CONTROLLERS:
+    self.controller_list(sq)
   of CMD_CALIBRATE:
     # An editor calibrating a jack (protocol 18): while on, the stream says its
     # reading and its lowest and highest since (EVENT 15); SETTINGS 11.. keep them.
@@ -1446,7 +1464,7 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
 proc resend_pads(self: var IoApp, only: set[Dialect]) =
   ## These controllers' pads' lights again (the controller's come back), unlogged:
   ## the pedal's MIDI log isn't filled with it. (A MiniLab's go as SysEx, `send_controllers`.)
-  for m in self.rules.pad_lights(only): self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+  for m in self.rules.pad_lights(only): self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_CONTROLLERS))
 
 proc identity_reply(self: var IoApp, bytes: open_array[uint8], now: uint32): bool =
   ## An Identity Reply (F0 7E id 06 02 mfr ...): a controller's maker's (Akai,
@@ -1490,17 +1508,17 @@ proc controllers_state*(self: IoApp): int =
 
 proc pads_tick(self: var IoApp, now: uint32) =
   ## While the rig plays a controller's pads or dials: a Device Inquiry every
-  ## PAD_PING_MS (over USB: the controller is plugged into the computer, or
-  ## into the pedal in gear mode); while one hasn't answered lately (a host
+  ## PAD_PING_MS (on USB's Controllers port: the controller is plugged into the
+  ## computer, or into the pedal in gear mode); while one hasn't answered lately (a host
   ## that passes no SysEx, or the controller gone), its pads' lights again as
   ## each gear's `refresh` says, unlogged.
   if not (self.rules_on and self.rules.has_controllers): return
   if cast[int32](now - self.pad_ping_at) >= 0:
-    self.hal.midi_send(@DEVICE_INQUIRY, PORT_USB)
+    self.hal.midi_send(@DEVICE_INQUIRY, PORT_CTL)
     self.pad_ping_at = now + PAD_PING_MS
   self.rules.set_answering(self.answering(now))   # (while one answers, the replies say when)
   for m in self.rules.pads_due(int64(now)):
-    self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+    self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_CONTROLLERS))
   # A MiniLab's screen (CONTROLLERS.md): its init when it may be newly there, never on a
   # rig loaded (each brings its "Bank A" popup); its resting text the rig's name and page.
   if self.lab_init_due and self.rules.minilab_init(int64(now)):
@@ -1513,10 +1531,10 @@ proc pads_tick(self: var IoApp, now: uint32) =
 
 proc send_controllers(self: var IoApp) =
   ## What goes to the controllers as SysEx (a MiniLab's pad colors, popups and
-  ## init: CONTROLLERS.md), over USB (where they're plugged in: the computer,
-  ## or the pedal in gear mode), unlogged.
+  ## init: CONTROLLERS.md), on USB's Controllers port (where they're plugged in:
+  ## the computer, or the pedal in gear mode), unlogged.
   if not self.rules_on: return
-  for m in self.rules.take_sysex(): self.hal.midi_send(m, PORT_USB)
+  for m in self.rules.take_sysex(): self.hal.midi_send(m, PORT_CTL)
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
@@ -1529,6 +1547,8 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     if self.engine.tuner.sysex_in(sx.bytes, now): continue   # a tuner reading (TUNER.md)
     if self.usb_gear and sx.port == PORT_USB: continue   # the gear's own: no editor in gear mode
     var f: Frame
+    if sx.port == PORT_CTL and not (decode(sx.bytes, f) and f.cmd == CMD_CONTROLLERS):
+      continue                                 # (the Controllers port: nothing else of ours is answered there)
     if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
       self.sub_heard = now                     # the editor's still there
     if self.mirror.on and sx.port == self.mirror.port and decode(sx.bytes, f):

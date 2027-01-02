@@ -17,6 +17,13 @@ output to your gear, and the rig does what it would on a pedal: pages, groups, s
 mirrored, knobs turned. That's useful with no iCap'n hardware at all, for setups that span
 controllers.
 
+It has two MIDI outputs, as the pedal has two USB ports (CONTROLLERS.md, "Where it goes"):
+**iCap'n**, what the rig sends its gear, and **Controllers** (cable 1), what it sends the
+controllers it plays (their pads' lights, a MiniLab's screen and colors, the Device Inquiry): route
+that one to the controller. What the host sends the plugin on cable 1 goes in on the engine's
+Controllers port; everything else on its main one (`IcapAudioUnit`, `IcapEngine`'s
+`fromControllers` / `toControllers`).
+
 ## One device
 
 The plugin's window holds the editor, and it edits the plugin's own engine only, as This device
@@ -75,11 +82,12 @@ pedal at once).
 
 - `apple/build_engine.sh && cd apple/EngineKit && swift test`: the engine on a Mac, which
   - boots, plays the first-run rig and answers HELLO with INFO,
-  - splits its output between the host and the editors,
+  - splits its output between the host and the editors, the controllers' on their own output
+    (a CONTROLLERS asked there answered there),
   - restores what it keeps;
   
   and the audio unit rendered in-process as a host drives it (MIDI scheduled in, the MIDI
-  output, `fullState` round trips).
+  output, its two outputs' names, `fullState` round trips).
 - `node sim/editor_plugin_selftest.mjs` (Chrome): the page in the plugin, with a fake Web MIDI
   holding the ports the bridge lists. It checks that the page
   - connects on load to the engine and syncs its rig, its example drawn for This device,

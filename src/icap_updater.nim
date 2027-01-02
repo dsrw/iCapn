@@ -98,13 +98,13 @@ proc main() =
   rx.max_len[TARGET_FIRMWARE] = int(SLOTS_END)
   rx.firmware = NAME
   var fw: RxSession
-  var buf: array[64, uint8]
+  var buf, ctl: array[64, uint8]   # (the Controllers port's: let be)
   while true:
     usb_task()
     let now = ms()
     if trial:
       if now - started < UPDATER_WAIT_MS: feed_watchdog()   # (then no more: restarted, counted)
-    let n = midi_read(buf)
+    let n = midi_read(buf, ctl).main
     for i in 0 ..< n:
       let b = buf[i]
       if b == 0xF0'u8:

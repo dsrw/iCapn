@@ -1,7 +1,10 @@
 // The "iCap'n" plugin's audio unit (apple/PLUGIN.md): a MIDI processor (aumi) with the firmware
 // in it. The host's MIDI goes into the engine as a pedal's USB port takes it, and what the engine
 // sends comes back out the plugin's MIDI output, so in AUM, Loopy Pro or Cubasis it's a pedal
-// without the pedal: route a controller to it and its output to the gear.
+// without the pedal: route a controller to it and its output to the gear. The controllers' own
+// traffic (their pads' lights, a MiniLab's screen: CONTROLLERS.md, "Where it goes") comes out a
+// second output, "Controllers" (cable 1), to route to the controller, so a track recording the
+// first records none of it; what the host sends on cable 1 goes in as the controllers'.
 //
 // The render block (the audio thread) does no more than move bytes: what came in this cycle
 // into the engine's `fromHost` ring and what the engine sent out of `toHost`, each under a lock
@@ -43,12 +46,14 @@ final class IcapKernel {
         let n = Int(e.pointee.MIDI.length)
         let data = UnsafeRawPointer(e).advanced(by: MemoryLayout<AUMIDIEvent>.offset(of: \AUMIDIEvent.data)!)
           .assumingMemoryBound(to: UInt8.self)
-        if stashed > 0 || !engine.fromHost.tryWrite(data, n) { keep(data, n) }
+        if e.pointee.MIDI.cable == 1 { _ = engine.fromControllers.tryWrite(data, n) }   // (busy: dropped)
+        else if stashed > 0 || !engine.fromHost.tryWrite(data, n) { keep(data, n) }
       }
       ev = UnsafePointer(e.pointee.head.next)
     }
     if let out = midiOut {
       engine.toHost.tryDrain(into: scratch, capacity: Self.scratchSize) { p, n in _ = out(time, 0, n, p) }
+      engine.toControllers.tryDrain(into: scratch, capacity: Self.scratchSize) { p, n in _ = out(time, 1, n, p) }
     }
   }
 
@@ -116,7 +121,7 @@ public final class IcapAudioUnit: AUAudioUnit {
   }
 
   public override var outputBusses: AUAudioUnitBusArray { outputs }
-  public override var midiOutputNames: [String] { ["iCap'n"] }
+  public override var midiOutputNames: [String] { ["iCap'n", "Controllers"] }
   public override var supportsUserPresets: Bool { false }
 
   public override func allocateRenderResources() throws {

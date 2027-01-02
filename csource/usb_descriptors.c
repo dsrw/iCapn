@@ -1,8 +1,11 @@
 // iCap'n USB descriptors (SPEC §0, §4a, §5).
 //
 // Composite full-speed device: a CDC ACM interface (debug serial) + one USB-MIDI
-// streaming interface (1 in / 1 out jack). The MIDI interface is what a host DAW
-// (Loopy Pro, etc.) sees as the iCap'n MIDI port.
+// streaming interface of two ports (cables): cable 0 the main one, what a host
+// DAW (Loopy Pro, etc.) and the editor see as the iCap'n MIDI port; cable 1
+// "iCap'n Controllers", the traffic of the controllers the rig plays, apart
+// (CONTROLLERS.md, "Where it goes"). Each port an embedded jack in and out,
+// named by its jack's string.
 //
 // IDENTITY (SPEC §4a CALL — "No USB VID/PID/name spoofing"): we do NOT imitate
 // any other product. VID/PID here are the generic TinyUSB example values and
@@ -61,8 +64,15 @@ enum {
 #define EPNUM_MIDI_OUT  0x03
 #define EPNUM_MIDI_IN   0x83
 
+// The MIDI interface by hand: TUD_MIDI_DESCRIPTOR has one cable.
+#define MIDI_CABLES 2
+#define MIDI_DESC_LEN \
+    (TUD_MIDI_DESC_HEAD_LEN + MIDI_CABLES * TUD_MIDI_DESC_JACK_LEN + 2 * TUD_MIDI_DESC_EP_LEN(MIDI_CABLES))
+
 #define CONFIG_TOTAL_LEN \
-    (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_MIDI_DESC_LEN)
+    (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + MIDI_DESC_LEN)
+
+enum { STRID_JACK_MAIN = 6, STRID_JACK_CONTROLLERS = 7 };
 
 uint8_t const desc_fs_configuration[] = {
     // Config number, interface count, string index, total length, attributes, power (mA)
@@ -71,8 +81,15 @@ uint8_t const desc_fs_configuration[] = {
     // CDC: interface number, string index, notification EP + size, data EPs + size
     TUD_CDC_DESCRIPTOR(ITF_NUM_CDC, 4, EPNUM_CDC_NOTIF, 8, EPNUM_CDC_OUT, EPNUM_CDC_IN, 64),
 
-    // MIDI: interface number, string index, out EP, in EP, EP size
-    TUD_MIDI_DESCRIPTOR(ITF_NUM_MIDI, 5, EPNUM_MIDI_OUT, EPNUM_MIDI_IN, 64),
+    // MIDI: interface number, string index, cables; each cable's jacks (by its
+    // jacks' 1-based number) and name; the endpoints, the jacks in cable order.
+    TUD_MIDI_DESC_HEAD(ITF_NUM_MIDI, 5, MIDI_CABLES),
+    TUD_MIDI_DESC_JACK_DESC(1, STRID_JACK_MAIN),
+    TUD_MIDI_DESC_JACK_DESC(2, STRID_JACK_CONTROLLERS),
+    TUD_MIDI_DESC_EP(EPNUM_MIDI_OUT, 64, MIDI_CABLES),
+    TUD_MIDI_JACKID_IN_EMB(1), TUD_MIDI_JACKID_IN_EMB(2),
+    TUD_MIDI_DESC_EP(EPNUM_MIDI_IN, 64, MIDI_CABLES),
+    TUD_MIDI_JACKID_OUT_EMB(1), TUD_MIDI_JACKID_OUT_EMB(2),
 };
 
 uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
@@ -93,6 +110,8 @@ char const *string_desc_arr[] = {
     NULL,                       // 3: Serial, filled from the chip ID at runtime
     "iCap'n Serial",            // 4: CDC interface
     "iCap'n MIDI",              // 5: MIDI interface
+    "iCap'n MIDI Controller",   // 6: cable 0's jacks: the main port, named as the product (as before)
+    "iCap'n Controllers",       // 7: cable 1's: the controllers' (CONTROLLERS.md)
 };
 
 static uint16_t _desc_str[32 + 1];

@@ -1182,7 +1182,8 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
         if c.state_ty(ps).kind != T_ENUM: fail("controllers/" & $k & "/page: the page must be an enum")
         if x{"page_names"}.get_elems.len != c.state_decl[ps]["values"].len:
           fail("controllers/" & $k & "/page_names: one name per page")
-      controller_recs.add [dialect, ch, encoding, ps, -1]
+      controller_recs.add [dialect, ch, encoding, ps, -1,
+                           (if x{"name"} != nil: c.intern(x["name"].get_str) else: -1)]
     controller_recs.add dials.len
     for d, x in dials:
       let at = "dials/" & $d

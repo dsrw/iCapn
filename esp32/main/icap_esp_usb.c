@@ -47,6 +47,9 @@ uint32_t icap_esp_usb_read(uint8_t* data, uint32_t n) {
   return k < 0 ? 0 : (uint32_t) k;
 }
 bool icap_esp_usb_powered(void) { return true; }
+bool icap_esp_usb_packets(void) { return false; }   // (a UART: one port)
+bool icap_esp_usb_packet_read(uint8_t* packet) { (void) packet; return false; }
+bool icap_esp_usb_packet_write(const uint8_t* packet) { (void) packet; return false; }
 void icap_esp_cdc_write(const char* text, uint32_t n) { (void) text; (void) n; }
 uint32_t icap_esp_gear_changes(void) { return 0; }
 int icap_esp_gear_state(void) { return 0; }
@@ -115,6 +118,20 @@ uint32_t icap_esp_usb_read(uint8_t* data, uint32_t n) {
     got += k;
   }
   return got;
+}
+
+// The device's MIDI as USB-MIDI packets, its two ports by cable (src/icaptain/usb_midi.nim);
+// not in gear mode, where the device has one port (the byte stream above).
+bool icap_esp_usb_packets(void) { return up && !host_mode; }
+
+bool icap_esp_usb_packet_read(uint8_t* packet) {
+  if (!up || host_mode || !tud_midi_mounted()) return false;
+  return tud_midi_packet_read(packet);
+}
+
+bool icap_esp_usb_packet_write(const uint8_t* packet) {
+  if (!up || host_mode || !tud_midi_mounted()) return false;
+  return tud_midi_packet_write(packet);
 }
 
 bool icap_esp_usb_powered(void) {

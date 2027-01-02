@@ -12,6 +12,7 @@ final class AudioUnitTests: XCTestCase {
                                          componentManufacturer: fourCC("ICap"), componentFlags: 0, componentFlagsMask: 0)
     let au = try IcapAudioUnit(componentDescription: desc, options: [])
     defer { IcapEngine.shared.stop() }
+    XCTAssertEqual(au.midiOutputNames, ["iCap'n", "Controllers"])   // (its controllers' traffic apart)
     let lock = NSLock()
     var out: [[UInt8]] = []
     au.midiOutputEventBlock = { _, _, n, bytes in

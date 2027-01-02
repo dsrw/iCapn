@@ -1,16 +1,19 @@
-## USB: TinyUSB, as a device (CDC debug serial + one USB-MIDI port: a
-## computer, the editor) or, in gear mode, as the host of one USB-MIDI device
-## (USB-HOST.md). The role is chosen at power-on (`usb_init`) and kept till
+## USB: TinyUSB, as a device (CDC debug serial + a USB-MIDI interface of two
+## ports: cable 0 the main one, a computer, the editor; cable 1 "iCap'n
+## Controllers", the controllers the rig plays: CONTROLLERS.md) or, in gear
+## mode, as the host of one USB-MIDI device (USB-HOST.md). The role is chosen at power-on (`usb_init`) and kept till
 ## the next. The descriptors, the TinyUSB config and the MIDI host class stay
 ## in C (csource/usb_descriptors.c, tusb_config.h, icap_midi_host.c): that's
 ## the form TinyUSB expects.
 ##
 ## In gear mode MIDI out goes to the device and MIDI in comes from it through
-## the same `midi_*` calls; the CDC serial isn't there.
+## the same `midi_*` calls (the Controllers port's too: the device has one
+## port); the CDC serial isn't there.
 
 import std/volatile
 import ./sdk
 import ./recovery   # the bootloader escape hatches (exported C symbols)
+import ../../usb_midi
 
 var gear_mode = false   ## the USB host (gear mode), since power-on
 var usb_up = false      ## the stack's been started (never in the simulator: it has no USB)
@@ -94,14 +97,27 @@ type
 
 var sim_midi {.exportc: "icap_sim_midi".}: SimMidi
 var sim_midi_in {.exportc: "icap_sim_midi_in".}: SimMidiIn
+var sim_ctl {.exportc: "icap_sim_ctl".}: SimMidi        ## the Controllers port's: "ICAPCTLO"...
+var sim_ctl_in {.exportc: "icap_sim_ctl_in".}: SimMidiIn  ## ...and "ICAPCTLI"
 var sim_tap = false
 
 proc sim_tap_on*() =
   ## Copy MIDI out into the simulator's ring from now on, and take MIDI in
-  ## from its other one.
+  ## from its other one; the Controllers port's the same, in two more.
   for i, c in "ICAPMIDI": sim_midi.tag[i] = uint8(ord(c))
   for i, c in "ICAPMIIN": sim_midi_in.tag[i] = uint8(ord(c))
+  for i, c in "ICAPCTLO": sim_ctl.tag[i] = uint8(ord(c))
+  for i, c in "ICAPCTLI": sim_ctl_in.tag[i] = uint8(ord(c))
   sim_tap = true
+
+proc ring_take(r: var SimMidiIn, buf: var open_array[uint8], at: int): int =
+  ## What the simulator wrote into ring `r`, into `buf` from `at`: how many.
+  let head = volatile_load(addr r.head)
+  if head - r.tail > SIM_RING: r.tail = head - SIM_RING     # overrun: keep the newest
+  while at + result < buf.len and r.tail != head:
+    buf[at + result] = r.ring[r.tail mod SIM_RING]
+    r.tail += 1
+    result += 1
 
 # --- writes that never wait (MIRROR.md) --------------------------------------------
 # TinyUSB takes what fits in its TX FIFO and keeps a SysEx it was given half of
@@ -167,26 +183,42 @@ proc midi_write*(data: open_array[uint8]) =
       if time_reached(deadline): break
       pump()
 
-proc midi_read*(buf: var open_array[uint8]): int =
-  ## Drain up to buf.len bytes of incoming USB-MIDI stream; returns the count.
-  ## In the simulator, from its ring (it has no USB).
+proc ctl_write*(data: open_array[uint8]) =
+  ## Whole messages to the Controllers port (cable 1) as packets of its own, so
+  ## they never land inside a message the main port has in progress; pumping the
+  ## stack while its FIFO's full (up to 100 ms). In gear mode the device's one port.
   if sim_tap:
-    let head = volatile_load(addr sim_midi_in.head)
-    if head - sim_midi_in.tail > SIM_RING: sim_midi_in.tail = head - SIM_RING # overrun: keep the newest
-    while result < buf.len and sim_midi_in.tail != head:
-      buf[result] = sim_midi_in.ring[sim_midi_in.tail mod SIM_RING]
-      sim_midi_in.tail += 1
-      result += 1
-    return
-  if not usb_up: return 0
+    for b in data:
+      sim_ctl.ring[sim_ctl.head mod SIM_RING] = b
+      sim_ctl.head += 1
+  if data.len == 0 or not usb_mounted(): return
   if gear_mode:
-    if buf.len > 0: result = int(icap_gear_read(addr buf[0], uint32(buf.len)))
+    midi_write(data)
     return
-  if not tud_midi_mounted(): return 0
-  while result < buf.len and tud_midi_available() > 0:
-    let got = tud_midi_stream_read(addr buf[result], uint32(buf.len - result))
-    if got == 0: break
-    result += int(got)
+  let deadline = make_timeout_time_ms(100)
+  for p in packets(1, data):
+    var q = p
+    while not tud_midi_packet_write(addr q[0]):
+      if not usb_mounted() or time_reached(deadline): return
+      pump()
+
+proc midi_read*(buf, ctl: var open_array[uint8]): tuple[main, ctl: int] =
+  ## Drain incoming USB-MIDI: the main port's bytes into `buf`, the Controllers
+  ## port's into `ctl`, up to what each holds; the counts. In the simulator,
+  ## from its rings (it has no USB); in gear mode all the device's, the main port's.
+  if sim_tap:
+    return (ring_take(sim_midi_in, buf, 0), ring_take(sim_ctl_in, ctl, 0))
+  if not usb_up: return
+  if gear_mode:
+    if buf.len > 0: result.main = int(icap_gear_read(addr buf[0], uint32(buf.len)))
+    return
+  if not tud_midi_mounted(): return
+  var p: UsbPacket
+  while result.main + 3 <= buf.len and result.ctl + 3 <= ctl.len and tud_midi_packet_read(addr p[0]):
+    case p.packet_cable
+    of 0: result.main += p.packet_bytes(buf, result.main)
+    of 1: result.ctl += p.packet_bytes(ctl, result.ctl)
+    else: discard
 
 proc cdc_write*(text: string) =
   if text.len > 0 and usb_up and not gear_mode and tud_cdc_connected():
