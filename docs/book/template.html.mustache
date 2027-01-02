@@ -1,0 +1,762 @@
+<!DOCTYPE HTML>
+<html lang="{{ language }}" class="sidebar-visible no-js {{ default_theme }}">
+<head>
+  <!-- Book generated using nimibook -->
+  <meta charset="UTF-8">
+  <title>{{ title }}</title>
+  {{#is_print }}
+    <meta name="robots" content="noindex"/>
+  {{/is_print}}
+  {{#base_url}}
+    <base href="{{ base_url }}">
+  {{/base_url}}
+
+  <!-- Custom HTML head -->
+  {{> head}}
+
+  <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+  <meta name="description" content="{{ description }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff"/>
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#333333">
+  <meta name="msapplication-TileColor" content="#603cba">
+  <meta name="theme-color" content="#333333">
+
+  <link rel="stylesheet" href="{{ path_to_root }}assets/css/variables.css">
+  <link rel="stylesheet" href="{{ path_to_root }}assets/css/general.css">
+  <link rel="stylesheet" href="{{ path_to_root }}assets/css/chrome.css">
+  <link rel="stylesheet" href="{{ path_to_root }}assets/css/theme.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Jost:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+  {{#print_enable}}
+    <link rel="stylesheet" href="{{ path_to_root }}assets/css/print.css"
+        media="print">
+  {{/print_enable}}
+
+  <!-- Fonts -->
+  <link rel="stylesheet"
+      href="{{ path_to_root }}assets/FontAwesome/css/font-awesome.min.css">
+  {{#copy_fonts}}
+    <link rel="stylesheet" href="{{ path_to_root }}assets/fonts/fonts.css">
+  {{/copy_fonts}}
+
+  <!-- Highlight.js Stylesheets - I could use nimib native highlight but let's keep it for styling... -->
+  <link rel="stylesheet" href="{{ path_to_root }}assets/css/highlight.css">
+
+  <!-- API reference pages (and the Ed readme, which shares the API sidebar) -->
+  {{#is_api_docs}}
+    <link rel="stylesheet" href="{{ path_to_root }}assets/css/api.css">
+  {{/is_api_docs}}
+  {{#is_readme}}
+    <link rel="stylesheet" href="{{ path_to_root }}assets/css/api.css">
+  {{/is_readme}}
+
+  <!-- Custom theme stylesheets - why the "../"? -->
+  {{#additional_css}}
+    <link rel="stylesheet" href="../{{ path_to_root }}{{ . }}">
+  {{/additional_css}}
+
+  {{#mathjax_support}}
+    <!-- MathJax -->
+    <script async type="text/javascript"
+        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+  {{/mathjax_support}}
+
+  {{&latex}}
+
+  {{^disableHighlightJs}}
+    {{{highlightJs}}}
+  {{/disableHighlightJs}}
+
+  <!-- plausible analytics (new in nimibook) -->
+  {{#plausible_analytics_url}}
+    <script defer data-domain="{{plausible_analytics_url}}"
+        src="https://plausible.io/js/plausible.js"></script>
+  {{/plausible_analytics_url}}
+</head>
+<body>
+<!-- Provide site root to javascript -->
+<script type="text/javascript">
+  var path_to_root = "{{ path_to_root }}/assets";
+  var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "{{ preferred_dark_theme }}" : "{{ default_theme }}";
+</script>
+
+<!-- Work around some values being stored in localStorage wrapped in quotes -->
+<script type="text/javascript">
+  try {
+    var theme = localStorage.getItem('mdbook-theme');
+    var sidebar = localStorage.getItem('mdbook-sidebar');
+
+    if (theme.startsWith('"') && theme.endsWith('"')) {
+      localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+    }
+
+    if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+      localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+    }
+  } catch (e) {
+  }
+</script>
+
+<!-- Set the theme before any content is loaded, prevents flash -->
+<script type="text/javascript">
+  var theme;
+  try {
+    theme = localStorage.getItem('mdbook-theme');
+  } catch (e) {
+  }
+  if (theme === null || theme === undefined) {
+    theme = default_theme;
+  }
+  var html = document.querySelector('html');
+  html.classList.remove('no-js')
+  html.classList.remove('{{ default_theme }}')
+  html.classList.add(theme);
+  html.classList.add('js');
+</script>
+
+<!-- Hide / unhide sidebar before it is displayed -->
+<script type="text/javascript">
+  var html = document.querySelector('html');
+  var sidebar = 'hidden';
+  if (document.body.clientWidth >= 1080) {
+    try {
+      sidebar = localStorage.getItem('mdbook-sidebar');
+    } catch (e) {
+    }
+    sidebar = sidebar || 'visible';
+  }
+  html.classList.remove('sidebar-visible');
+  html.classList.add("sidebar-" + sidebar);
+</script>
+
+<nav id="sidebar" class="sidebar" aria-label="Table of contents">
+  <div class="sidebar-scrollbox">
+    <ol class="chapter">
+      <li>
+        <a href="{{ path_to_root }}../" tabindex="0">Home</a>
+      </li>
+    </ol>
+    {{> toc }}<!-- I could use also an unescaped context value -->
+  </div>
+  <div id="sidebar-resize-handle" class="sidebar-resize-handle"></div>
+</nav>
+
+<div id="page-wrapper" class="page-wrapper">
+
+  <div class="page">
+    {{> header}}
+    <div id="menu-bar-hover-placeholder"></div>
+    <div id="menu-bar" class="menu-bar sticky bordered">
+      <div class="left-buttons">
+        <button id="sidebar-toggle" class="icon-button" type="button"
+            title="Toggle Table of Contents"
+            aria-label="Toggle Table of Contents"
+            aria-controls="sidebar">
+          <i class="fa fa-bars"></i>
+        </button>
+        <button id="theme-toggle" class="icon-button" type="button"
+            title="Change theme" aria-label="Change theme"
+            aria-haspopup="true" aria-expanded="false"
+            aria-controls="theme-list">
+          <i class="fa fa-paint-brush"></i>
+        </button>
+        <ul id="theme-list" class="theme-popup" aria-label="Themes"
+          role="menu">
+          <li role="none">
+            <button role="menuitem" class="theme"
+                id="dark">{{#theme_option}}{{dark}}{{/theme_option}}</button>
+          </li>
+          <li role="none">
+            <button role="menuitem" class="theme"
+                id="light">{{#theme_option}}{{light}}{{/theme_option}}</button>
+          </li>
+        </ul>
+        {{#search_enabled}}
+          <button id="search-toggle" class="icon-button" type="button"
+              title="Search. (Shortkey: s)"
+              aria-label="Toggle Searchbar" aria-expanded="false"
+              aria-keyshortcuts="S" aria-controls="searchbar">
+            <i class="fa fa-search"></i>
+          </button>
+        {{/search_enabled}}
+      </div>
+
+      <h1 class="menu-title">{{ book_title }}</h1>
+
+      <div class="right-buttons">
+        {{#print_enable}}
+          <a href="{{ path_to_root }}print.html"
+             title="Print this book" aria-label="Print this book">
+            <i id="print-button" class="fa fa-print"></i>
+          </a>
+        {{/print_enable}}
+        {{#git_repository_url}}
+          <a href="{{git_repository_url}}" title="Git repository"
+             aria-label="Git repository">
+            <i id="git-repository-button"
+               class="fa {{git_repository_icon}}"></i>
+          </a>
+        {{/git_repository_url}}
+        {{#git_repository_edit_url}}
+          <a href="{{git_repository_edit_url}}"
+             title="Suggest an edit" aria-label="Suggest an edit">
+            <i id="git-edit-button" class="fa fa-edit"></i>
+          </a>
+        {{/git_repository_edit_url}}
+
+      </div>
+    </div>
+
+    {{#search_enabled}}
+      <div id="search-wrapper" class="hidden">
+        <form id="searchbar-outer" class="searchbar-outer">
+          <input type="search" id="searchbar" name="searchbar"
+               placeholder="Search this book ..."
+               aria-controls="searchresults-outer"
+               aria-describedby="searchresults-header">
+        </form>
+        <div id="searchresults-outer"
+           class="searchresults-outer hidden">
+          <div id="searchresults-header"
+             class="searchresults-header"></div>
+          <ul id="searchresults">
+          </ul>
+        </div>
+      </div>
+    {{/search_enabled}}
+
+    <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+    <script type="text/javascript">
+      document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+      document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+      Array.from(document.querySelectorAll('#sidebar a')).forEach(function (link) {
+        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+      });
+    </script>
+
+    <div id="content" class="content">
+      <main>
+        {{#is_readme}}
+        <!-- README Section -->
+        <section id="readme">
+          {{#blocks}}
+          {{&.}}
+          {{/blocks}}
+        </section>
+        {{/is_readme}}
+
+        {{#is_api_docs}}
+        <!-- API Reference Section -->
+        <section id="api-reference">
+          <h1>{{ api_title }}</h1>
+
+          {{#api.hasConstants}}
+          <section id="constants">
+            <h3>Constants</h3>
+            {{#api.constants}}
+            <article class="symbol" id="{{ anchor }}">
+              <h4><a href="#{{ anchor }}">{{ name }}</a></h4>
+              {{#description}}
+              <p class="description">{{{ description }}}</p>
+              {{/description}}
+              <pre class="code-block constant-block"><code class="language-nim">{{{ code }}}</code></pre>
+              <p class="source">Source: {{#hasSourceUrl}}<a href="{{ sourceUrl }}"><code>{{ module }}</code></a>{{/hasSourceUrl}}{{^hasSourceUrl}}<code>{{ module }}</code>{{/hasSourceUrl}}</p>
+            </article>
+            {{/api.constants}}
+          </section>
+          {{/api.hasConstants}}
+
+          {{#api.hasEnums}}
+          <section id="enums">
+            <h3>Enums</h3>
+            {{#api.enums}}
+            <article class="symbol" id="{{ anchor }}">
+              <h4><a href="#{{ anchor }}">{{ name }}</a></h4>
+              {{#description}}
+              <p class="description">{{{ description }}}</p>
+              {{/description}}
+              <pre class="code-block enum-block"><code class="language-nim">{{{ code }}}</code></pre>
+              <p class="source">Source: {{#hasSourceUrl}}<a href="{{ sourceUrl }}"><code>{{ module }}</code></a>{{/hasSourceUrl}}{{^hasSourceUrl}}<code>{{ module }}</code>{{/hasSourceUrl}}</p>
+            </article>
+            {{/api.enums}}
+          </section>
+          {{/api.hasEnums}}
+
+          <section id="types">
+            <h3>Types</h3>
+            {{#api.types}}
+            <article class="type-section" id="{{ anchor }}">
+              <h4 class="type-heading"><a href="#{{ anchor }}">{{ name }}</a></h4>
+
+              {{#hasType}}
+              {{#description}}
+              <p class="description">{{{ description }}}</p>
+              {{/description}}
+              <pre class="code-block"><code class="language-nim">{{{ code }}}</code></pre>
+              <p class="source">Source: {{#hasSourceUrl}}<a href="{{ sourceUrl }}"><code>{{ module }}</code></a>{{/hasSourceUrl}}{{^hasSourceUrl}}<code>{{ module }}</code>{{/hasSourceUrl}}</p>
+              {{/hasType}}
+
+              {{#hasStaticProcs}}
+              {{#staticProcs}}
+              <div class="operation" id="{{ anchor }}">
+                <h5><a href="#{{ anchor }}">{{ name }}</a></h5>
+                {{#groups}}
+                <div class="overload-group">
+                  {{#hasDescription}}
+                  <p class="description">{{{ description }}}</p>
+                  {{/hasDescription}}
+                  <pre class="code-block"><code class="language-nim">{{{ code }}}</code></pre>
+                </div>
+                {{/groups}}
+              </div>
+              {{/staticProcs}}
+              {{/hasStaticProcs}}
+
+              {{#hasProcs}}
+              {{#procs}}
+              <div class="operation" id="{{ anchor }}">
+                <h5><a href="#{{ anchor }}">{{ name }}</a></h5>
+                {{#groups}}
+                <div class="overload-group">
+                  {{#hasDescription}}
+                  <p class="description">{{{ description }}}</p>
+                  {{/hasDescription}}
+                  <pre class="code-block"><code class="language-nim">{{{ code }}}</code></pre>
+                </div>
+                {{/groups}}
+              </div>
+              {{/procs}}
+              {{/hasProcs}}
+            </article>
+            {{/api.types}}
+          </section>
+
+          {{#api.freeProcModules}}
+          <section id="{{ anchor }}" class="module-section">
+            <h3><a href="#{{ anchor }}"><code>{{ name }}</code></a></h3>
+            {{#hasDescription}}
+            <p class="description">{{{ description }}}</p>
+            {{/hasDescription}}
+            {{#hasSourceUrl}}
+            <p class="source">Source: <a href="{{ sourceUrl }}"><code>{{ module }}</code></a></p>
+            {{/hasSourceUrl}}
+            {{#procs}}
+            <div class="operation" id="{{ anchor }}">
+              <h5><a href="#{{ anchor }}">{{ name }}</a></h5>
+              {{#groups}}
+              <div class="overload-group">
+                {{#hasDescription}}
+                <p class="description">{{{ description }}}</p>
+                {{/hasDescription}}
+                <pre class="code-block"><code class="language-nim">{{{ code }}}</code></pre>
+              </div>
+              {{/groups}}
+            </div>
+            {{/procs}}
+          </section>
+          {{/api.freeProcModules}}
+        </section>
+        {{/is_api_docs}}
+
+        {{^is_readme}}
+        {{^is_api_docs}}
+        {{#blocks}}
+          {{&.}}
+        {{/blocks}}
+        {{/is_api_docs}}
+        {{/is_readme}}
+      </main>
+
+      <nav class="nav-wrapper" aria-label="Page navigation">
+        <!-- Mobile navigation buttons -->
+        {{#previous}}
+          <a rel="prev" href="{{ path_to_root }}{{previous}}"
+             class="mobile-nav-chapters previous"
+             title="Previous chapter" aria-label="Previous chapter"
+             aria-keyshortcuts="Left">
+            <i class="fa fa-angle-left"></i>
+          </a>
+        {{/previous}}
+
+        {{#next}}
+          <a rel="next" href="{{ path_to_root }}{{next}}"
+             class="mobile-nav-chapters next" title="Next chapter"
+             aria-label="Next chapter" aria-keyshortcuts="Right">
+            <i class="fa fa-angle-right"></i>
+          </a>
+        {{/next}}
+
+        <div style="clear: both"></div>
+      </nav>
+    </div>
+  </div>
+
+  <nav class="nav-wide-wrapper" aria-label="Page navigation">
+    {{#previous}}
+      <a rel="prev" href="{{ path_to_root }}{{previous}}"
+         class="nav-chapters previous" title="Previous chapter"
+         aria-label="Previous chapter" aria-keyshortcuts="Left">
+        <i class="fa fa-angle-left"></i>
+      </a>
+    {{/previous}}
+
+    {{#next}}
+      <a rel="next" href="{{ path_to_root }}{{next}}"
+         class="nav-chapters next" title="Next chapter"
+         aria-label="Next chapter" aria-keyshortcuts="Right">
+        <i class="fa fa-angle-right"></i>
+      </a>
+    {{/next}}
+  </nav>
+
+</div>
+
+{{#livereload}}
+  <!-- Livereload script (if served using the cli tool) -->
+  <script type="text/javascript">
+    var socket = new WebSocket("{{{livereload}}}");
+    socket.onmessage = function (event) {
+      if (event.data === "reload") {
+        socket.close();
+        location.reload();
+      }
+    };
+
+    window.onbeforeunload = function () {
+      socket.close();
+    }
+  </script>
+{{/livereload}}
+
+{{#google_analytics}}
+  <!-- Google Analytics Tag -->
+  <script type="text/javascript">
+    var localAddrs = ["localhost", "127.0.0.1", ""];
+
+    // make sure we don't activate google analytics if the developer is
+    // inspecting the book locally...
+    if (localAddrs.indexOf(document.location.hostname) === -1) {
+      (function (i, s, o, g, r, a, m) {
+        i['GoogleAnalyticsObject'] = r;
+        i[r] = i[r] || function () {
+          (i[r].q = i[r].q || []).push(arguments)
+        }, i[r].l = 1 * new Date();
+        a = s.createElement(o),
+            m = s.getElementsByTagName(o)[0];
+        a.async = 1;
+        a.src = g;
+        m.parentNode.insertBefore(a, m)
+      })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
+
+      ga('create', '{{google_analytics}}', 'auto');
+      ga('send', 'pageview');
+    }
+  </script>
+{{/google_analytics}}
+
+{{#playground_line_numbers}}
+  <script type="text/javascript">
+    window.playground_line_numbers = true;
+  </script>
+{{/playground_line_numbers}}
+
+{{#playground_copyable}}
+  <script type="text/javascript">
+    window.playground_copyable = true;
+  </script>
+{{/playground_copyable}}
+
+{{#playground_js}}
+  <script src="{{ path_to_root }}ace.js" type="text/javascript"
+      charset="utf-8"></script>
+  <script src="{{ path_to_root }}editor.js" type="text/javascript"
+      charset="utf-8"></script>
+  <script src="{{ path_to_root }}mode-rust.js" type="text/javascript"
+      charset="utf-8"></script>
+  <script src="{{ path_to_root }}theme-dawn.js" type="text/javascript"
+      charset="utf-8"></script>
+  <script src="{{ path_to_root }}theme-tomorrow_night.js"
+      type="text/javascript" charset="utf-8"></script>
+{{/playground_js}}
+
+{{#search_js}}
+  <script src="{{ path_to_root }}elasticlunr.min.js" type="text/javascript"
+      charset="utf-8"></script>
+  <script src="{{ path_to_root }}mark.min.js" type="text/javascript"
+      charset="utf-8"></script>
+  <script src="{{ path_to_root }}searcher.js" type="text/javascript"
+      charset="utf-8"></script>
+{{/search_js}}
+
+<script src="{{ path_to_root }}assets/js/clipboard.min.js"
+    type="text/javascript" charset="utf-8"></script>
+<script src="{{ path_to_root }}assets/js/book.js" type="text/javascript"
+    charset="utf-8"></script>
+
+<!-- Custom JS scripts -->
+{{#additional_js}}
+  <script type="text/javascript" src="{{ ../path_to_root }}{{ . }}"></script>
+{{/additional_js}}
+
+{{#is_print}}
+  {{#mathjax_support}}
+    <script type="text/javascript">
+      window.addEventListener('load', function () {
+        MathJax.Hub.Register.StartupHook('End', function () {
+          window.setTimeout(window.print, 100);
+        });
+      });
+    </script>
+  {{/mathjax_support}}
+  {{^mathjax_support}}
+    <script type="text/javascript">
+      window.addEventListener('load', function () {
+        window.setTimeout(window.print, 100);
+      });
+    </script>
+  {{/mathjax_support}}
+{{/is_print}}
+
+  <script>
+    window.addEventListener("load", function() {
+      // refinement script - wait for highlight.js
+      setTimeout(() => {
+        // 1. SCREAMING_SNAKE_CASE -> Constant (Blue)
+        const types = document.querySelectorAll('.hljs-type');
+        types.forEach(el => {
+          const text = el.innerText;
+          if (/^[A-Z][A-Z0-9_]+$/.test(text)) {
+            el.classList.remove('hljs-type');
+            el.classList.add('hljs-constant');
+          }
+        });
+
+        // 2. Single Uppercase (Generic Params) -> Type (Purple)
+        // Walk text nodes to find 'T', 'O', etc. that highlight.js missed
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        let node;
+        const nodesToReplace = [];
+
+        while(node = walker.nextNode()) {
+          // Skip if inside a comment, string, or already highlighted element
+          const parent = node.parentElement;
+          if (parent.classList.contains('hljs-comment') ||
+              parent.classList.contains('hljs-string') ||
+              parent.classList.contains('hljs-literal') ||
+              parent.classList.contains('hljs-type') ||
+              parent.classList.contains('hljs-constant') ||
+              parent.tagName !== 'CODE' && !parent.classList.contains('hljs')) {
+             // Only target direct children of code/pre/unhighlighted spans mostly
+             continue;
+          }
+
+          if (/\b[A-Z]\b/.test(node.nodeValue)) {
+             nodesToReplace.push(node);
+          }
+        }
+
+
+        nodesToReplace.forEach(node => {
+          const span = document.createElement('span');
+          span.innerHTML = node.nodeValue.replace(/\b([A-Z])\b/g, '<span class="hljs-type">$1</span>');
+          node.parentNode.replaceChild(span, node);
+          // Unwrap the span container to keep DOM clean
+          while (span.firstChild) {
+            span.parentNode.insertBefore(span.firstChild, span);
+          }
+          span.parentNode.removeChild(span);
+        });
+
+      }, 0);
+
+      // Sidebar Logic
+      // 0. Persist expanded/collapsed state of sections and types
+      const storageKey = 'api-nav-state:' + location.pathname;
+      let navState = {};
+      try {
+        navState = JSON.parse(localStorage.getItem(storageKey)) || {};
+      } catch (e) {}
+
+      const saveNavState = () => {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(navState));
+        } catch (e) {}
+      };
+
+      // Collapsible sections (Constants, Enums, modules): the header gets the
+      // same [+]/[-] control as the Types header, and toggles the visibility
+      // of the section's items.
+      const sectionOpeners = {};
+      document.querySelectorAll('.api-nav-header[data-section]').forEach(header => {
+        const section = header.dataset.section;
+        const key = 'section:' + section;
+        const items = document.querySelectorAll('[data-section-item="' + section + '"]');
+        const label = header.textContent.trim();
+        const defaultOpen = !('collapsed' in header.dataset);
+        let open = key in navState ? navState[key] : defaultOpen;
+
+        const render = () => {
+          header.innerHTML = label + ' <span style="float:right; font-family: monospace;">' + (open ? '[-]' : '[+]') + '</span>';
+          items.forEach(li => {
+            li.style.display = open ? '' : 'none';
+          });
+        };
+
+        const setOpen = value => {
+          if (open !== value) {
+            open = value;
+            navState[key] = open;
+            saveNavState();
+            render();
+          }
+        };
+
+        render();
+        header.style.cursor = 'pointer';
+        header.addEventListener('click', () => {
+          setOpen(!open);
+          // Module headers also navigate to their section in the content
+          if (header.dataset.anchor) {
+            const target = document.getElementById(header.dataset.anchor);
+            if (target) {
+              target.scrollIntoView();
+              history.replaceState(null, '', '#' + header.dataset.anchor);
+            }
+          }
+        });
+        sectionOpeners[section] = () => setOpen(true);
+      });
+
+      // Persist per-type expanded/collapsed state
+      document.querySelectorAll('.api-type-details').forEach(d => {
+        const key = 'type:' + (d.dataset.type || '');
+        if (key in navState) {
+          d.open = navState[key];
+        }
+        d.addEventListener('toggle', () => {
+          navState[key] = d.open;
+          saveNavState();
+        });
+      });
+
+      // If the URL points at a symbol, open its sidebar section and make
+      // sure the link is visible. Clicks inside the sidebar suppress this —
+      // the user is already looking at the link, and reveal would fight
+      // their expand/collapse.
+      let suppressReveal = false;
+      document.querySelector('.sidebar').addEventListener('click', e => {
+        if (e.target.closest('a')) {
+          suppressReveal = true;
+          setTimeout(() => { suppressReveal = false; }, 100);
+        }
+      });
+
+      const revealHash = () => {
+        if (suppressReveal || !location.hash) {
+          return;
+        }
+        const links = document.querySelectorAll('.api-nav-content a');
+        for (const link of links) {
+          const href = link.getAttribute('href') || '';
+          if (href === location.hash || href.endsWith(location.hash)) {
+            const item = link.closest('[data-section-item]');
+            if (item && sectionOpeners[item.dataset.sectionItem]) {
+              sectionOpeners[item.dataset.sectionItem]();
+            }
+            let details = link.closest('details');
+            while (details) {
+              details.open = true;
+              details = details.parentElement.closest('details');
+            }
+            // Only scroll the sidebar if the link isn't already in view
+            const box = document.querySelector('.sidebar-scrollbox') ||
+              document.querySelector('.sidebar');
+            const b = box.getBoundingClientRect();
+            const r = link.getBoundingClientRect();
+            if (r.height === 0 || r.top < b.top || r.bottom > b.bottom) {
+              link.scrollIntoView({block: 'center'});
+            }
+            break;
+          }
+        }
+      };
+      revealHash();
+      window.addEventListener('hashchange', revealHash);
+
+      // 1. "TYPES" Header Toggle
+      const headers = document.querySelectorAll('.api-nav-header');
+      let typesHeader = null;
+      for (const h of headers) {
+        if (h.textContent.trim() === 'Types') {
+          typesHeader = h;
+          break;
+        }
+      }
+
+      if (typesHeader) {
+        typesHeader.style.cursor = 'pointer';
+
+        const updateHeaderState = () => {
+          const allDetails = document.querySelectorAll('.api-type-details');
+          const anyOpen = Array.from(allDetails).some(d => d.open);
+          typesHeader.innerHTML = 'Types <span style="float:right; font-family: monospace;">' + (anyOpen ? '[-]' : '[+]') + '</span>';
+        };
+
+        // Initial state
+        updateHeaderState();
+
+        typesHeader.addEventListener('click', () => {
+          const allDetails = document.querySelectorAll('.api-type-details');
+          const isCurrentlyExpanded = typesHeader.textContent.includes('[-]');
+
+          allDetails.forEach(d => {
+            d.open = !isCurrentlyExpanded;
+          });
+          updateHeaderState();
+        });
+
+        // Update header when individual items are toggled
+        const allDetails = document.querySelectorAll('.api-type-details');
+        allDetails.forEach(d => {
+          d.addEventListener('toggle', updateHeaderState);
+        });
+      }
+
+      // 2. Type Item Click Logic
+      // Navigation scrolls the content (default link behavior), and the
+      // type always expands/collapses in the sidebar — no guessing.
+      const typeLinks = document.querySelectorAll('.api-type-details > summary > a');
+      typeLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          const details = this.closest('details');
+          const wasOpen = details.open;
+          setTimeout(() => {
+            details.open = !wasOpen;
+          }, 0);
+        });
+      });
+
+      // 3. Highlight Class Methods in Main Headers (Type.method)
+      // We want Type in Lavender (#C6C5FE) and method in White (#F6F3E8)
+      // Standard functions are already White via CSS.
+      const opHeaders = document.querySelectorAll('.operation h4 a, .operation h5 a');
+      opHeaders.forEach(link => {
+        const text = link.textContent;
+        if (text.includes('.')) {
+          const parts = text.split('.');
+          if (parts.length === 2) {
+             link.innerHTML = `<span style="color: #C6C5FE;">${parts[0]}</span>.${parts[1]}`;
+          }
+        }
+      });
+
+    });
+  </script>
+</body>
+</html>

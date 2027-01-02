@@ -74,7 +74,10 @@ Two layers (see memory `icaptain-binding-layers`):
   part for an update, all of them for Download (`sim/firmware.mjs`). Node tools pass the compiled
   modules and the uf2 themselves (`sim/engine.mjs`). `node tools/stage_site.mjs [out]` stages the
   published site (`.github/workflows/pages.yml`): the simulator page at the root, the editor at
-  `editor/`, every file but a page named by its content and the scripts minified.
+  `editor/`, every file but a page named by its content and the scripts minified; the docs at `docs/`.
+  The docs (`docs/`: nimibook with enu's docs theme, `book.nim` their contents, a page's `.nim` and
+  `.md` under `docs/book/`): `docs/build.sh` (fetches nimib 0.3.12 and nimibook 0.3.1 into
+  `build/docs-deps`, builds into `build/docs`).
   Mirror mode (`MIRROR.md`: the editor shows a connected pedal's screen live, its core1
   on the host engine fed the stream the pedal sends): `node sim/host/mirror_selftest.mjs`
   (host against host, every pass), `node sim/mirror_lockstep.mjs` (the uf2 on nemu against

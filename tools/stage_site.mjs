@@ -9,6 +9,7 @@
 //   out/assets/               the engines and the firmware (sim/web/assets/, named already)
 //   out/editor/index.html     the editor (web/editor/app/index.html)
 //   out/editor/app.<hash>.js  ...its own scripts and styles (the simulator's is out/sim.<hash>.js)
+//   out/docs/                 the docs (docs/build.sh), when built: as they are
 //
 // Every file but a page is named by its content, and the pages are rewritten to
 // match, so an update is atomic: a page fetched after it gets only new files,
@@ -119,6 +120,19 @@ async function keep(base) {
     }
   }
   console.log(`>> kept from ${base}: ${kept.length ? kept.join(', ') : 'nothing'}`);
+}
+
+// The docs (docs/build.sh), as they're built, when they are: out/docs/.
+const DOCS = join(ROOT, 'build/docs');
+if (existsSync(join(DOCS, 'index.html'))) {
+  const copy = (from, to) => {
+    mkdirSync(to, { recursive: true });
+    for (const e of readdirSync(from, { withFileTypes: true })) {
+      if (e.isDirectory()) copy(join(from, e.name), join(to, e.name));
+      else if (e.name !== 'book.json') copyFileSync(join(from, e.name), join(to, e.name));
+    }
+  };
+  copy(DOCS, join(OUT, 'docs'));
 }
 
 let total = 0;
