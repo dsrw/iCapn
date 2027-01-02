@@ -131,7 +131,10 @@ public final class SysExBridge: BridgeMIDIEvents {
   private var running = false
   private var _rig: [RigController]?                  // the pedal's CONTROLLERS answer (nil: none)
   private var _unanswered = 0                         // CONTROLLERS asked since the last answer
-  private var _chosen: [String: BridgeMode] = [:]     // the modes the owner picked, by device name
+  private var _chosen: [String: BridgeMode] = [:]     // each device's mode, by name: picked, or its first
+  /// A device given its first mode (the rig known): to keep, as a pick is. Called under the bridge's
+  /// lock: it mustn't call back into the bridge.
+  public var onFirstMode: ((String, BridgeMode) -> Void)?
   private var _changes = 0
   // ...and what they make, worked out as they change (not for every message):
   private var _devices: [BridgeDevice] = []
@@ -190,7 +193,9 @@ public final class SysExBridge: BridgeMIDIEvents {
   /// Counts up whenever the devices, the rig or a mode changes.
   public var changes: Int { locked { _changes } }
 
-  /// The modes the owner picked, by device name (BridgeHub keeps them); a device not here follows the rig.
+  /// Each device's mode, by name (BridgeHub keeps them). A device gets its first once the pedal has
+  /// said which are the rig's (SysEx for the rig's, None for the rest: `RigMatch.defaultMode`), kept
+  /// like a pick from then on (`onFirstMode`); till then it shows None and nothing's kept.
   public var chosen: [String: BridgeMode] {
     get { locked { _chosen } }
     set { locked { _chosen = newValue; recompute() } }
@@ -246,9 +251,14 @@ public final class SysExBridge: BridgeMIDIEvents {
     for (id, ps) in ports where ps.contains(where: { !$0.isThru }) {
       let name = ps[0].deviceName
       let rc = _rig.flatMap { rig in ps.lazy.filter { !$0.isThru }.compactMap { RigMatch.controller(port: $0.name, in: rig) }.first }
+      if _chosen[name] == nil, _rig != nil {          // (first seen with the rig known: its first mode, kept)
+        let first = RigMatch.defaultMode(inRig: rc != nil)
+        _chosen[name] = first
+        onFirstMode?(name, first)
+      }
       let picked = _chosen[name]
       devices.append(BridgeDevice(id: id, name: name, ports: ps, rigController: rc,
-                                  mode: picked ?? RigMatch.defaultMode(inRig: rc != nil), chosen: picked != nil))
+                                  mode: picked ?? .none, chosen: picked != nil))
     }
     devices.sort {
       $0.inRig != $1.inRig ? $0.inRig

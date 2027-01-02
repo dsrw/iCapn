@@ -92,29 +92,32 @@ final class BridgeDevicesTests: XCTestCase {
     XCTAssertTrue(midi.taken().isEmpty, "None: nothing passed")
   }
 
-  func testTheDefaultsFollowTheRig() {
+  func testTheFirstModeFromTheRigThenKept() {
+    var kept: [String: BridgeMode] = [:]
+    bridge.onFirstMode = { kept[$0] = $1 }
     rig([MINILAB_GEAR])
     XCTAssertEqual(bridge.rig, [MINILAB_GEAR])
     XCTAssertEqual(bridge.devices.map(\.name), ["Minilab3", "Keystation 49", "MPK mini IV"], "the rig's first")
-    XCTAssertEqual(bridge.devices.map(\.mode), [.sysEx, .none, .none])
+    XCTAssertEqual(bridge.devices.map(\.mode), [.sysEx, .none, .none], "the first: SysEx for the rig's, None for the rest")
+    XCTAssertEqual(bridge.devices.map(\.chosen), [true, true, true], "each set, as a pick is")
+    XCTAssertEqual(kept, ["Minilab3": .sysEx, "Keystation 49": BridgeMode.none, "MPK mini IV": BridgeMode.none], "and kept")
     XCTAssertEqual(bridge.devices[0].rigController, MINILAB_GEAR)
+    // The rig changing moves no mode: the MPK now the rig's, marked, still None.
     rig([MINILAB_GEAR, MPK_GEAR], from: PEDAL)                       // (an answer on the main port reads the same)
-    XCTAssertEqual(bridge.devices.map(\.mode), [.sysEx, .sysEx, .none])
     XCTAssertEqual(bridge.devices.map(\.name), ["Minilab3", "MPK mini IV", "Keystation 49"])
+    XCTAssertEqual(bridge.devices.map(\.mode), [.sysEx, .none, .none])
+    XCTAssertTrue(bridge.devices[1].inRig)
     // The owner picks: kept, whatever the rig says.
-    bridge.chosen = ["Minilab3": .all, "Keystation 49": .sysEx]
-    XCTAssertEqual(bridge.devices.map(\.mode), [.all, .sysEx, .sysEx])
-    XCTAssertEqual(bridge.devices.map(\.chosen), [true, false, true])
+    bridge.chosen = ["Minilab3": .all, "Keystation 49": .sysEx, "MPK mini IV": .none]
     rig([])
     XCTAssertEqual(bridge.mode(of: "Minilab3"), .all)
-    XCTAssertEqual(bridge.mode(of: "MPK mini IV"), BridgeMode.none, "out of the rig: back to None")
     XCTAssertEqual(bridge.mode(of: "Keystation 49"), .sysEx)
-    // The pedal gone: nothing marked.
+    // The pedal gone: nothing marked; the modes as they were.
     rig([MPK_GEAR])
     midi.remove(PEDAL)
     midi.remove(PEDAL_CONTROLLERS)
     XCTAssertNil(bridge.rig)
-    XCTAssertEqual(bridge.mode(of: "MPK mini IV"), BridgeMode.none)
+    XCTAssertEqual(bridge.mode(of: "Minilab3"), .all)
     _ = midi.queries()
     midi.add(PEDAL)
     midi.add(PEDAL_CONTROLLERS)
@@ -127,7 +130,7 @@ final class BridgeDevicesTests: XCTestCase {
     XCTAssertEqual(bridge.rig, [MINILAB_GEAR], "still")
     bridge.askControllers()
     XCTAssertNil(bridge.rig, "asked \(SysExBridge.unansweredLimit) times with no answer: nothing marked")
-    XCTAssertEqual(bridge.mode(of: "Minilab3"), BridgeMode.none)
+    XCTAssertEqual(bridge.mode(of: "Minilab3"), .sysEx, "its mode kept")
     rig([MINILAB_GEAR])
     bridge.askControllers()
     XCTAssertEqual(bridge.rig, [MINILAB_GEAR])
@@ -228,8 +231,9 @@ final class BridgeHubModesTests: XCTestCase {
     hub.attach(unit)
     midi.from(PEDAL_CONTROLLERS, PedalSysEx.controllersAnswer([MINILAB_GEAR]))
     XCTAssertEqual(hub.devices.map(\.mode), [.sysEx, .none])
+    XCTAssertEqual(defaults.dictionary(forKey: "bridgeModes") as? [String: String], ["MPK mini IV": "none", "Minilab3": "sysex"],
+                   "each device's first mode kept")
     hub.setMode(.all, for: "MPK mini IV")
-    hub.setMode(.sysEx, for: "Minilab3")                              // (its default, picked: kept as picked)
     XCTAssertEqual(hub.devices.map(\.mode), [.sysEx, .all])
     XCTAssertEqual(defaults.dictionary(forKey: "bridgeModes") as? [String: String], ["MPK mini IV": "all", "Minilab3": "sysex"])
 

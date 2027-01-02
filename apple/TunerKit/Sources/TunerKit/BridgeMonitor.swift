@@ -271,7 +271,7 @@ public final class BridgeMonitor {
     var s = "iCap'n bridge test, copied \(ISO8601DateFormatter().string(from: Date()))\n"
     let devices: [String] = bridge.devices.map { d in
       var t = "\(d.name) \(d.mode.title)"
-      if !d.chosen { t += " (as the rig says)" }
+      if !d.chosen { t += " (not set yet: the pedal hasn't said which are the rig's)" }
       if let c = d.rigController { t += " (in the rig: \(c.name))" }
       return t
     }

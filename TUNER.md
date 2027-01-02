@@ -208,9 +208,11 @@ a port with thru, mcu, hui, alv or din in it. The rig's are listed first, "In th
 gear's name under them. A pedal that doesn't answer (older firmware, not connected, or three
 asks in a row with none): nothing marked.
 
-**Defaults:** the rig's controllers SysEx, the rest None, following the rig until you pick one
-for that device. A pick is kept by the device's name: the plugin's, not a song's, for every
-instance. Every instance in a host shares one bridge, so two tracks with the plugin still pass
+**The first mode** is just the one selected when the plugin first sees a device with the pedal
+saying which are the rig's: SysEx for the rig's controllers, None for the rest. It's kept as a
+pick is, and the rig changing later moves no device's mode (a controller added to the rig is
+marked, and set by hand). Till the pedal has said, a new device shows None and nothing's kept.
+Every mode is kept by the device's name: the plugin's, not a song's, for every instance. Every instance in a host shares one bridge, so two tracks with the plugin still pass
 each message once. The window's ⓘ says what each mode does.
 
 **Twice is harmless.** A host that passes SysEx itself (AUM, with the Controllers port routed to

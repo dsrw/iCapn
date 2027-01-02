@@ -47,7 +47,8 @@ public struct BridgeDevice: Equatable {
   /// The rig's controller it is (nil: none, or the pedal hasn't said).
   public var rigController: RigController?
   public var mode: BridgeMode
-  /// The owner picked its mode (else it follows the rig).
+  /// Its mode's kept (picked, or its first once the pedal said which are the rig's); else it's
+  /// None till then.
   public var chosen: Bool
 
   public var inRig: Bool { rigController != nil }

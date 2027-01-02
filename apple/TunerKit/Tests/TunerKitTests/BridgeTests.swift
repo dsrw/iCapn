@@ -328,7 +328,7 @@ final class BridgeMonitorTests: XCTestCase {
     XCTAssertTrue(text.contains("Device Inquiry to Minilab3 MIDI: sent"), text)
     XCTAssertTrue(text.contains("Cubasis 3 (not hardware: not bridged)"), text)
     XCTAssertTrue(text.contains("no Device Inquiry to Minilab3 DIN THRU"), text)
-    XCTAssertTrue(text.contains("devices: Minilab3 SysEx (as the rig says) (in the rig: MiniLab 3); MPK mini IV None (as the rig says)"), text)
+    XCTAssertTrue(text.contains("devices: Minilab3 SysEx (in the rig: MiniLab 3); MPK mini IV None"), text)
     XCTAssertTrue(text.contains("the rig's controllers: MiniLab 3 (MiniLab 3)"), text)
 
     XCTAssertEqual(midi.taken().map(\.0), ["iCap'n MIDI Controller"], "the MiniLab's reply passed on to the pedal")

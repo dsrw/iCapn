@@ -44,6 +44,7 @@ public final class BridgeHub {
     monitor = BridgeMonitor(bridge: bridge)
     self.defaults = defaults
     bridge.chosen = Self.modes(defaults)
+    bridge.onFirstMode = { [defaults] name, mode in Self.keep(mode, for: name, in: defaults) }
     bridge.onLog = { [weak self] in self?.monitor.log($0) }
     bridge.onSysEx = { [weak self] in self?.monitor.heard($0) }
     bridge.onPedalFrame = { [weak self] m, _ in
@@ -73,6 +74,12 @@ public final class BridgeHub {
     monitor.log("the host is \(s)")
   }
 
+  private static func keep(_ mode: BridgeMode, for device: String, in defaults: UserDefaults) {
+    var kept = defaults.dictionary(forKey: modesKey) as? [String: String] ?? [:]
+    kept[device] = mode.rawValue
+    defaults.set(kept, forKey: modesKey)
+  }
+
   private static func modes(_ defaults: UserDefaults) -> [String: BridgeMode] {
     let kept = defaults.dictionary(forKey: modesKey) as? [String: String] ?? [:]
     return kept.compactMapValues(BridgeMode.init(rawValue:))
@@ -83,9 +90,7 @@ public final class BridgeHub {
 
   /// The owner picks a device's mode: kept by its name, for every instance, from then on.
   public func setMode(_ mode: BridgeMode, for device: String) {
-    var kept = defaults.dictionary(forKey: Self.modesKey) as? [String: String] ?? [:]
-    kept[device] = mode.rawValue
-    defaults.set(kept, forKey: Self.modesKey)
+    Self.keep(mode, for: device, in: defaults)
     var chosen = bridge.chosen
     chosen[device] = mode
     bridge.chosen = chosen
