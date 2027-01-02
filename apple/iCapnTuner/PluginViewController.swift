@@ -1,6 +1,7 @@
 // The plugin's AUv3 extension (TUNER.md, apple/README.md): its principal class,
 // which makes the audio unit (TunerKit's TunerAudioUnit) and is its view: the
-// bridge's switch, and behind "Bridge test", the test screen (TunerKit's
+// bridge's devices, a row each with its mode (None | SysEx | All) and whether it's
+// one of the rig's controllers, and behind "Bridge test", the test screen (TunerKit's
 // BridgeMonitor: the log, the ports, the answers).
 
 import AudioToolbox
@@ -13,7 +14,9 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
   private var audioUnit: TunerAudioUnit?
   private var hub: BridgeHub { audioUnit?.hub ?? .shared }
 
-  private let bridgeSwitch = UISwitch()
+  private let devicesStack = UIStackView()
+  private let modesNote = UILabel()
+  private var shownDevices: [BridgeDevice]?
   private let summary = UILabel()
   private let testToggle = UIButton(type: .system)
   private let testPanel = UIStackView()
@@ -60,24 +63,33 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
     title.font = .preferredFont(forTextStyle: .headline)
     stack.addArrangedSubview(title)
 
-    let switchLabel = UILabel()
-    switchLabel.text = "Pass SysEx between the pedal and your other gear"
-    switchLabel.numberOfLines = 0
-    switchLabel.font = .preferredFont(forTextStyle: .body)
-    bridgeSwitch.addTarget(self, action: #selector(switched), for: .valueChanged)
-    let row = UIStackView(arrangedSubviews: [switchLabel, bridgeSwitch])
-    row.spacing = 12
-    row.alignment = .center
-    stack.addArrangedSubview(row)
+    let heading = UILabel()
+    heading.text = "Passed between the pedal and your gear"
+    heading.numberOfLines = 0
+    heading.font = .preferredFont(forTextStyle: .subheadline)
+    let info = UIButton(type: .system)
+    info.setImage(UIImage(systemName: "info.circle"), for: .normal)
+    info.accessibilityLabel = "What None, SysEx and All do"
+    info.addTarget(self, action: #selector(toggleModesNote), for: .touchUpInside)
+    info.setContentHuggingPriority(.required, for: .horizontal)
+    let headRow = UIStackView(arrangedSubviews: [heading, info])
+    headRow.spacing = 6
+    headRow.alignment = .center
+    stack.addArrangedSubview(headRow)
 
-    let note = UILabel()
-    note.text = "For hosts that don't pass SysEx (Cubasis): the pedal's messages for your controllers' "
-      + "screens and pads, their answers, and the tuner. Notes and CCs still go through the host. "
-      + "Turn it off if the host passes SysEx itself and you'd rather it did it alone."
-    note.numberOfLines = 0
-    note.font = .preferredFont(forTextStyle: .footnote)
-    note.textColor = .secondaryLabel
-    stack.addArrangedSubview(note)
+    modesNote.text = "None: your host carries it. SysEx: the bridge carries SysEx between it and the pedal "
+      + "(needed in Cubasis, which drops it; harmless twice in AUM). All: the bridge carries everything: "
+      + "route nothing for this device in your host, or every note and knob turn arrives twice. "
+      + "The rig's controllers start at SysEx, the rest at None; a choice is kept for that device."
+    modesNote.numberOfLines = 0
+    modesNote.font = .preferredFont(forTextStyle: .footnote)
+    modesNote.textColor = .secondaryLabel
+    modesNote.isHidden = true
+    stack.addArrangedSubview(modesNote)
+
+    devicesStack.axis = .vertical
+    devicesStack.spacing = 6
+    stack.addArrangedSubview(devicesStack)
 
     summary.numberOfLines = 0
     summary.font = .preferredFont(forTextStyle: .footnote)
@@ -152,7 +164,7 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
   }
 
   private func startRefreshing() {
-    bridgeSwitch.isOn = hub.enabled
+    shownDevices = nil
     refresh()
     if timer == nil {
       timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refresh() }
@@ -165,7 +177,53 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
     timer = nil
   }
 
-  @objc private func switched() { hub.enabled = bridgeSwitch.isOn; refresh() }
+  @objc private func toggleModesNote() { modesNote.isHidden.toggle() }
+
+  /// A row a device: its name, the rig's gear it is, and None | SysEx | All.
+  private func showDevices(_ devices: [BridgeDevice]) {
+    guard devices != shownDevices else { return }
+    shownDevices = devices
+    devicesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    if devices.isEmpty {
+      let none = UILabel()
+      none.text = "No other MIDI gear connected."
+      none.font = .preferredFont(forTextStyle: .footnote)
+      none.textColor = .secondaryLabel
+      devicesStack.addArrangedSubview(none)
+      return
+    }
+    let modes = BridgeMode.allCases
+    for d in devices {
+      let name = UILabel()
+      name.text = d.name
+      name.numberOfLines = 2
+      name.font = .preferredFont(forTextStyle: .body)
+      let names = UIStackView(arrangedSubviews: [name])
+      names.axis = .vertical
+      if let c = d.rigController {
+        let mark = UILabel()
+        mark.text = "In the rig: \(c.name)"
+        mark.font = .preferredFont(forTextStyle: .caption1)
+        mark.textColor = .secondaryLabel
+        names.addArrangedSubview(mark)
+      }
+      let picker = UISegmentedControl(items: modes.map(\.title))
+      picker.selectedSegmentIndex = modes.firstIndex(of: d.mode) ?? 0
+      picker.accessibilityLabel = "What's passed for \(d.name)"
+      picker.setContentHuggingPriority(.required, for: .horizontal)
+      picker.setContentCompressionResistancePriority(.required, for: .horizontal)
+      let device = d.name
+      picker.addAction(UIAction { [weak self, weak picker] _ in
+        guard let self, let picker, modes.indices.contains(picker.selectedSegmentIndex) else { return }
+        self.hub.setMode(modes[picker.selectedSegmentIndex], for: device)
+        self.refresh()
+      }, for: .valueChanged)
+      let row = UIStackView(arrangedSubviews: [names, picker])
+      row.spacing = 12
+      row.alignment = .center
+      devicesStack.addArrangedSubview(row)
+    }
+  }
 
   @objc private func toggleTest() {
     testPanel.isHidden.toggle()
@@ -185,24 +243,34 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
   }
 
   private func tag(_ e: BridgeEndpoint) -> String {
-    !e.hardware ? " (not bridged)" : e.isPedal ? " (pedal)" : e.isThru ? " (thru: not bridged)" : ""
+    !e.hardware ? " (not bridged)" : e.isControllersPort ? " (pedal: Controllers)" : e.isPedal ? " (pedal)"
+      : e.isThru ? " (thru: not bridged)" : ""
   }
 
   private func refresh() {
     guard isViewLoaded else { return }
     let b = hub.bridge
+    showDevices(hub.devices)
     var s: String
     if !b.isRunning {
-      s = hub.enabled ? "Starting…" : "Off."
+      s = "Starting…"
     } else if let st = b.status, !st.ok {
       s = "Couldn't open MIDI (OSStatus \(st.client), \(st.input), \(st.output)): the bridge can't work here."
     } else if b.status == nil {
       s = "Opening MIDI…"
     } else {
-      let pedals = b.pedalDestinations, others = b.otherDestinations
-      s = pedals.isEmpty ? "The pedal isn't connected." : "The pedal: \(pedals.map(\.name).joined(separator: ", "))."
-      s += others.isEmpty ? " No other gear." : " Other gear: \(others.map(\.name).joined(separator: ", "))."
-      if !hub.enabled { s += " (Off: listening for the test only.)" }
+      let main = b.pedalMainDestinations, controllers = b.pedalControllerDestinations.filter(\.isControllersPort)
+      if main.isEmpty {
+        s = "The pedal isn't connected."
+      } else {
+        s = "The pedal: \(main.map(\.name).joined(separator: ", "))"
+        s += controllers.isEmpty ? " (its controllers on that port too)." : "; its controllers on \(controllers.map(\.name).joined(separator: ", "))."
+        if let rig = b.rig {
+          s += rig.isEmpty ? " Its rig plays no controllers." : " Its rig plays: \(rig.map(\.name).joined(separator: ", "))."
+        } else {
+          s += " It hasn't said which controllers its rig plays."
+        }
+      }
     }
     summary.text = s
     guard !testPanel.isHidden else { return }

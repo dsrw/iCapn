@@ -2,7 +2,7 @@
 // timestamped log of what the bridge sees and does, a heartbeat line every few
 // seconds (so after the host's been in the background, the log says whether MIDI
 // went on flowing), and the test itself: a Device Inquiry to every hardware
-// destination, the pedal asked who it is (HELLO, answered INFO: SYSEX.md), and the
+// destination, the pedal asked who it is (HELLO on its main port, answered INFO: SYSEX.md), and the
 // answers listed with when and where they came from.
 
 import Foundation
@@ -167,7 +167,12 @@ public final class BridgeMonitor {
     }
     if !e.sentTo.isEmpty { line += " → " + e.sentTo.map(\.name).joined(separator: ", ") }
     else if !e.source.hardware { line += " (not hardware: not passed on)" }
-    else if !bridge.forwarding { line += " (bridge off: not passed on)" }
+    else if e.source.isPedal {
+      let controllers = bridge.pedalControllerDestinations.contains { $0.device == e.source.device && $0.isControllersPort }
+      line += controllers && !e.source.isControllersPort ? " (the main port's: not passed on)" : " (no gear at SysEx or All: not passed on)"
+    } else {
+      line += bridge.mode(of: e.source.deviceName) == BridgeMode.none ? " (None: not passed on)" : " (no pedal: not passed on)"
+    }
     for (d, err) in e.failed { line += "; to \(d.name) failed: OSStatus \(err)" }
     log(line, at: time)
   }
@@ -201,7 +206,7 @@ public final class BridgeMonitor {
       let err = bridge.send(PedalSysEx.deviceInquiry, to: d)
       log("Device Inquiry to \(d.name): " + (err == 0 ? "sent" : "failed, OSStatus \(err)"))
     }
-    let pedals = dests.filter { $0.hardware && $0.isPedal }
+    let pedals = bridge.pedalMainDestinations
     if pedals.isEmpty { log("no pedal among the destinations: no INFO asked") }
     for d in pedals {
       let err = bridge.send(PedalSysEx.frame(cmd: PedalSysEx.cmdHello, seq: helloSeq), to: d)
@@ -211,7 +216,8 @@ public final class BridgeMonitor {
   }
 
   private func role(_ e: BridgeEndpoint) -> String {
-    !e.hardware ? " (not hardware: not bridged)" : e.isPedal ? " (the pedal)" : e.isThru ? " (a thru port: not bridged)" : ""
+    !e.hardware ? " (not hardware: not bridged)" : e.isControllersPort ? " (the pedal's Controllers port)"
+      : e.isPedal ? " (the pedal)" : e.isThru ? " (a thru port: not bridged)" : ""
   }
 
   /// Arturia's screen text (two lines), as the pedal sends a MiniLab 3 (F0 00 20 6B 7F 42 04 02 60
@@ -263,8 +269,17 @@ public final class BridgeMonitor {
   /// The whole log, for Copy log: a header (when, the client, the ports, the answers), then every line.
   public func text() -> String {
     var s = "iCap'n bridge test, copied \(ISO8601DateFormatter().string(from: Date()))\n"
-    s += "bridge: \(bridge.forwarding ? "on" : "off")"
-    if let st = bridge.status { s += ", client OSStatus \(st.client), input \(st.input), output \(st.output)" }
+    let devices: [String] = bridge.devices.map { d in
+      var t = "\(d.name) \(d.mode.title)"
+      if !d.chosen { t += " (as the rig says)" }
+      if let c = d.rigController { t += " (in the rig: \(c.name))" }
+      return t
+    }
+    s += "devices: " + devices.joined(separator: "; ")
+    var rig = "not said"
+    if let r = bridge.rig { rig = r.isEmpty ? "none" : r.map(\.name).joined(separator: ", ") }
+    s += "\nthe rig's controllers: " + rig
+    if let st = bridge.status { s += "\nclient OSStatus \(st.client), input \(st.input), output \(st.output)" }
     s += "\nsources: " + bridge.sources.map { $0.name + role($0) }.joined(separator: "; ")
     s += "\ndestinations: " + bridge.destinations.map { $0.name + role($0) }.joined(separator: "; ")
     s += "\nanswers:\n"

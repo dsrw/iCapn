@@ -7,8 +7,8 @@
 // through untouched and nothing is analyzed or sent. The audio always goes
 // through untouched; it never mutes.
 //
-// It's also the plugin's SysEx bridge (SysExBridge.swift, BridgeHub.swift): while
-// that's on, what the pedal says about its tuner also comes straight from the
+// It's also the plugin's bridge (SysExBridge.swift, BridgeHub.swift): while it
+// runs, what the pedal says about its tuner also comes straight from the
 // pedal (a host that drops SysEx never passes TUNER to the plugin), and PITCH also
 // goes straight to the pedal, besides the plugin's MIDI output (TUNER.md, "The bridge").
 //

@@ -1,9 +1,11 @@
 // The plugin's one bridge (SysExBridge.swift) and its test screen's log
 // (BridgeMonitor.swift), shared by every instance of the plugin in the process
 // (a host's instances of one extension share its process): two instances on two
-// tracks still pass each message once. It runs while an instance is loaded and the
-// bridge is on (the switch, kept in the extension's defaults: on unless turned off),
-// or the test has been started; the switch is the plugin's, not a song's.
+// tracks still pass each message once. It runs while an instance is loaded. Each
+// device's mode, once the owner picks one, is kept in the extension's defaults by the
+// device's name: the plugin's, not a song's. While it runs it asks the pedal which
+// controllers the rig plays (CONTROLLERS) every `pollSeconds`, besides when the pedal's
+// found and when the ports change (SysExBridge.askControllers).
 //
 // It also hands the tuner what the pedal says directly (TUNER: a host that drops
 // SysEx never passes it to the plugin's MIDI input) and sends PITCH to the pedal
@@ -22,15 +24,17 @@ public protocol BridgeHubClient: AnyObject {
 public final class BridgeHub {
   public static var makeLayer: () -> BridgeMIDI = { CoreMIDILayer() }
   public static let shared = BridgeHub()
-  static let enabledKey = "bridge"
+  static let modesKey = "bridgeModes"
+  /// How often the pedal's asked CONTROLLERS while the bridge runs.
+  public static var pollSeconds = 10.0
 
   public let bridge: SysExBridge
   public let monitor: BridgeMonitor
   private let defaults: UserDefaults
   private let lock = NSLock()
   private var clients: [ObjectIdentifier: Weak] = [:]
-  private var _testing = false
   private var _host = "in front"
+  private var poll: DispatchSourceTimer?
   private var observers: [NSObjectProtocol] = []
 
   private struct Weak { weak var client: BridgeHubClient? }
@@ -39,11 +43,11 @@ public final class BridgeHub {
     bridge = SysExBridge(layer: layer)
     monitor = BridgeMonitor(bridge: bridge)
     self.defaults = defaults
-    bridge.forwarding = enabled
+    bridge.chosen = Self.modes(defaults)
     bridge.onLog = { [weak self] in self?.monitor.log($0) }
     bridge.onSysEx = { [weak self] in self?.monitor.heard($0) }
     bridge.onPedalFrame = { [weak self] m, _ in
-      guard let self, self.bridge.forwarding, let open = PedalSysEx.tunerState(m) else { return }
+      guard let self, let open = PedalSysEx.tunerState(m) else { return }
       for c in self.liveClients() { c.pedalTuner(open) }
     }
     monitor.audioCycles = { [weak self] in self?.liveClients().reduce(0) { $0 + $1.audioCycles } ?? 0 }
@@ -59,25 +63,34 @@ public final class BridgeHub {
     #endif
   }
 
-  deinit { observers.forEach(NotificationCenter.default.removeObserver) }
+  deinit {
+    observers.forEach(NotificationCenter.default.removeObserver)
+    poll?.cancel()
+  }
 
   private func host(_ s: String) {
     lock.lock(); _host = s; lock.unlock()
     monitor.log("the host is \(s)")
   }
 
-  /// The bridge's switch: on unless turned off (kept).
-  public var enabled: Bool {
-    get { defaults.object(forKey: Self.enabledKey) as? Bool ?? true }
-    set {
-      defaults.set(newValue, forKey: Self.enabledKey)
-      bridge.forwarding = newValue
-      monitor.log("bridge turned \(newValue ? "on" : "off")")
-      update()
-    }
+  private static func modes(_ defaults: UserDefaults) -> [String: BridgeMode] {
+    let kept = defaults.dictionary(forKey: modesKey) as? [String: String] ?? [:]
+    return kept.compactMapValues(BridgeMode.init(rawValue:))
   }
 
-  public var testing: Bool { lock.lock(); defer { lock.unlock() }; return _testing }
+  /// The devices as the plugin's window lists them (SysExBridge.devices).
+  public var devices: [BridgeDevice] { bridge.devices }
+
+  /// The owner picks a device's mode: kept by its name, for every instance, from then on.
+  public func setMode(_ mode: BridgeMode, for device: String) {
+    var kept = defaults.dictionary(forKey: Self.modesKey) as? [String: String] ?? [:]
+    kept[device] = mode.rawValue
+    defaults.set(kept, forKey: Self.modesKey)
+    var chosen = bridge.chosen
+    chosen[device] = mode
+    bridge.chosen = chosen
+    monitor.log("\(device): \(mode.title)")
+  }
 
   private func liveClients() -> [BridgeHubClient] {
     lock.lock(); defer { lock.unlock() }
@@ -94,28 +107,42 @@ public final class BridgeHub {
     update()
   }
 
-  /// Starts or stops the bridge: running while a plugin's loaded and it's on (or the test's started).
+  /// Starts or stops the bridge: running while a plugin's loaded.
   public func update() {
-    let want = !liveClients().isEmpty && (enabled || testing)
+    let want = !liveClients().isEmpty
     if want && !bridge.isRunning {
-      monitor.log("bridge starting" + (enabled ? "" : " (off: for the test, passing nothing on)"))
+      monitor.log("bridge starting")
       bridge.start()
+      startPolling()
     } else if !want && bridge.isRunning {
       monitor.log("bridge stopped")
+      stopPolling()
       bridge.stop()
     }
   }
 
+  private func startPolling() {
+    guard Self.pollSeconds > 0 else { return }
+    let t = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
+    t.schedule(deadline: .now() + Self.pollSeconds, repeating: Self.pollSeconds, leeway: .seconds(1))
+    t.setEventHandler { [weak self] in self?.bridge.askControllers() }
+    lock.lock(); poll?.cancel(); poll = t; lock.unlock()
+    t.resume()
+  }
+
+  private func stopPolling() {
+    lock.lock(); poll?.cancel(); poll = nil; lock.unlock()
+  }
+
   /// The test screen's Run test: the bridge started if it isn't, then the test (BridgeMonitor.runTest).
   public func runTest() {
-    lock.lock(); _testing = true; lock.unlock()
     update()
     monitor.runTest()
   }
 
-  /// PITCH (or any frame of ours) to the pedal directly, while the bridge is on.
+  /// PITCH (or any frame of ours) to the pedal's main port directly, while the bridge runs.
   public func toPedal(_ frame: [UInt8]) {
-    guard bridge.forwarding, bridge.isRunning else { return }
+    guard bridge.isRunning else { return }
     bridge.sendToPedal(frame)
   }
 }

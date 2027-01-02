@@ -24,12 +24,33 @@ final class FakeMIDI: BridgeMIDI {
     return 0
   }
 
-  /// What's been sent since the last call, by destination name.
+  /// Where the bridge's CONTROLLERS queries went, by destination name (kept out of `taken`).
+  private var asked: [String] = []
+
+  private func name(_ id: EndpointID) -> String { destinations.first { $0.id == id }?.name ?? "?" }
+
+  /// CONTROLLERS queries in `sent` moved to `asked` (under `lock`).
+  private func sortQueries() {
+    let query = PedalSysEx.controllersQuery()
+    asked += sent.filter { $0.1 == query }.map { name($0.0) }
+    sent.removeAll { $0.1 == query }
+  }
+
+  /// What's been sent since the last call, by destination name: all but CONTROLLERS queries.
   func taken() -> [(String, [UInt8])] {
     lock.lock(); defer { lock.unlock() }
-    let out = sent.map { s in (destinations.first { $0.id == s.0 }?.name ?? "?", s.1) }
+    sortQueries()
+    let out = sent.map { (name($0.0), $0.1) }
     sent = []
     return out
+  }
+
+  /// Where CONTROLLERS queries went since the last call.
+  func queries() -> [String] {
+    lock.lock(); defer { lock.unlock() }
+    sortQueries()
+    defer { asked = [] }
+    return asked
   }
 
   func from(_ e: BridgeEndpoint, _ bytes: [UInt8]) { events?.midiReceived(bytes, from: e.id, at: 0) }
@@ -47,13 +68,18 @@ final class FakeMIDI: BridgeMIDI {
   }
 }
 
-let PEDAL = BridgeEndpoint(id: 1, name: "iCap'n MIDI Controller", hardware: true)
-let MATE = BridgeEndpoint(id: 2, name: "Midi Mate     usb_midi.ports[0]", hardware: true)
-let MINILAB = BridgeEndpoint(id: 3, name: "Minilab3 MIDI", hardware: true)
-let MPK = BridgeEndpoint(id: 4, name: "MPK mini IV MIDI Port", hardware: true)
+let PEDAL = BridgeEndpoint(id: 1, name: "iCap'n MIDI Controller", hardware: true, device: 10, deviceName: "iCap'n MIDI Controller")
+let MATE = BridgeEndpoint(id: 2, name: "Midi Mate     usb_midi.ports[0]", hardware: true, device: 20, deviceName: "Midi Mate")
+let MINILAB = BridgeEndpoint(id: 3, name: "Minilab3 MIDI", hardware: true, device: 30, deviceName: "Minilab3")
+let MPK = BridgeEndpoint(id: 4, name: "MPK mini IV MIDI Port", hardware: true, device: 40, deviceName: "MPK mini IV")
 let CUBASIS = BridgeEndpoint(id: 5, name: "Cubasis 3", hardware: false)          // another app's virtual port
 let NETWORK = BridgeEndpoint(id: 6, name: "Session 1", hardware: false)          // the network session
-let THRU = BridgeEndpoint(id: 7, name: "Minilab3 DIN THRU", hardware: true)      // the MiniLab's MIDI out jack
+let THRU = BridgeEndpoint(id: 7, name: "Minilab3 DIN THRU", hardware: true, device: 30, deviceName: "Minilab3")   // its MIDI out jack
+// The pedal's second port (cable 1), as CoreMIDI may name it; the MiniLab's DAW port.
+let PEDAL_CONTROLLERS = BridgeEndpoint(id: 8, name: "iCap'n MIDI Controller iCap'n Controllers", hardware: true, device: 10,
+                                       deviceName: "iCap'n MIDI Controller")
+let MINILAB_MCU = BridgeEndpoint(id: 9, name: "Minilab3 MCU/HUI", hardware: true, device: 30, deviceName: "Minilab3")
+let KEYS = BridgeEndpoint(id: 11, name: "Keystation 49", hardware: true, device: 50, deviceName: "Keystation 49")
 
 // tuner_frame(true) as the firmware makes it (sysex/codec.nim)
 let TUNER_OPEN: [UInt8] = [240, 125, 73, 67, 72, 0, 1, 124, 107, 60, 54, 15, 247]
@@ -72,9 +98,11 @@ final class SysExBridgeTests: XCTestCase {
     midi.sources = [PEDAL, MINILAB, MPK, CUBASIS, NETWORK]
     midi.destinations = [PEDAL, MINILAB, MPK, CUBASIS, NETWORK, THRU]
     bridge = SysExBridge(layer: midi)
+    bridge.chosen = ["Minilab3": .sysEx, "MPK mini IV": .sysEx]       // (the pedal's one port, SysEx picked: as before)
     pedalFrames = []
     bridge.onPedalFrame = { [unowned self] m, _ in self.pedalFrames.append(m) }
     bridge.start()
+    XCTAssertEqual(midi.queries(), ["iCap'n MIDI Controller"], "CONTROLLERS asked on the pedal's one port")
   }
 
   func testEverySourceListenedTo() {
@@ -151,6 +179,7 @@ final class SysExBridgeTests: XCTestCase {
 
   func testEndpointsComeAndGo() {
     midi.remove(MINILAB)
+    XCTAssertEqual(midi.queries(), ["iCap'n MIDI Controller"], "asked again as the ports change")
     XCTAssertFalse(midi.connected.contains(MINILAB.id))
     midi.from(PEDAL, INQUIRY)
     XCTAssertEqual(midi.taken().map(\.0), ["MPK mini IV MIDI Port"])
@@ -181,15 +210,18 @@ final class SysExBridgeTests: XCTestCase {
     XCTAssertTrue(midi.taken().isEmpty)
   }
 
-  func testOffItOnlyListens() {
-    bridge.forwarding = false
+  func testNoneItOnlyListens() {
+    bridge.chosen = ["Minilab3": .none]                                   // (the MPK: None, as the rig's not said)
     midi.from(PEDAL, INQUIRY)
     midi.from(MPK, AKAI_REPLY)
+    midi.from(MINILAB, ARTURIA_REPLY)
     XCTAssertTrue(midi.taken().isEmpty)
-    XCTAssertEqual(bridge.counts.sysExIn, 2)
-    bridge.forwarding = true
+    XCTAssertEqual(bridge.counts.sysExIn, 3)
+    midi.from(PEDAL, TUNER_OPEN)
+    XCTAssertEqual(pedalFrames, [TUNER_OPEN], "TUNER read all the same")
+    bridge.chosen = ["Minilab3": .sysEx]
     midi.from(PEDAL, INQUIRY)
-    XCTAssertEqual(midi.taken().count, 2)
+    XCTAssertEqual(midi.taken().map(\.0), ["Minilab3 MIDI"])
   }
 
   func testStoppedItDoesNothing() {
@@ -233,7 +265,7 @@ final class UMPTests: XCTestCase {
     let runs = UMP.sysExRuns(m)
     XCTAssertTrue(runs.allSatisfy { $0.count / 2 * 6 <= 252 })
     XCTAssertEqual(UMP.bytes(runs.flatMap { $0 }), m)
-    var s = SysExStream(), whole: [[UInt8]] = []
+    var s = MIDIStream(), whole: [[UInt8]] = []
     for r in runs { s.feed(UMP.bytes(r)) { whole.append($0) } }
     XCTAssertEqual(whole, [m])
   }
@@ -261,7 +293,11 @@ final class BridgeMonitorTests: XCTestCase {
     }
     let unit = Unit()
     hub.attach(unit)
-    XCTAssertTrue(hub.bridge.isRunning, "on by default")
+    XCTAssertTrue(hub.bridge.isRunning, "running while a plugin's loaded")
+    XCTAssertEqual(midi.queries(), ["iCap'n MIDI Controller"])
+    midi.from(PEDAL, PedalSysEx.controllersAnswer([RigController(dialect: RigController.miniLab3, name: "MiniLab 3")]))
+    XCTAssertEqual(hub.devices.map(\.name), ["Minilab3", "MPK mini IV"], "the rig's first")
+    XCTAssertEqual(hub.devices.map(\.mode), [.sysEx, .none])
     hub.runTest()
     let sent = midi.taken()
     XCTAssertEqual(sent.filter { $0.1 == INQUIRY }.map(\.0), ["iCap'n MIDI Controller", "Minilab3 MIDI", "MPK mini IV MIDI Port"],
@@ -292,30 +328,18 @@ final class BridgeMonitorTests: XCTestCase {
     XCTAssertTrue(text.contains("Device Inquiry to Minilab3 MIDI: sent"), text)
     XCTAssertTrue(text.contains("Cubasis 3 (not hardware: not bridged)"), text)
     XCTAssertTrue(text.contains("no Device Inquiry to Minilab3 DIN THRU"), text)
+    XCTAssertTrue(text.contains("devices: Minilab3 SysEx (as the rig says) (in the rig: MiniLab 3); MPK mini IV None (as the rig says)"), text)
+    XCTAssertTrue(text.contains("the rig's controllers: MiniLab 3 (MiniLab 3)"), text)
 
     XCTAssertEqual(midi.taken().map(\.0), ["iCap'n MIDI Controller"], "the MiniLab's reply passed on to the pedal")
     hub.monitor.sayHello()
     let hello2 = midi.taken()
     XCTAssertEqual(hello2.map(\.0), ["Minilab3 MIDI"], "screen text to the MiniLab only")
     XCTAssertEqual(Array(hello2[0].1.prefix(10)), [0xF0, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x04, 0x02, 0x60, 0x01])
-    hub.enabled = false
-    XCTAssertTrue(hub.bridge.isRunning, "off, but the test's running: it listens")
+    hub.setMode(.none, for: "Minilab3")
     midi.from(PEDAL, INQUIRY)
-    XCTAssertTrue(midi.taken().isEmpty, "off: nothing passed on")
+    XCTAssertTrue(midi.taken().isEmpty, "None: nothing passed on")
     hub.detach(unit)
     XCTAssertFalse(hub.bridge.isRunning, "no plugin loaded: stopped")
-  }
-
-  func testOffAndNoTestItDoesntRun() {
-    let midi = FakeMIDI()
-    let defaults = UserDefaults(suiteName: "icapn-bridge-test-\(UUID())")!
-    defaults.set(false, forKey: "bridge")
-    let hub = BridgeHub(layer: midi, defaults: defaults)
-    final class Unit: BridgeHubClient { func pedalTuner(_ open: Bool) {}; var audioCycles = 0 }
-    let unit = Unit()
-    hub.attach(unit)
-    XCTAssertFalse(hub.bridge.isRunning)
-    hub.enabled = true
-    XCTAssertTrue(hub.bridge.isRunning)
   }
 }

@@ -45,6 +45,7 @@ final class CoreMIDILayerTests: XCTestCase, BridgeMIDIEvents {
     let d = try XCTUnwrap(layer.destinations.first { $0.name == "iCap'n test in" })
     let s = try XCTUnwrap(layer.sources.first { $0.name == "iCap'n test out" })
     XCTAssertFalse(d.hardware, "a virtual endpoint")
+    XCTAssertEqual(d.device, d.id, "no device: its own")
     XCTAssertEqual(layer.connect(s.id), noErr)
 
     let long: [UInt8] = [0xF0, 0x00, 0x20, 0x6B] + (0..<700).map { UInt8($0 % 128) } + [0xF7]
@@ -53,9 +54,12 @@ final class CoreMIDILayerTests: XCTestCase, BridgeMIDIEvents {
       gotLock.lock(); got = []; gotLock.unlock()
       XCTAssertEqual(layer.send(PedalSysEx.deviceInquiry, to: d.id), noErr)
       XCTAssertEqual(layer.send(long, to: d.id), noErr)
+      let notes: [UInt8] = [0x90, 60, 100, 0xC0, 5, 0xF8]               // (All's: a message at a time)
+      for m in [[0x90, 60, 100], [0xC0, 5], [0xF8]] as [[UInt8]] { XCTAssertEqual(layer.send(m, to: d.id), noErr) }
+      let want = PedalSysEx.deviceInquiry + long + notes
       let until = Date().addingTimeInterval(2)
-      while Date() < until { gotLock.lock(); let n = got.count; gotLock.unlock(); if n >= 6 + long.count { break }; usleep(10_000) }
-      gotLock.lock(); XCTAssertEqual(got, PedalSysEx.deviceInquiry + long, packets ? "packet lists" : "event lists"); gotLock.unlock()
+      while Date() < until { gotLock.lock(); let n = got.count; gotLock.unlock(); if n >= want.count { break }; usleep(10_000) }
+      gotLock.lock(); XCTAssertEqual(got, want, packets ? "packet lists" : "event lists"); gotLock.unlock()
     }
 
     // In: the source's SysEx, as UMP, comes out as bytes (split: put back together by the bridge).

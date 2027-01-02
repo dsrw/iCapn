@@ -49,7 +49,7 @@ targets:
           "${SRCROOT}/copy_site.sh" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/site"
         basedOnDependencyAnalysis: false
   # The tuner's AUv3, "iCap'n Tuner" (TUNER.md): an audio effect with MIDI in and out, for AUM,
-  # Loopy Pro and Cubasis, and the SysEx bridge between the pedal and other gear.
+  # Loopy Pro and Cubasis, and the bridge between the pedal and other gear.
   iCapnTuner:
     type: app-extension
     platform: iOS

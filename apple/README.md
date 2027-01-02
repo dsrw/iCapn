@@ -69,7 +69,7 @@ Two Audio Unit extensions are embedded in the app, for AUM, Loopy Pro, Cubasis a
 
 - **iCap'n** (`iCapnPlugin`: `aumi`, `icap`): the firmware as a MIDI plugin, with the editor in
   its window: `PLUGIN.md`. Build its engine first: `apple/build_engine.sh`.
-- **iCap'n Tuner** (`iCapnTuner`: `aumf`, `tunr`): the tuner and the SysEx bridge, below.
+- **iCap'n Tuner** (`iCapnTuner`: `aumf`, `tunr`): the tuner and the bridge, below.
 
 Both have a view (their principal class is an `AUViewController`), so their extension point is
 `com.apple.AudioUnit-UI`. Under plain `com.apple.AudioUnit` iOS starts them as extensions without
@@ -77,7 +77,7 @@ a UI: the view service is refused ("listener failed to activate: Operation not p
 phone's log), the unit is never made, and the host says it failed to load (Cubasis: "Audio Unit
 failed to load").
 
-## The tuner plugin and the SysEx bridge
+## The tuner plugin and the bridge
 
 `iCapnTuner` is **iCap'n Tuner** (`aumf`, `tunr`, `ICap`; it was "iCap'n", the only plugin).
 Two jobs (`TUNER.md`):
@@ -87,13 +87,16 @@ Two jobs (`TUNER.md`):
   frame of ours (`SYSEX.md`).
 - **The bridge** (`TUNER.md`, "The bridge"). Cubasis drops all SysEx, and the pedal needs
   it both ways with its controllers (a MiniLab 3's screen text and pad colors, the Device
-  Inquiry and its replies), so the plugin passes SysEx itself, with a CoreMIDI client of its
-  own: the pedal's (but never our own frames, `F0 7D`) to every other piece of hardware, the
-  other hardware's to the pedal; never notes or CCs (the host carries those). It also hears
-  TUNER and sends PITCH directly. On by default: the switch in the plugin's window.
+  Inquiry and its replies), so the plugin passes it itself, with a CoreMIDI client of its
+  own, between each piece of gear and the pedal's Controllers port (or its one port): a row
+  a device in the plugin's window, **None | SysEx | All** (nothing, SysEx both ways, or every
+  message). The rig's controllers (the pedal's CONTROLLERS answer) start at SysEx, the rest at
+  None; a pick is kept by the device's name. Our own frames (`F0 7D`) never go to other gear.
+  It also hears TUNER and sends PITCH directly.
 
 Its code is the Swift package `TunerKit`: the detector, the MIDI, the audio unit, and the
-bridge (`SysExBridge.swift`: the rules, over a `BridgeMIDI` layer; `CoreMIDILayer.swift`:
+bridge (`SysExBridge.swift`: the rules, over a `BridgeMIDI` layer; `BridgeDevices.swift`: the
+modes, CONTROLLERS and the editor's rule for the rig's controllers; `CoreMIDILayer.swift`:
 CoreMIDI, UMP in (`MIDIInputPortCreateWithProtocol`) and `MIDISendEventList` out, `UMP.swift`
 between UMP and bytes; `BridgeHub.swift`: one bridge for every instance in the process;
 `BridgeMonitor.swift`: the test screen's log). The extension makes the unit and its window
@@ -105,10 +108,10 @@ from virtual ports the test makes (no gear).
 
 ### The bridge test
 
-Under the switch, **Bridge test ▸** opens a test screen for a five-minute check in Cubasis:
+Under the list, **Bridge test ▸** opens a test screen for a five-minute check in Cubasis:
 whether the plugin's MIDI client was made (and its OSStatus), every source and destination
 it sees (and whether it's listening to each), a Device Inquiry to each piece of gear and
-HELLO to the pedal, the answers (INFO, Identity Replies) with when and which port, "MiniLab
+HELLO to the pedal's main port, the answers (INFO, Identity Replies) with when and which port, "MiniLab
 text" (the sending half alone), and a timestamped log with a ♥ line every 5 seconds that
 keeps going while the host is in the background. Copy log puts it all on the clipboard.
 The steps, and what each outcome means: `TUNER.md`, "Testing the bridge".

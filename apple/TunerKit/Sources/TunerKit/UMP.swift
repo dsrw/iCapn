@@ -17,7 +17,7 @@ public enum UMP {
   /// The MIDI 1.0 bytes of `count` words of UMP: system and channel voice
   /// messages as their bytes, SysEx's pieces with F0 at a start and F7 at an
   /// end (so a message split across event lists comes out split: put it back
-  /// together with `SysExStream`). Other types (MIDI 2.0's, utility, flex data)
+  /// together with `MIDIStream`). Other types (MIDI 2.0's, utility, flex data)
   /// give nothing: with the port asking for MIDI 1.0, CoreMIDI sends none of them.
   public static func bytes(_ w: UnsafeBufferPointer<UInt32>, into out: inout [UInt8]) {
     var i = 0
@@ -82,6 +82,15 @@ public enum UMP {
     return out
   }
 
+  /// One whole MIDI 1.0 message other than SysEx as a UMP message (group 0): a
+  /// channel voice message type 2, a system one type 1. Empty for SysEx or nothing.
+  public static func message(_ m: [UInt8], group: UInt32 = 0) -> [UInt32] {
+    guard let status = m.first, status & 0x80 != 0, status != 0xF0, status != 0xF7 else { return [] }
+    let d1 = m.count > 1 ? UInt32(m[1] & 0x7F) : 0, d2 = m.count > 2 ? UInt32(m[2] & 0x7F) : 0
+    let type: UInt32 = status < 0xF0 ? 0x2 : 0x1
+    return [type << 28 | (group & 0xF) << 24 | UInt32(status) << 16 | d1 << 8 | d2]
+  }
+
   /// `sysEx`'s messages in runs to send one at a time (an event list each),
   /// each carrying at most `maxBytes` of the message's body: hardware has
   /// taken 256-byte packets (AUM's note on sending SysEx to hardware), so the
@@ -93,50 +102,75 @@ public enum UMP {
   }
 }
 
-/// A source's MIDI 1.0 bytes, however they come in pieces, as whole SysEx
-/// messages (F0 ... F7). Real-time bytes (F8 ... FF) inside one are skipped;
-/// another status byte cuts it short (dropped); everything outside SysEx
-/// (notes, CCs, ...) is counted and dropped. Longer than `maxLength`: dropped.
-public struct SysExStream {
+/// A source's MIDI 1.0 bytes, however they come in pieces, as whole messages:
+/// SysEx (F0 ... F7) once it's whole, the rest each as it completes, running
+/// status given its status byte again. Real-time bytes (F8 ... FF) are messages
+/// of their own, inside a SysEx message too (it goes on around them); another
+/// status byte cuts a SysEx message short (dropped); data bytes with no status
+/// before them are dropped. A SysEx message longer than `maxLength`: dropped.
+public struct MIDIStream {
   public static let maxLength = 65_536
-  public private(set) var message: [UInt8] = []
-  public private(set) var active = false
-  public private(set) var otherBytes = 0          // bytes outside SysEx (notes, CCs, clock, ...)
-  public private(set) var dropped = 0             // messages cut short or too long
+  private var message: [UInt8] = []
+  private var sysEx = false
+  private var running: UInt8 = 0                  // the channel status data bytes go with (0: none)
+  private var need = 0                            // data bytes a message still needs
+  public private(set) var otherBytes = 0          // bytes outside SysEx (notes, CCs, clock, ...), as they came
+  public private(set) var dropped = 0             // SysEx messages cut short or too long
 
   public init() {}
 
+  /// How many data bytes follow a status byte (F0 and F7: none here).
+  static func dataBytes(_ status: UInt8) -> Int {
+    switch status & 0xF0 {
+    case 0xC0, 0xD0: return 1
+    case 0x80, 0x90, 0xA0, 0xB0, 0xE0: return 2
+    default:
+      switch status {
+      case 0xF1, 0xF3: return 1
+      case 0xF2: return 2
+      default: return 0
+      }
+    }
+  }
+
   public mutating func feed<S: Sequence>(_ bytes: S, _ whole: ([UInt8]) -> Void) where S.Element == UInt8 {
     for b in bytes {
-      if b >= 0xF8 { if !active { otherBytes += 1 }; continue }
-      if b == 0xF0 {
-        if active { dropped += 1 }
-        active = true
+      if b >= 0xF8 { if !sysEx { otherBytes += 1 }; whole([b]); continue }
+      if sysEx {
+        if b == 0xF7 {
+          message.append(b)
+          sysEx = false
+          whole(message)
+          message = []
+          continue
+        }
+        if b & 0x80 == 0 {
+          if message.count >= MIDIStream.maxLength { sysEx = false; message = []; dropped += 1 }
+          else { message.append(b) }
+          continue
+        }
+        sysEx = false                              // another status: cut short
+        message = []
+        dropped += 1
+      }
+      if b == 0xF0 { sysEx = true; message = [b]; running = 0; need = 0; continue }
+      otherBytes += 1
+      if b & 0x80 != 0 {
+        if b == 0xF7 { running = 0; need = 0; message = []; continue }   // (an end with no start)
+        running = b < 0xF0 ? b : 0                 // (system common cancels running status)
         message = [b]
+        need = MIDIStream.dataBytes(b)
+        if need == 0 { whole(message); message = [] }
         continue
       }
-      guard active else { otherBytes += 1; continue }
-      if b == 0xF7 {
-        message.append(b)
-        active = false
-        whole(message)
-        message = []
-        continue
-      }
-      if b & 0x80 != 0 {                             // another status: cut short
-        active = false
-        message = []
-        dropped += 1
-        otherBytes += 1
-        continue
-      }
-      if message.count >= SysExStream.maxLength {
-        active = false
-        message = []
-        dropped += 1
-        continue
+      if need == 0 {                               // a data byte: running status, or nothing to go with
+        guard running != 0 else { continue }
+        message = [running]
+        need = MIDIStream.dataBytes(running)
       }
       message.append(b)
+      need -= 1
+      if need == 0 { whole(message); message = [] }
     }
   }
 }

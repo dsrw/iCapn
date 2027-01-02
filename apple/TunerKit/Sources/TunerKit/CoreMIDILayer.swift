@@ -1,7 +1,8 @@
 // The bridge's MIDI on CoreMIDI (SysExBridge.swift): a client of the plugin's own,
 // an input port speaking MIDI 1.0 as UMP (MIDIInputPortCreateWithProtocol) and an
 // output port, sending with MIDISendEventList (or, a choice on the test screen,
-// MIDISend's packet lists). No virtual ports: an app extension can't make them
+// MIDISend's packet lists). Each endpoint comes with its device (a controller's
+// several ports are one device in the plugin's list). No virtual ports: an app extension can't make them
 // (kMIDINotPermitted, -10844), and the bridge needs none.
 //
 // The client is made on the main thread: CoreMIDI tells a client of setup changes
@@ -78,16 +79,24 @@ public final class CoreMIDILayer: BridgeMIDI {
   }
 
   static func endpoint(_ e: MIDIEndpointRef) -> BridgeEndpoint {
-    BridgeEndpoint(id: uniqueID(e), name: string(e, kMIDIPropertyDisplayName) ?? string(e, kMIDIPropertyName) ?? "?",
-                   hardware: isHardware(e))
+    let name = string(e, kMIDIPropertyDisplayName) ?? string(e, kMIDIPropertyName) ?? "?"
+    let d = device(e)
+    return BridgeEndpoint(id: uniqueID(e), name: name, hardware: isHardware(e),
+                          device: d.map(uniqueID), deviceName: d.flatMap { string($0, kMIDIPropertyName) })
+  }
+
+  /// The device an endpoint is part of (nil: a virtual one's).
+  static func device(_ e: MIDIEndpointRef) -> MIDIDeviceRef? {
+    var entity = MIDIEntityRef()
+    guard MIDIEndpointGetEntity(e, &entity) == noErr, entity != 0 else { return nil }
+    var device = MIDIDeviceRef()
+    guard MIDIEntityGetDevice(entity, &device) == noErr, device != 0 else { return nil }
+    return device
   }
 
   /// Part of a device (an entity's), and not the network session's or the IAC bus's.
   static func isHardware(_ e: MIDIEndpointRef) -> Bool {
-    var entity = MIDIEntityRef()
-    guard MIDIEndpointGetEntity(e, &entity) == noErr, entity != 0 else { return false }   // (virtual: another app's)
-    var device = MIDIDeviceRef()
-    guard MIDIEntityGetDevice(entity, &device) == noErr, device != 0 else { return false }
+    guard let device = device(e) else { return false }     // (virtual: another app's)
     let driver = string(device, kMIDIPropertyDriverOwner) ?? ""
     return !driver.contains("RTPDriver") && !driver.contains("IACDriver")
   }
@@ -156,16 +165,19 @@ public final class CoreMIDILayer: BridgeMIDI {
     return sendsPacketLists ? sendPackets(message, dest) : sendEvents(message, dest)
   }
 
-  /// Event lists of at most 252 bytes of the message each (UMP.sysExRuns).
+  /// SysEx in event lists of at most 252 bytes of the message each (UMP.sysExRuns); anything
+  /// else in one, a message of its own (UMP.message).
   private func sendEvents(_ message: [UInt8], _ dest: MIDIEndpointRef) -> OSStatus {
     let size = 4096
     let buffer = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: 8)
     defer { buffer.deallocate() }
     let list = buffer.assumingMemoryBound(to: MIDIEventList.self)
-    for run in UMP.sysExRuns(message) {
+    let sysEx = message.first == 0xF0
+    for run in sysEx ? UMP.sysExRuns(message) : [UMP.message(message)] where !run.isEmpty {
       var packet = MIDIEventListInit(list, ._1_0)
-      for at in stride(from: 0, to: run.count, by: 2) {     // (room: 42 messages take under 1 KB)
-        packet = run.withUnsafeBufferPointer { MIDIEventListAdd(list, size, packet, 0, 2, $0.baseAddress! + at) }
+      let words = sysEx ? 2 : 1
+      for at in stride(from: 0, to: run.count, by: words) {     // (room: 42 messages take under 1 KB)
+        packet = run.withUnsafeBufferPointer { MIDIEventListAdd(list, size, packet, 0, words, $0.baseAddress! + at) }
       }
       let err = MIDISendEventList(output, dest, list)
       if err != noErr { return err }

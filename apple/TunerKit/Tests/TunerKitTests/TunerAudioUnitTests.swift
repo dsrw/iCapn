@@ -34,12 +34,6 @@ final class TunerAudioUnitTests: XCTestCase {
     try tune(throughTheHost: false)
   }
 
-  /// The bridge off: nothing from it, nothing to it.
-  func testTheBridgeOff() throws {
-    TunerAudioUnit.hubForNewUnits!.enabled = false
-    try tune(throughTheHost: true, bridgeOff: true)
-  }
-
   /// A mono track with a stereo insert after it (Cubasis: a guitar in, an amp
   /// out in stereo): one channel in, two out, each a copy of it; tuned the same.
   func testMonoInStereoOut() throws {
@@ -98,7 +92,7 @@ final class TunerAudioUnitTests: XCTestCase {
     XCTAssertGreaterThan(notes, 15, "tuned from the one channel")
   }
 
-  private func tune(throughTheHost host: Bool, bridgeOff: Bool = false) throws {
+  private func tune(throughTheHost host: Bool) throws {
     let desc = AudioComponentDescription(componentType: fourCC("aumf"), componentSubType: fourCC("tunr"),
                                          componentManufacturer: fourCC("ICap"), componentFlags: 0, componentFlagsMask: 0)
     let au = try TunerAudioUnit(componentDescription: desc, options: [])
@@ -169,9 +163,6 @@ final class TunerAudioUnitTests: XCTestCase {
     XCTAssertEqual(taken(), [], "closed: nothing sent")
     tell(OPEN)
     run(seconds: 1)
-    if bridgeOff {
-      XCTAssertTrue(midi.taken().isEmpty, "the bridge off: nothing sent over it")
-    }
     let sent = taken()
     let readings = sent.map { PedalSysEx.pitchReading($0) }
     XCTAssertFalse(readings.contains(nil), "open: nothing but PITCH \(sent.prefix(4))")
