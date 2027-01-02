@@ -165,8 +165,13 @@ var tip_pinned = false   ## opened by a click or a tap (else by the mouse over i
 
 proc fit_tip() {.importjs: """(() => { const fit = () => icapForDocs((d) => {
   const t = d.querySelector('.info.open .tip'); if (!t) return;
-  const i = t.parentElement.getBoundingClientRect(), v = d.defaultView, r = t.getBoundingClientRect();
-  let top = i.bottom + 6; if (top + r.height > v.innerHeight - 8 && i.top - r.height - 6 > 8) top = i.top - r.height - 6;
+  t.style.maxHeight = '';
+  const i = t.parentElement.getBoundingClientRect(), v = d.defaultView, room = v.innerHeight - 16;
+  if (t.getBoundingClientRect().height > room) t.style.maxHeight = room + 'px';   /* (taller than the view: it scrolls) */
+  const r = t.getBoundingClientRect();
+  /* Below the ⓘ, else above it; where neither has room (the app's short sheet), wherever it all shows, over the ⓘ if it must. */
+  let top = i.bottom + 6;
+  if (top + r.height > v.innerHeight - 8) top = i.top - r.height - 6 >= 8 ? i.top - r.height - 6 : Math.max(8, v.innerHeight - 8 - r.height);
   const left = Math.max(8, Math.min(i.left - 10, v.innerWidth - r.width - 8));
   t.style.top = '0px'; t.style.left = '0px';
   const o = t.getBoundingClientRect();     /* (a transformed panel moves fixed's origin: measured, not assumed) */
