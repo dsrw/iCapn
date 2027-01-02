@@ -189,6 +189,7 @@ type
     pads*: int                 ## the rig's controllers (CONTROLLERS.md): 0 none played, 1 not all answering, 2 all answering
     gear_on*, gear_midi*: bool ## ...a device is attached; it has MIDI
     gear_name*: string         ## ...its name ("" till read)
+    ctl_note*: string          ## a controller come or gone ("MiniLab 3 disconnected"), in the hint's place ("" none)
     notice*: string            ## a message over the home screen (gear mode at power-on,
     notice_until*: uint32      ## a device attached), shown till then
     restart_asked*: bool       ## "Restart now": core1 asks core0 (CMD_RESTART)

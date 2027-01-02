@@ -132,12 +132,12 @@ async function scenario(engine, base) {
       i.value = 'loop'; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
     check('its first edit makes it a control', await until(`(__t.doc().controls || []).some((c) => c.kind === 'pad' && c.part === 'a3' && c.label === 'loop')`, 3000));
     // The controller's state, from the pedal's stream: nothing answers the simulator's
-    // Device Inquiry, so "?"; an Akai Identity Reply, "connected"; none for 7 s, "?" again.
-    const badge = `document.querySelector('#left .padrow .padlink')?.textContent ?? ''`;
-    check('the pads\' controller: "?" (nothing answers the simulator)', await until(`${badge} === '?'`, 5000), await ev(badge));
+    // Device Inquiry, so "?"; an Akai Identity Reply, "connected"; none for 7 s, gray again.
+    const badge = `document.querySelector('#left .padrow .padlink')?.getAttribute('aria-label') ?? ''`;   // (a dot: green Connected, gray Not answering)
+    check('the pads\' controller: gray (nothing answers the simulator)', await until(`${badge} === 'Not answering'`, 5000), await ev(badge));
     await ev(`__esim.sendMidi([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0x19, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
-    check('...an Akai Identity Reply: "connected"', await until(`${badge} === 'connected'`, 5000), await ev(badge));
-    check('...none for 7 s: "?" again', await until(`${badge} === '?'`, 25000), await ev(badge));
+    check('...an Akai Identity Reply: green', await until(`${badge} === 'Connected'`, 5000), await ev(badge));
+    check('...none for 7 s: gray again', await until(`${badge} === 'Not answering'`, 25000), await ev(badge));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }
 }

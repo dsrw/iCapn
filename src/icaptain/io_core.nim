@@ -74,6 +74,8 @@ const
   PAD_PING_MS = 3000'u32
     ## While the rig has pads, a Device Inquiry goes out over USB this often...
   PAD_GONE_MS = 7000'u32
+  CTL_NOTE_MS = 3000'u32   ## a controller's note shown ("MiniLab 3 connected"), in the hint's place
+  CTL_NAG_MS = 15000'u32   ## ...and "... disconnected" again this often while one isn't answering
     ## ...and an Akai Identity Reply after none for this long is the
     ## controller newly there: every pad's light goes again.
   DEVICE_INQUIRY = [0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
@@ -203,6 +205,12 @@ type IoApp* = object
                            ## once the config it sent first is surely in
   usb_was: bool            ## USB was up (`usb_ready`) last pass: coming up sends the rig's state
   pad_ping_at: uint32      ## when the next Device Inquiry goes (pads, PAD_PING_MS)
+  ctl_on: bool             ## the rig plays controllers, as last seen (`controller_notes` armed)
+  ctl_seen: set[Dialect]   ## ...their makers answering, as last seen
+  ctl_note: string         ## ...a note about one for the screen ("" none), till `ctl_note_until`
+  ctl_note_until: uint32
+  ctl_nag_at: uint32       ## when "... disconnected" shows again
+  ctl_nag_k: int           ## ...which of those not answering it names next
   answered_at: array[Dialect, uint32]
                            ## when each controller's maker last sent an Identity Reply (Akai's,
                            ## Arturia's: CONTROLLERS.md; 0: none since power-on)
@@ -1491,6 +1499,39 @@ proc answering(self: IoApp, now: uint32): set[Dialect] =
   for d in Dialect:
     if self.answered_at[d] != 0 and now - self.answered_at[d] <= PAD_GONE_MS: result.incl d
 
+proc controller_name(self: IoApp, d: Dialect): string =
+  ## The rig's first controller of that maker, by the name the rig gives it.
+  let prog = self.rules.rt.prog
+  for k in 0 ..< prog.controller_count:
+    if prog.controller_dialect(k) == ord(d): return prog.controller_name(k)
+  "Controller"
+
+proc controller_notes(self: var IoApp, now: uint32) =
+  ## The hint's place says when a controller comes ("MiniLab 3 connected") or goes, and again
+  ## every CTL_NAG_MS while one isn't answering (CONTROLLERS.md, "Finding the controller"). By
+  ## maker, as the replies say (`answering`).
+  let rig = self.rules.dialects
+  let ans = self.answering(now) * rig
+  let gained = ans - self.ctl_seen
+  let lost = (self.ctl_seen - ans) * rig
+  self.ctl_seen = ans
+  template say(d: Dialect, words: string) =
+    self.ctl_note = self.controller_name(d) & words
+    self.ctl_note_until = now + CTL_NOTE_MS
+  if gained != {}:
+    for d in gained: (say(d, " connected"); break)
+    if cast[int32](self.ctl_nag_at - (now + CTL_NOTE_MS)) < 0: self.ctl_nag_at = now + CTL_NAG_MS
+  elif lost != {}:
+    for d in lost: (say(d, " disconnected"); break)
+    self.ctl_nag_at = now + CTL_NAG_MS
+  elif rig - ans != {} and cast[int32](now - self.ctl_nag_at) >= 0:
+    var missing: seq[Dialect]
+    for d in rig - ans: missing.add d
+    say(missing[self.ctl_nag_k mod missing.len], " disconnected")
+    inc self.ctl_nag_k
+    self.ctl_nag_at = now + CTL_NAG_MS
+  if self.ctl_note.len > 0 and cast[int32](now - self.ctl_note_until) >= 0: self.ctl_note = ""
+
 proc pads_state*(self: IoApp): int =
   ## The rig's controllers, as the screen shows them: 0 none, 1 not all
   ## answering (unknown: a host may pass no SysEx), 2 all answering.
@@ -1512,11 +1553,19 @@ proc pads_tick(self: var IoApp, now: uint32) =
   ## computer, or into the pedal in gear mode); while one hasn't answered lately (a host
   ## that passes no SysEx, or the controller gone), its pads' lights again as
   ## each gear's `refresh` says, unlogged.
-  if not (self.rules_on and self.rules.has_controllers): return
+  if not (self.rules_on and self.rules.has_controllers):
+    self.ctl_on = false
+    self.ctl_note = ""
+    return
+  if not self.ctl_on:                    # (a rig with them: a first look before it says they're gone)
+    self.ctl_on = true
+    self.ctl_seen = {}
+    self.ctl_nag_at = now + CTL_NAG_MS
   if cast[int32](now - self.pad_ping_at) >= 0:
     self.hal.midi_send(@DEVICE_INQUIRY, PORT_CTL)
     self.pad_ping_at = now + PAD_PING_MS
   self.rules.set_answering(self.answering(now))   # (while one answers, the replies say when)
+  self.controller_notes(now)
   for m in self.rules.pads_due(int64(now)):
     self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_CONTROLLERS))
   # A MiniLab's screen (CONTROLLERS.md): its init when it may be newly there, never on a
@@ -1933,6 +1982,7 @@ proc publish_status(self: var IoApp): bool =
   s.gear_on = self.gear.attached
   s.gear_midi = self.gear.midi
   for k in 0 ..< min(self.gear.name.len, GEAR_NAME_LEN - 1): s.gear_name[k] = self.gear.name[k]
+  for k in 0 ..< min(self.ctl_note.len, CTL_NOTE_LEN - 1): s.ctl_note[k] = self.ctl_note[k]
   s.keeps_rigs = self.store.size > 0
   s.saved_room = self.store.room_for(1)
   if not self.saved_as_known or self.saved_as_for != self.engine.config.system.name:

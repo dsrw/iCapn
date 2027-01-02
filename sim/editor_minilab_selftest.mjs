@@ -363,10 +363,10 @@ async function scenario(engine, base) {
     check('...then let go', await until(`__enc.join() === 'encoderDown,encoderUp'`, 2000), await ev(`__enc.join()`));
     check('...drawn up again a moment after', await until(`!${encKnob}.classList.contains('down')`, 2000));
     await sleep(300);
-    const badge = `document.querySelector('#left .padrow .padlink')?.textContent ?? ''`;
-    check('the MiniLab: "?" (nothing answers the simulator)', await until(`${badge} === '?'`, 8000), await ev(badge));
+    const badge = `document.querySelector('#left .padrow .padlink')?.getAttribute('aria-label') ?? ''`;   // (a dot: green Connected, gray Not answering)
+    check('the MiniLab: gray (nothing answers the simulator)', await until(`${badge} === 'Not answering'`, 8000), await ev(badge));
     await ev(`__esim.sendMidi([0xf0, 0x7e, 0x7f, 0x06, 0x02, 0x00, 0x20, 0x6b, 0x02, 0x00, 0x04, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
-    check('...an Arturia Identity Reply: "connected"', await until(`${badge} === 'connected'`, 5000), await ev(badge));
+    check('...an Arturia Identity Reply: green', await until(`${badge} === 'Connected'`, 5000), await ev(badge));
     await ev(`__esim.sendMidi([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0x19, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
     // Its 16 pads, a bank at a time.
     await ev(`__t.setting('edit'); (() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); const k = 'icapn-rig:' + r.current;

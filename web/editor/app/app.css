@@ -683,8 +683,8 @@ html.panel-doc .panelhead{display:none}
 .padrows{display:contents}     /* (each controller a section of the left's own) */
 .padrow .lab{max-width:480px}
 .padrow.wide .lab{max-width:600px}   /* (knobs and faders: wider than the pedal, as a MiniLab is) */
-.padlink{font:600 9px Jost,sans-serif;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:6px;padding:0 5px;line-height:14px;color:var(--dim)}
-.padlink.on{border-color:var(--good);color:var(--good)}
+.padlink{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none;vertical-align:middle}
+.padlink.on{background:var(--good)}
 .lab{display:flex;flex-direction:column;gap:10px;width:100%;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:10px;color:var(--metal-ink)}
 .lab.sel{box-shadow:0 0 0 2px var(--accent)}
 .lab.rel{box-shadow:0 0 0 1px var(--accent)}

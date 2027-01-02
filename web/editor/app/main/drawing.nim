@@ -578,15 +578,18 @@ proc lab_click(gid: string): proc (ev: Event, n: VNode) =
     click_item("gear", gid)
 
 proc pad_link(gid: string, arturia: bool): seq[VNode] =
-  ## A controller's title bar's "connected" or "?": whether it answers the pedal's Device Inquiry.
+  ## A controller's title bar's dot, as the pedal's title bar has it: green while it answers the
+  ## pedal's Device Inquiry, gray while it doesn't.
   if pads_link > 0 and drives(gid):
     if pads_link >= 2 and ((pads_link - 1) and (if arturia: 2 else: 1)) != 0:
-      let v = build_html(span(class = "padlink on", title = "The controller answers the pedal's Device Inquiry")):
-        text "connected"
+      let v = build_html(span(class = "padlink on", title = "Connected: it answers the pedal",
+                              `aria-label` = "Connected")):
+        text ""
       result.add v
     else:
-      let v = build_html(span(class = "padlink", title = "No response from the controller: the pedal can't reach it")):
-        text "?"
+      let v = build_html(span(class = "padlink", title = "Not answering the pedal: not connected, or a host in between passes no SysEx",
+                              `aria-label` = "Not answering")):
+        text ""
       result.add v
 
 proc go_to_ctl_page(gid, id: string) =

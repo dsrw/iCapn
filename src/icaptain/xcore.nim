@@ -36,6 +36,7 @@ const
   STATUS_LEN* = 40       ## the home screen's status line, in characters
   EDIT_NAME_LEN* = 24    ## a knob's or gear's name while editing knobs
   GEAR_NAME_LEN* = 24    ## the USB device's name core1 gets (gear mode)
+  CTL_NOTE_LEN* = 48     ## a controller's note core1 gets ("MiniLab 3 disconnected")
   SAVED_MAX* = 32        ## saved rigs core1 lists, at most (rig_store.nim): the first, by name
   SAVED_NAME_LEN* = 24   ## ...and each one's name, as far as it shows
 
@@ -122,6 +123,7 @@ type
     pads*: int8              ## the rig's controllers (CONTROLLERS.md): 0 none; 1 + a bit a dialect answering (1 Akai, 2 Arturia)
     gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
     gear_name*: array[GEAR_NAME_LEN, char] ## ...its name (NUL-padded; empty till read)
+    ctl_note*: array[CTL_NOTE_LEN, char]   ## a controller's note in the hint's place, now (NUL-padded; empty: none)
     keeps_rigs*: bool        ## the pedal keeps saved rigs (rig_store.nim; none on the ESP32-S3)
     saved_count*: int8       ## the saved rigs, by name (one of each; the first SAVED_MAX)...
     saved_serial*: array[SAVED_MAX, int32]        ## ...each one's serial

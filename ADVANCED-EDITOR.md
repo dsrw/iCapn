@@ -112,7 +112,7 @@ leaving a part as it is), **Tempo** (BPM), **MIDI clock out**, **Tap tempo**, **
 - **A short window** (450 px tall or less: a plugin's window in a host, a phone on its side):
   a thinner top bar, and under it a row of tabs, the left's sections one at a time (Groups,
   Gear, the pedal, each controller; their own title bars hidden, the pedal's Restart and
-  Settings at the row's end, a controller's "connected" / "?"); the tab is kept. The pedal, its
+  Settings at the row's end, a controller's dot: green connected, gray not answering); the tab is kept. The pedal, its
   screen and a controller are scaled to fit the height (down to half size). A pick opens the
   tab its targets are on (the groups, the gear, the pedal's controls); something added, its own.
   Screen's panel there fits its screen to the window's height, its buttons in sight.
@@ -945,7 +945,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   title, the value, and a bar at it, framed), else the text it last sent it
   (a change from the pedal, then the rig's name and page); dark until the
   pedal sends it something (the simulator only: a real pedal's stream
-  doesn't carry SysEx). "connected" / "?" by its maker (the stream's EVENT 14 bit). The
+  doesn't carry SysEx). A dot, green connected or gray not answering, by its maker (the stream's EVENT 14 bit). The
   gear's panel sets the Controller (Akai, MiniLab 3), Knobs turn (relative,
   absolute, two's complement), the Pads' channel, and its knobs', faders' and encoders' names and CCs (an encoder's pushed CC too);
   "+ Controller knob" and "+ Fader" add them. **Built**

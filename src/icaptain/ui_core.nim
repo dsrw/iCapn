@@ -121,6 +121,8 @@ proc apply_status(self: var UiApp, s: Status) =
   self.ui.gear_on = s.gear_on
   self.ui.gear_midi = s.gear_midi
   if gear_name != self.ui.gear_name: self.ui.gear_name = gear_name
+  let note = str_of(s.ctl_note)
+  if note != self.ui.ctl_note: self.ui.ctl_note = note
   if s.usb_gear and not was_gear:
     self.ui.notice = GEAR_MODE_NOTICE
     self.ui.notice_until = v.ticks_ms + GEAR_NOTICE_MS
@@ -458,6 +460,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
       (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4) or
       (uint32(ord(s.status)) shl 5) or (uint32(ord(ui.status_transient)) shl 7))
   for ch in ui.status_text: mix(uint32(ord(ch)))
+  for ch in ui.ctl_note: mix(uint32(ord(ch)))
   mix(eng.log.writes)
   mix(ui.log_view_bottom(eng.log, log_rows(s)))
   var swbits = 0'u32

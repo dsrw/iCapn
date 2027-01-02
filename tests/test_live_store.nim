@@ -658,6 +658,37 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     discard plain.drained()
     check plain.pads_state == 0
 
+  test "the controller's notes in the hint's place: connected, disconnected, and again every 15 s while it isn't":
+    var app = pads_booted()
+    discard app.drained()
+    var ui = UiApp.init(STD10, app.engine.config)
+    proc note(app: var IoApp, ui: var UiApp): string =
+      for k in 0 ..< 2: app.both_cores(ui)
+      ui.ui.ctl_note
+    check app.note(ui) == ""                                 # (a first look: nothing said yet)
+    var said: seq[(int, string)]                             # (when, what): 20 s, nothing answering
+    for k in 0 ..< 80:
+      discard app.pass(250)
+      let n = app.note(ui)
+      if n != "" and (said.len == 0 or said[^1][1] != n or k - said[^1][0] > 12): said.add (k, n)
+    check said.len == 1 and said[0][1] == "MPK pads disconnected" and said[0][0] in 44 .. 62   # (15 s from boot)
+    check app.note(ui) == ""                                 # (3 s, then the hint again)
+    app.reply(0x47)
+    discard app.pass()
+    check app.note(ui) == "MPK pads connected"
+    for k in 0 ..< 16: discard app.pass(250)                 # 4 s: gone again
+    check app.note(ui) == ""
+    var gone = -1                                            # it stops answering: said when it's taken as gone (7 s)
+    for k in 0 ..< 40:
+      discard app.pass(250)
+      if gone < 0 and app.note(ui) == "MPK pads disconnected": gone = k
+    check gone in 8 .. 16
+    var again = -1                                           # ...and again 15 s after
+    for k in 0 ..< 60:
+      discard app.pass(250)
+      if again < 0 and k > 16 and app.note(ui) == "MPK pads disconnected": again = k
+    check again > 0
+
   test "its own output heard back (a host routing it into the pedal): no presses, no runaway":
     var doc = sj(PADS_DOC)
     std_json.`[]=`(doc["gear"]["mpk"], "channel", std_json.`%`(7))     # (a lit pad's channel: an echo lands on it)

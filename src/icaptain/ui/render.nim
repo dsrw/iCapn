@@ -124,6 +124,7 @@ proc main_hint(ui: Ui, eng: Engine): string =
   let newer = eng.log.writes - ui.log_view_bottom(eng.log, rows)
   if newer != 0: $newer & " newer " & LV_SYMBOL_DOWN
   elif ui.locked: "Set up in the editor"
+  elif ui.ctl_note.len > 0: ui.ctl_note     # (a controller come or gone, for a moment)
   else: "Hold for setup"
 
 proc item_text(it: MenuItem, editing = false): string =
@@ -237,7 +238,7 @@ type
     built: bool
     top, bot, title: Widget
     usb: Widget        ## USB host mode (USB-HOST.md): left of the battery
-    pads: Widget       ## the rig's controllers (CONTROLLERS.md): "PAD" answering, "PAD?" not; left of those
+    pads: Widget       ## the rig's controllers (CONTROLLERS.md): a dot, green answering, gray not; left of those
     room: int          ## the title's room (set only on a change: it redraws)
     bat: Battery
 
@@ -245,7 +246,8 @@ const
   BAT_X = W - 34     ## battery meter position in the title bar
   BAT_Y = 7'i16
   USB_MARK_X = BAT_X - 22 ## the USB host mark, left of the battery
-  PADS_MARK_W = 34         ## the pads' mark, left of the USB mark's place
+  PADS_MARK_W = 14         ## the controllers' dot, left of the USB mark's place
+  PADS_DOT = 8
 
 var g_header: Header
 
@@ -298,8 +300,9 @@ proc build_header(h: var Header, root: Widget) =
   h.usb = mk_label(root)
   h.usb.symbol(3); h.usb.text_color(DIM_C); h.usb.pos(USB_MARK_X, 3)
   h.usb.hidden(true)
-  h.pads = mk_label(root)
-  h.pads.font(14); h.pads.pos(USB_MARK_X - PADS_MARK_W, 5)
+  h.pads = mk_obj(root)
+  h.pads.pos(USB_MARK_X - PADS_MARK_W, (HEADER_H - PADS_DOT) div 2)
+  h.pads.size(PADS_DOT, PADS_DOT); h.pads.radius(PADS_DOT div 2); h.pads.no_scroll()
   h.pads.hidden(true)
   h.room = -1
   h.built = true
@@ -307,9 +310,9 @@ proc build_header(h: var Header, root: Widget) =
 proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_host = false,
                    gear_ready = false, pads = 0) =
   ## `usb_host`: gear mode, the USB mark shown: dim until a MIDI device is
-  ## attached (`gear_ready`), then bright. `pads` (PADS.md): the rig's pads'
-  ## controller, 0 none (no mark), 1 not answering ("PAD?", dim: unknown, not
-  ## gone), 2 answering ("PAD").
+  ## attached (`gear_ready`), then bright. `pads` (CONTROLLERS.md): the rig's
+  ## controllers, 0 none (no dot), 1 not all answering (gray: unknown, not
+  ## surely gone), 2 all answering (green).
   if not h.built: return
   h.title.font(14, bold = bold)
   h.title.text(title)
@@ -321,8 +324,7 @@ proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_h
     h.title.ellipsize(int16(room))
   h.pads.hidden(pads == 0)
   if pads > 0:
-    h.pads.text(if pads == 2: "PAD" else: "PAD?")
-    h.pads.text_color(if pads == 2: INK_C else: DIM_C)
+    h.pads.bg(if pads == 2: GREEN_C else: DIM_C)
   h.usb.hidden(not usb_host)
   h.usb.text_color(if gear_ready: INK_C else: DIM_C)
   let s = eng.config.system
@@ -416,7 +418,8 @@ proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Set every state-dependent property; change-detecting setters make unchanged
   ## rows cost nothing, so a moved selection reflushes only the two rows involved.
   v.hint.text(if ui.locked: "Shown by the editor"
-               elif ui.rules_broken: BROKEN_HINT else: "Hold to go back")
+               elif ui.rules_broken: BROKEN_HINT
+               elif ui.ctl_note.len > 0: ui.ctl_note else: "Hold to go back")
   v.hint.text_color(if ui.rules_broken and not ui.locked: WARN_C else: DIM_C)
   if v.has_preview:
     let sc = eng.config.palette.swatch_color(ui.color_detail_index)

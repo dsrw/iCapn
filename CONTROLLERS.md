@@ -393,7 +393,7 @@ absolute.
 - **Cubasis**: it may pass no SysEx between the pedal and the MiniLab. Then
   the knobs, faders and pads still work (their CCs and notes are routed),
   but the MiniLab's screen shows nothing of the pedal's and its pads no
-  colors, and "?" stays (the Device Inquiry needs SysEx too). The pedal's own
+  colors, and the dot stays gray (the Device Inquiry needs SysEx too). The pedal's own
   2 s view works either way.
 
 Every MiniLab byte is in `src/icaptain/controllers.nim`; "checked" is on
@@ -429,7 +429,6 @@ pitch bend): the pedal ignores it.
   screen there. On the simulator it does (the editor reads its MIDI out).
 - Putting the MiniLab into DAW mode: the pedal sends DAW-mode messages and
   assumes it's there.
-- The pedal's title bar says `PAD` / `PAD?` for a MiniLab with knobs only too.
 
 ## Finding the controller
 
@@ -461,28 +460,35 @@ controller's pads, knobs, faders or encoders:
   passing SysEx), the refresh resumes 7 s after the last.
 - **the indicator**: one state for each maker (a reply doesn't say which of
   its gear sent it), shown only while the rig plays a controller: on the
-  pedal's title bar, left of the battery, `PAD` (all the rig's controllers'
-  makers answering) or a dim `PAD?` (not); in the editor beside each
-  controller's cells under the pedal, "connected" or "?" for its maker, from
-  the pedal's stream (EVENT 14, `SYSEX.md`: 1, plus 1 while Akai answers,
-  plus 2 while Arturia does) or the simulator's. "?" means not known, not unplugged: in Cubasis no SysEx
-  passes, so it shows "?" while the pads work (the refresh keeps their lights);
-  the simulator, with nothing to answer, shows "?" too.
+  pedal's title bar, left of the battery, a dot, green while all the rig's
+  controllers' makers answer, gray while one doesn't; in the editor beside each
+  controller's cells under the pedal, the same dot for its maker, from the
+  pedal's stream (EVENT 14, `SYSEX.md`: 1, plus 1 while Akai answers, plus 2
+  while Arturia does) or the simulator's. Gray means not known, not unplugged:
+  with a host that passes no SysEx and no bridge (TUNER.md) it stays gray while
+  the pads work (the refresh keeps their lights); the simulator, with nothing to
+  answer, shows gray too.
+- **the notes**: in the hint's place at the bottom of the screen ("Hold for
+  setup", "Hold to go back"), only while it would show one of those, for 3 s:
+  "<gear> connected" when a maker starts answering, "<gear> disconnected" when
+  it stops, and again every 15 s while one isn't (the first 15 s after a rig
+  with controllers starts, nothing: a first look). The gear's name is the rig's
+  first controller of that maker (`controller_notes`, io_core.nim).
 
 **On the computer instead.** A controller plugged into the computer running the
 editor, not into the pedal or the phone (the MiniLab beside a pedal on a desk):
 while a pedal's connected, the editor passes its MIDI to the pedal's Controllers port and what the pedal sends
-there back to it ("Where it goes"; a pedal with one port: its USB port, all of it),
-both ways but the pedal's own SysEx with the editor (`F0 7D`) and active sensing,
+there back to it ("Where it goes"; a pedal with one port: its USB port, all of it). Other gear passed (a
+Helix over USB: a device the rig doesn't name as a controller, by the rule below) goes to and from the
+main port instead, so it gets what the rig sends its gear. Everything passes both
+ways but the pedal's own SysEx with the editor (`F0 7D`) and active sensing,
 as if it were plugged into the pedal (`pedal.js`: `thruPorts`, `setThru`;
 PEDAL-CONNECT.md). The editor finds the pedal by its main port and takes the one
 named "Controllers" (or a second port's system name: "... Port 2", "MIDIIN2 (...)")
 as its Controllers port (`isControllersPort`), never as a pedal or a device to pass.
 With no pedal connected the editor's simulator takes its place
-(`LocalMidi`): what the simulator sends on its Controllers port goes to the device,
-what the device sends goes in there. (So gear on the computer, a Helix over USB,
-gets none of what the rig sends its gear from a pedal with two ports: only what it
-sends the controllers.) Only ever one of them: connecting moves the devices to the
+(`LocalMidi`), the same way: its Controllers port to and from the rig's controllers,
+its main port to and from other gear. Only ever one of them: connecting moves the devices to the
 pedal, Disconnect back to the simulator. (The simulator runs while the editor's
 tab shows, so a hidden tab passes nothing.) A device's echo of a message it was
 sent in the last 300 ms (a loopback port such as an IAC bus) goes no further, so
@@ -507,9 +513,9 @@ back; kept, its DIN THRU never).
 These resends aren't in the pedal's MIDI log or the editor's (only a light
 that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both
 engines: an Akai reply late, a Roland one, and none; the replies stopping,
-the refresh again and the stream's "?"; then its output looped back into it),
-`node sim/editor_pads_selftest.mjs` (Chrome: the editor's pads, and its "?" and
-"connected") and `test_live_store` (the timing, the indicator, the loop).
+the refresh again and the stream's state; then its output looped back into it),
+`node sim/editor_pads_selftest.mjs` (Chrome: the editor's pads, and its dot)
+and `test_live_store` (the timing, the indicator, the notes, the loop).
 
 ## To check
 

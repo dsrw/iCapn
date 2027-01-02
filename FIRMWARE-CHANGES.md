@@ -2437,3 +2437,12 @@ toe (11) and the boot message (31).
    engines: what goes where, a pedal with two ports), `sim/editor_connect_selftest.mjs`,
    EngineKit's `swift test`. The app is 1976 B bigger (519320 B of 589824 B); RAM +2.6 KB static
    (the Controllers port's SysEx and input buffers, its sim rings).
+
+121. **The controllers' dot and notes** (2027-01-01; CONTROLLERS.md, "Finding the controller"). The
+   title bar's `PAD` / `PAD?` is a dot left of the battery: green while the rig's controllers
+   answer, gray while one doesn't (the editor's "connected" / "?" beside a controller's cells the
+   same dot). The hint's place ("Hold for setup", "Hold to go back") says "<gear> connected" or
+   "<gear> disconnected" for 3 s when a controller's maker starts or stops answering, and
+   "disconnected" again every 15 s while one isn't (none the first 15 s of a rig). core1 gets the
+   note in the shared state (`ctl_note`, 48 bytes). Tests: `test_live_store`'s "the controller's
+   notes", the editor's pads and MiniLab selftests.
