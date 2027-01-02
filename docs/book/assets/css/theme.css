@@ -247,10 +247,10 @@ details.note>summary {
   font-family: var(--font-mono);
 }
 
-/* Functions/Templates in sidebar - White */
+/* The sidebar's pages: Jost (enu's are code, in the mono face) */
 .chapter-item>a:not([href*="_type"]) {
   color: #F6F3E8;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 }
 
 /* Main Content Styling */
