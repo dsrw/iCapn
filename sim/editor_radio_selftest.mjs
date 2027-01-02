@@ -52,6 +52,9 @@ const GEAR = {
          knobs: [{ id: 'gain', name: 'Gain', cc: 21 }],
          lists: [{ id: 'ch', name: 'Channel', send: 'pc', options: [{ id: 'clean', name: 'Clean', value: 0 }, { id: 'lead', name: 'Lead', value: 1 }] }] },
   amp2: { name: 'Bass', channel: 2, knobs: [{ id: 'level', name: 'Level', cc: 7 }] },
+  pads: { name: 'Pads', channel: 10, pads: [{ id: 'a1', name: 'A1', note: 36 }, { id: 'a2', name: 'A2', note: 37 }] },
+  lab: { name: 'MiniLab 3', channel: 1, pad_channel: 10, controller: 'minilab3', encoding: 'relative',
+         pads: [{ id: 'p1', name: 'Pad 1', note: 36 }, { id: 'p2', name: 'Pad 2', note: 37 }] },
 };
 const STEPS = [
   { op: 'knob', gear: 'amp', part: 'gain', value: 64 },
@@ -71,6 +74,12 @@ const CONTROLS = [
   // (its light If… as written, though the same as following its press but for its level written out)
   { kind: 'switch', index: 4, label: 'IF', on: { press: [{ op: 'toggle', gear: 'amp', part: 'boost' }] },
     light: { when: { on: 'amp', part: 'boost' }, color: 2, level: 100 } },
+  // (the MiniLab's pads the pedal plays: one with states of its own, one plain)
+  { kind: 'pad', gear: 'lab', part: 'p1', on: { press: [{ op: 'toggle', gear: 'amp', part: 'boost' }] },
+    light: { when: { on: 'amp', part: 'boost' }, color: 4 } },
+  { kind: 'pad', gear: 'lab', part: 'p2', state_from: 'internal', on: { press: [{ op: 'next', gear: 'pedal', part: 'labp2' }] },
+    states: [{ id: 'off', name: 'Off', color: 5, dim: true }, { id: 'on', name: 'On', color: 5 }] },
+  { kind: 'switch', index: 5, label: 'PAD', on: { press: [{ op: 'send', channel: 1, midi: [{ cc: 30, value: 127 }] }] } },
   { kind: 'switch', index: 3, label: 'ST', state_from: 'internal', on: { press: [{ op: 'next', gear: 'pedal', part: 'sw3' }] },
     states: [{ id: 'off', name: 'Off', color: 3, dim: true }, { id: 'on', name: 'On', color: 3 }] },
 ];
@@ -227,7 +236,33 @@ async function scenario(base) {
     await ev(`(() => { const s = document.querySelector('select[aria-label="Lights when"]'); s.value = 'first'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
     await until(`JSON.stringify(__t.ctl(2).light.when) === '{"on":"amp","part":"boost"}'`);
 
+    // Footswitch 5: State, Follows a pad (the computer's color for it), picked on the left, which under it.
+    await sw(5);
+    await ev(`(async () => { await __t.frames(); document.querySelector('.seg.statefrom .pick').click(); })()`);
+    await sleep(150);
+    await left('#left [data-t="gear"][data-id="pads"]');
+    await ev(`(async () => { await __t.frames(); const s = document.querySelector('select[aria-label="Which"]'); s.value = 'a2'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    check('State: Follows a pad (Pads · A2), lit in its color', await until(`JSON.stringify(__t.ctl(5).light) === '{"pad":"pads","part":"a2"}' && __t.ctl(5).state_from === 'follows'`), await J(`__t.ctl(5)`));
+    check('...its steps kept', await until(`__t.ctl(5).on.press.length === 1 && __t.ctl(5).on.press[0].op === 'send'`), await J(`__t.ctl(5).on`));
+    check('...its LED: one line, no Lights when or colors', await until(`!document.querySelector('select[aria-label="Lights when"]') && /the color the computer sends Pads · A2/.test(document.querySelector('.rbody').textContent) && document.querySelectorAll('.swatches').length === 0`),
+          await ev(`document.querySelector('select[aria-label="Lights when"]') ? 'Lights when shown' : document.querySelector('.rbody').textContent.slice(0, 400)`));
+    await ev(`__t.seg('State', 'None')`);
+    check('...None: no LED of its own', await until(`__t.ctl(5).light === undefined`), await J(`__t.ctl(5)`));
+    // The MiniLab's pads (the pedal plays and colors them): not gear to follow, but picked as controls.
+    await ev(`(async () => { await __t.frames(); document.querySelector('.seg.statefrom .pick').click(); })()`);
+    await sleep(150);
+    check('...the MiniLab\'s pads offered as controls on the drawing', await until(`document.querySelector('#left .padc[data-id="lab/p1"]')?.classList.contains('target') && document.querySelector('#left .padc[data-id="lab/p2"]')?.classList.contains('target')`));
+    await left('#left .padc[data-id="lab/p2"]');
+    check('...a MiniLab pad with states: followed', await until(`__t.ctl(5)?.states?.length === 2 && JSON.stringify(__t.ctl(5).states).includes('"pad_lab_p2"')`), await J(`__t.ctl(5)`));
+    await ev(`__t.seg('State', 'None')`);
+    await until(`!__t.ctl(5)?.states`);
+    await ev(`(async () => { await __t.frames(); document.querySelector('.seg.statefrom .pick').click(); })()`);
+    await sleep(150);
+    await left('#left .padc[data-id="lab/p1"]');
+    check('...a MiniLab pad without states: mirrored', await until(`!!__t.ctl(5)?.same_as`), await J(`__t.ctl(5)`));
+
     // A − or + held: what it changes drawn as it goes (the dim level's dot), committed once when let go.
+    await sw(2);
     await ev(`__t.seg('Its LED dim level', 'Another color')`);
     await until(`__t.ctl(2).light.off?.level !== undefined`);
     const lv0 = await ev(`__t.ctl(2).light.off.level`);

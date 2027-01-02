@@ -3,18 +3,15 @@
 
 proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
   ## What a switch's light can follow.
+  ## (A pad's color isn't one: a footswitch following a pad is State's, Follows.)
   let derived = doc.derived_light(c, light_colors(c))
-  if derived != nil:
+  if derived != nil and derived{"pad"} == nil:
     let w = doc.light_when(c["on"]["press"][0])        # (what its first step sets: "While Muff is on")
     let watched = if w != nil and w.kind == JObject: doc.cond_text(w) else: ""
-    result.add ("first", if derived{"pad"} != nil: "The pad's color"
-                         elif watched != "": "While " & watched
-                         else: "Following its first step")
+    result.add ("first", if watched != "": "While " & watched else: "Following its first step")
     if off_light(derived) != nil:                      # (a toggle: "While Muff is off" too)
       result.add ("first_off", "While " & doc.cond_text(%*{"not": w}))
   result.add ("down", "While pressed")
-  if now == "pad" or doc.first_pad[0] != "":
-    result.add ("pad", if derived != nil and derived{"pad"} != nil: "Another pad's color" else: "A pad's color")
   result.add ("always", "Always")
   if now == "by": result.add ("by", "Depending on…")    # (one from a file: If… turns it into one)
   result.add ("cond", "If…")                            # (last: anything else, written out)

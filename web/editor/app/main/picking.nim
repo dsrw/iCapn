@@ -179,17 +179,25 @@ proc choosing(): bool = picking != nil or group_edit != ""
   ## Picking something for the right, or choosing a group's gear: a click on
   ## the left is that, not a press.
 
-proc source_parts(gid: string, own = ""): seq[JsonNode] =
-  ## Gear's toggles and lists a control's state can come from (not its own states: `own`).
+proc source_parts(gid: string, own = "", pads = false): seq[JsonNode] =
+  ## Gear's toggles and lists a control's state can come from (not its own states: `own`); `pads`, its
+  ## pads too (a footswitch following one's color).
   let g = doc.gear(gid)
   if g == nil: return
   for k in [TOGGLES, LISTS]:
     for x in g.use_parts(k, PU_SET):
       if not (gid == PEDAL_ID and x{"id"}.get_str == own): result.add x
+  if pads and doc.computer_pads(gid):           # (not pads the pedal plays and colors)
+    for x in g.pads: result.add x
+
+proc source_kind(gid, pid: string): string =
+  ## What following this part of gear is (State's `StateFrom.kind`).
+  let k = doc.gear(gid).part_kind(pid)
+  if k == TOGGLES: "toggle" elif k == PADS: "pad" else: "list"
 
 proc pick_ok(t, id: string): bool =
   if picking.ctl_ok != nil: false
-  elif picking.src_ctl != nil: t == "group" or (t == "gear" and source_parts(id).len > 0)
+  elif picking.src_ctl != nil: t == "group" or (t == "gear" and source_parts(id, pads = picking.src_pads).len > 0)
   elif picking.want == W_GROUP: t == "group"
   else: t == "gear" and doc.gear(id).can_use(picking.want, picking.use) and not (picking.no_memory and doc.gear(id).is_memory)
 

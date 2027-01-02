@@ -35,6 +35,7 @@ type
       ## step sets): why one can't be picked ("": it can); nil: gear or a group
     ctl_words: string ## what a refusal starts with ("It can't mirror that")
     src_ctl: proc (t, id: string): string
+    src_pads: bool                ## State's pick: a pad gear's pad counts (a footswitch following it)
       ## State: gear with a toggle or a list, a group, or a control (this says why one
       ## can't be: "" it can); nil: any other pick
 

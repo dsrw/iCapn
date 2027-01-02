@@ -568,13 +568,13 @@ option's number, so a short preset list is extended in order.
 a row each (name, note, the color it has now), "+ Pad" (the next note on).
 A "Press a pad" step presses one: Note On while held, Note Off when let go.
 A switch whose first step presses a pad takes the pad's color as its light
-("The pad's color": nothing to pick, the computer colors it; dark till
+(State: Follows that pad; nothing to pick, the computer colors it; dark till
 then), and with that alone it's the pedal's own Pad record. The chip shows
 each pad in the color the computer last sent (heard in the pedal's stream),
 pulsing or blinking as it said; the drawing and Play show the pedal's LEDs.
 Anything more runs in the rig's program: "Press a pad" in any steps (Note
-Off when the switch is let go; at once from a rig event), "A pad's color"
-as any switch's light, "Something is…"
+Off when the switch is let go; at once from a rig event), State's Follows a pad
+for any footswitch's light (above, "State"), "Something is…"
 on a pad (is lit, is dark, is Red … White, has color number…), and a pad's
 own steps, "+ When its color changes" behind its row's ⋯.
 The Pads section's **Pads' channel** is the channel the pads send on, the
@@ -660,7 +660,12 @@ and its light again; other states' second state's steps become the press's.
   pedal runs them with the source's). A control with states: its states followed the same way
   (Runs on every change too; that control's own state steps are its own), with **Mirror** (`same_as`: pressing it presses that one; a control without
   states can only be mirrored, so picking one mirrors it). A group: each press applies it, lit
-  while the rig matches it. A press turning a toggle with its light following (the plain shape)
+  while the rig matches it. A pad the computer colors (a footswitch's, with such pads in the rig: not
+  pads the pedal plays, which it colors, nor a MiniLab's: `computer_pads`;
+  2027-01-01: it was "A pad's color" in Lights when): lit in that pad's color as the computer sends it
+  ("Follows Pads · A2", Which among the gear's pads), its LED just a line saying so, its steps its
+  own (the light `{"pad", "part"}`; a press pressing a pad, the pedal's own Pad record, reads so too).
+  Mirror stays what a press does; following a pad, what it shows. A press turning a toggle with its light following (the plain shape)
   reads as Follows too, its toggle step hidden; Which another toggle keeps it plain; "+ A color and
   steps for each state" makes it the states, and **Back to one color** (`unstate`: while they have no
   steps of their own and aren't Momentary) the plain shape again, lit in On's color. Each state's link (its first step, the turn or pick) is never shown (`StepList.skip`,
@@ -1219,7 +1224,7 @@ What it costs, today:
      different things.
    - The light is a form when it's a common rule: following its first step
      (and, for a toggle, **While … is off**: lit while it's off, still so when the steps change),
-     while pressed, a pad's color, one color (Always), or **If…**, last in the menu (a condition and its color; each **Else if**, its
+     while pressed, one color (Always), or **If…**, last in the menu (a condition and its color; each **Else if**, its
      condition and its color; **Otherwise**: the rig's dim level, or Another color: the switch's own
      color to start, at the rig's level, its brightness set and another color picked if wanted; 0% is
      off), or off. (2026-12-18: If… took "While…" and

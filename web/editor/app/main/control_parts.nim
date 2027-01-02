@@ -12,7 +12,7 @@ proc by_row(s: Slot, tag: string, o: JsonNode, e: JsonNode): VNode =
              elif e.is_read("pad"): "pad"
              else: "color"
   var kinds = @[("dark", "Dark"), ("color", "A color"), ("cond", "While…")]
-  if kind == "pad" or doc.first_pad[0] != "": kinds.add ("pad", "A pad's color")
+  if kind == "pad" or doc.any_computer_pads: kinds.add ("pad", "A pad's color")
   build_html(tdiv(class = "branch")):
     tdiv(class = "bname"): text name
     tdiv(class = "lit-when"):

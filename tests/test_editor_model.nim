@@ -2295,6 +2295,30 @@ suite "pads (PADS.md)":
     check g.pads[15] == %*{"id": "b8", "name": "B8", "note": 51}
     check not g.does_nothing and g.can(W_PAD) and not g.can(W_ONOFF)
 
+  test "State, Follows a pad: lit in its color; a press pressing it reads so; None and back":
+    let (d, id) = pads_doc()
+    let c = d.ensure_control(sw(2))
+    c.steps.add %*{"op": "toggle", "gear": id, "part": "a1"}    # (what it did before: anything)
+    c.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 20, "value": 127}]}
+    d.set_state_from(c, "pad", id, "b3")
+    check c["light"] == %*{"pad": id, "part": "b3"} and c["state_from"].get_str == "follows"
+    let f = d.state_from(c)
+    check f.kind == "pad" and f.gear == id and f.part == "b3"
+    check c["on"]["press"].len == 2                             # (no steps moved: it had no link)
+    d.set_state_from(c, "none")
+    check c{"light"} == nil and d.state_from(c).kind == "none" and c["on"]["press"].len == 2
+    d.set_state_from(c, "internal")
+    d.set_state_from(c, "pad", id, "a2")                        # from states: their steps a press's again
+    check not c.has_states and c["light"] == %*{"pad": id, "part": "a2"} and d.state_from(c).kind == "pad"
+    let e = d.ensure_control(sw(3))                             # a press pressing a pad: Follows it
+    e.steps.add %*{"op": "press", "gear": id, "part": "b1"}
+    d.auto_light(e)
+    check d.state_from(e).kind == "pad" and d.state_from(e).part == "b1"
+    check upload(d).error == ""
+    check d.computer_pads(id) and d.any_computer_pads          # (the computer colors them)
+    discard d.ensure_control(pad_slot(id, "a1"))                # a pad the pedal plays: it colors them
+    check not d.computer_pads(id) and not d.any_computer_pads
+
   test "+ Pad: the next note on from the last pad's (36 first)":
     let d = new_doc()
     let id = d.add_gear()

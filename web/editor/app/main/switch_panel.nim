@@ -9,7 +9,8 @@ const STATE_FROM_WORDS = "Where its state comes from.\n" &
   "Follows: something else's, picked on the left: gear's on/off or list, one of the Pedal's variables, " &
   "another switch or pad, or a group. Its states are that one's, following it however it changes, each " &
   "with its own color and steps; a press moves it to the next. A group: a press applies it, lit while " &
-  "the rig matches it."
+  "the rig matches it. A pad the computer colors (a footswitch's): lit in its color, as the computer " &
+  "sends it."
 
 var from_pick: tuple[key, gear: string]   ## State: Follows picked, its toggle or list not yet
 
@@ -37,6 +38,10 @@ proc set_from(s: Slot, kind: string, gear = "", part = "") =
   if lost != "": words.add "It no longer does anything with " & lost & "."
   if words.len > 0: say(words.join(" ") & " Undo brings that back.", undo)
 
+proc pads_followable(s: Slot): bool =
+  ## A footswitch can follow a pad the computer colors, if the rig has one.
+  s.kind == "switch" and doc.any_computer_pads
+
 proc pick_source(s: Slot, what: string, mirrorable: bool) =
   ## State: picked on the left. Gear with a toggle or a list (one: that; more: which, in the
   ## panel), a group, a control with states (followed), or (`mirrorable`) another to mirror.
@@ -46,18 +51,20 @@ proc pick_source(s: Slot, what: string, mirrorable: bool) =
     if c.has_states: states_list_id(c) else: ""
   let f = doc.state_from(doc.control(s, page_of(s)))
   var current: seq[(string, string)]
-  if f.kind in ["toggle", "list"]: current.add ("gear", f.gear)
+  let pads = pads_followable(s)
+  if f.kind in ["toggle", "list", "pad"]: current.add ("gear", f.gear)
   elif f.kind == "group": current.add ("group", f.part)
   start_pick(key, "Pick where " & what & "'s state comes from: gear with a toggle or a list, " &
+             (if pads: "a pad, " else: "") &
              (if mirrorable: "a switch or pad" else: "a switch") & (if doc.group_ids.len > 0: ", or a group." else: "."),
              W_STATE, current, false, proc (t, id: string) =
       case t
       of "group": set_from(s, "group", part = id)
       of "gear":
-        let parts = source_parts(id, own)
+        let parts = source_parts(id, own, pads)
         if parts.len == 1:
           let pid = parts[0]{"id"}.get_str
-          set_from(s, (if doc.gear(id).part_kind(pid) == TOGGLES: "toggle" else: "list"), id, pid)
+          set_from(s, source_kind(id, pid), id, pid)
         else:
           from_pick = (key, id)
           redraw()
@@ -69,6 +76,7 @@ proc pick_source(s: Slot, what: string, mirrorable: bool) =
         else:
           edit(proc (d: JsonNode) = d.set_same(s, to, page_of(s), page_of(to))))
   if picking != nil and picking.key == key:
+    picking.src_pads = pads
     picking.src_ctl = proc (t, id: string): string =
       let to = slot_of_sel(Sel(t: t, id: id))
       if to == s: return "it's this one"
@@ -80,7 +88,7 @@ proc pick_source(s: Slot, what: string, mirrorable: bool) =
 proc source_words(f: StateFrom, s: Slot): string =
   ## What it follows, on its button: "TH-U Guitar · Muff", "Footswitch 5 · SEL", "Clean".
   case f.kind
-  of "toggle", "list":
+  of "toggle", "list", "pad":
     let g = doc.gear(f.gear)
     if g == nil: "?" else: g.name_of(f.gear) & " · " & g.find_part(f.part).name_of(f.part)
   of "group": doc.group(f.part).name_of(f.part)
@@ -106,11 +114,12 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
   let f = doc.state_from(c)
   let pending = from_pick.key == key
   let shown = if pending or (picking != nil and picking.key == key) or
-                 f.kind in ["toggle", "list", "group", "control"]: "gear" else: f.kind
+                 f.kind in ["toggle", "list", "group", "control", "pad"]: "gear" else: f.kind
   let own = if c.has_states: states_list_id(c) else: ""
   let active = picking != nil and picking.key == key
-  let gid = if pending: from_pick.gear elif f.kind in ["toggle", "list"]: f.gear else: ""
-  let which = gid != "" and (pending or source_parts(gid, own).len > 1)   # (which of its parts: under it)
+  let pads = pads_followable(s)
+  let gid = if pending: from_pick.gear elif f.kind in ["toggle", "list", "pad"]: f.gear else: ""
+  let which = gid != "" and (pending or source_parts(gid, own, pads).len > 1)   # (which of its parts: under it)
   let following = shown == "gear" and not (f.kind in ["none", "internal"] and not pending)
   let pick_words = if not following: "Follows…"
                    elif which: "Follows " & doc.gear(gid).name_of(gid)
@@ -137,12 +146,12 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
       if which:
         tdiv(class = "field which"):
           text "Which"
-          let parts = source_parts(gid, own)
+          let parts = source_parts(gid, own, pads)
           let now = if pending: "" else: f.part
           choice(now, (if now == "": @[("", "Which?")] else: @[]) &
                       parts.map_it((it{"id"}.get_str, it.name_of(it{"id"}.get_str))), "Which", proc (v: string) =
             if v == "": return
-            set_from(s, (if doc.gear(gid).part_kind(v) == TOGGLES: "toggle" else: "list"), gid, v))
+            set_from(s, source_kind(gid, v), gid, v))
       if f.kind == "control" and mirrorable and not pending:
         let t = if f.mirror: doc.same_of(s, page_of(s)) else: doc.states_control(f.part).slot_of
         let tc = doc.control(t, page_of(t))
@@ -292,12 +301,15 @@ proc switch_panel(i: int): VNode =
       if lmode == "first" and if_key in if_lights: lmode = "cond"     # (chosen: its If stays up)
       elif lmode == "cond" and if_key notin if_lights: if_lights = if_lights & @[if_key]   # (an If as written: stays up too,
                                                       # a color picked making it the same as following its first step)
+      let on_pad = not stated and c != nil and c{"light"}.is_read("pad")   # (State: Follows a pad)
       if stated:
         hint("Its LED: each state's color (click a dot to change it).")
+      elif on_pad:
+        hint("Its LED: the color the computer sends " & source_words(doc.state_from(c), s) & " (dark till it does).")
       elif c != nil and c{"light"} == nil and c.steps_any:
         hint("No LED: it stays dark. Picking a color gives it one.")
       elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
-      if c != nil and c{"light"} != nil:
+      if c != nil and c{"light"} != nil and not on_pad:
         tdiv(class = "field lit-when"):
           text "Lights when"
           choice(lmode, light_modes(c, lmode), "Lights when", proc (v: string) =
@@ -305,22 +317,15 @@ proc switch_panel(i: int): VNode =
             if v == "cond": (if if_key notin if_lights: if_lights.add if_key)
             else: if_lights.keep_it_if(it != if_key)
             edit_ctl(s, proc (d, c: JsonNode) = d.set_light_mode(c, v)))
-          if lmode == "pad":
-            let l = c["light"]
-            part_picker("light-pad:sw" & $i, "Its LED", W_PAD, l["pad"].get_str, l["part"].get_str,
-              proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
-                c["light"] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
-              proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["part"] = %v), no_memory = true)
-      if stated: discard
+      if stated or on_pad: discard
       elif lmode == "cond":
         light_if_editor(s, "sw" & $i, c)
       elif lmode == "by":
         by_light_editor(s, "sw" & $i, c)
-      elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colors: nothing to pick)
       else:
         look_editor(if c != nil: light_colors(c) else: look_of(nil), "Its LED", proc (k: Look) =
           edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), with_off = lmode != "always")
-      if c.can_tempo_blink:
+      if c.can_tempo_blink and not on_pad:
         label(class = "field tempoblink"):
           input(`type` = "checkbox", checked = c.tempo_blink, `aria-label` = "Blink with tempo"):
             proc onchange(ev: Event, v: VNode) =
@@ -328,7 +333,7 @@ proc switch_panel(i: int): VNode =
               edit_ctl(s, proc (d, c: JsonNode) = c.set_tempo_blink(on))
           text "Blink with tempo"
           info(BLINK_WORDS)
-      if c != nil and c{"light"} != nil and not stated:
+      if c != nil and c{"light"} != nil and not stated and not on_pad:
         tdiv: button_to("No LED", proc () =
           edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
     followers_block(s)

@@ -1693,6 +1693,17 @@ proc set_light_by*(d: JsonNode, c: JsonNode, gid: string, pid = "") =
   let p = if pid != "": pid else: d.gear(gid).first_part(LISTS)
   c["light"] = %*{"by": {"option": gid, "part": p}, "colors": {}}
 
+proc computer_pads*(d: JsonNode, gid: string): bool =
+  ## Gear whose pads the computer colors (PADS.md): pads the pedal doesn't play (a `pad` control
+  ## on one: the pedal colors it, CONTROLLERS.md), never a MiniLab's (only the pedal colors them).
+  let g = d.gear(gid)
+  g != nil and g.pads.len > 0 and not d.plays_pads(gid) and g.dialect != "minilab3"
+
+proc any_computer_pads*(d: JsonNode): bool =
+  ## The rig has pads the computer colors (a footswitch can follow one: State).
+  for id in d.own_gear_ids:
+    if d.computer_pads(id): return true
+
 proc first_pad*(d: JsonNode): (string, string) =
   ## The rig's first gear's first pad, or ("", "").
   for id in d.own_gear_ids:
@@ -3248,8 +3259,8 @@ proc set_mode*(d: JsonNode, c: JsonNode, mode: string) =
 # whose first step turns the toggle or picks the option (`following_toggle`, `following_list`).
 
 type StateFrom* = object
-  kind*: string          ## "none", "internal", "toggle", "list", "group", "control"
-  gear*, part*: string   ## toggle, list: the part; group: `part` its id; control: `part` its states list
+  kind*: string          ## "none", "internal", "toggle", "list", "group", "control", "pad"
+  gear*, part*: string   ## toggle, list, pad: the part; group: `part` its id; control: `part` its states list
   mirror*: bool          ## control: it mirrors that one (`same_as`)
 
 proc state_from*(d: JsonNode, c: JsonNode): StateFrom =
@@ -3268,6 +3279,9 @@ proc state_from*(d: JsonNode, c: JsonNode): StateFrom =
       if lg == PEDAL_ID and d.states_control(lp) != nil: return StateFrom(kind: "control", gear: lg, part: lp)
       return StateFrom(kind: "list", gear: lg, part: lp)
     return StateFrom(kind: "internal")
+  let l = c{"light"}
+  if l.is_read("pad"):                             # (a pad's color, as the computer sends it: PADS.md)
+    return StateFrom(kind: "pad", gear: l["pad"].get_str, part: l["part"].get_str)
   if sf in ["none", "internal"]: return
   let p = c{"on"}{"press"}
   if p != nil and p.len >= 1 and (sf == "follows" or c{"light"} != nil and d.follows(c)):
@@ -3434,6 +3448,16 @@ proc set_state_from*(d: JsonNode, c: JsonNode, kind: string, gear = "", part = "
       c.drop "start"
       c.drop "light"
       c.obj("on")["press"] = %*[c.next_own]
+  of "pad":                                     # lit in a pad's color: its states' steps (or the press's
+    if c.has_states:                           # past what it followed) a press's again
+      let steps = c.joined_steps(skip)
+      c.drop "states"
+      c.drop "start"
+      c.obj("on")["press"] = steps
+    elif was.kind in ["toggle", "group"] and c{"on"}{"press"}.get_elems.len > 0:
+      c["on"]["press"].elems.delete 0
+    c["light"] = %*{"pad": gear, "part": part}
+    c.drop "blink"
   of "group":
     var steps = new_j_array()
     if c.has_states:
