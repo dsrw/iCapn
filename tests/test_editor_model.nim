@@ -849,6 +849,20 @@ suite "conditions":
        "colors": {"orange": {"when": {"group": "orange_on"}, "color": 2},
                    "blue": {"when": {"group": "blue_on"}, "color": 6}}}
 
+  test "a light lit While its toggle is off: chosen, read back, kept through a step edit":
+    var d = example("band-rig")
+    let c = d.sw(1)                                   # the drive's: following its toggle
+    d.set_light_mode(c, "first_off")
+    check c["light"]["when"] == %*{"not": {"on": "drive", "part": "on"}}
+    check d.light_mode(c) == "first_off" and d.lit_text(c) == "while Drive is off"
+    c["on"]["press"][0]["part"] = %"on"               # (a step edit: still the drive's toggle)
+    c["on"]["press"][0]["gear"] = %"boost"
+    d.auto_light(c)
+    check c["light"]["when"] == %*{"not": {"on": "boost", "part": "on"}} and d.light_mode(c) == "first_off"
+    d.set_light_mode(c, "first")
+    check c["light"]["when"] == %*{"on": "boost", "part": "on"} and d.light_mode(c) == "first"
+    check upload(d).error == ""
+
   test "a light's If…: Else ifs, each its own color; Otherwise off; Depending on… becomes one":
     var d = example("band-rig")
     let c = d.sw(1)                                   # the drive's: following its toggle
@@ -856,8 +870,9 @@ suite "conditions":
     d.set_light_mode(c, "cond")                       # starts as what it follows ("Drive is on")
     check c["light"]["when"] == %*{"on": "drive", "part": "on"}
     c["light"]["when"] = %*{"not": {"on": "drive", "part": "on"}}   # the other way round
-    check d.light_mode(c) == "cond" and d.lit_text(c) == "while Drive is off"
+    check d.light_mode(c) == "first_off" and d.lit_text(c) == "while Drive is off"   # (no more than that)
     d.add_light_elif(c)
+    check d.light_mode(c) == "cond"
     check c.light_elifs.len == 1 and c.light_elifs[0]["when"] == %*{"on": "", "part": ""}
     check d.problems.any_it(it.text == "Its light, Else if 1, has no gear picked.")
     check playable(d).sw(1)["light"]{"elif"} == nil           # unfinished: left out; the If stays

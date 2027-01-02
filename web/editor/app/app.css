@@ -552,6 +552,7 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .swseg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}   /* (the buttons only as wide as they are; what's under them below) */
 .swseg .lsmore{margin-top:0}
 .ends{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 8px;align-items:center;justify-items:start}   /* (a label and its buttons a row: a range's ends, what a When it hears takes) */
+.withinfo{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}   /* (a label with its ⓘ beside it) */
 .endlab{color:var(--dim);font-size:13px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .ends.hears{margin:2px 0 8px}
 .evfirst{display:flex;align-items:center;gap:8px;justify-self:stretch}

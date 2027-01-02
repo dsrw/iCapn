@@ -10,12 +10,14 @@ proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
     result.add ("first", if derived{"pad"} != nil: "The pad's color"
                          elif watched != "": "While " & watched
                          else: "Following its first step")
+    if off_light(derived) != nil:                      # (a toggle: "While Muff is off" too)
+      result.add ("first_off", "While " & doc.cond_text(%*{"not": w}))
   result.add ("down", "While pressed")
-  result.add ("cond", "If…")
-  if now == "by": result.add ("by", "Depending on…")    # (one from a file: If… turns it into one)
   if now == "pad" or doc.first_pad[0] != "":
     result.add ("pad", if derived != nil and derived{"pad"} != nil: "Another pad's color" else: "A pad's color")
   result.add ("always", "Always")
+  if now == "by": result.add ("by", "Depending on…")    # (one from a file: If… turns it into one)
+  result.add ("cond", "If…")                            # (last: anything else, written out)
 
 proc pad_cond_choices(k: string, n: int): (string, seq[(string, string)]) =
   ## What a pad's condition can be (lit, dark, a named color, a color

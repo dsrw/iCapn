@@ -219,6 +219,14 @@ async function scenario(base) {
     await ev(`__t.seg('Its LED dim level', "The rig's")`);
     check('...The rig\'s: no off of its own', await until(`__t.ctl(2).light.off === undefined`), await J(`__t.ctl(2).light`));
 
+    // Lights when: While Amp is on / is off (Boost its only toggle), While pressed, Always, If… last.
+    check('Lights when: its choices, If… last', await until(`[...document.querySelector('select[aria-label="Lights when"]').options].map((o) => o.text).join('|') === 'While Amp is on|While Amp is off|While pressed|Always|If…'`),
+          await ev(`[...document.querySelector('select[aria-label="Lights when"]').options].map((o) => o.text).join('|')`));
+    await ev(`(() => { const s = document.querySelector('select[aria-label="Lights when"]'); s.value = 'first_off'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    check('...While Amp is off: lit while its toggle is off', await until(`JSON.stringify(__t.ctl(2).light.when) === '{"not":{"on":"amp","part":"boost"}}' && document.querySelector('select[aria-label="Lights when"]').value === 'first_off'`), await J(`__t.ctl(2).light`));
+    await ev(`(() => { const s = document.querySelector('select[aria-label="Lights when"]'); s.value = 'first'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    await until(`JSON.stringify(__t.ctl(2).light.when) === '{"on":"amp","part":"boost"}'`);
+
     // A − or + held: what it changes drawn as it goes (the dim level's dot), committed once when let go.
     await ev(`__t.seg('Its LED dim level', 'Another color')`);
     await until(`__t.ctl(2).light.off?.level !== undefined`);

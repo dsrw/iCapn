@@ -1217,12 +1217,12 @@ What it costs, today:
      tapped" (let go before it's held: a release whose one step is "if it
      wasn't held", shown as its own list), so a tap and a hold can do
      different things.
-   - The light is a form when it's a common rule: following its first step,
-     while pressed, **If…** (a condition and its color; each **Else if**, its
+   - The light is a form when it's a common rule: following its first step
+     (and, for a toggle, **While … is off**: lit while it's off, still so when the steps change),
+     while pressed, a pad's color, one color (Always), or **If…**, last in the menu (a condition and its color; each **Else if**, its
      condition and its color; **Otherwise**: the rig's dim level, or Another color: the switch's own
      color to start, at the rig's level, its brightness set and another color picked if wanted; 0% is
-     off), a
-     pad's color, one color, or off. (2026-12-18: If… took "While…" and
+     off), or off. (2026-12-18: If… took "While…" and
      "Depending on…": a color per option is an Else if per option. One from a
      file still shows as Depending on…; If… turns it into Else ifs when each
      option's light is a color, else starts afresh. Chosen, If… stays up for

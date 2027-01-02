@@ -118,7 +118,9 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
                    else: "Follows " & source_words(f, s)
   build_html(tdiv):
     tdiv(class = "field"):
-      text "State"
+      span(class = "withinfo"):                        # (its ⓘ by the word, not wrapped under the buttons)
+        text "State"
+        info(STATE_FROM_WORDS)
       # (A radio group whose last button is the picker: None, Internal, or what it follows, named
       # once picked; a click on it picks again.)
       tdiv(class = "seg statefrom", role = "group", `aria-label` = "State"):
@@ -130,7 +132,6 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
                         else: "Click, then pick on the left what its state follows")):
           text pick_words
           proc onclick(ev: Event, v: VNode) = pick_source(s, what, mirrorable)
-      info(STATE_FROM_WORDS)
       if f.kind == "group" and not pending: go_link("group", f.part, "Open")
     if shown == "gear":
       if which:

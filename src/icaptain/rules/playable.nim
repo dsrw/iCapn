@@ -643,6 +643,18 @@ proc derived_light*(d: JsonNode, c: JsonNode, k: Look, sound = true): JsonNode =
   if w == nil: return nil
   lit_while(w, k)
 
+proc off_light*(x: JsonNode): JsonNode =
+  ## A light following a toggle, lit while it's off instead (`{"not": …}` round its `when`); nil
+  ## for one that doesn't read a toggle.
+  if x == nil or x.kind != JObject or not x{"when"}.is_read("on"): return nil
+  result = x.copy
+  result["when"] = %*{"not": x["when"]}
+
+proc follows_off*(d: JsonNode, c: JsonNode): bool =
+  ## The switch's light is the one the editor would give it, lit while its toggle is off.
+  let l = c{"light"}
+  l != nil and not c.has_states and l == off_light(d.derived_light(c, light_colors(c)))
+
 proc follows*(d: JsonNode, c: JsonNode, sound = true): bool =
   ## The switch's light is the one the editor would give it (or there's none).
   let l = c{"light"}
@@ -688,7 +700,9 @@ proc auto_light*(d: JsonNode, c: JsonNode) =
   if c.has_states:                         # its states' colors are its light
     c.drop "light"
     return
-  let x = d.derived_light(c, light_colors(c))
+  let was_off = c{"light"}{"when"}{"not"}.is_read("on")    # (lit while its toggle's off: still, if it reads one)
+  var x = d.derived_light(c, light_colors(c))
+  if was_off and off_light(x) != nil: x = off_light(x)
   if x == nil: c.drop "light"
   else: c["light"] = x
 

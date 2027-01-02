@@ -1657,13 +1657,15 @@ proc light_if_of_by*(d: JsonNode, c: JsonNode): bool =
   true
 
 proc light_mode*(d: JsonNode, c: JsonNode): string =
-  ## "none", "first" (following its first step), "down", "cond", "by", "always",
+  ## "none", "first" (following its first step), "first_off" (lit while its toggle's off), "down",
+  ## "cond", "by", "always",
   ## "pad" (a pad's color, as the computer sends it: PADS.md).
   let l = c{"light"}
   if l == nil: "none"
   elif l.kind in {JInt, JString} or (l{"color"} != nil and l{"when"} == nil and l{"while"} == nil): "always"
   elif l{"by"} != nil: "by"
   elif d.follows(c): "first"
+  elif d.follows_off(c): "first_off"
   elif l.is_read("pad"): "pad"
   elif l{"while"} != nil: "down"
   else: "cond"
@@ -1730,6 +1732,9 @@ proc set_light_mode*(d: JsonNode, c: JsonNode, mode: string) =
   case mode
   of "first":
     let x = d.derived_light(c, k)
+    if x != nil: c["light"] = x
+  of "first_off":
+    let x = off_light(d.derived_light(c, k))
     if x != nil: c["light"] = x
   of "down": c["light"] = lit_while(%"down", k)
   of "always": c["light"] = shade_json(k)
