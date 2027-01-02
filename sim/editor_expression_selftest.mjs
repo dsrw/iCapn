@@ -103,17 +103,17 @@ async function scenario(base) {
     await sleep(200);
     await ev(`__t.hit(document.querySelector('#left .exp[data-id="1"]'))`);
     check('Expression pedal 1 selected: its Calibration says the full range',
-          await until(`/Not calibrated: the full range/.test(__t.text('.calib'))`, 8000), await ev(`__t.text('.right')`));
+          await until(`/Not calibrated, so it uses the full range/.test(__t.text('.calib'))`, 8000), await ev(`__t.text('.right')`));
 
     await ev(`__t.slide(64)`); await sleep(150);                   // (where it rests: the heel and toe start there)
     await ev(`__t.click('.calib button', 'Calibrate…')`);
-    check('Calibrate…: drag the slider, Save not yet', await until(`/Drag EXP 1's slider/.test(__t.text('.calib')) &&
+    check('Calibrate…: drag the slider, Save not yet', await until(`/Drag the EXP 1 slider/.test(__t.text('.calib')) &&
           document.querySelector('.calib .btn.primary')?.disabled === true`), await ev(`__t.text('.calib')`));
     for (const v of [64, 26, 102, 70]) { await ev(`__t.slide(${v})`); await sleep(150); }
     check('...rocked from 20% to 80%: the reading and the heel and toe', await until(`/Now 55% · heel 20% to toe 80%/.test(__t.text('.calnow'))`),
           await ev(`__t.text('.calnow')`));
     await ev(`__t.click('.calib .btn.primary', 'Save')`);
-    check('Save: "Heel at 20%, toe at 80%."', await until(`/Heel at 20%, toe at 80%\\./.test(__t.text('.calib'))`), await ev(`__t.text('.calib')`));
+    check('Save: "Heel is at 20% and toe at 80%."', await until(`/Heel is at 20% and toe at 80%\\./.test(__t.text('.calib'))`), await ev(`__t.text('.calib')`));
     const want = [Math.round(26 * 4095 / 127), Math.round(102 * 4095 / 127)];
     const near = (c) => Array.isArray(c) && Math.abs(c[0] - want[0]) <= 2 && Math.abs(c[1] - want[1]) <= 2;
     const kept = await ev(`__t.cal()`);
@@ -132,10 +132,10 @@ async function scenario(base) {
     check('↻ Restart: a new simulator', await until(`__sims.length > ${n}`, 8000));
     check('...with the calibration back on it', await until(`(async () => { const c = await __t.cal(); return ${JSON.stringify(want)}.every((w, k) => Math.abs(c[k] - w) <= 2); })()`, 5000),
           JSON.stringify(await ev(`__t.cal()`)));
-    check('...the panel says it still', await until(`/Heel at 20%, toe at 80%\\./.test(__t.text('.calib'))`), await ev(`__t.text('.calib')`));
+    check('...the panel says it still', await until(`/Heel is at 20% and toe at 80%\\./.test(__t.text('.calib'))`), await ev(`__t.text('.calib')`));
 
     await ev(`__t.click('.calib button', 'Reset to full range')`);
-    check('Reset to full range: the full range again', await until(`/Not calibrated: the full range/.test(__t.text('.calib'))`) &&
+    check('Reset to full range: the full range again', await until(`/Not calibrated, so it uses the full range/.test(__t.text('.calib'))`) &&
           await until(`(async () => (await __t.cal()).join() === '0,4095')()`), JSON.stringify(await ev(`__t.cal()`)));
 
     // Curve (the rig's): Linear unless set; Logarithmic written down, Linear takes it out.

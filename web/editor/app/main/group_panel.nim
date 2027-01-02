@@ -179,9 +179,9 @@ proc group_panel(id: string): VNode =
     h4:
       text "Sets"
       info("Applying " & gr.name_of(id) & " sets each of these. Anything not listed here, or set to Unchanged, " &
-           "is left as it is.")
+           "stays as it is.")
     if doc.stored_in(id):
-      hint("A Store in group step changes these on the pedal; what's here is where they start.")
+      hint("A Store in group step changes these on the pedal. The values here are where they start.")
     if gr{"sets"}.len == 0: hint("It doesn't set anything yet.")
     else:
       tdiv(class = "members"):
@@ -200,23 +200,23 @@ proc group_panel(id: string): VNode =
       text "Radio group"
       info(RADIO_WORDS)
     if gr.is_exclusive and gr.pedal_number == 0:
-      hint("The pedal's Groups menu has room for 8 radio groups and they're taken, so this one can " &
-           "only be changed here.")
+      hint("The pedal's Groups menu has room for 8 radio groups, and all 8 are taken. You can only change " &
+           "this one here in the editor.")
     label(class = "field"):
       input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):
         proc onchange(ev: Event, v: VNode) =
           let x = ev.checked_of
           edit(proc (d: JsonNode) = d.group(id)["show"] = %x)
       text "Show in status"
-      info("While the rig matches everything this group sets, the pedal's status line shows its name. " &
-           "Handy for song sections like Verse and Chorus.")
+      info("While the rig matches everything this group sets, the pedal's status line shows the group's name. " &
+           "This is handy for song sections like Verse and Chorus.")
     h4: text "Used by"
     used_list("group", id)
     if doc.group_ids.len > 1:
       h4: text "Order"
       order_buttons(doc.group_ids.find(id), doc.group_ids.len, proc (to: int) =
         edit(proc (d: JsonNode) = d.move_group(id, to)))
-      hint("Its place on the left (or drag it).")
+      hint("Its position in the list on the left. You can also drag it there.")
     tdiv(class = "danger-zone"):
       button_to("Delete " & gr.name_of(id), proc () =
         let name = gr.name_of(id)

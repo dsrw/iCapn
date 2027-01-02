@@ -2111,11 +2111,11 @@ proc not_radio_why*(c: JsonNode): string =
   ## or has no states.
   if c == nil or not c.has_states or c.radio_member[0] != "": return
   let n = c["states"].len
-  result = "In a radio group, turning a switch on turns the others off, so a switch with states of " &
-           "its own needs two: one lit for on, one unlit for off. "
-  if n != 2: result &= "This one has " & (if n == 1: "one state." else: $n & " states.")
-  elif c.off_state < 0 and not c["states"][0].state_shown_off: result &= "Both its states are lit."
-  else: result &= "Both its states are dark or dim."
+  result = "In a radio group, turning one switch on turns the others off. So a switch with its own " &
+           "states needs exactly two: one lit for on, and one dark for off. "
+  if n != 2: result &= "This switch has " & (if n == 1: "one state." else: $n & " states.")
+  elif c.off_state < 0 and not c["states"][0].state_shown_off: result &= "Both of its states are lit."
+  else: result &= "Both of its states are dark or dim."
 
 proc exclusive_group*(d: JsonNode, c: JsonNode): string =
   ## The group one at a time the toggle a switch turns is in (its own two states, for a switch with

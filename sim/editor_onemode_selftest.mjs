@@ -817,10 +817,10 @@ async function words(base) {
     // the band rig: its Settings (nothing before "These go"), its palette's last color in use
     await ev(`__t.click('.btn', '⚙ Settings')`);
     await frame();
-    check('Settings, no pedal connected: "These go with this rig", not "The rest"',
-          /These go with this rig/.test(await panel()) && !/The rest goes/.test(await panel()));
+    check('Settings, no pedal connected: "These are saved with this rig", not "The rest"',
+          /These are saved with this rig/.test(await panel()) && !/The rest is/.test(await panel()));
     check('...Remove color 8 says why it can\'t (switch 10 uses it)',
-          /Color 8 can't go while it's used: by switch 5 on Main, switch 5 on Effects, switch 10\./.test(await panel()), (await panel()).slice(-300));
+          /Color 8 can't be removed while it's in use\. It's used by switch 5 on Main, switch 5 on Effects, switch 10\./.test(await panel()), (await panel()).slice(-300));
     // its encoder: no Momentary any more
     await ev(`__t.hit(__t.item('enc', '0'))`);
     await frame();
@@ -831,7 +831,7 @@ async function words(base) {
     await frame();
     const pg = await panel();
     check('a page\'s panel: "On page enter", run whenever the pedal goes to this page',
-          /On page enter[\s\S]*Runs whenever the pedal goes to this page/.test(pg) && !/Steps going to this page does/.test(pg), await ev(`__t.sel()`));
+          /On page enter[\s\S]*These steps run whenever the pedal goes to this page/.test(pg) && !/Steps going to this page does/.test(pg), await ev(`__t.sel()`));
 
     // the words rig
     await ev(`icap_app_do('open_text', ${JSON.stringify(JSON.stringify(WORDS_RIG))}); 1`);
@@ -861,7 +861,7 @@ async function words(base) {
     await ev(`__t.sw(2)`);
     await frame();
     check('Hold: Momentary says what it does',
-          /A tap turns it on or off; held \(1 s\), it goes back on release/.test(await panel()) &&
+          /A tap turns it on or off\. If you hold it for 1 s, it goes back when you let go\./.test(await panel()) &&
           (await ev(`document.querySelector('.seg[aria-label="Hold"] > .on')?.textContent.trim() ?? 'none'`)) === 'Momentary',
           (await panel()).slice(0, 600));
     // an Else if: its condition as big as an If's, its ✕ on the same line
@@ -909,8 +909,8 @@ async function words(base) {
     await frame();
     const why = await tip();
     check('...three states: None, the ⓘ saying why', /^Radio groupNone/.test(await row()) &&
-          why === 'In a radio group, turning a switch on turns the others off, so a switch with states of its own needs two: ' +
-                  'one lit for on, one unlit for off. This one has 3 states.', await row() + ' / ' + why);
+          why === 'In a radio group, turning one switch on turns the others off. So a switch with its own states needs exactly two: ' +
+                  'one lit for on, and one dark for off. This switch has 3 states.', await row() + ' / ' + why);
     await ev(`__t.setting('play')`);
     const off5 = await ev(`__t.led(5)`), off6 = await ev(`__t.led(6)`);
     await ev(`__t.sw(5)`);

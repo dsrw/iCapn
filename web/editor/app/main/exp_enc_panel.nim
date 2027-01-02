@@ -48,12 +48,12 @@ proc exp_calibration(j: int): VNode =
   build_html(tdiv(class = "calib")):
     h4:
       text "Calibration"
-      info("Teaches the pedal where this expression pedal's heel and toe are, so it sends every value " &
-           "from heel to toe, even on a pedal that doesn't reach its ends. It's the pedal's own " &
-           "(it fits the expression pedal plugged in), so it isn't part of the rig.")
+      info("Measures how far your expression pedal actually moves, so heel down sends the lowest value and toe " &
+           "down the highest, even if the pedal doesn't reach its ends. The calibration is saved on the iCap'n, " &
+           "not in the rig, because it belongs to the expression pedal that's plugged in.")
     if cal_jack == j:
       let now = sim.link_calibrating(j - 1)
-      hint(if real: "Rock it heel to toe, then Save." else: "Drag EXP " & $j & "'s slider from heel to toe, then Save.")
+      hint(if real: "Rock the pedal from heel to toe, then click Save." else: "Drag the EXP " & $j & " slider from heel to toe, then click Save.")
       tdiv(class = "calnow"):
         if now.len == 3:
           text "Now " & cal_pct(now[0]) & " · heel " & cal_pct(now[1]) & " to toe " & cal_pct(now[2])
@@ -77,8 +77,8 @@ proc exp_calibration(j: int): VNode =
           sim.link_calibrate(j - 1, false)
           cal_jack = 0)
     else:
-      hint(if not known: "Reading it…" elif (lo, hi) == (0, JACK_FULL): "Not calibrated: the full range."
-           else: "Heel at " & cal_pct(lo) & ", toe at " & cal_pct(hi) & ".")
+      hint(if not known: "Reading the calibration…" elif (lo, hi) == (0, JACK_FULL): "Not calibrated, so it uses the full range."
+           else: "Heel is at " & cal_pct(lo) & " and toe at " & cal_pct(hi) & ".")
       tdiv:
         button_to("Calibrate…", proc () =
           if cal_jack != 0: sim.link_calibrate(cal_jack - 1, false)
@@ -114,18 +114,20 @@ proc exp_panel(j: int): VNode =
       let kn = if first == nil: nil else: doc.gear(first{"gear"}.get_str).knob(first{"part"}.get_str)
       range_fields(s, c, kn, "Heel", "toe")
       let r = c{"range"}
-      hint(if r == nil: "Heel to toe, each knob goes through its own range."
-           else: "Heel down sends " & $r{0}.get_int & ", toe down " & $r{1}.get_int & ".")
+      hint(if r == nil: "From heel to toe, each knob moves through its own range."
+           else: "Heel down sends " & $r{0}.get_int & ", and toe down sends " & $r{1}.get_int & ".")
       label(class = "field"):
         text "Curve"
         radio(c{"curve"}.get_str("linear"), @[("linear", "Linear"), ("logarithmic", "Logarithmic"),
                                                 ("exponential", "Exponential")], "Curve", proc (v: string) =
           edit_ctl(s, proc (d, c: JsonNode) =
             if v == "linear": c.drop "curve" else: c["curve"] = %v))
-        info("How the knob follows the pedal. Linear: evenly, heel to toe. Logarithmic: most of the change " &
-             "comes in the first part of the travel from the heel, leaving fine control near the toe (half way " &
-             "is three quarters of the range). Exponential: fine control near the heel, most of the change near " &
-             "the toe (half way is a quarter).")
+        info("How the knob follows the pedal.\n\n" &
+             "**Linear:** The knob moves evenly from heel to toe.\n\n" &
+             "**Logarithmic:** Most of the change comes early, leaving fine control near the toe. Halfway down, " &
+             "the knob is at three quarters.\n\n" &
+             "**Exponential:** Fine control near the heel, and most of the change near the toe. Halfway down, the " &
+             "knob is at one quarter.")
       exp_calibration(j)
     else:
       state_from_block(s, c, "the expression pedal", false)
@@ -171,16 +173,17 @@ proc enc_panel(): VNode =
             let on = ev.checked_of
             edit(proc (d: JsonNode) = d.set_shared(ENC_SLOT, pg, on))
         text "Global"
-        info("Global: the same on every page. Turn it off to give each page its own encoder.")
-      if c.pedal_wide: hint("Scrolling, brightness and changing the page are always global.")
-      elif own and c == nil: hint("Nothing on this page.")
+        info("When this is on, the encoder does the same thing on every page. Turn it off to give each page its " &
+             "own encoder setup.")
+      if c.pedal_wide: hint("Scrolling, brightness and changing the page always work on every page.")
+      elif own and c == nil: hint("Nothing is set up on this page.")
     h4: text "Turning it"
     tdiv(class = "modes"):
       for (u, t, words) in uses: enc_use_button(u, t, words, use == u and not mirrored and not picking_mirror(ENC_SLOT))
       mirror_button(ENC_SLOT, "the encoder", mirrored)
     if mirrored:
       mirror_block(ENC_SLOT, "the encoder")
-      hint("Its press does nothing while it mirrors; holding it opens the pedal's settings.")
+      hint("While it mirrors, pressing the encoder does nothing. Holding it opens the pedal's settings.")
       followers_block(ENC_SLOT)
     else:
       if use == "midi":
@@ -212,9 +215,10 @@ proc enc_panel(): VNode =
             text "Initial value"
             num_in(if start != nil: start.get_int else: (lo + hi + 1) div 2, "Initial value", proc (v: int) =
               upd_part(gid, kid, proc (k: JsonNode) = k["start"] = %v), lo, hi)
-            info("Its value at power-on: the " & (if g.is_memory: "number's" else: "knob's") & " own, so it changes there too.")
+            info("The value at power-on. This is the " & (if g.is_memory: "number's" else: "knob's") &
+                 " own initial value, so changing it here changes it there too.")
       h4: text "Pressing it"
       state_from_block(ENC_SLOT, c, "the encoder", false)
       state_body(ENC_SLOT, c, "enc", false)
-      hint("Holding it opens the pedal's settings.")
+      hint("Holding the encoder opens the pedal's settings.")
       followers_block(ENC_SLOT)

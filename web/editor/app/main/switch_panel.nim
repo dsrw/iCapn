@@ -3,14 +3,12 @@
 
 # --- State (ADVANCED-EDITOR.md, "State") -------------------------------------------------
 
-const STATE_FROM_WORDS = "Where its state comes from.\n" &
-  "None: it has no state; each press runs its steps.\n" &
-  "Internal: its own states; each press moves to the next.\n" &
-  "Follows: something else's, picked on the left: gear's on/off or list, one of the Pedal's variables, " &
-  "another switch or pad, or a group. Its states are that one's, following it however it changes, each " &
-  "with its own color and steps; a press moves it to the next. A group: a press applies it, lit while " &
-  "the rig matches it. A pad the computer colors (a footswitch's): lit in its color, as the computer " &
-  "sends it."
+const STATE_FROM_WORDS = "**None:** The switch has no states. Every press runs the same steps.\n\n" &
+  "**Internal:** The switch has its own states, such as On and Off, each with its own color and steps. " &
+  "Each press moves to the next state.\n\n" &
+  "**Follows:** The switch shows the state of something else: a toggle or list on your gear, a Pedal " &
+  "variable, another switch or pad, or a group. Pick it on the left. Pressing the switch moves that thing " &
+  "to its next value, and the switch updates whenever it changes."
 
 var from_pick: tuple[key, gear: string]   ## State: Follows picked, its toggle or list not yet
 
@@ -163,9 +161,12 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
                 edit(proc (d: JsonNode) = d.set_same(s, t, page_of(s), page_of(t)))
               elif can_follow: set_from(s, "control", PEDAL_ID, states_list_id(tc))
           text "Mirror"
-          info("Mirrored, it's the same as the other: pressing it presses that one, lit as it is, and it has " &
-               "nothing of its own. Not mirrored, its states follow that one's, each with its own color and steps." &
-               (if can_follow: "" else: " (That one has no states to follow: only mirroring.)"))
+          let other = slot_name(t)
+          let me = if s.kind == "pad": "pad" else: "switch"
+          info("**On:** This " & me & " is a copy of " & other & ". Pressing it is the same as pressing " & other &
+               ", and its LED matches. It has no steps of its own.\n\n" &
+               "**Off:** This " & me & " follows " & other & "'s state, but has its own colors and steps." &
+               (if can_follow: "" else: "\n\n" & other & " has no states, so this " & me & " can only mirror it."))
     if f.kind in ["toggle", "list", "control"] and not f.mirror and c.has_states and not pending:
       let here = if s.kind == "pad": "pad" else: "switch"
       let what = case f.kind
@@ -178,11 +179,11 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
             let on = ev.checked_of
             edit_ctl(s, proc (d, c: JsonNode) = c.set_every_change(on))
         text "Runs on every change"
-        info("Off: a state's steps run only when a press on this " & here & " moves " & what & " to it.\n" &
-             "On: they run whenever " & what & " changes, however it's changed (" &
-             (if f.kind == "control": "pressing it, " else: "") &
-             "another switch or pad, a step, a group), though not at power-on or when the gear itself " &
-             "reports a change.")
+        info("**Off:** A state's steps run only when you press this " & here & ".\n\n" &
+             "**On:** They also run when " & what & " changes some other way, such as " &
+             (if f.kind == "control": "a press on " & what & ", " else: "") &
+             "another switch, a step or a group. They don't run at power-on, or when the gear reports a " &
+             "change itself.")
     if f.kind == "toggle" and not c.has_states:
       tdiv: button_to("+ A color and steps for each state", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = d.set_state_from(c, "toggle", f.gear, f.part)), "btn small")
@@ -208,26 +209,35 @@ proc state_body(s: Slot, c: JsonNode, tag: string, colors: bool): VNode =
           tdiv(class = "field unstate"):
             button_to("Back to one color", proc () =
               edit_ctl(s, proc (d, c: JsonNode) = d.unstate(c)), "btn small")
-            info("Its states have no steps of their own, so it can be a plain switch again: lit in On's " &
-                 "color while the toggle is on, dim while it's off. Off's own color goes.")
+            info("None of this switch's states have steps, so it can go back to being a plain switch. It " &
+                 "lights in the On color while the toggle is on, and dims while it's off. The Off color is dropped.")
       else:
         h4(class = "above"): text "On press"
         var at = ctl_steps(s)
         at.skip = 1
         steps_editor(at, tag)
-        hint("Each press turns " & doc.ref_text(f.gear, f.part) & " on or off, then runs these.")
+        hint("Each press turns " & doc.ref_text(f.gear, f.part) & " on or off, then runs these steps.")
     of "group":
       h4(class = "above"): text "On press"
       var at = ctl_steps(s)
       at.skip = 1
       steps_editor(at, tag)
-      hint("Each press applies " & doc.group(f.part).name_of(f.part) & ", then runs these.")
+      let gname = doc.group(f.part).name_of(f.part)
+      hint("Each press applies " & gname & ", then runs these steps. The switch lights while the rig matches " &
+           gname & ".")
     else:
       h4(class = "above"): text "On press"
       steps_editor(ctl_steps(s), tag)
 
-const BLINK_WORDS = "Flashes its LED on each beat of the rig's tempo while it's lit (a quarter of the beat, " &
-  "at the dim level between), so the tempo shows at a glance. On by itself for a switch with a Tap tempo step."
+const BLINK_WORDS = "Flashes the LED on each beat of the rig's tempo while the switch is lit, so you can see " &
+  "the tempo at a glance. It's on by default for a switch with a Tap tempo step."
+
+proc lit_sentence(how: string): string =
+  ## The switch panel's line for when its LED is lit (`lit_text`).
+  case how
+  of "always": "The LED is always lit."
+  of "never": "The LED is never lit."
+  else: "The LED is lit " & how & "."
 
 proc switch_panel(i: int): VNode =
   let s = sw_slot(i)
@@ -244,9 +254,9 @@ proc switch_panel(i: int): VNode =
         edit_ctl(s, proc (d, c: JsonNode) =
           if v == "": c.drop "label" else: c["label"] = %v.to_upper_ascii), "in short", $i, label_chars())
     if c{"label"} != nil and c["label"].kind != JString:
-      hint("Its label changes as it goes; typing one replaces it.")
+      hint("The label changes with the switch's state. Type a label to use that one instead.")
     else:
-      hint("Shown under it on the pedal's screen, up to " & $label_chars() & " characters.")
+      hint("Shown under the switch on the pedal's screen, up to " & $label_chars() & " characters.")
     if doc.paged:
       label(class = "field"):
         input(`type` = "checkbox", checked = shared):
@@ -254,7 +264,8 @@ proc switch_panel(i: int): VNode =
             let on = ev.checked_of
             edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
         text "Global"
-        info("Global: the same on every page. Turned off, each page has its own again, as it was before.")
+        info("A global switch does the same thing on every page. Turn this off to give each page its own " &
+             "setup for this switch again.")
     let mirrored = c.same_as != nil
     if mirrored:
       state_from_block(s, c, "the footswitch", true)
@@ -274,8 +285,8 @@ proc switch_panel(i: int): VNode =
             info(c.not_radio_why)
           else:
             span(class = "none"): text "None"
-            info("In a radio group, turning this switch on turns the group's others off. To put it in one, " &
-                 "choose it as a group's gear, then turn on the group's Radio group.")
+            info("In a radio group, turning this switch on turns the others in the group off. To add this " &
+                 "switch to one, pick it in a group, then turn on that group's Radio group setting.")
       let mode = mode_of(c, false)
       let stated = mode in ["states", "momentary"]
       state_from_block(s, c, "the footswitch", true)
@@ -303,12 +314,13 @@ proc switch_panel(i: int): VNode =
                                                       # a color picked making it the same as following its first step)
       let on_pad = not stated and c != nil and c{"light"}.is_read("pad")   # (State: Follows a pad)
       if stated:
-        hint("Its LED: each state's color (click a dot to change it).")
+        hint("The LED shows each state's color. Click a dot to change it.")
       elif on_pad:
-        hint("Its LED: the color the computer sends " & source_words(doc.state_from(c), s) & " (dark till it does).")
+        hint("The LED shows the color the computer sends to " & source_words(doc.state_from(c), s) &
+             ". It stays dark until the computer sends one.")
       elif c != nil and c{"light"} == nil and c.steps_any:
-        hint("No LED: it stays dark. Picking a color gives it one.")
-      elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
+        hint("It has no LED color, so it stays dark. Pick a color to light it.")
+      elif c != nil: hint(lit_sentence(doc.lit_text(c)))
       if c != nil and c{"light"} != nil and not on_pad:
         tdiv(class = "field lit-when"):
           text "Lights when"
@@ -368,8 +380,8 @@ proc pages_block(s: Slot, c: JsonNode, what: string): VNode =
           let on = ev.checked_of
           edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
       text "Global"
-      info("Global: the same on every page. Turn it off to give each page its own " & what & ".")
-    if own and c == nil: hint("Nothing on this page.")
+      info("When this is on, it's the same on every page. Turn it off to give each page its own " & what & ".")
+    if own and c == nil: hint("Nothing is set up on this page.")
 
 proc page_word(s: Slot): string =
   ## " · Page 2" for a controller's control that's its own on each page ("": the same on every page).
@@ -395,8 +407,8 @@ proc pad_panel(key: string): VNode =
       text_in(c{"label"}.get_str, "Label", proc (v: string) =
         edit_ctl(s, proc (d, c: JsonNode) =
           if v == "": c.drop "label" else: c["label"] = %v), "in short", pad_name(key))
-    hint("Its name here (a pad has no screen). Note " & $g.find_part(pid).pad_note & " on channel " &
-         $g.pad_channel & ".")
+    hint("The pad's name in the editor, since pads have no screen. The controller sends note " &
+         $g.find_part(pid).pad_note & " on channel " & $g.pad_channel & " for this pad.")
     followers_block(s)
     if c.same_as != nil:
       state_from_block(s, c, "the pad", true)
@@ -426,10 +438,10 @@ proc pad_panel(key: string): VNode =
       if lmode == "first" and tag in if_lights: lmode = "cond"
       elif lmode == "cond" and tag notin if_lights: if_lights = if_lights & @[tag]     # (as above)
       if stated:
-        hint("Its LED: each state's color (click a dot to change it).")
+        hint("The LED shows each state's color. Click a dot to change it.")
       elif c != nil and c{"light"} == nil and c.steps_any:
-        hint("No LED: it stays dark. Picking a color gives it one.")
-      elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
+        hint("It has no LED color, so it stays dark. Pick a color to light it.")
+      elif c != nil: hint(lit_sentence(doc.lit_text(c)))
       if c != nil and c{"light"} != nil:
         tdiv(class = "field lit-when"):
           text "Lights when"
@@ -448,9 +460,9 @@ proc pad_panel(key: string): VNode =
         tdiv: button_to("No LED", proc () =
           edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
       if g.dialect == "minilab3":
-        hint("Sent to the MiniLab over USB (SysEx); blinking shows solid.")
+        hint("The color goes to the MiniLab over USB as SysEx. The MiniLab can't blink, so a blinking LED shows solid.")
       else:
-        hint("Sent as the nearest of Akai's colors.")
+        hint("The controller shows the nearest color in Akai's palette.")
     if c != nil:
       tdiv(class = "danger-zone"):
         button_to("Clear this pad", proc () =

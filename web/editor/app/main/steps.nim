@@ -133,8 +133,9 @@ proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdi
     tdiv(class = "ends"):
       span(class = "endlab"):
         text at & $src_lo
-        info("What the step gets with " & (if k == "knob": "the knob" else: "what's heard") & " at each end: " &
-             "its own value, or another number, the rest spread between them (0–127 becoming 1–10, say).")
+        info("The values the step uses when " & (if k == "knob": "the knob" else: "the incoming value") & " is at each " &
+             "end. Keep the original values, or enter other numbers to rescale it. For example, 1 and 10 turn 0–127 " &
+             "into 1–10.")
       tdiv(class = "seg", role = "group", `aria-label` = prompt & ": low end"):
         radio_button($src_lo, elo == src_lo, "own", proc (x: string) = set_ends(src_lo, ehi))
         num_choice(elo != src_lo, (if elo != src_lo: elo elif lo != src_lo: lo else: src_lo + 1), prompt & ": at " & $src_lo, "Set…",

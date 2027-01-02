@@ -158,7 +158,7 @@ proc go_link(t, id: string, words = ""): VNode =
 
 proc hint(words: string): VNode = build_html(p(class = "hint")): text words
 
-const RADIO_WORDS = "Like the buttons on a car radio: turning one member on turns the others off."
+const RADIO_WORDS = "Like the buttons on an old car radio, turning one member on turns the others off."
 
 var tip_open = ""        ## the words of the ⓘ whose bubble is open ("": none)
 var tip_pinned = false   ## opened by a click or a tap (else by the mouse over it: it goes when the mouse does)
@@ -179,6 +179,17 @@ proc fit_tip() {.importjs: """(() => { const fit = () => icapForDocs((d) => {
   fit(); setTimeout(fit, 350); })()""".}
 proc hover_device(): bool {.importjs: "(!!(window.matchMedia && matchMedia('(hover: hover)').matches))".}
 
+proc rich(words: string): seq[VNode] =
+  ## An ⓘ's words, **bold** marked so (an option's name); a blank line between paragraphs is kept (the
+  ## bubble's pre-line).
+  let parts = words.split("**")
+  for k, part in parts:
+    if part == "": continue
+    if k mod 2 == 1:
+      let b = build_html(strong): text part
+      result.add b
+    else: result.add text(part)
+
 proc info(words: string): VNode =
   ## An ⓘ: what's beside it said more fully, in a bubble: over it with a mouse, or a click or a tap
   ## (again, Esc or a click elsewhere: gone).
@@ -186,7 +197,9 @@ proc info(words: string): VNode =
   build_html(span(class = (if open: "info open" else: "info"), role = "button", tabindex = "0",
                   `aria-label` = "About this", `aria-expanded` = (if open: "true" else: "false"))):
     text "i"
-    if open: span(class = "tip", role = "tooltip"): text words
+    if open:
+      span(class = "tip", role = "tooltip"):
+        for n in rich(words): n
     proc onclick(ev: Event, n: VNode) =
       ev.prevent_default()                       # (in a label: its box not ticked)
       ev.stop_propagation()

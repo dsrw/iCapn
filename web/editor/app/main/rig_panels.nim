@@ -49,22 +49,22 @@ proc page_panel(owner, id: string): VNode =
           page_item(owner, id, s, c)
       if not any: li(class = "hint"): text "None set up yet."
     if not paged:
-      hint(if pedal: "The only page: + under the pedal adds another set of jobs for the footswitches."
-           else: "The only page: + under the " & who & " adds another set of jobs for its pads and knobs.")
+      hint(if pedal: "This is the only page. Click + under the pedal to add another page, with a new set of jobs for the footswitches."
+           else: "This is the only page. Click + under the " & who & " to add another page, with a new set of jobs for its pads and knobs.")
     else:
-      if pedal: hint("Each page has its own footswitches and encoder; expression pedals are always global.")
+      if pedal: hint("Each page has its own setup for the footswitches and encoder. Expression pedals work the same on every page.")
       else:
-        hint("Each page has its own pads, knobs and encoder; faders are always global. A step on the " & who &
-             "'s Page changes it.")
+        hint("Each page has its own setup for the pads, knobs and encoder. Faders work the same on every page. A " &
+             "step that sets the " & who & "'s Page changes pages.")
       h4: text "On page enter"
       let root = "page:" & page_key(owner, id)
       if has_part_steps(root): steps_editor(doc_steps_of(root), root)
       else:
-        hint("Runs whenever the " & who & " goes to this page, not when it starts on it.")
+        hint("These steps run whenever the " & who & " goes to this page, but not when it starts on this page.")
         tdiv: part_steps_add(root, "+ Add a step")
       h4: text "Order"
       order_buttons(k, n, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to, owner)))
-      hint("The order “Next page” goes in (or drag the tabs).")
+      hint("The order that “Next page” follows. You can also drag the tabs.")
       tdiv(class = "danger-zone"):
         button_to("Delete this page", proc () =
           let name = pg.name_of(id)
@@ -163,36 +163,37 @@ proc rig_panel(): VNode =
     tdiv(class = "title"): text CAPN
     if drawn.present:
       hint("Click a footswitch" & (if drawn.jacks > 0: ", an expression pedal" else: "") &
-           (if drawn.encoder: " or the encoder" else: "") & " to set it up. The Device menu draws the rig for another pedal.")
+           (if drawn.encoder: " or the encoder" else: "") & " to set it up. To draw the rig for a different pedal, use the Device menu.")
     else:
-      hint("The rig runs here, played by a controller's pads and knobs or MIDI it hears (no footswitches). " &
-           "The Device menu draws it for a pedal.")
+      hint("The rig runs here on this device, with no footswitches. You play it with a controller's pads and knobs, " &
+           "or with incoming MIDI. To draw it for a pedal, use the Device menu.")
     tdiv(class = "adds"):
       button_to("Screen →", proc () = select("screen", "0", push_history = true), "btn")
-    hint("What the rig does on its own, and what the pedal keeps: its page, brightness and variables.")
+    hint("What the rig does on its own, and the values the pedal keeps, such as its page, brightness and variables.")
     if quiet(): pedal_now()
     h3: text "Rig steps"
     h4:
       text "On startup"
-      info("Runs once at power-on, not when the rig changes: for waking gear, or a looper's resync.")
+      info("Runs once at power-on, but not when you switch rigs. Use it to wake up gear or resync a looper.")
     steps_editor(doc_steps_of("start"), "start")
     h4:
       text "On any input"
-      info("Runs after any switch, the encoder or an expression pedal does its own steps. " &
-           "For a screensaver: stop it here and restart its timer.")
+      info("These steps run every time a switch, the encoder or an expression pedal is used, after that " &
+           "control's own steps. They're useful for a screensaver: stop the screensaver here and restart its timer.")
     steps_editor(doc_steps_of("touched"), "touched")
     h4:
       text "On power change"
-      info("Runs when the power is plugged in or unplugged. An If… step with “The pedal is on power” tells which.")
+      info("Runs when the power is plugged in or unplugged. To tell which, use an If… step with “The pedal is on power”.")
     steps_editor(doc_steps_of("power_changed"), "power_changed")
     h4:
       text "On MIDI in"
-      info("Runs when a note, CC or Program Change comes in; its steps can use what was heard.")
+      info("Runs when a note, CC or Program Change comes in. Its steps can use the values that came in.")
     for k, h in doc{"on_midi"}.get_elems: hears_block(k, h)
     tdiv: button_to("+ On MIDI in", proc () = edit(proc (d: JsonNode) = discard d.add_hears()), "btn")
     h4:
       text "Timers"
-      info("A Start a timer step starts one; when it's up, it runs its steps. One that starts itself repeats.")
+      info("A Start a timer step starts a timer. When the time is up, the timer runs its steps. A timer that " &
+           "starts itself again repeats.")
     for t in doc.timers: timer_block(t{"id"}.get_str)
     tdiv: button_to("+ Timer", proc () = edit(proc (d: JsonNode) = discard d.add_timer()), "btn")
     h3: text "Its parts"
@@ -254,8 +255,8 @@ proc tuner_steps_section(): VNode =
   build_html(tdiv(class = "tunersteps")):
     h4: text "Tuner"
     if PEDAL_TUNER in lacking:
-      hint("The " & drawn.short_name & " has no screen: these are kept for a pedal with one.")
-    hint("Whenever the tuner opens or closes. To mute while tuning: mute when it opens, unmute when it closes.")
+      hint("The " & drawn.short_name & " has no screen, so these are kept for a pedal that has one.")
+    hint("These steps run when the tuner opens or closes. To mute while tuning, mute when it opens and unmute when it closes.")
     part_steps_block("do_on:" & PEDAL_ID & "/" & PEDAL_TUNER, "When it opens")
     part_steps_block("do_off:" & PEDAL_ID & "/" & PEDAL_TUNER, "When it closes")
 
@@ -278,12 +279,12 @@ proc screen_panel(): VNode =
     screen_view()
     if mine.len > 0:
       h4: text "On this pedal"
-      hint("The pedal’s own, whatever rig it has.")
+      hint("These belong to the pedal, whatever rig it's running.")
       for r in mine: pedal_setting(r)
     h4: text "This rig's"
-    hint("These go with this rig." &
-         (if not has_screen(): " With no screen of its own, Status shows when something changes, and no footswitches."
-          elif not drawn.present: " This device has no footswitches: their labels don't show."
+    hint("These are saved with this rig." &
+         (if not has_screen(): " This device has no screen, so Status shows only when something changes, and there are no footswitch labels."
+          elif not drawn.present: " This device has no footswitches, so their labels aren't shown."
           else: ""))
     if has_screen() and drawn.present:
       label(class = "field"):
@@ -292,13 +293,13 @@ proc screen_panel(): VNode =
             let x = ev.checked_of
             edit(proc (d: JsonNode) = d.display_of["switches"] = %x)
         text "Footswitches"
-      hint("Each footswitch’s label, in its color.")
+      hint("Shows each footswitch's label in its color.")
     if has_screen():
       label(class = "field"):
         text "Status"
         radio(status, @[("always", "Always"), ("changes", "When it changes"), ("off", "Off")], "Status", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["status"] = %v))
-      hint("At rest: the page, and the group the rig is in.")
+      hint("When nothing else is showing, the status line shows the page and the group the rig is in.")
     label(class = "field"):
       text "MIDI log"
       radio(log_what, @[("both", "Both"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
@@ -307,13 +308,13 @@ proc screen_panel(): VNode =
     tuner_steps_section()
 
 const
-  TEMPO_WORDS = "The rig's tempo as it starts, in BPM (beats a minute). A Tap tempo step changes it as " &
-    "you play, and the pedal keeps it where you left it; a MIDI clock coming in sets it while it runs. " &
-    "Steps and If… can use it: the Pedal's Tempo."
-  CLOCK_OUT_WORDS = "Sends MIDI clock (24 ticks a beat) at the rig's tempo on these ports, all the time, so " &
-    "delays, loopers and drum machines that follow MIDI clock keep time with it. It doesn't start or stop " &
-    "them: a Start / Stop / Continue step does. MIDI thru doesn't pass on a clock heard on these ports: " &
-    "the pedal sends its own."
+  TEMPO_WORDS = "The rig's starting tempo, in BPM (beats per minute). A Tap tempo step changes it as you " &
+    "play, and the pedal remembers where you left it. An incoming MIDI clock sets the tempo while it runs. " &
+    "Steps and If… can use the tempo as the Pedal's Tempo."
+  CLOCK_OUT_WORDS = "Sends MIDI clock (24 ticks per beat) at the rig's tempo on these ports, all the time. " &
+    "Delays, loopers and drum machines that follow MIDI clock then keep time with the rig. To start or stop " &
+    "them, use a Start / Stop / Continue step. MIDI thru doesn't pass on a clock that comes in on these " &
+    "ports, because the pedal sends its own."
 
 proc clock_box(port, name: string): VNode =
   ## One port's MIDI clock out (a proc of its own: each box's handler keeps its port).
@@ -330,11 +331,11 @@ proc settings_panel(): VNode =
     let own = pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil
     if own:
       h4: text "On this pedal"
-      hint("The pedal’s own, whatever rig it has (the battery meter's in Screen).")
+      hint("These belong to the pedal, whatever rig it's running. The battery meter is under Screen.")
       for r in pedal_rows:
         if r.key notin SCREEN_SETTINGS: pedal_setting(r)
     if pedal_state == "connected" or sim_plays(): thru_section()
-    hint((if own: "The rest goes" else: "These go") & " with this rig.")
+    hint((if own: "The rest is" else: "These are") & " saved with this rig.")
     h4: text "Hold time"
     label(class = "field"):
       text "Held after"
@@ -342,8 +343,8 @@ proc settings_panel(): VNode =
         let ms = parse_secs(v)
         if ms < 300 or ms > 10000: (say("A time in seconds, between 0.3 and 10."); redraw())
         else: edit(proc (d: JsonNode) = d.set_hold_ms(ms)), "in secs")
-      info("How long a press lasts before it counts as a hold, for everything a hold does: " &
-           "Edit knobs, Run steps, Momentary, and an If… that checks how long it's held.")
+      info("How long a press lasts before it counts as a hold. This applies to everything a hold does: Edit " &
+           "knobs, Run steps, Momentary, and an If… that checks how long a switch is held.")
     h4: text "Tempo"
     label(class = "field tempo"):
       text "Tempo"
@@ -361,7 +362,7 @@ proc settings_panel(): VNode =
       percent_in(doc.rig_off_level, "Dim level", proc (v: int) =
         edit(proc (d: JsonNode) = d.set_rig_off_level(v)), lo = 0)
       info("How bright an LED is while its switch is off, so you can still see its color. " &
-           "0% turns it off. A switch can set its own.")
+           "0% turns the LED off. Each switch can set its own level.")
     h4: text "Palette"
     hint("The colors the LEDs use, by number. Each LED sets its own brightness.")
     tdiv(class = "palette"):
@@ -377,4 +378,4 @@ proc settings_panel(): VNode =
           edit(proc (d: JsonNode) = d.reset_palette))
     let last_uses = doc.color_uses(doc.colors)
     if doc.colors > 1 and last_uses.len > 0:
-      hint("Color " & $doc.colors & " can't go while it's used: by " & last_uses.join(", ") & ".")
+      hint("Color " & $doc.colors & " can't be removed while it's in use. It's used by " & last_uses.join(", ") & ".")

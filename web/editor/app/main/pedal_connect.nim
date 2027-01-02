@@ -304,17 +304,17 @@ proc thru_section(): VNode =
   build_html(tdiv):
     h4:
       text "MIDI devices on this computer"
-      info("Ticked, a device gets the MIDI the pedal sends, and what it sends plays the pedal, as if " &
-           "plugged into it: the connected pedal or, with none, the simulator.")
+      info("Tick a device to connect it to the pedal as if by a MIDI cable: it receives what the pedal sends, " &
+           "and the pedal receives what it sends. With no pedal connected, it connects to the simulator instead.")
     case state
     of "none":
-      hint(if $local_midi.local_reason == "insecure": "Needs the editor over https."
-           else: "Needs Chrome or Edge.")
+      hint(if $local_midi.local_reason == "insecure": "This needs the editor to be opened over https."
+           else: "This needs Chrome or Edge.")
     of "ask", "asking", "denied":
       if state == "denied":
-        hint("MIDI isn't allowed for this site: allow it in the browser's site settings.")
+        hint("MIDI is blocked for this site. Allow it in the browser's site settings.")
       else:
-        hint("The browser asks before the editor can reach them.")
+        hint("The browser asks for permission before the editor can reach them.")
       button(class = "btn small", disabled = state == "asking"):
         text "Allow MIDI"
         proc onclick(ev: Event, v: VNode) = local_midi.local_allow
@@ -328,7 +328,7 @@ proc thru_section(): VNode =
           input(`type` = "checkbox", checked = thru_on(name)):
             proc onchange(ev: Event, v: VNode) = set_thru_choice(name, ev.checked_of)
           text name
-      if not any: hint("None plugged in.")
+      if not any: hint("No MIDI devices are plugged in.")
     else: discard
 
 proc pedal_changed(state: cstring, p: JsSim) =

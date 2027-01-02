@@ -199,11 +199,12 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
             else:
               movable(build_html(span(class = "klsw", title = "Footswitch " & $(sw + 1))), sw)
     if lay.down < 0:
-      hint("Hold it (" & secs_text(doc.hold_ms) & "), then turn the encoder; press the encoder for the next knob.")
+      hint("Hold this switch for " & secs_text(doc.hold_ms) & ", then turn the encoder to change a knob. Press the " &
+           "encoder to move to the next knob.")
     else:
-      hint("Hold it (" & secs_text(doc.hold_ms) & "): ↺ ↻ turn the value" &
-           (if lay.knobs.len > 0: ", the named switches pick the knob" elif names.len > 1: "; press the encoder for the next knob" else: "") &
-           ". Tap it again to finish.")
+      hint("Hold this switch for " & secs_text(doc.hold_ms) & ". Then ↺ and ↻ turn the value" &
+           (if lay.knobs.len > 0: ", and the named switches pick the knob" elif names.len > 1: ". Press the encoder to move to the next knob" else: "") &
+           ". Tap this switch again to finish.")
       tdiv(class = "hint"):
         text "Drag one onto another, or click two, to swap them."
         if custom:
@@ -237,9 +238,9 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
     -1
   build_html(tdiv):
     if options.len == 0:
-      hint(if gear == 0: "It edits the knobs of the gear its steps act on: none yet."
-           elif gear == 1: "The gear it acts on has no knobs."
-           else: "None of the gear it acts on has knobs.")
+      hint(if gear == 0: "A hold edits the knobs of the gear this switch's steps control. Its steps don't control any gear yet."
+           elif gear == 1: "The gear this switch controls has no knobs."
+           else: "None of the gear this switch controls has knobs.")
     else:
       tdiv(class = "knames"):
         for (g, k, words) in options:
@@ -250,7 +251,8 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
                         (if i >= 0: now[i]{"color"}.get_int(0) else: 0),
                         (if i >= 0: rgbs[i] else: 0))
       if named:
-        hint("Each knob's switch label, up to " & $label_chars() & " characters (empty: from its name).")
+        hint("The label each knob shows on its switch, up to " & $label_chars() & " characters. Leave it empty to " &
+             "use the knob's name.")
       if now.len > 0: knob_layout_view(s, c)
 
 proc mirror_key(me: Slot): string = "same:" & me.kind & ":" & $me.index & ":" & me.pad
@@ -325,11 +327,11 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
   build_html(tdiv):
     h4(class = "above"):
       text "Hold"
-      info("What holding the switch past the hold time (" & secs & ", in Settings) does:\n" &
-           "None: nothing more; a hold is just a press.\n" &
-           (if knobs: "Edit knobs: while it's held, the encoder adjusts the knobs of the gear it acts on.\n" else: "") &
-           "Run steps: a hold runs steps of its own.\n" &
-           "Momentary: a tap latches as usual; held past the hold time, it goes back when let go.")
+      info("What happens when you hold the switch for " & secs & " or longer. You can change the time in Settings.\n\n" &
+           "**None:** A hold works like a normal press.\n\n" &
+           (if knobs: "**Edit knobs:** While you hold the switch, the encoder adjusts the knobs of the gear it controls.\n\n" else: "") &
+           "**Run steps:** A hold runs its own steps instead of the press steps.\n\n" &
+           "**Momentary:** A tap switches it as usual. After a hold, it switches back when you let go.")
     tdiv(class = "field"):
       radio(h, choices, "Hold", proc (v: string) =
         var ok = true
@@ -340,22 +342,22 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
                     "or a first step that toggles something."))
     case h
     of "knobs":
-      hint("Held (" & secs & "), it edits these knobs.")
+      hint("Hold the switch for " & secs & " to edit these knobs.")
       edit_knobs_form(s, c)
     of "steps":
       for ev in c.event_keys:
         if ev.starts_with("held:"): event_block(s, tag, c, ev)
       if c{"on"}{"hold"}.get_elems.len > 0:
-        hint("Held, it does its hold steps (from the file it came in).")
+        hint("A hold runs its hold steps, which came with the rig's file.")
       tdiv: button_to("+ Longer hold", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = d.add_held(c)), "btn small")
     of "while_held":
-      hint("A tap " & (if c.has_states: "goes to its next state" else: "turns it on or off") &
-           "; held (" & secs & "), it goes back on release.")
+      hint("A tap " & (if c.has_states: "moves it to the next state" else: "turns it on or off") &
+           ". If you hold it for " & secs & ", it goes back when you let go.")
     else:
-      hint("A hold is just a press.")
+      hint("A hold works like a normal press.")
     if knobs and c{"edit_knobs"}.get_elems.len > 0 and c.hold_used != "":   # (from a file: both)
-      hint("It also has knobs to edit, which a hold can't do as well.")
+      hint("This switch also has knobs to edit, but a hold can't do both.")
       tdiv: button_to("Untick its knobs", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = c.drop "edit_knobs"), "btn small")
 
@@ -384,9 +386,10 @@ proc event_block(s: Slot, tag: string, c: JsonNode, ev: string): VNode =
             elif skip > 0: c["on"][ev] = %*[c["on"][ev][0]]     # (Hold: Momentary's stays)
             else: c["on"].drop ev)
     if ev == "doubletap":
-      hint("Instead of its press steps, which then wait " & secs_text(DOUBLETAP_MS) & " to tell.")
+      hint("These run instead of the press steps. The press steps then wait " & secs_text(DOUBLETAP_MS) &
+           " to see whether a second tap comes.")
     if ev.starts_with("held:") and c{"on"}{"held"}{parse_int(ev[5 .. ^1])}{"ms"} == nil:
-      hint("The rig's hold time (Settings).")
+      hint("This uses the rig's hold time, set in Settings.")
     steps_editor(StepList(s: s, evn: ev, skip: skip), tag)
 
 proc part_steps_block(root, title: string): VNode =
@@ -469,10 +472,10 @@ proc state_row(s: Slot, k: int, momentary, colors: bool, follow = false): VNode 
           choice(x{"group"}.get_str, @[("", "None")] & doc.group_ids.map_it((it, doc.group(it).name_of(it))),
                  "Names the group", proc (v: string) =
             upd(proc (x: JsonNode) = (if v == "": x.drop "group" else: x["group"] = %v)))
-          info("An Apply group or Clear group step can take “the group a list names”: the group named by " &
-               "whichever state the switch is in, so one step follows the switch.")
+          info("An Apply group or Clear group step can use “the group a list names”. That's the group named by " &
+               "the switch's current state, so a single step follows the switch.")
 
-proc states_options(s: Slot, c: JsonNode, momentary: bool, let_go = "released", follow = false): VNode =
+proc states_options(s: Slot, c: JsonNode, momentary: bool, follow = false): VNode =
   ## A control that remembers its own state: with two, back to the first
   ## when let go (pressed, the second; the old Momentary); else where it starts.
   let names = c["states"].get_elems.map_it((it{"id"}.get_str, it.name_of(it{"id"}.get_str)))
@@ -484,15 +487,15 @@ proc states_options(s: Slot, c: JsonNode, momentary: bool, let_go = "released", 
             let on = ev.checked_of
             edit_ctl(s, proc (d, c: JsonNode) = d.to_states(c, on))
         text "Momentary"
-        info("Pressed, it goes to " & c["states"][^1].name_of("the second") & "; " & let_go & ", back to " &
-             c["states"][0].name_of("the first") & ": it's there only while held, every press. " &
-             "(Hold: Momentary is the other kind: a tap latches, a hold goes back when let go.)")
+        info("The switch is " & c["states"][^1].name_of("in its second state") & " only while you hold it down, and " &
+             "goes back to " & c["states"][0].name_of("its first state") & " when you let go.\n\n" &
+             "For a switch that stays on after a tap but springs back after a hold, use Momentary under Hold instead.")
     if not momentary and not follow:              # (following: where what it follows starts)
       tdiv(class = "field"):
         text "Initial state"
         choice(doc.starts_at(c), names, "Initial state", proc (v: string) =
           edit_ctl(s, proc (d, c: JsonNode) = d.set_starts_at(c, v)))
-        info("Its state at power-on. Its steps don't run then.")
+        info("The state the switch starts in at power-on. Its steps don't run then.")
 
 proc states_editor(s: Slot, momentary, colors: bool, follow = false): VNode =
   ## A control's states, each with its color, name and steps; + state (not `follow`ing something:
@@ -512,12 +515,12 @@ proc states_editor(s: Slot, momentary, colors: bool, follow = false): VNode =
           let sid = states_list_id(c)
           for k in 0 ..< c["states"].len: open_rows.add("state:" & sid & "/" & $k & "/g")
           redraw(), "btn small link")
-    hint((if momentary: "Pressed, the second state; released, the first. "
-          elif follow: "Each press moves it to the next state. Its states follow " & followed & " however it changes. "
-          else: "Each press moves to the next state and runs its steps. ") &
-         "Other steps use it as the Pedal's " & states_list_name(doc, c) & "." &
+    hint((if momentary: "It's in the second state while held down, and the first when let go. "
+          elif follow: "Each press moves " & followed & " to its next state, and this switch follows it however it changes. "
+          else: "Each press moves to the next state and runs that state's steps. ") &
+         "Other steps can use this state as the Pedal variable " & states_list_name(doc, c) & "." &
          (if c["states"].get_elems.any_it(it{"group"} != nil):
-            " Group steps can take “the group " & states_list_name(doc, c) & " names”."
+            " Group steps can use “the group " & states_list_name(doc, c) & " names”."
           else: ""))
 
 proc swap_choices(i: int, pg: string): seq[(string, string)] =
@@ -568,7 +571,7 @@ proc turn_knobs(s: Slot, key, who: string): VNode =
   let use = if dial: PU_OWN else: PU_SET
   build_html(tdiv):
     tdiv(class = "steps"):
-      if xs.len == 0: hint("Doesn't turn anything yet.")
+      if xs.len == 0: hint("It doesn't turn anything yet.")
       for n in 0 ..< xs.len: knob_row(s, key, who, n)
     tdiv(class = "addstep"):
       button(class = "btn" & (if picking != nil and picking.key == add: " active" else: ""), `data-pk` = add):
@@ -660,20 +663,19 @@ proc mirror_block(me: Slot, what: string, head = true): VNode =
         choice(at, opts, "Which page's", proc (v: string) =
           edit(proc (d: JsonNode) = d.set_same_page(me, page_of(me), v)))
     hint(if t.kind == "encoder" and t.pad == "":
-           "Turned, pressed and held, in the menus too."
+           "Turning, pressing and holding it work like " & name & ", in the pedal's menus too."
          elif pressed:
-           (if me.kind == "expression": "Toe down presses " & name & "; heel back lets go"
-            else: "Pressing it presses " & name) &
            (case me.kind
-            of "pad": ", in the menus too; lit as it is."
-            of "switch": "; lit as it is. In the menus it keeps its own role."
-            else: ".")
+            of "expression": "Toe down presses " & name & ", and heel back lets go."
+            of "pad": "Pressing it presses " & name & ", in the menus too, and its LED matches."
+            of "switch": "Pressing it presses " & name & ", and its LED matches. In the menus, it keeps its own job."
+            else: "Pressing it presses " & name & ".")
          else:
            (case me.kind
-            of "fader": "It moves " & name & " once it reaches where that is"
-            of "expression": "Heel to toe, it sets " & name
-            else: "A turn moves " & name & " by as much") &
-           "; the last one moved wins.")
+            of "fader": "It moves " & name & " once it reaches " & name & "'s position."
+            of "expression": "Moving it from heel to toe sets " & name & "."
+            else: "Each turn moves " & name & " by the same amount.") &
+           " Whichever was moved last wins.")
 
 proc followers_block(s: Slot): VNode =
   ## The controls that mirror this one, and those whose states follow its states (State).
@@ -693,11 +695,12 @@ proc followers_block(s: Slot): VNode =
         for f in fs:
           let (t, id) = drawn_at(f)
           li: go_link(t, id, slot_name(f.slot_of))
-      hint("Each does what it does, as if it were touched.")
+      hint("Each of these is a copy of this one.")
     if by.len > 0:
       h4: text "Followed by"
       ul(class = "uses"):
         for f in by:
           let (t, id) = drawn_at(f)
           li: go_link(t, id, slot_name(f.slot_of))
-      hint("Their states follow this one's, each with its own color and steps.")
+      hint("These follow this " & (if s.kind == "pad": "pad" elif s.kind == "encoder": "encoder" else: "switch") &
+           "'s state. Each has its own colors and steps.")

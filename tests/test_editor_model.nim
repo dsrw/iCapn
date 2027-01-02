@@ -3281,15 +3281,15 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     # Not two states, one lit and one not: not a member, and why.
     d.add_state(cs[1])
     check cs[1].radio_member == ("", "") and d.exclusive_group(cs[1]) == "" and
-          cs[1].not_radio_why.ends_with("This one has 3 states.")
+          cs[1].not_radio_why.ends_with("This switch has 3 states.")
     cs[1]["states"].elems.set_len 2
     cs[1]["states"].elems[0] = %*{"id": "off", "name": "Off", "color": 3}
     cs[1]["states"].elems[1] = %*{"id": "on", "name": "On", "color": 5}
-    check cs[1].radio_member == ("", "") and cs[1].not_radio_why.ends_with("Both its states are lit.")
+    check cs[1].radio_member == ("", "") and cs[1].not_radio_why.ends_with("Both of its states are lit.")
     check one.not_radio_why == ""                           # (a toggle switch: no states)
     cs[1]["states"][0]["dim"] = %true
     cs[1]["states"][1]["dim"] = %true
-    check cs[1].not_radio_why.ends_with("Both its states are dark or dim.")
+    check cs[1].not_radio_why.ends_with("Both of its states are dark or dim.")
 
 suite "the device a rig is drawn for":
   test "none named: the STD10; a key, a shipped board; none, nothing of its own":

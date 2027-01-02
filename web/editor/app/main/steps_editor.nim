@@ -506,13 +506,13 @@ proc channel_choices(own: int, a: JsonNode): seq[(string, string)] =
   for n in 1 .. 16: result.add ($n, "channel " & $n)
 
 const
-  TAP_TEMPO_WORDS = "Sets the rig's tempo from the time between presses: the average of the last four, " &
-    "and a pause of 2 seconds starts the count again. To tap a delay's or a looper's tempo as well, put its " &
-    "own tap step beside this one. While a MIDI clock comes in, the clock has the tempo. A switch with this " &
-    "step blinks with the tempo (its LED's Blink with tempo)."
-  TRANSPORT_WORDS = "Sends MIDI Start, Stop or Continue on every port (real-time messages: no channel), " &
-    "to start, stop or carry on a drum machine, looper or DAW that follows MIDI clock. Start goes from the " &
-    "top, Continue from where it stopped. The pedal never sends these by itself."
+  TAP_TEMPO_WORDS = "Sets the rig's tempo from the time between your presses, averaged over the last four. A " &
+    "pause of 2 seconds starts the count again. To tap a delay's or looper's tempo too, add that gear's own " &
+    "tap step next to this one. While a MIDI clock is coming in, the clock sets the tempo instead. A switch " &
+    "with this step blinks with the tempo."
+  TRANSPORT_WORDS = "Sends MIDI Start, Stop or Continue on every port. These messages have no channel. " &
+    "They start, stop or resume a drum machine, looper or DAW that follows MIDI clock. Start plays from the " &
+    "beginning, and Continue picks up where it stopped. The pedal never sends these on its own."
 
 proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode =
   let kind = doc.shown_kind(a)                 # (a two-state switch's pick: its Turn on, …)
@@ -620,10 +620,10 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
                   upd(proc (d, x: JsonNode) =
                     if on: x["back"] = %true else: x.drop "back")
               text "and back"
-            info("Moves the knob smoothly from where it is now to this value over the time given; with " &
-                 "and back, back again over as long. A wah or a volume swell without rocking a pedal. It " &
-                 "sends the knob's CC as the value changes, every 10 ms at most. Moving an expression pedal " &
-                 "that turns this knob stops the sweep where it is.")
+            info("Moves the knob smoothly from its current value to this value over the time given. With " &
+                 "“and back”, it then returns over the same time. Use it for a wah or volume swell without " &
+                 "rocking a pedal. It sends the knob's CC as the value changes, at most every 10 ms. Moving an " &
+                 "expression pedal that turns this knob stops the sweep where it is.")
         else: discard
     if kind == "send": send_more(a, key)
     button(class = "x", title = "Remove this step"):
@@ -650,7 +650,7 @@ proc steps_editor(at: StepList, owner: string): VNode =
   let list = drag_lists.len - 1
   build_html(tdiv):
     tdiv(class = "steps"):
-      if xs.len <= at.skip: hint(if at.path.len > 0: "Nothing." elif at.skip > 0: "Nothing else yet." else: "Does nothing yet.")
+      if xs.len <= at.skip: hint(if at.path.len > 0: "Nothing." elif at.skip > 0: "Nothing else yet." else: "It does nothing yet.")
       for k, a in xs:
         if k >= at.skip: step_row(at, k, xs.len, list, a, owner)
     tdiv(class = "addstep"):

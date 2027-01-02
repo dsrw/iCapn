@@ -1,7 +1,9 @@
 ## The naming convention (CLAUDE.md, "Code style"), checked over our Nim
 ## sources (not vendored code): types PascalCase; constants and our enum
 ## values SCREAMING_SNAKE_CASE; everything else snake_case, including the
-## names we call in other people's code. Included by test_all.nim.
+## names we call in other people's code. Also the editor's ⓘ texts and hints
+## (CLAUDE.md, "Writing for users"): not too long, and without the shorthand
+## patterns that rule names. Included by test_all.nim.
 ##
 ## Declarations are read with Nim's own parser (`parse_stmt`, at compile
 ## time); every identifier in the code (not strings or comments) is checked
@@ -227,6 +229,82 @@ proc code_idents(s: string): seq[(int, string)] =
       i = j
     else: inc i
 
+# --- the editor's words for users (CLAUDE.md, "Writing for users") ----------
+
+const
+  USER_TEXT_DIR = "web/editor/app"
+  INFO_MAX_WORDS = 90   ## an ⓘ's bubble: options each a paragraph or two
+  HINT_MAX_WORDS = 45   ## a hint under a field: a sentence or three
+  USER_TEXT_PATTERNS = [
+    # what, why it's flagged
+    (";", "a semicolon joining two thoughts: make it two sentences"),
+    ("that one's", "a pronoun chain: name the thing"),
+    ("this one's", "a pronoun chain: name the thing"),
+    ("lit as it is", "a coined phrase: \"its LED matches\""),
+    ("Ticked,", "a sentence with no subject: \"Tick a device to …\""),
+    ("Held,", "a sentence with no subject: \"A hold …\""),
+    ("Held (", "a sentence with no subject: \"Hold the switch for …\""),
+    ("Pressed,", "a sentence with no subject: \"Pressing it …\""),
+  ]
+
+proc text_words(n: NimNode): int =
+  ## The most words a text can come to: its literals counted, a branch (if, case) its longest, anything
+  ## computed (a name) as two.
+  case n.kind
+  of nnkStrLit, nnkTripleStrLit, nnkRStrLit: n.str_val.split_whitespace.len
+  of nnkInfix:
+    if n[0].kind == nnkIdent and n[0].str_val == "&": text_words(n[1]) + text_words(n[2]) else: 2
+  of nnkPar, nnkStmtListExpr, nnkStmtList: (if n.len > 0: text_words(n[^1]) else: 0)
+  of nnkIfExpr, nnkIfStmt, nnkCaseStmt, nnkElifExpr, nnkElifBranch, nnkElseExpr, nnkElse, nnkOfBranch:
+    var m = 0
+    for k in n:
+      if k.kind in {nnkElifExpr, nnkElifBranch, nnkElseExpr, nnkElse, nnkOfBranch, nnkStmtList}: m = max(m, text_words(k))
+      elif n.kind in {nnkElifExpr, nnkElifBranch, nnkElseExpr, nnkElse, nnkOfBranch} and k == n[^1]: m = max(m, text_words(k))
+    m
+  else: 2
+
+proc text_literals(n: NimNode, into: var seq[string]) =
+  if n.kind in {nnkStrLit, nnkTripleStrLit, nnkRStrLit}: into.add n.str_val
+  else:
+    for k in n: text_literals(k, into)
+
+type UserTextCheck = object
+  file: string
+  bad: seq[string]
+
+proc check_text(c: var UserTextCheck, n: NimNode, what: string, max_words: int) =
+  let at = c.file & "(" & $n.line_info_obj.line & "): " & what
+  let words = text_words(n)
+  if words > max_words: c.bad.add at & ": " & $words & " words, more than " & $max_words
+  var lits: seq[string]
+  text_literals(n, lits)
+  for l in lits:
+    for (pat, why) in USER_TEXT_PATTERNS:
+      if pat in l: c.bad.add at & ": \"" & pat & "\", " & why
+
+proc walk_text(c: var UserTextCheck, n: NimNode) =
+  ## `info(…)` and `hint(…)` calls (a hint's second argument is its ⓘ), and constants named *_WORDS.
+  if n.kind in {nnkCall, nnkCommand} and n.len >= 2 and n[0].kind == nnkIdent:
+    case n[0].str_val
+    of "info": c.check_text(n[1], "ⓘ", INFO_MAX_WORDS)
+    of "hint":
+      c.check_text(n[1], "hint", HINT_MAX_WORDS)
+      if n.len >= 3: c.check_text(n[2], "ⓘ", INFO_MAX_WORDS)
+    else: discard
+  if n.kind == nnkConstDef:
+    let name = decl_name(n[0])
+    if name.ends_with("_WORDS") or name.ends_with("_NOTE"): c.check_text(n[^1], name, INFO_MAX_WORDS)
+  for k in n: c.walk_text(k)
+
+proc user_text_problems(): seq[string] =
+  for f in style_files():
+    if not f.starts_with(USER_TEXT_DIR) or not f.ends_with(".nim"): continue
+    var c = UserTextCheck(file: f)
+    c.walk_text(parse_stmt(static_read(STYLE_ROOT / f), f))
+    result.add c.bad
+
+const USER_TEXT_PROBLEMS = user_text_problems()
+
 suite "naming":
   test "declarations: types PascalCase, constants and enum values SCREAMING_SNAKE_CASE, the rest snake_case":
     for p in DECLARATION_PROBLEMS: checkpoint p
@@ -239,3 +317,8 @@ suite "naming":
         if is_camel(name) and not allowed(name): bad.add f & "(" & $line & "): " & name
     for p in bad: checkpoint p
     check bad.len == 0
+
+suite "words for users":
+  test "the editor's ⓘ texts and hints: short, and none of the shorthand (CLAUDE.md, \"Writing for users\")":
+    for p in USER_TEXT_PROBLEMS: checkpoint p
+    check USER_TEXT_PROBLEMS.len == 0

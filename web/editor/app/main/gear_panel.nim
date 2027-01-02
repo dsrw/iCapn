@@ -211,7 +211,7 @@ proc toggle_row(id, pid: string, lone: bool): VNode =
         td(colspan = "6"):
           tdiv(class = "extras"):
             if not has_cc and t{"do_on"} == nil and t{"do_off"} == nil:
-              hint("It sends nothing: the pedal only remembers whether it's on. To send MIDI, add steps for when it turns on or off.")
+              hint("This toggle sends no MIDI. The pedal just keeps track of whether it's on. To send MIDI, add steps for turning it on or off.")
             toggle_steps(id, pid)
             label(class = "field"):
               input(`type` = "checkbox", checked = t{"start"}.get_bool(false)):
@@ -355,7 +355,7 @@ proc dial_panel(key: string): VNode =
     tdiv(class = "field"):
       text "From the " & g.name_of(gid) & ": CC " & $p{"cc"}.get_int & " on channel " & $g{"channel"}.get_int(1) &
            (if enc and p{"push_cc"} != nil: " (pressed: CC " & $p["push_cc"].get_int & ")" else: "")
-    hint("Set in the gear's " & (if enc: "Encoders" elif fader: "Faders" else: "Knobs") & ".")
+    hint("You can change this in the gear's " & (if enc: "Encoders" elif fader: "Faders" else: "Knobs") & " section.")
     tdiv(class = "modes"):
       button(class = if same.kind == "" and not picking_mirror(s): "on" else: ""):
         bold: text "Turns gear knobs"
@@ -372,18 +372,21 @@ proc dial_panel(key: string): VNode =
       if c != nil and kn != nil:
         range_fields(s, c, kn, "From", "to")
       if kg == "":
-        hint("It turns nothing yet: add a knob.")
+        hint("It doesn't turn anything yet. Add a knob below.")
       elif fader:
-        hint("Pickup: it takes over " & doc.ref_text(kg, kp) & " once it passes that knob's value; the others follow.",
-             "Soft takeover: a fader stays where you left it, so it does nothing until it passes the knob's " &
-             "current value. Nothing jumps.")
+        hint("Pickup: the fader takes over " & doc.ref_text(kg, kp) & " once you move it past " & doc.ref_text(kg, kp) &
+             "'s current value. Any other knobs below move with it.",
+             "Also called soft takeover. Until the fader reaches the knob's current value, it does nothing, so the " &
+             "sound never jumps.")
       elif enc:
-        hint("It turns " & doc.ref_text(kg, kp) & " from where it is; the others follow. Its press does nothing.")
+        hint("It turns " & doc.ref_text(kg, kp) & " from its current value, and any other knobs below move with it. " &
+             "Pressing it does nothing.")
       else:
-        hint("It turns " & doc.ref_text(kg, kp) & " from where it is; the others follow, each over its own range.")
+        hint("It turns " & doc.ref_text(kg, kp) & " from its current value. Any other knobs below move with it, each " &
+             "over its own range.")
     if g.dialect == "minilab3":
-      hint("The MiniLab's screen shows the " & (if same.kind != "": "knob the expression pedal turns first" else: "first knob") &
-           " as it changes (if the host passes SysEx).")
+      hint("The MiniLab's screen shows " & (if same.kind != "": "the first knob the expression pedal turns" else: "the first knob") &
+           " as it changes, if the host passes SysEx.")
 
 proc dial_row(id: string, p: JsonNode): VNode =
   ## A controller's knob, fader or encoder: its name, its CC (an encoder's push's), what it turns.
@@ -419,8 +422,8 @@ proc controller_block(id: string): VNode =
         upd_gear(id, proc (g: JsonNode) =
           if v == "akai": g.drop "controller" else: g["controller"] = %v))
     if g.dialect == "minilab3":
-      hint("Put it in DAW mode (Shift + pad 3). Its screen and pad colors need SysEx over USB (Cubasis may not " &
-           "pass it); the knobs and pads work without.")
+      hint("Put the MiniLab in DAW mode with Shift + pad 3. Its screen and pad colors need SysEx over USB, which " &
+           "Cubasis may not pass. The knobs and pads work without it.")
     if g.dials.len > 0:
       label(class = "field"):
         text "Encoding"
@@ -428,8 +431,10 @@ proc controller_block(id: string): VNode =
                              ("twos_complement", "Relative (two's complement)")], "Encoding", proc (v: string) =
           upd_gear(id, proc (g: JsonNode) =
             if v == "absolute": g.drop "encoding" else: g["encoding"] = %v))
-        info("How the controller's knobs send: set it as the controller is set up. Absolute knobs send their " &
-             "position and stop at their ends; relative ones send how far they turned, and turn endlessly.")
+        info("How the controller's knobs send their values. Match the setting on the controller itself.\n\n" &
+             "**Absolute:** The knob sends its position, and stops at its ends.\n\n" &
+             "**Relative:** The knob sends how far it turned, and turns endlessly. Controllers do this in one of " &
+             "two ways, so pick the one the controller uses.")
     for (kind, title) in [(DIALS, "Knobs"), (FADERS, "Faders"), (ENCODERS, "Encoders")]:
       if g.parts(kind).len > 0:
         h4: text title
@@ -523,11 +528,11 @@ proc mem_number_row(id, kid: string): VNode =
 proc rig_uses_hint(id: string): VNode =
   let uses = doc.doc_uses("gear", id)
   if uses.len == 0: return build_html(span())
-  hint("And the rig's own steps (" & uses.map_it(
+  hint("The rig's own steps also use it: " & uses.map_it(
     if it == "start": "when the pedal starts" elif it == "touched": "when anything is touched"
     elif it == "power_changed": "when the power changes"
     elif it.starts_with("timer:"): "timer " & doc.timer(it[6 .. ^1]).name_of("?")
-    else: "when it hears").join(", ") & "): see Rig steps.")
+    else: "when it hears MIDI").join(", ") & ". See Rig steps.")
 
 proc builtin_row(name, words: string, read_only: bool): VNode =
   build_html(tr):
@@ -586,23 +591,23 @@ proc pedal_parts(): VNode =
         th: text "What it is"
         th()
       if doc.paged:
-        builtin_row("Page", "The page it's on", false)
+        builtin_row("Page", "The page the pedal is on", false)
       if PEDAL_BRIGHTNESS notin lacking:
-        builtin_row("Brightness", "Its LEDs and screen, 0–100%, till a restart", false)
+        builtin_row("Brightness", "The LEDs' and screen's brightness, 0–100%, until a restart", false)
       if PEDAL_TUNER notin lacking:
-        builtin_row("Tuner", "On while its tuner shows (its steps: Screen)", false)
-      builtin_row("Tempo", "The tempo playing, " & $TEMPO_LO & "–" & $TEMPO_HI &
-                  " BPM: the rig's to start (Settings), then Tap tempo's, a MIDI clock heard's", false)
+        builtin_row("Tuner", "On while the tuner is showing. Its steps are under Screen.", false)
+      builtin_row("Tempo", "The current tempo, " & $TEMPO_LO & "–" & $TEMPO_HI & " BPM. It starts at the rig's " &
+                  "tempo (Settings), then follows Tap tempo or an incoming MIDI clock.", false)
       if PEDAL_BATTERY notin lacking:
-        builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
-        builtin_row("On power", "Yes on power (USB), no on its battery", true)
-        builtin_row("Has a battery", "Yes when it has one", true)
-    if not doc.paged: hint("With two pages or more it has a page too.")
+        builtin_row("Battery", "The battery's charge, 0–100%. It reads 100 with no battery.", true)
+        builtin_row("On power", "Yes when plugged into USB power, no when running on the battery", true)
+        builtin_row("Has a battery", "Yes when the pedal has a battery", true)
+    if not doc.paged: hint("With two or more pages, the Pedal also has a Page.")
     if PEDAL_BATTERY in lacking:
-      hint((if drawn.present: "The " & drawn.short_name & " has no battery" else: "This device's battery isn't read") &
-           ", so its battery parts aren't offered.")
+      hint((if drawn.present: "The " & drawn.short_name & " has no battery" else: "This device's battery can't be read") &
+           ", so the battery options aren't shown.")
     if PEDAL_TUNER in lacking:
-      hint("The " & drawn.short_name & " has no screen, so no tuner.")
+      hint("The " & drawn.short_name & " has no screen, so there's no tuner.")
     let stated = doc.states_with
     if stated.len > 0:
       h4: text "Controls with states"
@@ -612,12 +617,12 @@ proc pedal_parts(): VNode =
           th: text "States"
           th()
         for c in stated: states_row(c)
-      hint("The lists the switches step through. Edit their states on the switch.")
+      hint("These are the states each switch steps through. Edit them on the switch itself.")
     h4:
       text "Variables"
-      info("Values the rig keeps for its steps, LEDs and groups to use. Nothing is sent for them: " &
-           "a step sets one, another reads it.")
-    if quiet(): hint("Their values now: at the top.")
+      info("Values the rig keeps for its steps, LEDs and groups to use. They send no MIDI. One step sets a " &
+           "variable, and another reads it.")
+    if quiet(): hint("Their current values are shown at the top.")
     if own(TOGGLES).len > 0:
       h4: text "On/off"
       table(class = "t"):
@@ -674,7 +679,7 @@ proc gear_panel(id: string): VNode =
     if not g.does_nothing or g{"device"} != nil: from_list_box(id)
     if g.does_nothing:
       h4: text "What is it?"
-      hint("A starting point: you can change everything later.")
+      hint("This is just a starting point. You can change everything later.")
       tdiv(class = "tpls"):
         button(class = "find"):
           bold: text "Find it in the gear list…"
@@ -698,8 +703,8 @@ proc gear_panel(id: string): VNode =
                 if on: g["follows"] = %true
                 elif g{"follows"} != nil: g.drop "follows")
           text "MIDI feedback"
-          info("The gear sends its changes back (from its own switches, or a preset change) and the pedal's " &
-               "LEDs follow them. Needs the gear's MIDI out connected to the pedal.")
+          info("The gear reports its changes, such as a preset change or a press on its own switches, and the " &
+               "pedal's LEDs follow them. This needs the gear's MIDI out connected to the pedal.")
       if ts.len > 0:                       # (one or several: a row each, a lone one open)
         sec_head("Toggles", (if ts.len > 1: TOGGLES else: ""))
         toggle_rows(id)
@@ -730,7 +735,7 @@ proc gear_panel(id: string): VNode =
           for n in 0 ..< g.actions.len: action_row(id, n)
       if g.pads.len > 0:
         sec_head("Pads")
-        hint("Click a pad under the pedal to give it steps and an LED, as a footswitch has.")
+        hint("Click a pad under the pedal to give it steps and an LED, like a footswitch.")
         if doc.plays_pads(id):
           tdiv(class = "field"):
             text "Refresh LEDs every"
@@ -738,14 +743,14 @@ proc gear_panel(id: string): VNode =
               upd_gear(id, proc (g: JsonNode) =
                 if v == PAD_REFRESH_DEFAULT: g.drop "refresh" else: g["refresh"] = %v), 0, MAX_PAD_REFRESH)
             text " s"
-            info("While the controller isn't answering, the pedal sends its pads' colors again this often, " &
-                 "so they come back after it's unplugged or restarted. 0: never.")
+            info("How often the pedal resends the pad colors while the controller isn't answering, so the colors " &
+                 "come back after it's unplugged or restarted. Set it to 0 to turn this off.")
         tdiv(class = "field"):
           text "Pads' channel"
           num_in(g.pad_channel, "Pads' channel", proc (v: int) =
             upd_gear(id, proc (g: JsonNode) =
               if v == g{"channel"}.get_int(1): g.drop "pad_channel" else: g["pad_channel"] = %v), 1, 16)
-        hint("The gear's (" & $g{"channel"}.get_int(1) & ") unless set. A MiniLab 3's pads are on 10.")
+        hint("Uses the gear's channel (" & $g{"channel"}.get_int(1) & ") unless you set one. A MiniLab 3's pads use channel 10.")
         table(class = "t"):
           tr:
             th: text "Pad"
@@ -772,8 +777,8 @@ proc gear_panel(id: string): VNode =
       if not g.does_nothing:
         h4:
           text "MIDI Teach"
-          info("For gear with MIDI Learn: start MIDI Learn for a control on the gear, then send its message " &
-               "from here, and the gear takes it as that control's.")
+          info("For gear with MIDI Learn. Start MIDI Learn for a control on the gear, then send the message from " &
+               "here. The gear assigns that message to the control.")
         button_to("MIDI Teach…", proc () =
           learn_gear = id
           learn_step = -1
@@ -785,7 +790,7 @@ proc gear_panel(id: string): VNode =
       h4: text "Order"
       order_buttons(doc.own_gear_ids.find(id), doc.own_gear_ids.len, proc (to: int) =
         edit(proc (d: JsonNode) = d.move_gear(id, to)))
-      hint("Its place on the left (or drag it).")
+      hint("Its position in the list on the left. You can also drag it there.")
     tdiv(class = "danger-zone"):
       button_to("Delete " & g.name_of(id), proc () =
         let name = g.name_of(id)
