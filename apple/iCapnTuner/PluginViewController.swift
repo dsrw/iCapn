@@ -59,7 +59,7 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
     ])
 
     let title = UILabel()
-    title.text = "iCap'n"
+    title.text = "iCap'n Tuner"
     title.font = .preferredFont(forTextStyle: .headline)
     stack.addArrangedSubview(title)
 
@@ -77,10 +77,12 @@ public final class PluginViewController: AUViewController, AUAudioUnitFactory {
     headRow.alignment = .center
     stack.addArrangedSubview(headRow)
 
-    modesNote.text = "None: your host carries it. SysEx: the bridge carries SysEx between it and the pedal "
-      + "(needed in Cubasis, which drops it; harmless twice in AUM). All: the bridge carries everything: "
-      + "route nothing for this device in your host, or every note and knob turn arrives twice. "
-      + "The rig's controllers start at SysEx, the rest at None; a choice is kept for that device."
+    modesNote.text = "None: your host carries this device's MIDI to and from the pedal.\n\n"
+      + "SysEx: the plugin carries this device's SysEx to and from the pedal. Cubasis drops SysEx, so it needs this. "
+      + "In AUM it does no harm.\n\n"
+      + "All: the plugin carries all of this device's MIDI. Don't route this device in your host too, "
+      + "or every note and knob turn arrives twice.\n\n"
+      + "The rig's controllers start at SysEx, and other devices at None. Your choice is kept for each device."
     modesNote.numberOfLines = 0
     modesNote.font = .preferredFont(forTextStyle: .footnote)
     modesNote.textColor = .secondaryLabel

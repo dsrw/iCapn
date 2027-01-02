@@ -10,7 +10,7 @@ import ../src/icaptain/boards
 import ../src/icaptain/factory
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
-from ../src/icaptain/ui/render import status_lines, fit_status, screen_title, cut_to
+from ../src/icaptain/ui/render import status_lines, fit_status, screen_title, cut_to, list_screen
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
 import ../src/icaptain/usb_midi
@@ -1388,6 +1388,16 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
                       "boot_message", "tempo", "clock_usb", "clock_din", "clock_air"]
     ## The rig's part of `system.json` (`rig.same_rig_system`, `rig_part`).
 
+  test "every screen with rows is drawn as a list (render.list_screen)":
+    # (Rig > Tempo was left out once, and drew blank)
+    for s in Screen:
+      var u = Ui.init()
+      u.on(s)
+      let rows = try: u.items(cfg).len except CatchableError: 0
+      if rows > 0 and not list_screen(s) and s notin {SC_MAIN}:
+        checkpoint $s & " has rows but isn't drawn as a list"
+        fail()
+
   test "each screen's rows":
     ui.on(SC_SETUP)
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System", "Tuner"]
@@ -1416,7 +1426,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_SYSTEM)
     check ui.labels(cfg) == @["About iCap'n", "Charge battery", "Factory reset", "Hardware probe"]
     ui.on(SC_SAVED_RIGS)
-    check ui.labels(cfg) == @["No saved rigs yet:", "Save rig keeps this one"]   # (the editor's examples: no demos)
+    check ui.labels(cfg) == @["No saved rigs yet.", "Save rig keeps this one."]   # (the editor's examples: no demos)
     check screen_title(ui, cfg) == "Load rig"
     ui.saved = @[SavedEntry(serial: 3, name: "Band"), SavedEntry(serial: 1, name: "")]
     check ui.labels(cfg) == @["Band", "No name"]

@@ -130,7 +130,7 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[choice(SA_NONE, "OK", "")]
   of SC_FACTORY:
     result.title = "A new pedal"
-    result.text = "The pedal has the setup it came with: " & e & " goes to it."
+    result.text = "The pedal still has the setup it came with. The editor sends " & e & " to it."
     result.choices = @[choice(SA_UPLOAD, "OK", "Send " & e & " to the pedal")]
   of SC_EDITOR_NEWER:
     result.title = "This editor's rig is newer"
@@ -138,22 +138,22 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[
       choice(SA_UPLOAD, "Keep the newer", "Send this editor's version to the pedal"),
       choice(SA_TAKE, "Keep the older", "Go back to the pedal's version here"),
-      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here; keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here. This editor's version is kept as " & c)]
   of SC_PEDAL_NEWER:
     result.title = "The pedal's rig is newer"
     result.text = p & " changed on the pedal since this editor last sent it."
     result.choices = @[
       choice(SA_TAKE, "Keep the newer", "Take the pedal's version here"),
       choice(SA_UPLOAD, "Keep the older", "Send this editor's version back to the pedal"),
-      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here; keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here. This editor's version is kept as " & c)]
   of SC_BOTH_CHANGED:
     result.title = "Both have changed"
     result.loud = true
     result.text = e & " has changed here and on the pedal since they last matched. Keeping one loses the other's changes."
     result.choices = @[
-      choice(SA_TAKE, "Keep the pedal's", "Take the pedal's version here; this editor's changes are lost"),
-      choice(SA_UPLOAD, "Keep this one", "Send this editor's version to the pedal; the pedal's changes are lost"),
-      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here; keep this editor's as " & c)]
+      choice(SA_TAKE, "Keep the pedal's", "Take the pedal's version here. This editor's changes are lost."),
+      choice(SA_UPLOAD, "Keep this one", "Send this editor's version to the pedal. The pedal's changes are lost."),
+      choice(SA_TAKE_KEEP, "Keep both", "Take the pedal's version here. This editor's version is kept as " & c)]
   of SC_DIFFERENT:
     # Another rig, which this editor doesn't have (or not as the pedal has it:
     # one it has goes without asking, `pedal_rig_kept`). `copy_name`: the name
@@ -162,10 +162,10 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.text = "The pedal has " & p & ". Sending " & e & " to it replaces that."
     let kept = if c == p: "" else: " as " & c
     result.choices = @[
-      choice(SA_SAVE_UPLOAD, "Send " & e & ", keep " & p, "The pedal plays " & e & "; " & p &
-             " is added to your rigs" & kept),
-      choice(SA_OPEN, "Open " & p, "Work on the pedal's rig here" & kept & "; " & e & " stays in your rigs"),
-      choice(SA_UPLOAD, "Send " & e & ", replace " & p, "The pedal plays " & e & "; " & p & " is lost")]
+      choice(SA_SAVE_UPLOAD, "Send " & e & ", keep " & p, "The pedal plays " & e & ". " & p &
+             " is added to your rigs" & kept & "."),
+      choice(SA_OPEN, "Open " & p, "Work on the pedal's rig here" & kept & ". " & e & " stays in your rigs."),
+      choice(SA_UPLOAD, "Send " & e & ", replace " & p, "The pedal plays " & e & ". " & p & " is lost.")]
 
 proc sync_dialog*(kind: SyncCase, editor_doc, pedal_doc: JsonNode, rig_names: open_array[string]): SyncDialog =
   ## The dialog, named from the two documents (`pedal_doc`: `doc_from_pedal`,

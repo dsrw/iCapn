@@ -128,7 +128,7 @@ is the reference if it matters.
 1. Add the guitar's input channel, and on it, as an effect, **iCap'n Tuner** (under
    Audio Unit Extensions, ICap). Put it first, before anything that changes the pitch.
 2. In AUM's MIDI routing matrix:
-   - the pedal's output (`iCap'n MIDI Controller`, or the radio's Mate) → iCap'n
+   - the pedal's output (`iCap'n`, or the radio's Mate) → iCap'n
      (so it hears TUNER);
    - iCap'n's MIDI output ("Tuner") → the pedal's input.
 
@@ -165,7 +165,7 @@ and the tuner's TUNER and PITCH are SysEx too. So the plugin carries them itself
 CoreMIDI client of its own (an app extension may have one; it can't make virtual ports, and
 needs none).
 
-**The pedal's two ports.** Over USB the pedal has its main port ("iCap'n MIDI Controller":
+**The pedal's two ports.** Over USB the pedal has its main port ("iCap'n":
 the rig's MIDI, the editor, TUNER) and **iCap'n Controllers** (cable 1): everything it sends
 the controllers the rig plays (a MiniLab 3's SysEx, an MPK's pad colors, the Device
 Inquiry); it hears controllers on either. The bridge passes controller traffic to and from

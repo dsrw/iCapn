@@ -54,7 +54,7 @@ proc start_card(): VNode =
           small: text "Clovis Comet: a whole rig, ready to play"
           proc onclick(ev: Event, v: VNode) = open_start_example()
       return
-    p(class = "hint"): text "First what it runs on; then + Gear for what it controls."
+    p(class = "hint"): text "First choose what the rig runs on. Then use + Gear to add what it controls."
     tdiv(class = "choices"):
       button(class = "choice first"):
         bold: text "Connect"

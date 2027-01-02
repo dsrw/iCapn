@@ -259,7 +259,7 @@ proc replace_view(): VNode =
           bold: text "Carried over: "
           text words_list(pl.kept) & (if pl.more > 0: " (and " & $pl.more & " more it doesn't use yet)" else: "")
       elif pl.more > 0:
-        p: text $pl.more & " of its parts carry over; the rig uses none of them yet."
+        p: text $pl.more & " of its parts carry over. The rig doesn't use any of them yet."
       if pl.lost.len > 0:
         p:
           bold: text "Not on the " & dv.name & ": "
@@ -318,7 +318,7 @@ proc update_view(): VNode =
   build_html(tdiv(class = "scrim")):
     tdiv(class = "dialog change", role = "dialog", `aria-modal` = "true"):
       h3: text "Update " & g.name_of(u.gid) & " to the gear list's map?"
-      p: text "What's ticked comes from the list's " & known_devices[k].title & "; the rest stays as it is here."
+      p: text "The ticked parts are replaced by the list's " & known_devices[k].title & ". The rest stay as they are here."
       tdiv(class = "uitems"):
         if adds.len > 0:
           h6: text "In the list, not here"

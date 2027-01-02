@@ -127,7 +127,9 @@ proc state_from_block(s: Slot, c: JsonNode, what: string, mirrorable: bool): VNo
     tdiv(class = "field"):
       span(class = "withinfo"):                        # (its ⓘ by the word, not wrapped under the buttons)
         text "State"
-        info(STATE_FROM_WORDS)
+        info(if s.kind == "pad": STATE_FROM_WORDS.replace("another switch or pad", "a switch or another pad").
+               replace("The switch", "The pad").replace("the switch", "the pad")
+             else: STATE_FROM_WORDS)
       # (A radio group whose last button is the picker: None, Internal, or what it follows, named
       # once picked; a click on it picks again.)
       tdiv(class = "seg statefrom", role = "group", `aria-label` = "State"):
@@ -265,7 +267,7 @@ proc switch_panel(i: int): VNode =
             edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
         text "Global"
         info("A global switch does the same thing on every page. Turn this off to give each page its own " &
-             "setup for this switch again.")
+             "setup for this switch.")
     let mirrored = c.same_as != nil
     if mirrored:
       state_from_block(s, c, "the footswitch", true)

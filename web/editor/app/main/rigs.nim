@@ -91,7 +91,7 @@ proc keep_on_pedal() =
     if r{"name"}.get_str == name and r{"id"}.get_str != doc.rig_id and r{"serial"}.get_int != keep_replace:
       let n = unused_name(name, all_names())
       edit(proc (d: JsonNode) = d["name"] = %n)
-      say("Renamed “" & n & "”: the pedal keeps another rig called “" & name & "”.")
+      say("Renamed to “" & n & "”, because the pedal has another rig called “" & name & "”.")
       return                                  # (kept once that's on it)
   let replace = if keep_replace != 0: keep_replace elif copy != nil: copy{"serial"}.get_int else: 0
   keep_id = ""
@@ -277,7 +277,7 @@ proc name_menu(): VNode =
     if pedal_keeps() and pedal_saved == nil:
       p(class = "menunote"): text "Reading the pedal's rigs…"
     elif rows.any_it(it.id in pedal_full and it.pedal == nil and pedal_listed()):
-      p(class = "menunote"): text "The pedal is full: Remove from pedal makes room there."
+      p(class = "menunote"): text "The pedal is full. Use Remove from pedal to make room."
     hr()
     button_to("+ New rig", proc () = add_rig(new_doc(), "My rig"), "item")
     button_to("Duplicate", proc () = add_rig(doc, doc.rig_name & " copy"), "item")

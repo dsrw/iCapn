@@ -2459,3 +2459,10 @@ toe (11) and the boot message (31).
    front: "iCap'n MIDI Controller iCap'n Controllers"). The names are kept by the IDs too (122), so the
    product ID is `0x4D4B` and the release 1.02. Still to check on the pedal: the names on a Mac, an iPhone
    and Windows.
+
+124. **Rig > Tempo drawn, lists rebuilt when their rows change** (2027-01-02). Rig > Tempo came up blank:
+   `render.list_screen` left it out. A test now checks that every screen with rows is drawn as a list. A
+   list whose rows kept their count but changed kind (Pages after the first Add page, its notes becoming
+   pages) kept the old rows' look until it was left. The list is now built again when any row's kind,
+   chevron or note value changes, compared in place each frame. The menus' notes are sentences ("No saved
+   rigs yet. Save rig keeps this one.").

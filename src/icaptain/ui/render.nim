@@ -215,6 +215,7 @@ type
     has_preview: bool
     rows: seq[ListRow]
     n_rows: int
+    shape: seq[uint8]   ## each row's kind, chevron and note value, as built (a row changing one is rebuilt)
     last_sel: int
 
   OverlayView = object
@@ -333,12 +334,24 @@ proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_h
   if s.show_battery:
     update_battery(h.bat, eng.battery_pct, eng.on_usb, eng.battery_present, s.battery_charging)
 
-proc list_screen(s: Screen): bool =
+proc list_screen*(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
   ## for). Must match model.items(): omitting one renders it blank.
   s in {SC_SETUP, SC_RIG, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_SAVED_RIGS, SC_SAVED_RIG,
-        SC_PAGES, SC_PAGE, SC_GROUPS, SC_GROUP,
+        SC_PAGES, SC_PAGE, SC_GROUPS, SC_GROUP, SC_TEMPO,
         SC_COLOR_DETAIL, SC_CUSTOM, SC_CONTROL_LIST, SC_LEARN_GEAR, SC_CALIBRATE}
+
+proc row_shape(it: MenuItem): uint8 =
+  ## What build_list makes of a row: a list whose rows keep their count but change this
+  ## (Pages' notes becoming pages after the first Add page) is built again.
+  uint8(ord(it.kind) * 4 + (if it.openable: 2 else: 0) + (if it.kind == II_NOTE and it.value.len > 0: 1 else: 0))
+
+proc same_shape(v: ListView, its: seq[MenuItem]): bool =
+  ## (compared in place: this runs every frame, and allocates nothing)
+  if v.shape.len != its.len: return false
+  for i, it in its:
+    if v.shape[i] != row_shape(it): return false
+  true
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Create the persistent widgets for the current list screen. Static geometry
@@ -408,6 +421,8 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   v.hint.text("Hold to go back"); v.hint.align(LV_ALIGN_BOTTOM_MID, 0, -2)
   v.hint.text_color(DIM_C)
   v.n_rows = its.len
+  v.shape.set_len(0)
+  for it in its: v.shape.add row_shape(it)
   v.last_sel = -1
 
 proc dark_ink(c: Color): bool =
@@ -1374,7 +1389,7 @@ proc draw*(ui: Ui, eng: Engine) =
   elif list_screen(ui.screen):
     # Retained path: persistent widgets, updated in place (see the scene ports).
     let its = ui.items(eng.config)
-    if g_built_screen != ord(ui.screen) or g_list_view.n_rows != its.len:
+    if g_built_screen != ord(ui.screen) or g_list_view.n_rows != its.len or not g_list_view.same_shape(its):
       fresh_screen()
       g_list_view = ListView()
       build_list(g_list_view, ui, eng, its)

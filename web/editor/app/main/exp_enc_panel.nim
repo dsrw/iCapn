@@ -197,7 +197,7 @@ proc enc_panel(): VNode =
               edit_ctl(ENC_SLOT, proc (d, c: JsonNode) = c.drop "relative")
           button(class = if rel: "on" else: ""):
             bold: text "Relative"
-            small: text "Sends up (1) or down (127) each click; the gear keeps the value"
+            small: text "Each click sends up (1) or down (127). The gear keeps the value."
             proc onclick(ev: Event, v: VNode) =
               edit_ctl(ENC_SLOT, proc (d, c: JsonNode) =
                 c["relative"] = %true

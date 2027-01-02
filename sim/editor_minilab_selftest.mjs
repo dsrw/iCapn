@@ -237,7 +237,7 @@ async function scenario(engine, base) {
     const fromPicking = `!!document.querySelector('.pick.picking[data-pk^="from:"]')`;
     const mirrorBox = `[...document.querySelectorAll('.form label.field')].find((l) => /^Mirror/.test(l.textContent))?.querySelector('input')`;
     await ev(`__t.hit(__t.pad('p1'))`);
-    await until(`__t.title() === 'Pad Pad 1'`, 3000);
+    await until(`__t.title() === 'Pad 1'`, 3000);
     check('Pad 1\'s panel: State: Follows', await until(setFrom('gear'), 3000));
     check('...picking where its state comes from', await until(fromPicking, 3000));
     const modesOn = `[...document.querySelectorAll('.form .modes button.on b')].map((b) => b.textContent).join()`;
@@ -253,7 +253,7 @@ async function scenario(engine, base) {
           __t.pad('p1').querySelector('.samemark')?.textContent === '⇄' && /Pad 1: mirrors Footswitch 3/.test(__t.pad('p1').title)`, 3000),
           await ev(`__t.pad('p1').textContent + ' | ' + __t.pad('p1').title + ' | ' + __t.pad('p1').querySelector('span')?.textContent`));
     await ev(`__t.hit(document.querySelector('#left .sw[data-id="3"]'))`);
-    check('...footswitch 3\'s panel lists it', await until(`[...document.querySelectorAll('.form ul.uses a')].some((a) => a.textContent === 'Pad Pad 1')`, 3000),
+    check('...footswitch 3\'s panel lists it', await until(`[...document.querySelectorAll('.form ul.uses a')].some((a) => a.textContent === 'Pad 1')`, 3000),
           await ev(`__t.title() + ' ' + document.querySelector('.form')?.textContent.slice(-300)`));
     await ev(`__t.hit(__t.dial('f1'))`);
     check('Fader 1\'s panel', await until(`__t.title() === 'Fader 1'`, 3000), await ev(`__t.title()`));
@@ -386,7 +386,7 @@ async function scenario(engine, base) {
     await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="host"]'))`);
     await until(`!!document.querySelector('.form ul.uses a')`, 3000);
     await ev(`[...document.querySelectorAll('.form a')].find((a) => /Pad 10/.test(a.textContent))?.click(); 1`);
-    check('...Pad 10 selected from elsewhere (a link): its bank shown', await until(`${shown}.startsWith('Pad 9,') && __t.title() === 'Pad Pad 10'`, 3000),
+    check('...Pad 10 selected from elsewhere (a link): its bank shown', await until(`${shown}.startsWith('Pad 9,') && __t.title() === 'Pad 10'`, 3000),
           `${await ev(shown)} / ${await ev('__t.title()')}`);
     // Folding: each section of the left (the groups, the gear, the pedal, a controller) to its
     // title bar, all of it a button; kept across a reload.
@@ -453,7 +453,7 @@ async function scenario(engine, base) {
           (__t.doc().controls || []).find((c) => c.part === 'k2')?.same_as?.page === ${JSON.stringify(first)}`, 3000),
           JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.part === 'k2' || c.part === 'k1')`)));
     await ev(`__t.hit(__t.pad('p2'))`);
-    check('...pad 2\'s panel: its own on each page as it starts', await until(`__t.title() === 'Pad Pad 2' && ${box}?.checked === false && !${box}.disabled &&
+    check('...pad 2\'s panel: its own on each page as it starts', await until(`__t.title() === 'Pad 2' && ${box}?.checked === false && !${box}.disabled &&
           (__t.doc().controls || []).filter((c) => c.kind === 'pad' && c.part === 'p2').length === 1`, 3000),
           await ev(`__t.title() + ' ' + (${box}?.checked)`));
     const here = await ev(`${tabs}.find((x) => x.classList.contains('on'))?.textContent ?? ''`);

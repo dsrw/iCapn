@@ -653,17 +653,17 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
   of SC_SAVED_RIGS:
     # Row k is saved rig k (`saved`); none: how to keep one.
     if self.saved.len == 0:
-      result.add note_item("No saved rigs yet:")
-      result.add note_item("Save rig keeps this one")
+      result.add note_item("No saved rigs yet.")
+      result.add note_item("Save rig keeps this one.")
     for r in self.saved: result.add nav_item(AC_SAVED_OPEN, saved_label(r.name))
     if self.saved_more > 0:                 # (past what core1 is sent: the editor lists them)
-      result.add note_item("And " & $self.saved_more & " more:")
-      result.add note_item("the editor lists them")
+      result.add note_item("And " & $self.saved_more & " more.")
+      result.add note_item("The editor lists them.")
   of SC_PAGES:
     # Row k is page k (the one the pedal's on says so); then Add page.
     if not cfg.paged_rig:
-      result.add note_item("One page: add one and")
-      result.add note_item("each switch is per page")
+      result.add note_item("Add a page to give each")
+      result.add note_item("switch a job per page.")
     else:
       for p in 0 ..< cfg.pages.len:
         result.add value_item(AC_PAGE_OPEN, cfg.page_str(p), (if p == self.page: "on it" else: ""),
@@ -680,8 +680,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     # Row k is the k-th group a switch is in (`groups_in_use`); none: how to make one.
     let ns = cfg.groups_in_use
     if ns.len == 0:
-      result.add note_item("No groups yet: a switch")
-      result.add note_item("in a Group makes one")
+      result.add note_item("No groups yet.")
+      result.add note_item("Give a switch a Group")
+      result.add note_item("to add one.")
     for n in ns: result.add nav_item(AC_GROUP_OPEN, cfg.group_name(n))
   of SC_GROUP:
     let n = self.group_pick
@@ -734,9 +735,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     # is gear k - 1: `learn_scope`.)
     let gs = groups(learn_list(cfg))
     if gs.len == 0:
-      result.add note_item("Nothing to send yet:")
-      result.add note_item("give the rig some gear")
-      result.add note_item("in the editor")
+      result.add note_item("Nothing to send yet.")
+      result.add note_item("Add gear to the rig")
+      result.add note_item("in the editor.")
     else:
       var all = 0
       for g in gs: all += g.count

@@ -98,7 +98,7 @@ suite "group names on the pedal":
     var ui = Ui.init()
     ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP), NavEntry(screen: SC_RIG)]
     ui.pick(cfg, AC_NAV_GROUPS)
-    check ui.page_labels(cfg) == @["No groups yet: a switch", "in a Group makes one"]
+    check ui.page_labels(cfg) == @["No groups yet.", "Give a switch a Group", "to add one."]
     for i in 0 .. 1:
       cfg.switches[i].send_mode = SEND_TOGGLE
       cfg.switches[i].group = 5

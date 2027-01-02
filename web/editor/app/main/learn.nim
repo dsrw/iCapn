@@ -66,7 +66,7 @@ proc learn_view(): VNode =
     tdiv(class = "dialog learn", role = "dialog", `aria-modal` = "true"):
       h3: text "MIDI Teach: " & name
       if rows.len == 0:
-        p: text "Nothing to teach yet: give it an on and off, options sent by CC, a knob or an action."
+        p: text "There is nothing to teach yet. Give this gear a toggle, a list sent by CC, a knob or an action first."
       else:
         p: text "Start MIDI Learn on the gear for a control, then send its message."
         tdiv(class = "rows"):

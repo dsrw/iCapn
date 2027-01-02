@@ -500,8 +500,8 @@ proc firmware_view(): VNode =
           proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; redraw())
       else:
         h3: text "The pedal needs a firmware update"
-        p: text "The pedal runs " & fw_words(f{"pedal"}) & "; this editor needs " &
-                fw_words(f{"editor"}) & ". Nothing is sent to it till then."
+        p: text "The pedal runs " & fw_words(f{"pedal"}) & ". This editor needs " &
+                fw_words(f{"editor"}) & ". The editor sends nothing to the pedal until it is updated."
         if fw_error != "": p(class = "error"): text fw_error
         tdiv(class = "choices"):
           if can:

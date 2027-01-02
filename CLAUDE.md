@@ -253,6 +253,10 @@ goes to the simulator instead (CONTROLLERS.md, "Finding the controller").
 - The docs in `docs/` use nimibook with enu's docs theme. `book.nim` lists their contents, and
   each page's `.nim` and `.md` are under `docs/book/`. `docs/build.sh` fetches nimib 0.3.12 and
   nimibook 0.3.1 into `build/docs-deps`, and builds into `build/docs`.
+- The docs' screenshots are PNGs in `docs/book/images/`, kept in git. `node docs/shots/all.mjs` retakes
+  them all from the current builds, and `ONLY=<regex>` retakes some. `docs/shots/lib.mjs` drives the
+  pedal's screen on the emulator and the editor in headless Chrome. Retake them after a change that
+  shows.
 
 ### Flashing and updates
 

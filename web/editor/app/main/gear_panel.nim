@@ -385,7 +385,7 @@ proc dial_panel(key: string): VNode =
         hint("It turns " & doc.ref_text(kg, kp) & " from its current value. Any other knobs below move with it, each " &
              "over its own range.")
     if g.dialect == "minilab3":
-      hint("The MiniLab's screen shows " & (if same.kind != "": "the first knob the expression pedal turns" else: "the first knob") &
+      hint("The MiniLab's screen shows " & (if same.kind != "": "the first knob " & in_sentence(slot_name(same)) & " turns" else: "the first knob") &
            " as it changes, if the host passes SysEx.")
 
 proc dial_row(id: string, p: JsonNode): VNode =
@@ -405,7 +405,7 @@ proc dial_row(id: string, p: JsonNode): VNode =
       td(class = "n"): num_in(p{"push_cc"}.get_int(-1), "Pressed CC", proc (v: int) =
         upd_part(id, pid, proc (x: JsonNode) = x["push_cc"] = %v))
     td:
-      if same.kind != "": go_link("dial", id & "/" & pid, "Mirrors " & slot_name(same))
+      if same.kind != "": go_link("dial", id & "/" & pid, "Mirrors " & in_sentence(slot_name(same)))
       elif kg == "": go_link("dial", id & "/" & pid, "Pick…")
       else: go_link("dial", id & "/" & pid, doc.ref_text(kg, kp) & (if more > 0: " +" & $more else: ""))
     td: remove_button((if enc: "encoder" elif doc.gear(id).part_kind(pid) == FADERS: "fader" else: "knob"), proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))

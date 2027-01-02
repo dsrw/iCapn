@@ -90,7 +90,8 @@ proc device_problems*(d: JsonNode, dv: Device): seq[Problem] =
       of "switch": "Footswitch " & $s.index
       of "expression": "Expression pedal " & $s.index
       else: "The encoder"
-    result.add Problem(what: d.describe(c), text: name & why & ": " & what & " does nothing there.")
+    let p = Problem(what: d.describe(c), text: name & why & ". " & what & " does nothing there.")
+    if p notin result: result.add p                       # (a switch set up on several pages: said once)
 
 type LearnRow* = object
   ## One message MIDI learn offers, as the pedal has it (`ui/learn`).

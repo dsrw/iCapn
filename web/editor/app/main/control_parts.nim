@@ -342,7 +342,6 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
                     "or a first step that toggles something."))
     case h
     of "knobs":
-      hint("Hold the switch for " & secs & " to edit these knobs.")
       edit_knobs_form(s, c)
     of "steps":
       for ev in c.event_keys:
@@ -663,12 +662,12 @@ proc mirror_block(me: Slot, what: string, head = true): VNode =
         choice(at, opts, "Which page's", proc (v: string) =
           edit(proc (d: JsonNode) = d.set_same_page(me, page_of(me), v)))
     hint(if t.kind == "encoder" and t.pad == "":
-           "Turning, pressing and holding it work like " & name & ", in the pedal's menus too."
+           "Turning, pressing and holding it work like " & in_sentence(name) & ", in the pedal's menus too."
          elif pressed:
            (case me.kind
             of "expression": "Toe down presses " & name & ", and heel back lets go."
             of "pad": "Pressing it presses " & name & ", in the menus too, and its LED matches."
-            of "switch": "Pressing it presses " & name & ", and its LED matches. In the menus, it keeps its own job."
+            of "switch": "Pressing it presses " & name & ", and its LED matches. In the pedal's menus, this switch still does its own job."
             else: "Pressing it presses " & name & ".")
          else:
            (case me.kind

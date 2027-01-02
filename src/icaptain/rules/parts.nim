@@ -250,7 +250,7 @@ proc states_list_name*(doc, c: JsonNode): string =
       var name = c{"part"}.get_str
       for p in doc{"gear"}{c{"gear"}.get_str}{"pads"}.get_elems:
         if p{"id"}.get_str == name: name = p{"name"}.get_str(name)
-      "Pad " & name
+      (if name.to_lower_ascii.starts_with("pad"): name else: "Pad " & name)   # (never "Pad Pad 1")
     else: "Encoder press"
   let pg = c{"page"}.get_str("")
   if pg != "":

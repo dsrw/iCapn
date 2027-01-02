@@ -178,7 +178,7 @@ proc rig_panel(): VNode =
     steps_editor(doc_steps_of("start"), "start")
     h4:
       text "On any input"
-      info("These steps run every time a switch, the encoder or an expression pedal is used, after that " &
+      info("These steps run every time a switch, the encoder or an expression pedal is used, before that " &
            "control's own steps. They're useful for a screensaver: stop the screensaver here and restart its timer.")
     steps_editor(doc_steps_of("touched"), "touched")
     h4:

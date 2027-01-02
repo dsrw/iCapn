@@ -300,7 +300,7 @@ async function run(base) {
     check('a full pedal: the rig opened still plays on it', await settled(made), JSON.stringify(await playing()));
     check('...the toast says to remove a rig from the pedal', await until(`/full/.test(__t.text('.notice')) && /Remove a rig from the pedal/.test(__t.text('.notice'))`, 10000), await notice());
     check('...its row: "Only here (the pedal is full)"', await tagOf('My rig 2') === 'Only here (the pedal is full)', JSON.stringify(await rows()));
-    check('...and the menu says how to make room', /Remove from pedal makes room/.test(await ev(`__t.text('.menu .menunote')`)));
+    check('...and the menu says how to make room', /Use Remove from pedal to make room/.test(await ev(`__t.text('.menu .menunote')`)));
     await b.shot('rigs-full');
     await ev(`(() => { const L = __editorPedal.link; L.saveRig = L.__save; return 1; })()`);
     await clickRow('My rig', '.item.off');           // (room made)

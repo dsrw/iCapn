@@ -731,7 +731,7 @@ suite "saved rigs: the pedal's menus, end to end":
                     NavEntry(screen: SC_SAVED_RIGS)]
     var labels: seq[string]
     for it in ui.ui.items(ui.view.config): labels.add it.label
-    check labels[SAVED_MAX] == "And 3 more:" and labels.len == SAVED_MAX + 2   # (no demo rigs after them)
+    check labels[SAVED_MAX] == "And 3 more." and labels.len == SAVED_MAX + 2   # (no demo rigs after them)
 
 suite "saved rigs over SysEx (SYSEX.md, protocol 14)":
   test "INFO says the layout and that it keeps rigs; a firmware as target 4 is refused":

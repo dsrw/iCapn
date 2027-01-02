@@ -86,9 +86,15 @@ proc slot_name(s: Slot): string =
     let l = label_text(doc.control(s, page_of(s)))
     "Footswitch " & $s.index & (if l != "": " · " & l else: "")
   of "expression": "Expression pedal " & $s.index
-  of "pad": "Pad " & pad_name(s.pad)
+  of "pad":                                   # ("Pad A1"; a pad already called "Pad 1" stays so)
+    let n = pad_name(s.pad)
+    (if n.to_lower_ascii.starts_with("pad"): n else: "Pad " & n)
   of "encoder": (if s.pad == "": "The encoder" else: sel_label(Sel(t: "dial", id: s.pad)))
   else: sel_label(Sel(t: "dial", id: s.pad))
+
+proc in_sentence(name: string): string =
+  ## A place's name inside a sentence: "the encoder", not "The encoder".
+  if name.starts_with("The "): "the " & name[4 .. ^1] else: name
 
 proc slot_short(s: Slot): string =
   ## A place as a link mark names it: its label, else "FS3", "EXP 1", "ENC", the pad's name.
@@ -108,7 +114,7 @@ proc same_mark(s: Slot, bare = false): VNode =
   ## top right corner (`bare`: the mark alone, for a cell already named as what it mirrors).
   let t = doc.same_of(s, page_of(s))
   if t.kind == "": return nil
-  build_html(span(class = "samemark", title = "Mirrors " & slot_name(t))):
+  build_html(span(class = "samemark", title = "Mirrors " & in_sentence(slot_name(t)))):
     text(if bare: "⇄" else: "⇄ " & slot_short(t))
 
 proc cell_name(s: string): VNode =

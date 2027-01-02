@@ -271,7 +271,7 @@ proc group_seg(key, prompt: string, a: JsonNode, upd: proc (f: proc (d, x: JsonN
              title = "Click, then pick on the left the gear whose list names the group: each option names one"):
         text(if g != nil: "From " & g.name_of(lg) else: "From a list…")
         proc onclick(ev: Event, e: VNode) =
-          start_pick(lkey, "Pick gear with a list whose options name groups (a switch's states: the Pedal).", W_OPTIONS,
+          start_pick(lkey, "Pick gear with a list whose options name the groups. For a switch's states, pick the Pedal.", W_OPTIONS,
                      (if lg == "": @[] else: @[("gear", lg)]), false,
                      proc (t, id: string) = set_list(id, doc.gear(id).first_part(LISTS)),
                      part_done = proc (gid, pid: string) = set_list(gid, pid), part = lp)
@@ -450,7 +450,7 @@ proc making_view(): VNode =
     tdiv(class = "dialog change making", role = "dialog", `aria-modal` = "true", `aria-label` = "Make it an action"):
       h3: text "Make it an action"
       p: text "What it sends (" & s.step["midi"].get_elems.map_it(it.msg_words).join(", ") & ", on channel " & $ch &
-              ") becomes a named action of a gear's, and the step Triggers it."
+              ") becomes a named action of the gear you pick. The step then triggers that action."
       label(class = "field"):
         text "Name"
         input(class = "in", value = m.name, placeholder = shown, `aria-label` = "The action's name"):
@@ -459,7 +459,7 @@ proc making_view(): VNode =
         text "On"
         choice(m.gid, opts, "The gear it belongs to", proc (v: string) = m.gid = v)
       if gs.len == 0:
-        p(class = "hint"): text "No gear is on channel " & $ch & ": the action still sends on " & $ch & "."
+        p(class = "hint"): text "No gear is on channel " & $ch & ". The action still sends on channel " & $ch & "."
       elif m.gid notin ["", NEW_GEAR] and doc.gear(m.gid){"channel"}.get_int(1) != ch:
         p(class = "hint"): text "That gear is on channel " & $doc.gear(m.gid){"channel"}.get_int(1) &
                                 ": the action sends on " & $ch & ", as the step did."

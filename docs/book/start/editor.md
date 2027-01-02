@@ -1,3 +1,0 @@
-# The editor
-
-*(To come.)*

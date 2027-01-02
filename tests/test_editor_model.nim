@@ -3334,7 +3334,7 @@ suite "the device a rig is drawn for":
     let sm = device_of_json(%*{"key": "s3_supermini"})          # 6 switches, no jacks, no encoder, no battery
     let ps = device_problems(d, sm)
     check ps.map_it(it.what) == @["switch 8", "exp 1", "encoder"] and ps.all_it(not it.blocks)
-    check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches: Footswitch 8 does nothing there."
+    check ps[0].text == "The ESP32-S3 SuperMini has 6 footswitches. Footswitch 8 does nothing there."
     check device_problems(d, no_device()).len == 4 and
           device_problems(d, no_device())[0].text.starts_with("This device has no footswitches")
     check lacking_parts(d.device).len == 0 and lacking_parts(sm) == @["battery", "power", "has_battery", "tuner"] and
