@@ -18,16 +18,23 @@ pre,
   color: #96CBFE;
 }
 
-/* H1 stays blue, H2-H5 become hot pink */
+/* H1 stays blue, H2-H5 the editor's green (its neon by night, deepened by day) */
 .dark h1 {
   color: #96CBFE;
 }
 
 .dark h2,
-h3,
-h4,
-h5 {
-  color: #FF73FD;
+.dark h3,
+.dark h4,
+.dark h5 {
+  color: #a8ff60;
+}
+
+.light h2,
+.light h3,
+.light h4,
+.light h5 {
+  color: #357408;
 }
 
 .dark h2,
@@ -135,7 +142,7 @@ body {
   --sidebar-bg: #000000;
   --sidebar-fg: #F6F3E8;
   --sidebar-non-existant: #505274;
-  --sidebar-active: #FF73FD;
+  --sidebar-active: #a8ff60;   /* the editor's green (app.css --accent) */
   --sidebar-spacer: #2d334f;
 
   --scrollbar: #F6F3E8;
@@ -247,10 +254,10 @@ details.note>summary {
   font-family: var(--font-mono);
 }
 
-/* The sidebar's pages: Jost (enu's are code, in the mono face) */
+/* Functions/Templates in sidebar - White */
 .chapter-item>a:not([href*="_type"]) {
   color: #F6F3E8;
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
 }
 
 /* Main Content Styling */
@@ -393,4 +400,53 @@ section>h3 {
 
 .light .chapter-item>a[href*="_type"] {
   color: #0066cc;
+}
+/* By day: the sidebar's current page in the editor's deepened green */
+.light {
+  --sidebar-active: #357408;
+}
+
+/* By day: the sidebar's pages in dark ink (the rule above is for the dark theme) */
+.light .chapter-item>a:not([href*="_type"]) {
+  color: #1e1228;
+}
+
+.light .chapter-item>a.active,
+.light .chapter-item>a.active strong {
+  color: var(--sidebar-active);
+}
+
+/* The theme menu, in the theme's colors */
+.theme-popup {
+  background: var(--bg);
+  border-color: var(--sidebar-spacer);
+}
+
+.theme-popup .theme {
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+/* Screenshots: the pedal's screen (240 x 240) drawn larger and crisp, the editor's at their size */
+img.screen {
+  image-rendering: pixelated;
+  width: 360px;
+  max-width: 100%;
+  border-radius: 6px;
+  display: block;
+  margin: 1em 0;
+}
+
+img.screens {
+  image-rendering: pixelated;
+  width: 240px;
+  max-width: 48%;
+  border-radius: 6px;
+  margin: 0 0.5em 0.5em 0;
+}
+
+.content img:not(.screen):not(.screens) {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--sidebar-spacer);
 }
