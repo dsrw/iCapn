@@ -4,7 +4,7 @@
 // is at least / is below, held (the hold time / its own), Clear LEDs (All of them, One… picked on
 // the drawing), Start / Stop / Continue, Apply group (a group / From a list…), Set an LED's
 // color (A color, Off, From a knob…) and brightness. Panels: a switch's Hold and its LED's dim level, a state's brightness, an expression
-// pedal's Range and Curve, Screen's Status and MIDI log, the rig's When it hears.
+// pedal's Range and Curve, Screen's Status and MIDI log, the rig's When it hears; a − or + held, drawn as it goes.
 //   node sim/editor_radio_selftest.mjs
 // Needs Google Chrome (CHROME=path to override) and the built editor and simulator
 // (web/editor/build.sh, sim/web/build.sh).
@@ -68,6 +68,9 @@ const CONTROLS = [
   { kind: 'switch', index: 1, label: 'ALL', on: { press: STEPS } },
   { kind: 'switch', index: 2, label: 'BST', on: { press: [{ op: 'toggle', gear: 'amp', part: 'boost' }] },
     light: { when: { on: 'amp', part: 'boost' }, color: 1 } },
+  // (its light If… as written, though the same as following its press but for its level written out)
+  { kind: 'switch', index: 4, label: 'IF', on: { press: [{ op: 'toggle', gear: 'amp', part: 'boost' }] },
+    light: { when: { on: 'amp', part: 'boost' }, color: 2, level: 100 } },
   { kind: 'switch', index: 3, label: 'ST', state_from: 'internal', on: { press: [{ op: 'next', gear: 'pedal', part: 'sw3' }] },
     states: [{ id: 'off', name: 'Off', color: 3, dim: true }, { id: 'on', name: 'On', color: 3 }] },
 ];
@@ -90,7 +93,7 @@ const H = `window.__t = {
     if (!b) return 'no ' + words; b.click(); return 1; },
   // A radio group (by its label) choice.
   async seg(aria, words) { await __t.frames(); const g = [...document.querySelectorAll('.seg')].find((e) => e.getAttribute('aria-label') === aria);
-    if (!g) return 'no group ' + aria; const b = [...g.querySelectorAll(':scope > button')].find((e) => e.textContent.trim() === words);
+    if (!g) return 'no group ' + aria; const b = [...g.querySelectorAll(':scope > button')].find((e) => e.textContent.trim() === words || e.textContent.trim().startsWith(words + ' ('));
     if (!b) return 'no ' + words; b.click(); return 1; },
   on: (aria) => [...document.querySelectorAll('.seg')].find((e) => e.getAttribute('aria-label') === aria)?.querySelector(':scope > .on')?.textContent.trim() ?? '',
 }; 1`;
@@ -204,10 +207,35 @@ async function scenario(base) {
     check('Hold: Run steps', await until(`__t.on('Hold') === 'Run steps'`), await ev(`__t.on('Hold')`));
     await ev(`__t.seg('Hold', 'None')`);
     check('...None', await until(`__t.on('Hold') === 'None'`));
-    await ev(`__t.seg('Its LED dim level', '0%')`);
-    check('LED dim level: 0%', await until(`__t.on('Its LED dim level') === '0%'`), await J(`__t.ctl(2).light`));
-    await ev(`__t.seg('Its LED dim level', 'Set…')`);
-    check('...Set…: a number of its own, with its − and +', await until(`!!document.querySelector('.seg[aria-label="Its LED dim level"] .segnum.on .stepper')`), await J(`__t.ctl(2).light`));
+    check('LED dim level: only The rig\'s and Another color', await until(`[...document.querySelectorAll('.seg[aria-label="Its LED dim level"] > *')].map((e) => e.textContent.replace(/ \\(.*/, '')).join('|') === "The rig's|Another color"`),
+          await ev(`document.querySelector('.seg[aria-label="Its LED dim level"]')?.textContent`));
+    await ev(`__t.seg('Its LED dim level', 'Another color')`);
+    check('...Another color: its own color (kept as a level), at the rig\'s', await until(`JSON.stringify(__t.ctl(2).light.off) === JSON.stringify({ level: __t.doc().display?.off_level ?? 10 }) || (typeof __t.ctl(2).light.off?.level === 'number' && __t.ctl(2).light.off.color === undefined)`), await J(`__t.ctl(2).light`));
+    check('...its color picked in the swatches', await until(`document.querySelectorAll('.swatches').length === 2 && !!document.querySelectorAll('.swatches')[1].querySelector('.swatch.on[title="Off color 1"]')`));
+    await ev(`(async () => { await __t.frames(); document.querySelectorAll('.swatches')[1].querySelector('[title="Off color 3"]').click(); })()`);
+    check('...another color: it and the level', await until(`__t.ctl(2).light.off?.color === 3 && typeof __t.ctl(2).light.off?.level === 'number'`), await J(`__t.ctl(2).light`));
+    await ev(`(async () => { await __t.frames(); document.querySelectorAll('.swatches')[1].querySelector('[title="Off color 1"]').click(); })()`);
+    check('...its own color again: a level', await until(`__t.ctl(2).light.off && __t.ctl(2).light.off.color === undefined`), await J(`__t.ctl(2).light`));
+    await ev(`__t.seg('Its LED dim level', "The rig's")`);
+    check('...The rig\'s: no off of its own', await until(`__t.ctl(2).light.off === undefined`), await J(`__t.ctl(2).light`));
+
+    // A − or + held: what it changes drawn as it goes (the dim level's dot), committed once when let go.
+    await ev(`__t.seg('Its LED dim level', 'Another color')`);
+    await until(`__t.ctl(2).light.off?.level !== undefined`);
+    const lv0 = await ev(`__t.ctl(2).light.off.level`);
+    const dot = `document.querySelector('.offlab .pswatch')?.style.background`;
+    const dot0 = await ev(dot);
+    await ev(`(async () => { await __t.frames(); document.querySelector('[aria-label="Its LED dim level, set up"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })); })()`);
+    await sleep(1100);
+    const held = await ev(`({ box: Number(document.querySelector('[aria-label="Its LED dim level, set"]').value), dot: ${dot}, stored: __t.ctl(2).light.off.level })`);
+    check('held +: the dot follows the level as it goes', held.box > lv0 + 3 && held.dot !== dot0, JSON.stringify({ lv0, dot0, held }));
+    check('...nothing committed yet', held.stored === lv0, JSON.stringify(held));
+    await ev(`window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 })); 1`);
+    check('...let go: committed', await until(`__t.ctl(2).light.off.level === Number(document.querySelector('[aria-label="Its LED dim level, set"]').value) && __t.ctl(2).light.off.level > ${lv0}`), await J(`__t.ctl(2).light`));
+    await ev(`(async () => { await __t.frames(); document.querySelector('button[title="Undo (⌘Z)"]').click(); })()`);
+    check('...one Undo: back to before it was held', await until(`__t.ctl(2).light.off?.level === ${lv0}`), await J(`__t.ctl(2).light`));
+    await ev(`__t.seg('Its LED dim level', "The rig's")`);
+    await until(`__t.ctl(2).light.off === undefined`);
 
     // Footswitch 3: a state's brightness.
     await sw(3);
@@ -217,6 +245,17 @@ async function scenario(base) {
     check('A state\'s brightness: Set… (50%)', await until(`__t.ctl(3).states[0].level === 50`), await J(`__t.ctl(3).states[0]`));
     await ev(`__t.seg('How bright', 'Full')`);
     check('...Full', await until(`__t.ctl(3).states[0].level === undefined && !__t.ctl(3).states[0].dim`), await J(`__t.ctl(3).states[0]`));
+
+    // Footswitch 4: its LED an If…; Otherwise's Another color keeps the If (the light then the same as
+    // following its press, it stays up).
+    await sw(4);
+    check('Footswitch 4: its LED an If…', await until(`!!document.querySelector('.iflight')`));
+    await ev(`__t.seg('Its LED dim level', 'Another color')`);
+    check('...Otherwise, Another color: an off look', await until(`!!__t.ctl(4).light?.off`), await J(`__t.ctl(4).light`));
+    await ev(`__t.frames()`); await sleep(200);
+    check('...its If still up (the light now the same as following its press)',
+          (await ev(`document.querySelector('select[aria-label="Lights when"]')?.value`)) === 'cond' && await ev(`!!document.querySelector('.iflight')`),
+          await ev(`document.querySelector('select[aria-label="Lights when"]')?.value`));
 
     // Expression pedal 1, continuous: Range, Curve.
     await left('#left [data-t="exp"][data-id="1"]');

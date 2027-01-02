@@ -289,6 +289,8 @@ proc switch_panel(i: int): VNode =
       let if_key = cur_page() & ":" & $i
       var lmode = if c != nil: doc.light_mode(c) else: "none"
       if lmode == "first" and if_key in if_lights: lmode = "cond"     # (chosen: its If stays up)
+      elif lmode == "cond" and if_key notin if_lights: if_lights = if_lights & @[if_key]   # (an If as written: stays up too,
+                                                      # a color picked making it the same as following its first step)
       if stated:
         hint("Its LED: each state's color (click a dot to change it).")
       elif c != nil and c{"light"} == nil and c.steps_any:
@@ -416,6 +418,7 @@ proc pad_panel(key: string): VNode =
       h4: text "LED"
       var lmode = if c != nil: doc.light_mode(c) else: "none"
       if lmode == "first" and tag in if_lights: lmode = "cond"
+      elif lmode == "cond" and tag notin if_lights: if_lights = if_lights & @[tag]     # (as above)
       if stated:
         hint("Its LED: each state's color (click a dot to change it).")
       elif c != nil and c{"light"} == nil and c.steps_any:

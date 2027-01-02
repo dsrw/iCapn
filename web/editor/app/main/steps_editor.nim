@@ -664,9 +664,18 @@ const OFF_CHOICES = ["rig", "off", "level", "other"]
 proc look_editor(k: Look, what: string, commit: proc (k: Look), with_off = true, lit = true,
                  off_label = "Dim level"): VNode =
   ## A light's color, how bright it is on (without `lit`, neither), and (with `with_off`)
-  ## off: the rig's off brightness, 0%, its own, or another color.
+  ## off: the rig's off brightness, or Another color (its own color and level).
   let rig = doc.rig_off_level
   let (uc, ul) = doc.off_shade(k)
+  # The rig's dim level, or Another color: its own, starting as the switch's color at the rig's
+  # level (the same color kept as a level, so it follows the switch's; 0% is a level).
+  let own = k.off_look != OL_RIG
+  let oc = if k.off_look == OL_OTHER: k.off_color else: k.color
+  proc put_own(n, level: int) =
+    var x = k
+    if n == k.color: (x.off_look = OL_LEVEL; x.off_level = max(level, 0))
+    else: (x.off_look = OL_OTHER; x.off_color = n; x.off_level = level)
+    commit(x)
   build_html(tdiv(class = "light")):
     if lit:
       span: text "Color"
@@ -688,31 +697,14 @@ proc look_editor(k: Look, what: string, commit: proc (k: Look), with_off = true,
                           (if ul < FULL_LEVEL and ul > 0: ";--full:" & doc.shade_hex(uc, FULL_LEVEL) else: ""))
         sw
       tdiv(class = "lit-when"):
-        proc pick_off(v: string) =
-          var x = k
-          x.off_look = OffLook(OFF_CHOICES.find(v))
-          if x.off_look == OL_LEVEL: x.off_level = (if k.off_level >= 0: k.off_level else: rig)
-          if x.off_look == OL_OTHER and x.off_color <= 0:
-            x.off_color = if k.color == 1: min(2, doc.colors) else: 1
-          commit(x)
         tdiv(class = "seg", role = "group", `aria-label` = what & " dim level"):
-          radio_button("The rig's (" & $rig & "%)", k.off_look == OL_RIG, "rig", pick_off)
-          radio_button("0%", k.off_look == OL_ZERO, "off", pick_off)
-          num_choice(k.off_look == OL_LEVEL, (if k.off_level >= 0: k.off_level else: rig), what & " dim level, set",
-                     "Set…", proc (v: int) =
-                       var x = k
-                       x.off_look = OL_LEVEL
-                       x.off_level = v
-                       commit(x), 0, 100, unit = "%")
-          radio_button("Another color", k.off_look == OL_OTHER, "other", pick_off)
-        if k.off_look == OL_OTHER:
-          percent_in(ul, what & " dim level, set", proc (v: int) =
+          radio_button("The rig's (" & $rig & "%)", not own, "rig", proc (v: string) =
             var x = k
-            x.off_level = v
-            commit(x), lo = 0)
-      if k.off_look == OL_OTHER:
+            x.off_look = OL_RIG
+            commit(x))
+          radio_button("Another color", own, "other", proc (v: string) = put_own(k.color, rig))
+        if own:
+          percent_in(ul, what & " dim level, set", proc (v: int) = put_own(oc, v), lo = 0)
+      if own:
         span()
-        swatches(k.off_color, ul, "Off color ", proc (n: int) =
-          var x = k
-          x.off_color = n
-          commit(x))
+        swatches(oc, ul, "Off color ", proc (n: int) = put_own(n, ul))

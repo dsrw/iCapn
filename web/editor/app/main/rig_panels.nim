@@ -231,7 +231,7 @@ proc pedal_setting(r: PedalSettingRow): VNode =
       if pedal_settings == nil: return
       pedal_settings[key] = %x
       pedal.write_setting(cstring(key), x)
-      redraw(), r.lo, r.hi)
+      redraw(), r.lo, r.hi, live = false)          # (sent to the pedal: once, when let go)
 
 proc midi_log_view(): VNode =
   ## Oldest at the top, the newest at the bottom, as on the pedal; and as there, what the

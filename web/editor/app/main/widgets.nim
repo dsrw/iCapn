@@ -14,6 +14,7 @@ proc text_in(value, aria: string, commit_to: proc (v: string), cls = "in", place
 type Stepper = object
   lo, hi: int
   commit: proc (v: int)
+  live: bool               ## held, each step drawn as it goes (its commit an edit: `live_step`)
 
 var
   steppers: seq[Stepper]   ## this render's number boxes, by their buttons' data-k
@@ -33,6 +34,11 @@ proc step_once() =
   template h: untyped = step_hold
   h.cur = clamp(h.cur + h.dir, h.s.lo, h.s.hi)
   h.box.set_box_text(cstring($h.cur))
+  if h.s.live:                               # what it changes follows (a swatch, a preview)
+    live_step = true
+    try: h.s.commit(h.cur)
+    finally: live_step = false
+    redraw()
 
 proc step_tick() =
   if not step_hold.on: return
@@ -71,14 +77,18 @@ proc step_end() =
   if not step_hold.on: return
   step_hold.on = false
   if step_hold.timer >= 0: clear_timeout(step_hold.timer)
+  if live_from != nil:                       # (back to before it, so this is one undo step)
+    doc = live_from
+    live_from = nil
   step_hold.s.commit(step_hold.cur)
   redraw()
 
-proc num_in(value: int, aria: string, commit_to: proc (v: int), lo = 0, hi = 127, unit = ""): VNode =
+proc num_in(value: int, aria: string, commit_to: proc (v: int), lo = 0, hi = 127, unit = "", live = true): VNode =
   ## A number box with − and + beside it (held, they repeat), the same in every
   ## browser and on touch. Typing commits on Enter or leaving; ↑ ↓ step it. `unit`: after the
-  ## number, inside the − and + ("%").
-  steppers.add Stepper(lo: lo, hi: hi, commit: commit_to)
+  ## number, inside the − and + ("%"). Held, what it changes is drawn as it goes, committed
+  ## when let go (`live`: false for a commit that isn't an edit, a pedal's setting).
+  steppers.add Stepper(lo: lo, hi: hi, commit: commit_to, live: live)
   let k = $(steppers.len - 1)
   build_html(span(class = "stepper")):
     button(class = "step", tabindex = "-1", `data-k` = k, `data-d` = "-1", `aria-label` = aria & " down",

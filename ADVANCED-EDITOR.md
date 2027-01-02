@@ -61,6 +61,10 @@ leaving a part as it is), **Tempo** (BPM), **MIDI clock out**, **Tap tempo**, **
   1–16), a step's kind, what a condition checks, the device, menus that do something (Add steps for…,
   Swap with…), choices needing long words (a pad dialect, a knob encoding), and rows of gear's parts
   table (too narrow). Checked by `node sim/editor_radio_selftest.mjs` (Chrome).
+- **A − or + held** repeats, and what it changes is drawn as it goes (a swatch's brightness, a dot, a
+  preview): each step goes into the document shown but isn't an edit (no undo step, nothing stored,
+  the simulator as it was: `live_step`, `live_from` in main/editing.nim); let go, it's one edit. A
+  number that isn't the rig's (a connected pedal's setting, sent to it) waits for the release.
 - **No header over the panel:** the panel's own title says what's selected (with
   "‹ <where it was>" above it to go back). Select and Play (what a click on a
   switch, a group or gear does, "The pedal" below: an arrow and a hand, side by
@@ -1215,12 +1219,15 @@ What it costs, today:
      different things.
    - The light is a form when it's a common rule: following its first step,
      while pressed, **If…** (a condition and its color; each **Else if**, its
-     condition and its color; **Otherwise**: dim, off, or another color), a
+     condition and its color; **Otherwise**: the rig's dim level, or Another color: the switch's own
+     color to start, at the rig's level, its brightness set and another color picked if wanted; 0% is
+     off), a
      pad's color, one color, or off. (2026-12-18: If… took "While…" and
      "Depending on…": a color per option is an Else if per option. One from a
      file still shows as Depending on…; If… turns it into Else ifs when each
      option's light is a color, else starts afresh. Chosen, If… stays up for
-     a condition the first step would give too, so "is off" is one pick away.) Colors come from the palette; others are kept and
+     a condition the first step would give too, so "is off" is one pick away; one as written stays up
+     too, though a color picked makes it the same as following the first step.) Colors come from the palette; others are kept and
      shown as they are. What the screen shows is a form too: its short
      name, some text, or a word for each mode.
    - Memories of their own (not an effect's or a group's) are listed under

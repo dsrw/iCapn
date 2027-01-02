@@ -98,9 +98,19 @@ proc adopt_device() =
   drawn = pedal_device
   storage_set(cstring(RIG_KEY & doc.rig_id), cstring(doc.pretty))
 
+var
+  live_step = false              ## a − or + held: each step drawn, not committed (`step_once`)
+  live_from: JsonNode = nil      ## the document before a held − or +'s steps (nil: none held)
+
 proc commit(d: JsonNode) =
   ## A new version of the document: one undo step. (JSON's == ignores the
-  ## order of keys, which a reorder changes, so a match is checked as text.)
+  ## order of keys, which a reorder changes, so a match is checked as text.) A − or +
+  ## held (`live_step`): only drawn (no undo step, nothing stored, the simulator as it
+  ## was), committed once when it's let go.
+  if live_step:
+    if live_from == nil: live_from = doc
+    doc = d
+    return
   if pedal != nil and pedal_device_known and not d.own_device and
      not (d{"editor"}{"board"} == nil and pedal_device.key == "std10"):
     d.set_device(pedal_device)
