@@ -458,7 +458,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .form{display:flex;flex-direction:column;gap:12px}
 .tunersteps{display:flex;flex-direction:column;gap:12px}
 .notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:30;font-size:13.5px}
-.notice .btn.link{color:#a8ff60;font-weight:600}
+.notice .btn.link{color:light-dark(#a8ff60,#2d6306);font-weight:600}   /* (the toast is the page inverted: the other theme's green) */
 /* (above what covers the page's bottom, as its content is: --below; wrapped, never cut off) */
 .notice{bottom:calc(18px + var(--below,0px));max-width:calc(100vw - 32px);box-sizing:border-box}
 .notice span{min-width:0;overflow-wrap:anywhere}
