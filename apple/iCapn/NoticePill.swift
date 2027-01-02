@@ -8,6 +8,8 @@ final class NoticePill: UIView {
     private let text: String
     private let act: () -> Void
     private let closed: () -> Void
+    private let label = UILabel()
+    private var buttonWidth: CGFloat = 0
     private var gone = false
 
     init(id: Int, text: String, action: String, act: @escaping () -> Void, closed: @escaping () -> Void) {
@@ -28,12 +30,16 @@ final class NoticePill: UIView {
         blur.clipsToBounds = true
         addSubview(blur)
 
-        let label = UILabel()
         label.text = text
         label.font = .preferredFont(forTextStyle: .subheadline)
         label.adjustsFontForContentSizeCategory = true
-        label.numberOfLines = 3
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
         label.textColor = .label
+        // Its whole line while it fits (nothing else says how wide the pill is: squeezed, it broke
+        // words and ran out of lines), wrapped at words where it doesn't (`show`: the room there is).
+        label.setContentCompressionResistancePriority(.required - 1, for: .horizontal)
+        label.setContentHuggingPriority(.required - 1, for: .horizontal)
         let row = UIStackView(arrangedSubviews: [label])
         row.axis = .horizontal
         row.alignment = .center
@@ -56,6 +62,7 @@ final class NoticePill: UIView {
             button.setContentHuggingPriority(.required, for: .horizontal)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
             row.addArrangedSubview(button)
+            buttonWidth = button.intrinsicContentSize.width + row.spacing
         }
         blur.contentView.addSubview(row)
         NSLayoutConstraint.activate([
@@ -81,7 +88,12 @@ final class NoticePill: UIView {
         translatesAutoresizingMaskIntoConstraints = false
         window.addSubview(self)
         let g = window.safeAreaLayoutGuide
+        // The text's room: the pill's widest (the window less 16 each side, at most 560) less its
+        // insets and the button, so a long one wraps at words within it.
+        let widest = min(window.bounds.width - 32, 560)
+        label.preferredMaxLayoutWidth = max(80, widest - 20 - (buttonWidth > 0 ? 12 + buttonWidth : 20))
         NSLayoutConstraint.activate([
+            label.widthAnchor.constraint(lessThanOrEqualToConstant: label.preferredMaxLayoutWidth),
             topAnchor.constraint(equalTo: g.topAnchor, constant: 6),
             centerXAnchor.constraint(equalTo: window.centerXAnchor),
             widthAnchor.constraint(lessThanOrEqualTo: window.widthAnchor, constant: -32),
