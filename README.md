@@ -69,7 +69,7 @@ The same image also runs in the browser simulator (see [`sim/`](sim/README.md)).
 the bootloader, then `picotool load -x csource/build/icaptain.uf2`.
 
 > **USB identity:** the device currently uses a placeholder USB vendor/product ID
-> (`0xcafe`/`0x4d4a`) and the name "iCap'n". Real IDs are needed before a public
+> (`0xcafe`/`0x4d4b`) and the name "iCap'n". Real IDs are needed before a public
 > release.
 
 ## Status

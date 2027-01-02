@@ -42,7 +42,7 @@ public struct BridgeEndpoint: Equatable, Hashable {
     self.device = device ?? id; self.deviceName = deviceName ?? name
   }
 
-  /// The pedal: its USB ports ("iCap'n MIDI Controller", csource/usb_descriptors.c, as the
+  /// The pedal: its USB ports ("iCap'n", csource/usb_descriptors.c, as the
   /// editor's `pedal.js` finds it, and "iCap'n Controllers"), or the radio's Mate ("Midi Mate").
   public var isPedal: Bool { BridgeEndpoint.isPedalName(name) || BridgeEndpoint.isPedalName(deviceName) }
 

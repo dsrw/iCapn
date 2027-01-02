@@ -32,7 +32,7 @@ const check = (name, ok, extra = '') => {
 // The fake Web MIDI: one pedal, made when MIDI is first asked for (window.__pedal), and the
 // editor's connection to it (window.__editorPedal), to ask it what it keeps.
 const SHIM = `(() => {
-  const NAME = "iCap'n MIDI Controller";
+  const NAME = "iCap'n";
   const access = { inputs: new Map(), outputs: new Map(), onstatechange: null };
   let sim = null, inp = null, out = null;
   function make() {

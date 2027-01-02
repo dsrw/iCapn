@@ -42,7 +42,7 @@ let failed = 0;
 const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
 
 // ---- a fake cable (as connect_selftest.mjs's) ------------------------------------------
-const PORT = "iCap'n MIDI Controller";
+const PORT = "iCap'n";
 class FakePort {
   constructor(type, name, n) { this.type = type; this.name = name; this.id = `${type}-${n}`; this.state = 'connected'; this.onmidimessage = null; }
   send(bytes) { if (this.state === 'connected') this.to(Array.from(bytes)); }

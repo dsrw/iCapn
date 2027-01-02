@@ -128,7 +128,7 @@ let failed = 0;
 const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
 
 // ---- a fake cable (as connect_selftest.mjs's) ------------------------------------------
-const PORT = "iCap'n MIDI Controller";
+const PORT = "iCap'n";
 class FakePort {
   constructor(type, name, n) { this.type = type; this.name = name; this.id = `${type}-${n}`; this.state = 'connected'; this.onmidimessage = null; }
   send(bytes) { if (this.state === 'connected') this.to(Array.from(bytes)); }
@@ -262,7 +262,7 @@ async function update() {
     const b = carried.slots[1], es = r.erases, mine = within(es, b.offset, b.offset + carried.slotSize);
     check('...B erased in 64 KB blocks, 4 KB sectors only for its last part, nothing past its image\'s sectors',
           !es.lost && sameErases(mine, expectedErases(b.offset, b.length)) && mine.filter((x) => x.len === BLOCK).length ===
-          Math.floor(b.length / BLOCK) && es.every((x) => mine.includes(x) || (x.at === META_OFFSET && x.len === 4096)),
+          Math.floor(Math.ceil(b.length / 4096) * 4096 / BLOCK) && es.every((x) => mine.includes(x) || (x.at === META_OFFSET && x.len === 4096)),
           showErases(es));
   }
   check('...deflated, in 1 KB frames, none sent twice', r.stats.deflated && r.stats.sent < carried.slots[1].length * 0.8 &&

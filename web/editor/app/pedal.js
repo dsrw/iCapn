@@ -44,7 +44,7 @@
 (function (root) {
   'use strict';
 
-  const NAME = /icap'?n/i;            // the USB product "iCap'n MIDI Controller" (csource/usb_descriptors.c)
+  const NAME = /icap'?n/i;            // the USB product "iCap'n" (csource/usb_descriptors.c)
   // Its second port, "iCap'n Controllers" (cable 1: the traffic of the controllers the rig plays,
   // CONTROLLERS.md): by its name, or as a system names a second port it has no name for ("... Port 2",
   // Linux's "... MIDI 2", Windows' "MIDIIN2 (...)" / "MIDIOUT2 (...)"). Never the one connected to.
@@ -81,20 +81,26 @@
     set(v) { try { root.localStorage?.setItem(ID_KEY, v); } catch { /* private mode */ } },
   };
 
+  // A port of ours (`match`): by its name, or (the pedal's) by its maker: a browser may name the
+  // Controllers port by its own name alone ("Controllers"), where macOS shows "iCap'n Controllers".
+  const ownPort = (p, match = NAME) => match.test(p.name || '') ||
+    (match === NAME && NAME.test(p.manufacturer || '') && isControllersPort(p.name));
+
   // ---- Web MIDI ------------------------------------------------------------------
   // A transport: `candidates()` lists the pedals that may be there ({key, name,
   // open(onMessage) -> {send(bytes), close()}}); `onChange(fn)` calls fn(key,
   // 'connected' | 'disconnected') as ports come and go.
   function webMidiTransport(access, { match = NAME } = {}) {
     const listeners = [];
+    const ours = (p) => ownPort(p, match);
     access.onstatechange = (e) => {
       const p = e.port;
-      if (!p || !match.test(p.name || '')) return;
+      if (!p || !ours(p)) return;
       for (const fn of listeners) fn(p.name, p.state);
     };
     return {
       candidates() {
-        const live = (p) => match.test(p.name || '') && p.state !== 'disconnected';
+        const live = (p) => ours(p) && p.state !== 'disconnected';
         const all = [...access.inputs.values(), ...access.outputs.values()].filter(live);
         const ins = all.filter((p) => p.type === 'input' && !isControllersPort(p.name));
         const outs = all.filter((p) => p.type === 'output' && !isControllersPort(p.name));
@@ -153,7 +159,7 @@
   // The ports of a MIDIAccess that aren't a pedal's (`match`), by name: {name, input, output,
   // open(onMessage) -> {send, close, gone}}. An input and an output of one name are one device.
   function othersOf(access, match = NAME) {
-    const live = (p) => !match.test(p.name || '') && p.state !== 'disconnected';
+    const live = (p) => !ownPort(p, match) && p.state !== 'disconnected';
     const ins = [...access.inputs.values()].filter(live), outs = [...access.outputs.values()].filter(live);
     const names = [...new Set([...ins, ...outs].map((p) => p.name || ''))].filter((n) => n);
     return names.map((name) => {

@@ -2453,3 +2453,9 @@ toe (11) and the boot message (31).
    placeholder `0x4D49` had one port) and the device release 1.01, so every computer reads the ports
    fresh; the old entry stays behind as an offline device. Change the product ID again whenever the ports
    change.
+
+123. **Shorter USB names** (2027-01-02). The pedal is "iCap'n" (it was "iCap'n MIDI Controller"), its
+   ports "iCap'n" and "Controllers", which macOS shows as "iCap'n Controllers" (it put the device's name in
+   front: "iCap'n MIDI Controller iCap'n Controllers"). The names are kept by the IDs too (122), so the
+   product ID is `0x4D4B` and the release 1.02. Still to check on the pedal: the names on a Mac, an iPhone
+   and Windows.

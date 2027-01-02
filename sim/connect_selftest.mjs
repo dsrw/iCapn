@@ -47,7 +47,7 @@ const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL
 const leftOver = (name) => { const t = timers.pending(); check(name, t.length === 0, JSON.stringify(t)); };
 
 // ---- a fake Web MIDI: ports that pipe to a simulated pedal --------------------------
-const PORT = "iCap'n MIDI Controller";
+const PORT = "iCap'n";
 class FakePort {
   constructor(type, name, n) { this.type = type; this.name = name; this.id = `${type}-${n}`; this.state = 'connected'; this.onmidimessage = null; }
   send(bytes) { if (this.state === 'connected') this.to(Array.from(bytes)); }
@@ -576,14 +576,19 @@ async function localThru(engine) {
 // connected to once (its main port), and a controller on the computer passed to and from that port
 // only: the rig's controllers' traffic reaches it, the rest of what the pedal sends doesn't; what it
 // sends goes in there, and plays the rig's pads.
+// On the host engine its Controllers port is named as a browser may name it, by its own name alone
+// ("Controllers", its maker "iCap'n"), where macOS shows "iCap'n Controllers".
 async function thruControllers(engine) {
-  console.log(`-- a controller on the computer, passed through the Controllers port (${engine})`);
+  const bare = engine === 'host';
+  console.log(`-- a controller on the computer, passed through the Controllers port (${engine}${bare ? ', named "Controllers"' : ''})`);
   cores.clear();
   const core = boot(engine);
   const access = fakeAccess();
   const usb = plugIn(access, core);
   const n = portCount++;
-  const ctlIn = new FakePort('input', "iCap'n Controllers", n), ctlOut = new FakePort('output', "iCap'n Controllers", n);
+  const ctlName = bare ? 'Controllers' : "iCap'n Controllers";
+  const ctlIn = new FakePort('input', ctlName, n), ctlOut = new FakePort('output', ctlName, n);
+  if (bare) ctlIn.manufacturer = ctlOut.manufacturer = "iCap'n";
   ctlOut.to = (b) => core.sendMidi(b, 1);
   access.inputs.set(ctlIn.id, ctlIn); access.outputs.set(ctlOut.id, ctlOut);
   const each = (b, fn) => {

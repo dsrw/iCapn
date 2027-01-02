@@ -19,7 +19,7 @@ Code: `rules/player.nim` (presses, turns, lights, popups), `io_core.nim`
 ## Where it goes
 
 The pedal's USB has two MIDI ports (cables of one USB-MIDI interface,
-`csource/usb_descriptors.c`): the main one, "iCap'n MIDI Controller" (cable
+`csource/usb_descriptors.c`): the main one, "iCap'n" (cable
 0), and **"iCap'n Controllers"** (cable 1). Everything the pedal sends a
 controller goes on the Controllers port, never the main one, so a DAW
 recording the pedal records none of it:

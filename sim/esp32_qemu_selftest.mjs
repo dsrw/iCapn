@@ -98,7 +98,7 @@ async function boot(flash) {
 async function midiOver(port) {
   const sock = net.connect(port, '127.0.0.1');
   await new Promise((res, rej) => { sock.once('connect', res); sock.once('error', rej); });
-  const name = "iCap'n MIDI Controller";
+  const name = "iCap'n";
   const inp = { type: 'input', name, id: 'in-0', state: 'connected', onmidimessage: null };
   const out = { type: 'output', name, id: 'out-0', state: 'connected', send: (b) => sock.write(Buffer.from(b)) };
   let cur = null;

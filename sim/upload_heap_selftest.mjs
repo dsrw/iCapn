@@ -65,7 +65,7 @@ const SRAM = 0x20000000;
 
 // ---- a fake Web MIDI: ports that pipe to the emulated pedal -------------------------
 class FakePort {
-  constructor(type, n) { this.type = type; this.name = "iCap'n MIDI Controller"; this.id = `${type}-${n}`; this.state = 'connected'; this.onmidimessage = null; }
+  constructor(type, n) { this.type = type; this.name = "iCap'n"; this.id = `${type}-${n}`; this.state = 'connected'; this.onmidimessage = null; }
   send(bytes) { this.to(Array.from(bytes)); }
 }
 function plugIn(core) {

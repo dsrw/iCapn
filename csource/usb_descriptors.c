@@ -23,8 +23,9 @@
 // The product ID changes when the ports change: macOS and iOS keep a USB MIDI device's ports by
 // its IDs, so the same IDs with a second port showed only the first (FIRMWARE-CHANGES 122).
 #define ICAP_USB_VID 0xCAFE
-#define ICAP_USB_PID 0x4D4A // 'M' 'J': two ports (0x4D49, 'M' 'I', had one)
-#define ICAP_USB_BCD 0x0101
+#define ICAP_USB_PID 0x4D4B // 'M' 'K': two ports named "iCap'n" and "iCap'n Controllers" (0x4D4A had
+                            // them as "iCap'n MIDI Controller" and "… iCap'n Controllers"; 0x4D49, one port)
+#define ICAP_USB_BCD 0x0102
 
 tusb_desc_device_t const desc_device = {
     .bLength            = sizeof(tusb_desc_device_t),
@@ -108,12 +109,12 @@ enum { STRID_LANGID = 0, STRID_MANUFACTURER, STRID_PRODUCT, STRID_SERIAL };
 char const *string_desc_arr[] = {
     (const char[]){0x09, 0x04}, // 0: supported language = English (0x0409)
     "iCap'n",                   // 1: Manufacturer
-    "iCap'n MIDI Controller",   // 2: Product
+    "iCap'n",                   // 2: Product
     NULL,                       // 3: Serial, filled from the chip ID at runtime
     "iCap'n Serial",            // 4: CDC interface
     "iCap'n MIDI",              // 5: MIDI interface
-    "iCap'n MIDI Controller",   // 6: cable 0's jacks: the main port, named as the product (as before)
-    "iCap'n Controllers",       // 7: cable 1's: the controllers' (CONTROLLERS.md)
+    "iCap'n",                   // 6: cable 0's jacks: the main port, named as the product ("iCap'n")
+    "Controllers",              // 7: cable 1's: the controllers' (CONTROLLERS.md), "iCap'n Controllers" beside the product
 };
 
 static uint16_t _desc_str[32 + 1];

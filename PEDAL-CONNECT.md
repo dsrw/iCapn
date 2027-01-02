@@ -341,7 +341,7 @@ procs work on it unchanged.
   - `insecure`: the page isn't https or localhost.
 - `await IcapPedal.connect({onLeds, onState, onError, lastId, uniqueId, leaseS = 10, timeoutMs = 1500})`
   asks for MIDI access with SysEx and finds the pedal's ports. The USB
-  product is "iCap'n MIDI Controller", matched by `/icap'?n/i`; an output and
+  product is "iCap'n", matched by `/icap'?n/i`; an output and
   the input of the same name are one pedal. It asks each one who it is and
   keeps the one with `uniqueId`, else the last one (`lastId`, remembered in
   `localStorage`), else the first that answers. Then it reads the board and

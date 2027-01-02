@@ -41,7 +41,7 @@ const check = (name, ok, extra = '') => {
 // The fake Web MIDI and the "real" pedal (as editor_connect_selftest's), and
 // every simulator the page makes, in window.__sims; every upload in __uploads.
 const SHIM = `(() => {
-  const NAME = "iCap'n MIDI Controller";
+  const NAME = "iCap'n";
   const access = { inputs: new Map(), outputs: new Map(), onstatechange: null };
   let sim = null, inp = null, out = null;
   window.__sims = [];

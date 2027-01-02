@@ -65,7 +65,7 @@ const SHIM = `(() => {
   } });
 })();`;
 
-const PEDAL = "iCap'n MIDI Controller", PLUGIN = "iCap'n plugin";
+const PEDAL = "iCap'n", PLUGIN = "iCap'n plugin";
 
 async function main() {
   const srv = await serve(ROOT);

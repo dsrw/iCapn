@@ -213,7 +213,7 @@ and settings are in NVS, which a plain flash keeps.
 ## Connecting the editor
 
 - **USB:** the pedal's native USB port to the computer (the DevKitC's "USB"
-  port). It appears as "iCap'n MIDI Controller", as the STD10 does; the editor's
+  port). It appears as "iCap'n", as the STD10 does; the editor's
   Connect finds it.
 - **Bluetooth (macOS):** Audio MIDI Setup, Window > Show MIDI Studio, the
   Bluetooth button: "iCap'n MIDI", Connect. It then appears to Web MIDI as a
@@ -299,7 +299,7 @@ On a DevKitC with nothing wired, then one thing at a time:
    port. The console should end with `iCap'n: iCap'n DIY ESP32-S3 DevKitC-1` and
    no panic or reset loop. (A crash leaves a core dump: `./build_esp32.sh -p
    PORT coredump-info`.)
-2. The **USB** port to the Mac: "iCap'n MIDI Controller" in Audio MIDI Setup.
+2. The **USB** port to the Mac: "iCap'n" in Audio MIDI Setup.
    `build/icapn-upload icap info` (from the main checkout) should say who it is.
    Then the editor's Connect: it should connect without offering an update, show
    10 switches, and upload a rig.

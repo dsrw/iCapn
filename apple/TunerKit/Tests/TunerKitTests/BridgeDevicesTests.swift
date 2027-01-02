@@ -70,7 +70,7 @@ final class BridgeDevicesTests: XCTestCase {
   func testThePedalsPorts() {
     XCTAssertTrue(PEDAL_CONTROLLERS.isControllersPort)
     XCTAssertFalse(PEDAL.isControllersPort, "\"Controller\" isn't \"Controllers\"")
-    XCTAssertTrue(BridgeEndpoint(id: 1, name: "Port 2", hardware: true, device: 1, deviceName: "iCap'n MIDI Controller").isPedal,
+    XCTAssertTrue(BridgeEndpoint(id: 1, name: "Port 2", hardware: true, device: 1, deviceName: "iCap'n").isPedal,
                   "a port of the pedal's device")
     XCTAssertEqual(bridge.pedalControllerDestinations.map(\.name), [PEDAL_CONTROLLERS.name])
     XCTAssertEqual(bridge.pedalMainDestinations.map(\.name), [PEDAL.name])
