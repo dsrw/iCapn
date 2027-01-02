@@ -26,7 +26,8 @@ pedal at once).
 
 - **The engine:** the editor connects to it as it loads, a port named "iCap'n plugin" (pedal.js,
   in the plugin, looks at that port alone, never a pedal plugged in). Syncing, the mirrored
-  screen, Play and Disconnect work as they do with a pedal. The engine says it's an STD10, but
+  screen and Play work as they do with a pedal. There's no Disconnect: while it's connected the bar
+  shows nothing of it, and a lost link shows Looking…, or Reconnect if it isn't back. The engine says it's an STD10, but
   the editor takes it for This device (the host engine runs This device as an STD10 anyway, its
   footswitches not drawn).
 - **No hardware offered:** the device menu, Add gear's iCap'n devices and Start a rig's Connect
@@ -67,8 +68,8 @@ pedal at once).
     extension), and its MIDI from the app's `MIDIBridge` and `midi-shim.js`, plus the engine's
     port (`MIDIBridge.local`).
   - `window.icapPlugin` tells the page where it is (`in_plugin` in the editor). In the plugin, the
-    page connects as it loads (no MIDI permission to wait for) unless Disconnect was pressed, to
-    the engine's port only (`pedal.js`).
+    page connects as it loads (no MIDI permission to wait for; a Disconnect remembered from a browser
+    doesn't count), to the engine's port only (`pedal.js`).
 
 ## Tests
 
@@ -84,7 +85,7 @@ pedal at once).
   - connects on load to the engine and syncs its rig, its example drawn for This device,
   - stays on the engine with a pedal plugged in,
   - keeps a rig made for the STD10 drawn for it, with the note and its button,
-  - keeps Disconnect across a reload,
+  - shows no Disconnect, and connects though a Disconnect is remembered,
   - never connects on load in a browser that hasn't connected before.
 - `xcodebuild` for the simulator and Catalyst builds the app and both plugins (README, "Build").
 

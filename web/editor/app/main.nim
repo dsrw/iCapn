@@ -176,7 +176,7 @@ proc start() =
   start_local_midi()
   if have_pedal_js() and $pedal_unavailable() == "" and
      ($storage_get("icapn-pedal-id") != "" or in_plugin()) and   # (the plugin's engine always there)
-     $storage_get(PEDAL_OFF_KEY) != "1":
+     (in_plugin() or $storage_get(PEDAL_OFF_KEY) != "1"):   # (the plugin: never let go of its engine)
     if in_plugin():                             # (its Web MIDI is the plugin's: nothing to allow)
       discard set_timeout(proc () = connect_now(false), 0)   # (once the page has drawn)
     else: midi_allowed(proc (ok: bool) = (if ok: connect_now(false)))

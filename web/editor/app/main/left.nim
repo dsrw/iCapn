@@ -295,7 +295,8 @@ proc left(): VNode =
         button(class = "btn icon", title = "Redo (⇧⌘Z)", disabled = future.len == 0 or busy):
           verbatim(REDO_ICON)
           proc onclick(ev: Event, n: VNode) = redo()
-        pedal_controls()
+        if not (in_plugin() and pedal_state == "connected"):   # (its own engine: nothing to let go)
+          pedal_controls()
         if n_probs > 0:
           tdiv(class = "menuwrap"):
             button(class = "btn probs" & (if cant_run(): " bad" else: ""),

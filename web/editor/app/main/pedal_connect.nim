@@ -545,6 +545,17 @@ proc firmware_view(): VNode =
 
 proc pedal_controls(): VNode =
   ## The header's Connect, or the pedal connected (or coming back) and Disconnect.
+  if in_plugin() and pedal_state != "firmware":
+    # The plugin edits its own engine only (apple/PLUGIN.md, "One device"), connected as it loads:
+    # nothing shown while it is; if the link is lost or never made, Reconnect (never Disconnect).
+    if pedal_state == "lost":
+      return build_html(span(class = "pedalconn lost")):
+        span(class = "dot")
+        text "Looking…"
+    return build_html(button(class = "btn connect", disabled = pedal_state == "connecting",
+                            title = "Connect to the plugin's engine: the rig it plays")):
+      text(if pedal_state == "connecting": "Connecting…" else: "Reconnect")
+      proc onclick(ev: Event, v: VNode) = connect_now(true)
   if pedal == nil and fw_pedal == nil:
     let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
     return build_html(button(class = "btn connect", disabled = why != "" or pedal_state == "connecting",

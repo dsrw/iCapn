@@ -8,7 +8,8 @@
 //     drawn for This device, with no device menu;
 //   - with a pedal plugged in too, still its own engine: the plugin never edits a pedal (the
 //     app does: apple/PLUGIN.md, "One device");
-//   - Disconnect is kept: loading again doesn't connect;
+//   - no Disconnect (nothing of the connection in the bar while connected), and a Disconnect
+//     remembered (from a browser) doesn't keep it from connecting;
 //   - a browser's editor (no icapPlugin) doesn't connect on load to a pedal it never connected to.
 //   node sim/editor_plugin_selftest.mjs
 // Needs Google Chrome (CHROME=path to override) and the built editor and simulator
@@ -135,10 +136,15 @@ async function main() {
     key = await load({ ports: [PEDAL, PLUGIN], plugin: true });
     check('the plugin, a pedal plugged in: still its own engine (the app edits a pedal: apple/PLUGIN.md, "One device")', key === PLUGIN, String(key));
 
-    const disc = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((e) => /disconnect/i.test(e.textContent + (e.title || '') + (e.getAttribute('aria-label') || ''))); if (!b) return 'no button'; b.click(); return 'ok'; })()`);
-    await sleep(500);
+    const bar = await ev(`({ disc: [...document.querySelectorAll('button')].some((e) => /disconnect/i.test(e.textContent + (e.title || '') + (e.getAttribute('aria-label') || ''))),
+                             conn: !!document.querySelector('.bar .pedalconn, .bar .btn.connect') })`);
+    check('the plugin, connected: no Disconnect, nothing of the connection in the bar', !bar.disc && !bar.conn, JSON.stringify(bar));
+    await ev(`localStorage.setItem('icapn-pedal-off', '1'); 1`);
     key = await load({ ports: [PEDAL, PLUGIN], plugin: true });
-    check('the plugin, after Disconnect: loading again doesn\'t connect', disc === 'ok' && key === null, `${disc} ${key}`);
+    check('...a Disconnect remembered (from a browser): it connects all the same', key === PLUGIN, String(key));
+    key = await load({ ports: [PEDAL], plugin: true });
+    const re = await ev(`[...document.querySelectorAll('.bar .btn.connect')].map((b) => b.textContent).join()`);
+    check('...its engine not there: Reconnect, never Connect a pedal', key === null && re === 'Reconnect', `${key} ${re}`);
 
     key = await load({ ports: [PEDAL], plugin: false, fresh: true });
     check('a browser: no pedal remembered, no connecting on load', key === null, String(key));
