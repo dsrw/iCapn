@@ -216,7 +216,7 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
     private var pill: NoticePill?
 
     /// The page's notice, the iOS way: something that went wrong an alert (its button, Delete,
-    /// beside Cancel; else OK), a status a pill under the top bar for a moment (its Undo on it).
+    /// beside Cancel; else OK), a status a pill above the toolbar for a moment (its Undo on it).
     private func showNotice() {
         guard let n = state.notice else {
             pill?.hide()                         // (the page's time for it is up)
@@ -251,8 +251,19 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
                                act: { [weak self] in self?.perform("notice_act", id) },
                                closed: { [weak self] in self?.perform("notice_done", id) })
             pill = p
-            p.show(in: window)
+            p.show(in: window, above: barsBelow(in: window))
         }
+    }
+
+    /// The room at the window's bottom the notice pill sits above: the toolbar where it shows (a
+    /// phone), else the safe area's (the home indicator).
+    private func barsBelow(in window: UIWindow) -> CGFloat {
+        if let nav = navigationController, !nav.isToolbarHidden, nav.toolbar.window === window,
+           !nav.toolbar.isHidden {
+            return max(window.bounds.maxY - nav.toolbar.convert(nav.toolbar.bounds, to: window).minY,
+                       window.safeAreaInsets.bottom)
+        }
+        return window.safeAreaInsets.bottom
     }
 
     /// An alert's title and message from the page's words: the first sentence, and the rest.

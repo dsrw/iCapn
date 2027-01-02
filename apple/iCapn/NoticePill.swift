@@ -1,8 +1,9 @@
 import UIKit
 
-/// A status from the page (its toast, there), as iOS shows one for a moment: a pill that drops in
-/// under the top bar, over everything (the panel's sheet too), with its button (Undo) if it has
-/// one. A swipe up puts it away; the page says when its time's up (EditorViewController).
+/// A status from the page (its toast, there), as iOS shows one for a moment: a pill that rises in
+/// above the toolbar (as Mail's Undo Send; at the top it covered the rig menu and Connect), over
+/// everything (the panel's sheet too), with its button (Undo) if it has one. A swipe down puts it
+/// away; the page says when its time's up (EditorViewController).
 final class NoticePill: UIView {
     let id: Int
     private let text: String
@@ -77,31 +78,31 @@ final class NoticePill: UIView {
             heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
         let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped))
-        swipe.direction = .up
+        swipe.direction = .down
         addGestureRecognizer(swipe)
         isAccessibilityElement = false
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
-    func show(in window: UIWindow) {
+    /// `above`: the room the bars take at the window's bottom (the toolbar, or the safe area's).
+    func show(in window: UIWindow, above: CGFloat) {
         translatesAutoresizingMaskIntoConstraints = false
         window.addSubview(self)
-        let g = window.safeAreaLayoutGuide
         // The text's room: the pill's widest (the window less 16 each side, at most 560) less its
         // insets and the button, so a long one wraps at words within it.
         let widest = min(window.bounds.width - 32, 560)
         label.preferredMaxLayoutWidth = max(80, widest - 20 - (buttonWidth > 0 ? 12 + buttonWidth : 20))
         NSLayoutConstraint.activate([
             label.widthAnchor.constraint(lessThanOrEqualToConstant: label.preferredMaxLayoutWidth),
-            topAnchor.constraint(equalTo: g.topAnchor, constant: 6),
+            bottomAnchor.constraint(equalTo: window.bottomAnchor, constant: -(above + 8)),
             centerXAnchor.constraint(equalTo: window.centerXAnchor),
             widthAnchor.constraint(lessThanOrEqualTo: window.widthAnchor, constant: -32),
             widthAnchor.constraint(lessThanOrEqualToConstant: 560),
         ])
         window.layoutIfNeeded()
         alpha = 0
-        transform = CGAffineTransform(translationX: 0, y: -bounds.height - 20)
+        transform = CGAffineTransform(translationX: 0, y: bounds.height + above + 20)
         UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0) {
             self.alpha = 1
             self.transform = .identity
@@ -114,7 +115,7 @@ final class NoticePill: UIView {
         gone = true
         UIView.animate(withDuration: 0.25, animations: {
             self.alpha = 0
-            self.transform = CGAffineTransform(translationX: 0, y: -self.bounds.height - 20)
+            self.transform = CGAffineTransform(translationX: 0, y: self.bounds.height + 40)
         }, completion: { _ in self.removeFromSuperview() })
     }
 
