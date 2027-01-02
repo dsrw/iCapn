@@ -268,12 +268,14 @@ proc sync_thru() =
     for x in parse_json(json):
       ports.add (x{"name"}.get_str, x{"input"}.get_bool, x{"output"}.get_bool)
   except: discard
-  var want: seq[cstring]
+  var want, ctl: seq[cstring]
   for (n, i, o) in ports:
-    if i and o and thru_on(n): want.add cstring(n)
+    if i and o and thru_on(n):
+      want.add cstring(n)
+      if thru_by_default(n): ctl.add cstring(n)   # (the rig's controllers: its Controllers port; other gear the main one)
   # (The one not playing let go first: the app's MIDI gives both the same ports.)
-  if local_midi != nil: local_midi.set_thru(if sim_plays(): want else: @[])
-  if on_pedal: pedal.set_thru(want)
+  if local_midi != nil: local_midi.set_thru(if sim_plays(): want else: @[], ctl)
+  if on_pedal: pedal.set_thru(want, ctl)
   let seen = ports.map_it(it[0]).join("\n")
   thru_ports = ports
   if seen != thru_seen:
@@ -290,8 +292,8 @@ proc start_local_midi() =
   ## The devices for the simulator: taken at once only where MIDI's already allowed (never asked on load).
   if not have_pedal_js() or in_plugin(): return
   local_midi = new_local_midi(
-    proc (bytes: seq[int]) =
-      if sim_plays() and sim != nil: discard sim.send_midi_on(bytes, CONTROLLERS_PORT),   # (its Controllers port)
+    proc (bytes: seq[int], ctl: bool) =       # (a controller's into its Controllers port, other gear's the main one)
+      if sim_plays() and sim != nil: discard sim.send_midi_on(bytes, if ctl: CONTROLLERS_PORT else: 0),
     proc () =
       sync_thru()
       redraw())

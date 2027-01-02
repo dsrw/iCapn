@@ -81,16 +81,18 @@ proc pedal_rig_of*(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.inf
 proc pedal_board_of*(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
 proc pedal_leds*(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
 proc thru_ports_of*(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.thruPorts ? p.thruPorts() : []))(#)".}
-proc set_thru*(p: JsSim, names: seq[cstring]) {.importjs: "((p, n) => p.setThru && p.setThru(n))(#, #)".}
-proc new_local_midi*(on_message: proc (bytes: seq[int]), on_change: proc ()): JsSim {.
-  importjs: "new IcapPedal.LocalMidi({onMessage: (b) => #(b), onChange: () => #()})".}
+proc set_thru*(p: JsSim, names, ctl_names: seq[cstring]) {.importjs: "((p, n, c) => p.setThru && p.setThru(n, c))(#, #, #)".}
+  ## `ctl_names`: those of them the rig's controllers (to and from the Controllers port; the rest the main one).
+proc new_local_midi*(on_message: proc (bytes: seq[int], ctl: bool), on_change: proc ()): JsSim {.
+  importjs: "new IcapPedal.LocalMidi({onMessage: (b, c) => #(b, !!c), onChange: () => #()})".}
   ## The devices on this computer for the simulator, with no pedal connected (pedal.js: `LocalMidi`):
   ## `check` never asks; `allow` does (a button).
 proc local_check*(m: JsSim) {.importjs: "#.check()".}
 proc local_allow*(m: JsSim) {.importjs: "#.allow()".}
 proc local_state*(m: JsSim): cstring {.importjs: "#.state".}
 proc local_reason*(m: JsSim): cstring {.importjs: "#.reason".}
-proc local_send*(m: JsSim, bytes: seq[int]) {.importjs: "#.send(#)".}
+proc local_send*(m: JsSim, bytes: seq[int], ctl: bool) {.importjs: "#.send(#, #)".}
+  ## To the devices passed that are the rig's controllers (`ctl`), or the others.
 proc set_interval*(cb: proc (), ms: int): int {.importjs: "setInterval(#, #)".}
 proc has_mirror*(p: JsSim): bool {.importjs: "!!#.hasScreen".}
 proc screen_filter*(p: JsSim): cstring {.importjs: "((p) => p.screenFilter ? p.screenFilter() : '')(#)".}

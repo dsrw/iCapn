@@ -199,8 +199,10 @@
 
   // Devices on this computer passed to and from what plays the rig (a "MIDI thru"): a connected
   // pedal (`Pedal.setThru`) or, with none, the editor's simulator (`LocalMidi`). `others()` lists
-  // the devices (`othersOf`'s); what one sends goes to `deliver(bytes)`, a message at a time;
-  // `send(bytes)` (one message or a run of them) goes to every device passed. Never the pedal's own
+  // the devices (`othersOf`'s); what one sends goes to `deliver(bytes, ctl)`, a message at a time;
+  // `send(bytes, ctl)` (one message or a run of them) goes to every device passed on that side (`ctl`
+  // true: the rig's controllers, with the Controllers port; false: other gear, with the main port;
+  // left out: all of them). `set(names, ctlNames)` says which are the controllers. Never the pedal's own
   // SysEx with the editor or active sensing; SysEx out only where `sysex()` says it may go. A device
   // that sends back what it was just sent (an echo, a loopback port: ECHO_MS) isn't heard again,
   // so nothing goes round and round.
@@ -211,7 +213,7 @@
       this.deliver = deliver;
       this.sysex = sysex;
       this.now = now;
-      this.open = new Map();       // name -> {port, sent: [[bytes as text, when]]}
+      this.open = new Map();       // name -> {port, ctl, sent: [[bytes as text, when]]}
     }
 
     ports() {
@@ -220,24 +222,26 @@
 
     // These, and no others (cheap to call often: only what changed opens or closes; ports that
     // went come back).
-    set(names) {
-      const want = new Set(names);
+    set(names, ctlNames = names) {
+      const want = new Set(names), ctl = new Set(ctlNames);
       for (const [n, t] of this.open) if (!want.has(n) || t.port.gone()) { t.port.close(); this.open.delete(n); }
+      for (const [n, t] of this.open) t.ctl = ctl.has(n);
       for (const p of this.others()) {
         if (!want.has(p.name) || this.open.has(p.name)) continue;
-        const t = { port: null, sent: [] };
-        t.port = p.open((data) => { if (!ownMessage(data) && !this._echo(t, data)) this.deliver(data); });
+        const t = { port: null, ctl: ctl.has(p.name), sent: [] };
+        t.port = p.open((data) => { if (!ownMessage(data) && !this._echo(t, data)) this.deliver(data, t.ctl); });
         this.open.set(p.name, t);
       }
     }
 
-    send(bytes) {
+    send(bytes, ctl) {
       if (!this.open.size) return;
       const at = this.now();
       for (const m of messagesOf(bytes)) {
         if (ownMessage(m) || (m[0] === 0xF0 && !this.sysex())) continue;
         const key = m.join();
         for (const t of this.open.values()) {
+          if (ctl !== undefined && t.ctl !== ctl) continue;
           this._prune(t, at);
           if (t.sent.length < 256) t.sent.push([key, at]);
           try { t.port.send(m); } catch { /* (a port that went meanwhile, or refused it) */ }
@@ -323,14 +327,14 @@
       } catch {
         return this._set(asked ? 'denied' : 'ask');
       }
-      this.thru = new Thru(() => othersOf(this.access, this.match), (d) => this.onMessage?.(Array.from(d)),
+      this.thru = new Thru(() => othersOf(this.access, this.match), (d, ctl) => this.onMessage?.(Array.from(d), ctl),
                            { sysex: () => !!this.access.sysexEnabled });
       return this._set('ready');
     }
 
     thruPorts() { return this.thru ? this.thru.ports() : []; }
-    setThru(names) { this.thru?.set(names); }
-    send(bytes) { this.thru?.send(bytes); }
+    setThru(names, ctlNames) { this.thru?.set(names, ctlNames); }
+    send(bytes, ctl) { this.thru?.send(bytes, ctl); }
   }
 
   async function midiAccess(env = root) {
@@ -411,10 +415,11 @@
       this.leds = [];
       this._midiOut = [];
       // The devices on this computer passed to and from the pedal (`setThru`).
-      // With its Controllers port (CONTROLLERS.md, "Where it goes"), there: the controllers' traffic;
-      // a pedal without one (older firmware, a board with one port), its USB port.
-      this._thru = new Thru(() => this.transport.others?.() ?? [], (data) => {
-        if (this.state === 'connected' && this._conn) (this._conn.ctl ?? this._conn).send(data);
+      // With its Controllers port (CONTROLLERS.md, "Where it goes"): the rig's controllers to and
+      // from there, other gear (a Helix over USB) to and from its main port; a pedal without one
+      // (older firmware, a board with one port): all of them its USB port.
+      this._thru = new Thru(() => this.transport.others?.() ?? [], (data, ctl) => {
+        if (this.state === 'connected' && this._conn) (ctl ? (this._conn.ctl ?? this._conn) : this._conn).send(data);
       });
       this._listeners = new Set();
       this._conn = null;
@@ -496,7 +501,7 @@
     // its simulator instead (`LocalMidi`). `thruPorts()`: [{name, input, output, on}]; `setThru(names)`: these, and no
     // others (cheap to call often: only what changed opens or closes; ports that went come back).
     thruPorts() { return this._thru.ports(); }
-    setThru(names) { this._thru.set(names); }
+    setThru(names, ctlNames) { this._thru.set(names, ctlNames); }
 
     // Where its screen is drawn (an ImageData the page paints, its canvas's id).
     attachScreen(imageData, canvasId = '') {
@@ -879,11 +884,12 @@
       const toControllers = (data) => {
         if (data.length > 6 && data[0] === 0xF0 && data[1] === 0x00 && data[2] === 0x20 && data[3] === 0x6B &&
             data[4] === 0x7F && data[5] === 0x42 && mine()) this._midiOut.push(...data);
-        if (mine() && this.state === 'connected') this._thru.send(data);
+        if (mine() && this.state === 'connected') this._thru.send(data, ctl ? true : undefined);
       };
       const ctl = candidate.controllers?.open(toControllers) ?? null;
       const conn = candidate.open((data) => {
         if (!ctl) toControllers(data);
+        else if (mine() && this.state === 'connected') this._thru.send(data, false);   // (other gear: the main port's)
         if (link) link.receive(data);
       });
       link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs, tries: this.tries });

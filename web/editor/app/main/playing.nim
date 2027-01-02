@@ -180,7 +180,9 @@ proc sim_frame(t: float) =
     if dirty: sim.clear_dirty
     let bytes = sim.take_midi
     let ctl = sim.take_midi_on(CONTROLLERS_PORT)    # (a connected pedal's: all in `bytes`)
-    if ctl.len > 0 and sim != pedal and local_midi != nil: local_midi.local_send(ctl)   # (to the devices passed: `sync_thru`)
+    if sim != pedal and local_midi != nil:        # (to the devices passed, `sync_thru`: the controllers' to them, the rest to other gear)
+      if ctl.len > 0: local_midi.local_send(ctl, true)
+      if bytes.len > 0: local_midi.local_send(bytes, false)
     if bytes.len > 0 or ctl.len > 0:
       heard(bytes)
       heard(ctl)
