@@ -64,11 +64,11 @@ proc learn_view(): VNode =
   let stepping = learn_step >= 0
   build_html(tdiv(class = "scrim")):
     tdiv(class = "dialog learn", role = "dialog", `aria-modal` = "true"):
-      h3: text "MIDI Learn: " & name
+      h3: text "MIDI Teach: " & name
       if rows.len == 0:
-        p: text "Nothing to learn yet: give it an on and off, options sent by CC, a knob or an action."
+        p: text "Nothing to teach yet: give it an on and off, options sent by CC, a knob or an action."
       else:
-        p: text "Start MIDI learn on the gear for a control, then send its message."
+        p: text "Start MIDI Learn on the gear for a control, then send its message."
         tdiv(class = "rows"):
           table(class = "t"):
             for k, r in rows:

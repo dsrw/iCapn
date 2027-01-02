@@ -1,6 +1,6 @@
 // The editor's radio groups (ADVANCED-EDITOR.md: a few short, fixed choices are buttons, not a
 // menu), each clicked and what it writes checked in the rig. Steps: Set a knob or number's value
-// (A number, Step by, From a knob… picked on the left, its Range), Send MIDI's message, If…'s is on / is off,
+// (A number, Step by, From a knob… picked on the left, its Range's ends), Send MIDI's message, If…'s is on / is off,
 // is at least / is below, held (the hold time / its own), Clear LEDs (All of them, One… picked on
 // the drawing), Start / Stop / Continue, Apply group (a group / From a list…), Set an LED's
 // color (A color, Off, From a knob…) and brightness. Panels: a switch's Hold and its LED's dim level, a state's brightness, an expression
@@ -133,11 +133,14 @@ async function scenario(base) {
     check('...From a knob…, Bass picked: its Level', await until(`JSON.stringify(__t.step(1).value) === '{"knob":"amp2","part":"level"}'`), await J(`__t.step(1).value`));
     check('...named on its button', await until(`[...__t.steps()[0].querySelectorAll('.seg > button')].some((e) => e.textContent.trim() === 'From Bass')`));
 
-    await ev(`__t.seg('Step 1: range', 'Its own')`);
-    check('...Range, Its own: its travel spread over the knob\'s (0–127)', await until(`JSON.stringify(__t.step(1).value) === '{"scale":[{"knob":"amp2","part":"level"},0,127]}'`), await J(`__t.step(1).value`));
-    check('...the two numbers in its button, "to" between', await until(`/to/.test(document.querySelector('.seg[aria-label="Step 1: range"] .segnum.on')?.textContent ?? '')`));
-    await ev(`__t.seg('Step 1: range', '0–127')`);
-    check('...Range, 0–127: as it is', await until(`JSON.stringify(__t.step(1).value) === '{"knob":"amp2","part":"level"}'`), await J(`__t.step(1).value`));
+    await ev(`__t.seg('Step 1: high end', 'Set…')`);
+    check('...At 127, Set…: a step in (126), the knob\'s travel spread over 0–126', await until(`JSON.stringify(__t.step(1).value) === '{"scale":[{"knob":"amp2","part":"level"},0,126]}'`), await J(`__t.step(1).value`));
+    check('...its number in its button, with − and +', await until(`!!document.querySelector('.seg[aria-label="Step 1: high end"] .segnum.on .stepper')`));
+    await ev(`__t.seg('Step 1: low end', 'Set…')`);
+    check('...At 0, Set… too: a step in (1), both ends in the scale', await until(`JSON.stringify(__t.step(1).value) === '{"scale":[{"knob":"amp2","part":"level"},1,126]}' && !!document.querySelector('.seg[aria-label="Step 1: low end"] .segnum.on')`), await J(`__t.step(1).value`));
+    await ev(`__t.seg('Step 1: low end', '0')`);
+    await ev(`__t.seg('Step 1: high end', '127')`);
+    check('...both ends the knob\'s own (0, 127): as it is, no scale', await until(`JSON.stringify(__t.step(1).value) === '{"knob":"amp2","part":"level"}'`), await J(`__t.step(1).value`));
 
     // Send MIDI: the message's kind.
     await ev(`__t.pick(2, 'Program Change')`);
@@ -238,12 +241,15 @@ async function scenario(base) {
     await sleep(300);
     await ev(`__t.seg('What it hears', 'CC')`);
     check('When it hears: CC', await until(`__t.doc().on_midi[0].event === 'cc'`), await J(`__t.doc().on_midi`));
-    await ev(`__t.seg('Which number', 'Any number')`);
+    check('...its number row says CC', await until(`[...document.querySelectorAll('.ends.hears .endlab')].map((e) => e.textContent).join('|') === 'Hears|CC|Channel'`), await ev(`[...document.querySelectorAll('.ends.hears .endlab')].map((e) => e.textContent).join('|')`));
+    await ev(`__t.seg('What it hears', 'Note')`);
+    check('...Note: the note\'s name by its number (60 C4)', await until(`(() => { const n = document.querySelector('.seg[aria-label="Which number"] .segnum.on'); return n?.querySelector('input')?.value === '60' && n.querySelector('.unit')?.textContent === 'C4'; })()`), await ev(`document.querySelector('.seg[aria-label="Which number"]')?.outerHTML`));
+    await ev(`__t.seg('Which number', 'Any')`);
     check('...Any number', await until(`__t.doc().on_midi[0].cases[0].match === undefined`), await J(`__t.doc().on_midi`));
-    await ev(`__t.seg('Which channel', 'Any channel')`);
+    await ev(`__t.seg('Which channel', 'Any')`);
     check('...Any channel', await until(`__t.doc().on_midi[0].channel === undefined`), await J(`__t.doc().on_midi`));
-    await ev(`__t.seg('Which channel', 'Channel…')`);
-    check('...Channel…: 1, with its − and +', await until(`__t.doc().on_midi[0].channel === 1 && !!document.querySelector('.seg[aria-label="Which channel"] .segnum.on .stepper')`), await J(`__t.doc().on_midi`));
+    await ev(`__t.seg('Which channel', 'Set…')`);
+    check('...Channel, Set…: 1, with its − and +', await until(`__t.doc().on_midi[0].channel === 1 && !!document.querySelector('.seg[aria-label="Which channel"] .segnum.on .stepper')`), await J(`__t.doc().on_midi`));
 
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }

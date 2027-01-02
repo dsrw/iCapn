@@ -92,6 +92,10 @@ proc display_of(d: JsonNode): JsonNode =
   if d{"display"} == nil: d["display"] = %*{"switches": true, "status": "changes", "log_midi": "both"}
   d["display"]
 
+proc note_name(n: int): string =
+  ## A MIDI note's name, middle C (60) C4.
+  ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][n mod 12] & $(n div 12 - 1)
+
 proc hears_block(k: int, h: JsonNode): VNode =
   ## One "When it hears…": what (a note, CC, PC), which number (or any),
   ## which channel (or any), and its steps.
@@ -99,29 +103,35 @@ proc hears_block(k: int, h: JsonNode): VNode =
   let c = h{"cases"}{0}
   let any_num = c{"match"} == nil
   let any_ch = h{"channel"} == nil
+  let ev = h{"event"}.get_str("note")
+  let num = if any_num: 60 else: c["match"].get_int
+  let num_words = if ev == "cc": "CC" elif ev == "pc": "Program" else: "Note"
   build_html(tdiv(class = "eventbox")):
-    tdiv(class = "evhead"):
-      text "Hears"
-      radio(h{"event"}.get_str("note"), @[("note", "Note"), ("cc", "CC"), ("pc", "Program Change")],
-            "What it hears", proc (v: string) = upd(proc (h: JsonNode) = h["event"] = %v))
+    tdiv(class = "ends hears"):
+      span(class = "endlab"): text "Hears"
+      tdiv(class = "evfirst"):
+        radio(h{"event"}.get_str("note"), @[("note", "Note"), ("cc", "CC"), ("pc", "Program Change")],
+              "What it hears", proc (v: string) = upd(proc (h: JsonNode) = h["event"] = %v))
+        button(class = "x", title = "Remove this MIDI in"):
+          text "✕"
+          proc onclick(ev: Event, n: VNode) =
+            edit(proc (d: JsonNode) =
+              d["on_midi"].elems.delete k
+              if d["on_midi"].len == 0: d.drop "on_midi")
+      span(class = "endlab"): text num_words
       tdiv(class = "seg", role = "group", `aria-label` = "Which number"):
-        radio_button("Any number", any_num, "any", proc (v: string) =
+        radio_button("Any", any_num, "any", proc (v: string) =
           upd(proc (h: JsonNode) =
             if h{"cases"}.get_elems.len > 0: h["cases"][0].drop "match"))
-        num_choice(not any_num, (if any_num: 60 else: c["match"].get_int), "Number", "Number…", proc (n: int) =
+        num_choice(not any_num, num, "Number", "Set…", proc (n: int) =
           upd(proc (h: JsonNode) =
             if h{"cases"}.get_elems.len == 0: h["cases"] = %*[{"do": []}]
-            h["cases"][0]["match"] = %n), words = "Number")
+            h["cases"][0]["match"] = %n), unit = (if ev == "note": note_name(num) else: ""))
+      span(class = "endlab"): text "Channel"
       tdiv(class = "seg", role = "group", `aria-label` = "Which channel"):
-        radio_button("Any channel", any_ch, "any", proc (v: string) = upd(proc (h: JsonNode) = h.drop "channel"))
-        num_choice(not any_ch, (if any_ch: 1 else: h["channel"].get_int), "Channel", "Channel…", proc (n: int) =
-          upd(proc (h: JsonNode) = h["channel"] = %n), 1, 16, words = "Channel")
-      button(class = "x", title = "Remove this MIDI in"):
-        text "✕"
-        proc onclick(ev: Event, n: VNode) =
-          edit(proc (d: JsonNode) =
-            d["on_midi"].elems.delete k
-            if d["on_midi"].len == 0: d.drop "on_midi")
+        radio_button("Any", any_ch, "any", proc (v: string) = upd(proc (h: JsonNode) = h.drop "channel"))
+        num_choice(not any_ch, (if any_ch: 1 else: h["channel"].get_int), "Channel", "Set…", proc (n: int) =
+          upd(proc (h: JsonNode) = h["channel"] = %n), 1, 16)
     steps_editor(doc_steps_of("hears:" & $k), "hears" & $k)
 
 proc timer_block(id: string): VNode =

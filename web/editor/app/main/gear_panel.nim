@@ -771,10 +771,10 @@ proc gear_panel(id: string): VNode =
                   title = "A controller's fader that turns gear knobs")
       if not g.does_nothing:
         h4:
-          text "MIDI Learn"
-          info("For gear that learns MIDI: start learning a control on the gear, then send its message from " &
-               "here, and the gear takes it as that control's.")
-        button_to("MIDI Learn…", proc () =
+          text "MIDI Teach"
+          info("For gear with MIDI Learn: start MIDI Learn for a control on the gear, then send its message " &
+               "from here, and the gear takes it as that control's.")
+        button_to("MIDI Teach…", proc () =
           learn_gear = id
           learn_step = -1
           learn_sent = @[]

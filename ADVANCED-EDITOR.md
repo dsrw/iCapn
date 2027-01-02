@@ -45,7 +45,7 @@ elsewhere closes it) says what it does. Terms: **Radio group** (a group's toggle
 **Hold**: None / Edit knobs / Run steps / Momentary, a states switch's **Momentary**, **LED** (a
 switch's or pad's light), **Dim level** (off brightness), **Initial state** / **Initial value** /
 **Initial option** / **Initially on**, **MIDI feedback** (gear that follows), **Toggle** / **List** (gear's
-parts), **MIDI Learn**, **Min** / **Max**, **Encoding** (a controller's knobs), **Pickup** (a
+parts), **MIDI Teach** (the pedal's own name: it sends, the gear's MIDI Learn takes; in the ⓘ), **Min** / **Max**, **Encoding** (a controller's knobs), **Pickup** (a
 fader's soft takeover), **Variables** (the Pedal's memories: On/off, List, Number), **On startup**,
 **On any input**, **On power change**, **On MIDI in**, **On page enter**, **Unchanged** (a group
 leaving a part as it is), **Tempo** (BPM), **MIDI clock out**, **Tap tempo**, **Start / Stop / Continue**,
@@ -341,9 +341,9 @@ ordinary steps, which can then be seen and edited like any others.
   - "Pick an option";
   - "Set a knob or number" sets from A number, Step by ±n, From a knob… (another knob or
     the Pedal's number: its brightness, battery, memories, picked on the left, its Which under it), or (in a
-    When it hears list) Heard (the note, velocity or channel), each but a number with a **Range** under it (as the expression pedal's): the knob's
-    own ("0–127": as it is) or its own ("− 1 + to − 10 +": its whole travel spread over them; the rig's
-    `scale`);
+    When it hears list) Heard (the note, velocity or channel), each but a number with its two ends under it, a row each ("At 0", "At 127": the knob's own ends, or
+    "Heard 0" / "Heard 127"), each the knob's own value or Set… (a number, − and +, starting a step in),
+    the rest spread between them (the rig's `scale`, dropped when both are the knob's own);
   - "Set an LED": a row each, each buttons in a row (no menus): Switch, a footswitch picked on the
     drawing or From a knob… (a knob or the Pedal's number, picked on the left: its Which and Range under it);
     Color, A color (swatches at the step's brightness, ringed at full), Off, or From a knob… (a palette
@@ -420,8 +420,9 @@ ordinary steps, which can then be seen and edited like any others.
   **Cap'n**: what the device is (its name, its controls to click, the Device
   menu), **Screen →**, then the rig's own steps
   (When the pedal starts, When anything is touched, When the power changes,
-  When it hears… (a note, CC or program change; any number or one; any
-  channel or one), and Timers, each named, with a time and its own steps),
+  When it hears… (a row each, a label and its buttons: Hears, Note / CC / Program Change; the
+  number, labeled Note, CC or Program, Any or Set… (a note's name by its number: 60 C4); Channel, Any
+  or Set…), and Timers, each named, with a time and its own steps),
   then its parts: its built-in parts (the page, with two pages or more; the
   brightness; the battery, on power and has a battery, marked "Only read"),
   its switches with states, and its memories: any number of "Yes or no",

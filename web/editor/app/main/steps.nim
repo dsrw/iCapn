@@ -113,7 +113,12 @@ proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdi
       let (sc, lo, hi) = v.scaled_of
       with_scale(nb, sc, lo, hi))
   let kn = if k == "knob": doc.gear(b["knob"].get_str).knob(b["part"].get_str) else: nil
-  let own_words = if kn != nil: $kn.knob_lo & "–" & $kn.knob_hi else: "0–127"   # (its own range: as it is)
+  let (src_lo, src_hi) = if kn != nil: (kn.knob_lo, kn.knob_hi) else: (0, 127)   # (what it reads, as it is)
+  let at = if k == "knob": "At " else: "Heard "
+  let (elo, ehi) = if sc: (slo, shi) else: (src_lo, src_hi)
+  proc set_ends(nlo, nhi: int) =                     # (both its own: no scale; so Set… starts off its own, a step in)
+    upd(proc (d: JsonNode, v: JsonNode): JsonNode =
+      with_scale(v.source_base, nlo != src_lo or nhi != src_hi, nlo, nhi))
   build_html(tdiv(class = "lsmore")):
     if k == "knob":
       let gid = b["knob"].get_str
@@ -125,25 +130,20 @@ proc value_details(key, prompt: string, v: JsonNode, lo, hi: int, upd: SourceEdi
                prompt & ": which", proc (x: string) = rebase(%*{"knob": gid, "part": x}))
     else:
       choice(k, SOURCE_KINDS.filter_it(it[0] in ["note", "velocity", "channel"]), prompt & ": heard", proc (x: string) = rebase(new_source(x, nil, doc)))
-    tdiv(class = "rangerow"):
-      span(class = "rangelab"):
-        text "Range"
-        info("The first: its value as it is (" & (if k == "knob": "the knob's own range" else: "as heard") &
-             "). The second: its whole travel spread over these numbers, its lowest giving the first and its " &
-             "highest the second (0–127 becoming 1–10, say).")
-      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": range"):
-        radio_button(own_words, not sc, "as", proc (x: string) =
-          upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, false, lo, hi)))
-        if sc:
-          span(class = "segnum on"):
-            num_in(slo, prompt & ": range from", proc (n: int) =
-              upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
-            span(class = "segwords mid"): text "to"
-            num_in(shi, prompt & ": range to", proc (n: int) =
-              upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
-        else:
-          radio_button("Its own", false, "own", proc (x: string) =
-            upd(proc (d: JsonNode, v: JsonNode): JsonNode = with_scale(v.source_base, true, lo, hi)))
+    tdiv(class = "ends"):
+      span(class = "endlab"):
+        text at & $src_lo
+        info("What the step gets with " & (if k == "knob": "the knob" else: "what's heard") & " at each end: " &
+             "its own value, or another number, the rest spread between them (0–127 becoming 1–10, say).")
+      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": low end"):
+        radio_button($src_lo, elo == src_lo, "own", proc (x: string) = set_ends(src_lo, ehi))
+        num_choice(elo != src_lo, (if elo != src_lo: elo elif lo != src_lo: lo else: src_lo + 1), prompt & ": at " & $src_lo, "Set…",
+                   proc (n: int) = set_ends(n, ehi), -127, 127)
+      span(class = "endlab"): text at & $src_hi
+      tdiv(class = "seg", role = "group", `aria-label` = prompt & ": high end"):
+        radio_button($src_hi, ehi == src_hi, "own", proc (x: string) = set_ends(elo, src_hi))
+        num_choice(ehi != src_hi, (if ehi != src_hi: ehi elif hi != src_hi: hi else: src_hi - 1), prompt & ": at " & $src_hi, "Set…",
+                   proc (n: int) = set_ends(elo, n), -127, 127)
 
 proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard: bool, lo, hi: int,
                    upd: SourceEdit): VNode =

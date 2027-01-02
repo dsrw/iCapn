@@ -551,8 +551,12 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .lightstep .lsmore{padding-left:calc(5.6em + 8px);margin-top:0}
 .swseg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}   /* (the buttons only as wide as they are; what's under them below) */
 .swseg .lsmore{margin-top:0}
-.rangelab{color:var(--dim);font-size:13px;display:inline-flex;align-items:center;gap:4px}
-.rangerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ends{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 8px;align-items:center;justify-items:start}   /* (a label and its buttons a row: a range's ends, what a When it hears takes) */
+.endlab{color:var(--dim);font-size:13px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ends.hears{margin:2px 0 8px}
+.evfirst{display:flex;align-items:center;gap:8px;justify-self:stretch}
+.evfirst .x{margin-left:auto}
+.hears .stepper .unit{padding:0 2px 0 5px;font-weight:400}   /* (a note's name after its number) */
 .lightstep .swseg .lsmore{padding-left:0}
 .lsmore{flex-direction:column;align-items:flex-start}
 .seg .segwords.mid{padding:0 4px}
