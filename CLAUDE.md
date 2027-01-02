@@ -301,8 +301,10 @@ goes to the simulator instead (CONTROLLERS.md, "Finding the controller").
 - **The iPhone, iPad and Mac app** (`apple/README.md`) runs the editor in WKWebViews, with a UIKit
   toolbar and panel. The Mac gets it through Mac Catalyst. CoreMIDI is given to the page as Web
   MIDI.
-  - `cd apple && xcodegen` makes the project, which is not in git. Build the editor first, because
-    the app copies it in.
+  - `cd apple && xcodegen` makes the project, which is not in git. The app's build copies in the
+    editor and the simulator's files, firmware included (`apple/copy_site.sh`). It first rebuilds
+    whichever of the firmware, the simulator's files and the editor is older than its sources, so an
+    app build always carries the current firmware. `ICAP_SKIP_SITE_BUILD=1` skips that.
   - The page's half is `web/editor/app/native.js`, and `native_state` and `icap_app_do` in
     `main/native_app.nim`. It draws the right side into the panel's own document.
     `node sim/editor_app_selftest.mjs` (Chrome) checks it.
