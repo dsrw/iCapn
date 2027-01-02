@@ -1,7 +1,7 @@
 # Build the firmware from source, the browser simulator and the editor, and
 # publish them to GitHub Pages: the simulator page (sim/web) at the root, the
 # editor (web/editor/app) at editor/, their files named by content
-# (tools/stage_site.mjs). Host tests run first.
+# (tools/stage_site.mjs), and the docs at docs/. Host tests run first.
 name: Simulator and editor → Pages
 
 on:
@@ -27,7 +27,35 @@ env:
   WASI_SDK: 25
 
 jobs:
+  # The docs (docs/build.sh) on 22.04: their markdown library loads PCRE 1 (std/re), which
+  # 24.04 no longer has.
+  docs:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cache Nim
+        uses: actions/cache@v5
+        with:
+          path: ~/tools
+          key: docs-nim${{ env.NIM_VERSION }}
+      - name: Install Nim and PCRE
+        run: |
+          set -euo pipefail
+          mkdir -p ~/tools && cd ~/tools
+          if [[ ! -d nim-$NIM_VERSION ]]; then
+            curl -fsSL https://nim-lang.org/download/nim-$NIM_VERSION-linux_x64.tar.xz | tar xJ
+          fi
+          echo "$HOME/tools/nim-$NIM_VERSION/bin" >> "$GITHUB_PATH"
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libpcre3
+      - name: Build docs
+        run: docs/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs
+          path: build/docs
+
   build:
+    needs: docs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -66,7 +94,7 @@ jobs:
 
       # The SDK builds picotool (for .uf2 conversion) on first configure.
       - name: Install build packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config binaryen libpcre3   # (libpcre3: the docs' markdown, std/re)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config binaryen
 
       - uses: actions/setup-node@v5
         with:
@@ -92,8 +120,11 @@ jobs:
       - name: Build editor
         run: web/editor/build.sh
 
-      - name: Build docs
-        run: docs/build.sh
+      - name: Docs (built by the docs job)
+        uses: actions/download-artifact@v4
+        with:
+          name: docs
+          path: build/docs
 
       - id: pages                       # (the live site's address, for --keep; none: nothing kept)
         uses: actions/configure-pages@v5
